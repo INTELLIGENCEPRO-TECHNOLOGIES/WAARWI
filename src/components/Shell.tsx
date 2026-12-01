@@ -1,6 +1,6 @@
 import { clayTouchHandlers } from '../lib/clayTouch';
 import { useRealtimeTick } from '../lib/useRealtimeData';
-import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { LayoutDashboard, ShoppingCart, Package, Boxes, Users, BookOpen, Settings, LogOut, Menu, ChevronDown, Calculator, History, FileText, TrendingUp, Globe, Bell, Crown, Library, Truck, Plus, ChevronRight, BarChart3, ClipboardList, Star, PanelLeftClose, PanelLeftOpen, Search, Lock, HeartPulse, ShieldCheck, ArrowRightLeft, UserCheck, X, Monitor, Check, Activity } from 'lucide-react';
 import { AddressBook, CashRegister } from './Icons';
 import { AccountingNavigation } from './AccountingNavigation';
@@ -732,6 +732,7 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
       {/* Desktop header */}
       <header
         className={`neo-shell-header ${(isDashboard && !dashMenuOpen) || isPlatformAdmin ? 'hidden' : 'hidden lg:flex'} items-center h-14 border-b ${isPOS ? 'pos-header-sep' : 'border-neutral-200'} bg-white sticky top-0 z-30 flex-shrink-0`}
+        style={{ '--neo-shell-menu-layer': wm.topZ + 1 } as CSSProperties}
       >
         <div className={`flex items-center gap-2.5 px-4 h-full transition-all duration-200 ${sidebarCollapsed ? 'w-[72px]' : ''}`}>
           {brandLogo ? (

@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 49930)
-Total output lines: 3392
-
 import { createDirectInvoice, trackedInvoiceItems } from '../lib/directInvoice';
 import { invoiceIpmShare, invoicePatientDue } from '../lib/invoiceSettlement';
 import './Billing.css';
@@ -1594,7 +1591,446 @@ export function Billing({ visible = true, onNavigate }: { visible?: boolean; onN
     if (!can('edit_invoices')) { error("Vous n'avez pas la permission d'annuler une facture"); return; }
     if (!cancelReason.trim()) { error('Un motif d\'annulation est obligatoire'); return; }
     const inv = cancelTarget;
-  …5930 tokens truncated…ab === 'credits' && i.key === 'credit')
+    if (!tenant) { error('Aucun établissement sélectionné'); return; }
+    setCancelling(true);
+    let cashSessionId: string | null = null;
+    if (cancelPaymentAction === 'refund_cash') {
+      if (!currentSite) { setCancelling(false); error('Aucun point de vente sélectionné'); return; }
+      const cashCtx = await getOperationalCashContext(currentSite.id);
+      cashSessionId = cashCtx.session?.id || null;
+      if (!cashSessionId) {
+        setCancelling(false);
+        error(missingSessionMessage(cashCtx, "Aucune session de caisse ouverte : impossible de rembourser en espèces. Ouvrez une caisse ou choisissez « Conserver en crédit »."));
+        return;
+      }
+    }
+    const { data, error: e } = await supabase.rpc('cancel_sale', {
+      p_sale_id: inv.id,
+      p_tenant_id: tenant.id,
+      p_cancel_reason: cancelReason.trim(),
+      p_payment_action: cancelPaymentAction,
+      p_cash_session_id: cashSessionId,
+    });
+    setCancelling(false);
+    if (e) { error(e.message); return; }
+    if (!(data as any)?.success) {
+      const code = (data as any)?.error;
+      const msg = code === 'requires_open_session'
+        ? "Aucune session de caisse ouverte : impossible de rembourser en espèces."
+        : code === 'requires_payment_action'
+        ? "Veuillez choisir comment traiter le paiement déjà encaissé."
+        : code || "Échec de l'annulation";
+      error(msg);
+      return;
+    }
+    setCancelTarget(null);
+    setCancelReason('');
+    setInvoices(prev => prev.map(i => i.id === inv.id ? { ...i, status: 'cancelled' } : i));
+    success(`Facture ${inv.sale_number} annulée`);
+    if (isDesktop) {
+      closeWindowForInvoice(inv.id);
+    } else {
+      closeInvoiceEditor();
+    }
+  };
+
+  const comptabiliserFromEditor = async (inv: Invoice) => {
+    if (accountingBusy) return;
+    if (!can('manage_accounting')) { error('Vous n\'avez pas la permission de comptabiliser les factures'); return; }
+    setAccountingBusy(true);
+    try {
+      const { data, error: rpcErr } = await supabase.rpc('comptabiliser_vente', { p_sale_id: inv.id });
+      if (rpcErr) throw rpcErr;
+      if (!(data as any)?.success) throw new Error((data as any)?.error || 'Erreur inconnue');
+      success((data as any).piece_number ? `Comptabilisé │ ${(data as any).piece_number}` : 'Facture comptabilisée');
+      setInvoiceDetail(prev => prev?.id === inv.id ? { ...prev, accounting_status: 'accounted' } : prev);
+      setInvoices(prev => prev.map(i => i.id === inv.id ? { ...i, accounting_status: 'accounted' } : i));
+    } catch (e: any) { error(e.message); }
+    finally { setAccountingBusy(false); }
+  };
+
+  // ── Register payment ─────────────────────────────────────────
+  const openPay = (inv?: Invoice | null) => {
+    const target = inv || invoiceDetail;
+    if (!target) return;
+    setInvoiceDetail(target);
+    const due = invoicePatientDue(target);
+    setPayAmount(String(due));
+    setPayMethod(paymentMethods[0]?.id || '');
+    setPayOpen(true);
+  };
+  const registerPayment = async () => {
+    if (payingRef.current) return;
+    if (!invoiceDetail) return;
+    if (!can('edit_invoices')) { error('Vous n\'avez pas la permission d\'enregistrer des paiements'); return; }
+    const amt = Number(payAmount);
+    if (!Number.isFinite(amt) || amt <= 0 || (invoiceDetail.ipm_patient_total != null && amt > invoicePatientDue(invoiceDetail))) {
+      error('Vérifiez le montant et le solde à régler.'); return;
+    }
+    const pm = paymentMethods.find(p => p.id === payMethod);
+    if (!pm) { error('Mode de règlement requis'); return; }
+    if (!tenant || !currentSite) return;
+    payingRef.current = true;
+    setPaying(true);
+    const cashCtx = await getOperationalCashContext(currentSite.id);
+    const sess = cashCtx.session;
+    if (!sess) { payingRef.current = false; setPaying(false); error(missingSessionMessage(cashCtx, "La caisse doit être ouverte d'abord")); return; }
+    const ref = `Règlement facture ${invoiceDetail.sale_number}${invoiceDetail.customers?.name ? ' │ ' + invoiceDetail.customers.name : ''}`;
+    const { error: e } = await supabase.rpc('register_sale_payment', {
+      p_sale_id: invoiceDetail.id,
+      p_payment_method_id: pm.id,
+      p_method_name: pm.name,
+      p_amount: amt,
+      p_reference: ref,
+      p_cash_session_id: sess.id,
+    });
+    if (e) { payingRef.current = false; setPaying(false); error(e.message); return; }
+    if (invoiceDetail.ipm_patient_total == null) {
+      const { data: ipmV } = await supabase.from('ipm_ventes').select('id, part_client')
+        .eq('sale_id', invoiceDetail.id).limit(1).maybeSingle();
+      if (ipmV) {
+        const { data: allPays } = await supabase.from('sale_payments').select('amount').eq('sale_id', invoiceDetail.id);
+        const totalPaidNow = (allPays || []).reduce((sum, payment) => sum + Number(payment.amount), 0);
+        await supabase.from('ipm_ventes').update({ part_beneficiaire_payee: Math.min(totalPaidNow, Number(ipmV.part_client)) }).eq('id', ipmV.id);
+      }
+    }
+    success('Paiement enregistré │ imputé sur la caisse du jour');
+    setPayOpen(false);
+    payingRef.current = false;
+    setPaying(false);
+    await reloadInvoice(invoiceDetail.id);
+  };
+
+  // ── Apply credit ─────────────────────────────────────────────
+  const [availableCredits, setAvailableCredits] = useState<SaleReturn[]>([]);
+  const openCreditApply = async (invoice: Invoice | null = invoiceDetail) => {
+    if (!invoice?.customer_id || !tenant || !currentSite || !can('edit_invoices')) return;
+    const { data: creds, error: creditError } = await supabase.from('sale_returns')
+      .select('*, customers(name, phone, address), sales(sale_number)')
+      .eq('tenant_id', tenant.id).eq('site_id', currentSite.id)
+      .eq('refund_method', 'avoir').eq('status', 'approved')
+      .eq('customer_id', invoice.customer_id)
+      .order('created_at', { ascending: false });
+    if (creditError) { error(creditError.message); return; }
+    const filtered = (creds || []).filter(r => Number(r.credit_used || 0) < Number(r.total));
+    setInvoiceDetail(invoice);
+    setAvailableCredits(filtered as SaleReturn[]);
+    const c = filtered[0] as SaleReturn | undefined;
+    setCreditSelected(c?.id || '');
+    const due = invoicePatientDue(invoice);
+    const avail = c ? Number(c.total) - Number(c.credit_used || 0) : 0;
+    setCreditAmount(String(Math.min(due, avail)));
+    setApplyCreditError(null);
+    setCreditOpen(true);
+  };
+  const applyCredit = async () => {
+    if (!invoiceDetail || !creditSelected || applyingCredit) return;
+    if (!can('edit_invoices')) { setApplyCreditError('Vous n’avez pas la permission d’appliquer des avoirs.'); return; }
+    const amt = Number(creditAmount);
+    const credit = availableCredits.find(item => item.id === creditSelected);
+    const due = invoicePatientDue(invoiceDetail);
+    const available = credit ? Number(credit.total) - Number(credit.credit_used ?? 0) : 0;
+    if (!Number.isFinite(amt) || amt <= 0 || amt > Math.min(due, available)) {
+      setApplyCreditError('Saisissez un montant positif dans la limite de l’avoir disponible et du solde dû.');
+      return;
+    }
+    setApplyCreditError(null);
+    setApplyingCredit(true);
+    const { data: result, error: e } = await supabase.rpc('apply_credit_to_sale', {
+      p_credit_id: creditSelected,
+      p_sale_id: invoiceDetail.id,
+      p_amount: amt,
+    });
+    setApplyingCredit(false);
+    if (e || result?.success !== true) {
+      setApplyCreditError(e?.message || result?.error || 'L’avoir n’a pas été imputé.');
+      return;
+    }
+    success('Avoir appliqué');
+    setCreditOpen(false);
+    await reloadInvoice(invoiceDetail.id);
+  };
+
+  // ── Returns ──────────────────────────────────────────────────
+  const returnTotal = returnLines.filter(i => i.selected).reduce((s, i) => s + Number(i.quantity) * Number(i.unit_price), 0);
+
+  const prepareInvoiceReturn = async (saleId: string, siteId: string, lines: (ReturnLotLine & { item_id: string })[],
+    reason: string, restock: boolean, issueCredit: boolean, showError: (message: string) => void = error) => {
+    if(lines.some(line=>!returnLotAllocation(line,restock).valid)){showError('Vérifiez les quantités retournées par lot.');return null;}
+    const items = lines.map(line => ({ sale_item_id: line.item_id, quantity: line.quantity, lots:returnLotAllocation(line,restock).lots }));
+    if(pendingReturnRequest===true){showError('Vérifiez le panneau de reprise sur la liste Facturation avant un nouveau retour.');return null;}
+    const key=newIdempotencyKey();
+    setPendingReturnRequest(null);
+    try{
+      const data=await submitReturnRequest({key,flow:'invoice',saleId,siteId,sessionId:null,items,reason,restock,mode:issueCredit?'avoir':'deferred'});
+      if(!data?.id)throw new Error('Retour non confirmé. Consultez le panneau de reprise.');
+      setPendingReturnRequest(true);
+      return data as SaleReturn;
+    }catch(cause:any){
+      showError(cause?.message||'Retour non confirmé. Consultez le panneau de reprise sur la liste Facturation.');
+      return null;
+    }
+  };
+
+  const saveReturn = async () => {
+    if (saving || returnLoad.busy) return;
+    if (!tenant || !currentSite) { setReturnError('Magasin introuvable.'); return; }
+    if (!can('edit_invoices')) { setReturnError('Vous n’avez pas la permission d’effectuer des retours.'); return; }
+    if (!returnForm.sale_id) { setReturnError('Sélectionnez une vente.'); return; }
+    const sel = returnLines.filter(i => i.selected && i.quantity > 0);
+    if (sel.length === 0) { setReturnError('Sélectionnez au moins un article.'); return; }
+    setReturnError(null);
+    setSaving(true);
+
+    const { data: sale } = await supabase.from('sales')
+      .select('id, customer_id, sale_number, site_id, customers(name, phone, address)')
+      .eq('id', returnForm.sale_id).maybeSingle();
+    if (!sale) { setReturnError('Facture introuvable.'); setSaving(false); return; }
+    if (returnMode === 'avoir' && !sale.customer_id) {
+      setReturnError('Sélectionnez une vente associée à un client pour créer un avoir.');
+      setSaving(false);
+      return;
+    }
+
+    const ret = await prepareInvoiceReturn(
+      sale.id, sale.site_id, sel, returnForm.reason, returnForm.restock, returnMode === 'avoir', setReturnError,
+    );
+    setSaving(false);
+    if (!ret) return;
+    setReturnOpen(false);
+    setReturnForm({ sale_id: '', reason: '', restock: true });
+    setReturnLines([]);
+    if (mobileInvoiceOpen && mobileEditingInvoiceId === sale.id && returnMode === 'avoir') void reloadInvoice(sale.id);
+    else void loadTab(billPage, true);
+    await openReturnDetail({
+      ...ret,
+      customers: Array.isArray(sale.customers) ? sale.customers[0] ?? null : sale.customers,
+      sales: { sale_number: sale.sale_number },
+    });
+    success(ret.refund_method === 'avoir'
+      ? (ret.vat_net_amount != null ? 'Avoir fiscal émis.' : 'Avoir créé.')
+      : ret.status === 'approved' ? 'Retour enregistré.' : 'Retour enregistré. Choisissez le mode de remboursement.');
+  };
+
+  const refreshReturnStatus = async (id: string) => {
+    const { data, error: failure } = await supabase.from('sale_returns')
+      .select('status, refund_method, credit_used, refunded_at, vat_net_amount, vat_amount, vat_entry_id').eq('id', id).maybeSingle();
+    if (data) setReturnDetail(previous => previous?.id === id ? { ...previous, ...data } : previous);
+    return failure?.message ?? null;
+  };
+
+  const openReturnDetail = async (r: SaleReturn) => {
+    const request = ++returnDetailRequest.current;
+    setReturnDetail(r);
+    setReturnEditorOpen(isDesktop);
+    setReturnItemsDetail([]);
+    setReturnCashConfirmOpen(false);
+    setReturnDetailError(null);
+    setReturnDetailLoad({ busy: true, error: null });
+    const [{ data: items, error: itemsError }, statusError] = await Promise.all([
+      supabase.from('sale_return_items').select('*, articles(internal_ref, oem_ref)').eq('return_id', r.id),
+      refreshReturnStatus(r.id),
+    ]);
+    if (request !== returnDetailRequest.current) return;
+    setReturnItemsDetail(items || []);
+    setReturnDetailLoad({ busy: false, error: itemsError?.message ?? statusError });
+  };
+
+  const closeReturnDetail = () => {
+    returnDetailRequest.current++;
+    setReturnEditorOpen(false);
+    setReturnCashConfirmOpen(false);
+    setReturnDetail(null);
+  };
+
+  const showReturnError = (message: string) => {
+    setReturnDetailError(message);
+    if (isDesktop) error(message);
+  };
+
+  const approveAsAvoir = async (r: SaleReturn) => {
+    if (returnWorkflowBusy || !can('edit_invoices')) return;
+    setReturnDetailError(null);
+    setReturnWorkflowBusy(true);
+    const { data, error: failure } = await supabase.rpc('approve_return_as_avoir', { p_return_id: r.id });
+    if (failure || data?.success !== true) {
+      setReturnWorkflowBusy(false);
+      showReturnError(failure?.message ?? data?.error ?? 'L’avoir n’a pas été créé.');
+      return;
+    }
+    const refreshError = await refreshReturnStatus(r.id);
+    setReturnWorkflowBusy(false);
+    if (refreshError) showReturnError(refreshError);
+    success('Avoir créé.');
+    if (r.sale_id && mobileInvoiceOpen && mobileEditingInvoiceId === r.sale_id) void reloadInvoice(r.sale_id);
+    else void loadTab(billPage, true);
+  };
+
+  const approveAsCash = async (r: SaleReturn) => {
+    if (returnWorkflowBusy || !can('edit_invoices')) return;
+    setReturnDetailError(null);
+    setReturnWorkflowBusy(true);
+    const cashCtx = currentSite ? await getOperationalCashContext(currentSite.id) : null;
+    if (cashCtx?.multiEnabled && !cashCtx.session) {
+      setReturnWorkflowBusy(false);
+      showReturnError(missingSessionMessage(cashCtx, ''));
+      return;
+    }
+    const { data, error: failure } = await supabase.rpc('process_return_as_cash', cashCtx?.multiEnabled && cashCtx.session
+      ? { p_return_id: r.id, p_session_id: cashCtx.session.id }
+      : { p_return_id: r.id });
+    if (failure || data?.success !== true) {
+      setReturnWorkflowBusy(false);
+      showReturnError(failure?.message ?? data?.error ?? 'Le remboursement n’a pas été enregistré.');
+      return;
+    }
+    setReturnCashConfirmOpen(false);
+    setReturnDetail(prev => prev?.id === r.id ? { ...prev, status: 'approved', refund_method: 'cash' } : prev);
+    const refreshError = await refreshReturnStatus(r.id);
+    setReturnWorkflowBusy(false);
+    if (refreshError) showReturnError(refreshError);
+    success('Remboursement enregistré en caisse.');
+    void loadTab(billPage, true);
+  };
+
+  const postVatReturn = async (r: SaleReturn) => {
+    if (returnWorkflowBusy || !can('manage_accounting')) return;
+    setReturnDetailError(null);
+    setReturnWorkflowBusy(true);
+    const { data, error: failure } = await supabase.rpc('post_vat_sale_return', { p_return_id: r.id });
+    setReturnWorkflowBusy(false);
+    if (failure || !data?.entry_id) {
+      showReturnError(failure?.message ?? 'La comptabilisation n’a pas été enregistrée.');
+      return;
+    }
+    setReturnDetail(previous => previous?.id === r.id ? { ...previous, vat_entry_id: data.entry_id } : previous);
+    success('Document comptabilisé.');
+  };
+
+  const vatReturnAction = returnDetail?.vat_net_amount != null && returnDetail.status === 'approved'
+    ? returnDetail.vat_entry_id
+      ? <span className="text-xs font-medium">Comptabilisé</span>
+      : can('manage_accounting') && <button type="button" className="btn-secondary" disabled={returnWorkflowBusy}
+          onClick={() => void postVatReturn(returnDetail)}>Comptabiliser</button>
+    : null;
+
+  const printReturn = () => {
+    if (!returnDetail || !tenant) return;
+    const isCredit = returnDetail.refund_method === 'avoir' || (returnDetail.vat_net_amount != null && returnDetail.status === 'approved');
+    const items = returnItemsDetail.map(i => ({ name: i.name, supplier_ref: null, oem_ref: i.articles?.oem_ref || null, quantity: Number(i.quantity), unit_price: Number(i.unit_price),
+      discount: returnDetail.vat_net_amount != null ? Number(i.quantity) * Number(i.unit_price) - Number(i.total) : 0 }));
+    const subtotal = items.reduce((s, i) => s + i.quantity * i.unit_price - i.discount, 0);
+    const extra: { label: string; value: string }[] = [];
+    if (returnDetail.sales?.sale_number) extra.push({ label: 'Vente liée', value: returnDetail.sales.sale_number });
+    printDocumentA4({
+      tenant: tenantForPrint(tenant, currentSite),
+      docLabel: isCredit ? 'AVOIR' : 'RETOUR',
+      docNumber: returnDetail.return_number,
+      docDate: new Date(returnDetail.created_at).toLocaleDateString('fr-FR'),
+      customer: returnDetail.customers ? { name: returnDetail.customers.name, phone: (returnDetail.customers as any).phone || undefined, address: (returnDetail.customers as any).address || undefined } : null,
+      extraMeta: extra,
+      items, subtotal, vat: returnDetail, total: Number(returnDetail.total),
+      footerNote: returnDetail.reason ? `Motif : ${returnDetail.reason}` : undefined,
+      issuedBy: creatorName((returnDetail as any).user_id),
+    });
+  };
+
+  const hasFilters = !!(search || statusFilter || customerFilter || dateFrom || dateTo || minAmount || maxAmount);
+  const clearFilters = () => { setSearch(''); setStatusFilter(''); setCustomerFilter(''); setDateFrom(''); setDateTo(''); setMinAmount(''); setMaxAmount(''); setFiltersOpen(false); };
+
+  // When a tab is active AND the user is filtering, show the filtered count
+  // for that tab; otherwise fall back to the site-wide total for that tab.
+  const counts: Record<Tab, number> = {
+    invoices: tab === 'invoices' && hasFilters ? billTotalCount : tabCounts.invoices,
+    quotes:   tab === 'quotes'   && hasFilters ? billTotalCount : tabCounts.quotes,
+    returns:  tab === 'returns'  && hasFilters ? billTotalCount : tabCounts.returns,
+    credits:  tab === 'credits'  && hasFilters ? billTotalCount : tabCounts.credits,
+  };
+
+  const statusOptions = useMemo(() => {
+    if (tab === 'quotes') return Object.entries(QUOTE_STATUS).map(([v, s]) => ({ value: v, label: s.label }));
+    if (tab === 'invoices') return [
+      { value: 'validated', label: 'À crédit' },
+      { value: 'partial', label: 'Partiellement payée' },
+      { value: 'paid', label: 'Payée' },
+      { value: 'cancelled', label: 'Annulée' },
+    ];
+    if (tab === 'credits') return [
+      { value: 'pending', label: 'Brouillon' },
+      { value: 'available', label: 'Disponible' },
+      { value: 'partial', label: 'Partiel' },
+      { value: 'used', label: 'Utilisé' },
+      { value: 'rejected', label: 'Rejeté' },
+    ];
+    return Object.entries(RETURN_STATUS).map(([v, s]) => ({ value: v, label: s.label }));
+  }, [tab]);
+
+  const openFilters = () => {
+    setDraftStatusFilter(statusFilter);
+    setFiltersOpen(true);
+  };
+  const stockSettings = (tenant as (typeof tenant & { settings?: { shared_articles?: boolean; inter_depot_transfer?: boolean } }))?.settings;
+  const canUseOtherDepots = stockSettings?.shared_articles !== false && !!stockSettings?.inter_depot_transfer;
+  const availableDepots = depots.filter(depot => canUseOtherDepots || depot.parent_site_id === currentSite?.id);
+  const stockSourceOptions = [
+    ...(currentSite ? [{ value: currentSite.id, label: currentSite.name + ' (Magasin)' }] : []),
+    ...availableDepots.map(depot => ({ value: depot.id, label: depot.name + ' (Dépôt)' })),
+  ];
+  const stockSourceSelect = (
+    <SearchableSelect
+      ariaLabel="Source du stock"
+      className="neo-billing-stock-source min-w-0 flex-1 md:w-40"
+      searchable={availableDepots.length > 8}
+      clearable={false}
+      menuWidth={264}
+      wrapLabels
+      value={billSourceSiteId || currentSite?.id || ''}
+      onChange={setBillSourceSiteId}
+      options={stockSourceOptions}
+      placeholder="Sélectionner une source"
+    />
+  );
+
+  const newMenuItems = [
+    { key: 'invoice', label: 'Nouvelle facture', icon: FilePlus, action: () => { if (!can('edit_invoices')) { error('Vous n\'avez pas la permission de créer des factures'); return; } openInvoiceEditor(); } },
+    { key: 'quote', label: 'Nouveau devis', icon: FileText, action: () => { if (!can('create_quotes')) { error('Vous n\'avez pas la permission de créer des devis'); return; } if (isDesktop) { openDesktopQuoteWindow(null, 'create'); } else { setQuoteEditorMode('create'); setQuoteOpen(true); } } },
+    { key: 'return', label: 'Nouveau retour', icon: RotateCcw, action: () => { if (!can('edit_invoices')) { error('Vous n\'avez pas la permission d\'effectuer des retours'); return; } startReturn('return'); } },
+    { key: 'credit', label: 'Nouvel avoir', icon: CreditCard, action: () => { if (!can('edit_invoices')) { error('Vous n\'avez pas la permission de créer des avoirs'); return; } startReturn('avoir'); } },
+  ];
+
+  const paymentOptions = paymentMethods.map(method => ({ value: method.id, label: method.name }));
+  const quotePreviewAction = 'clay-action inline-flex h-9 w-9 shrink-0 items-center justify-center';
+  const invoiceDue = invoiceDetail ? invoicePatientDue(invoiceDetail) : 0;
+
+  const pageContent = (
+    <div className={isDesktop ? "billing-workspace h-full overflow-y-auto px-4 lg:px-5 pb-6 space-y-3" : "space-y-3 pb-6"}>
+      <ReturnRecoveryPanel enabled={!!tenant&&!!profile&&can('edit_invoices')} onActiveChange={setPendingReturnRequest} onResolved={()=>{void loadTab(billPage,true);}}/>
+      {isDesktop && pendingRecovery && pendingRecovery.length > 0 && (
+        <div className="mt-3 mb-1 px-3 py-2 rounded-md bg-amber-50 border border-amber-200 flex items-start gap-2 text-xs text-amber-900">
+          <RotateCcw className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+          <div className="flex-1">
+            <div className="font-semibold">Travail non enregistré détecté</div>
+            <div className="mt-0.5">
+              {pendingRecovery.length} fenêtre{pendingRecovery.length > 1 ? 's' : ''} de la session précédente peut être restaurée. Aucun enregistrement ne sera relancé automatiquement.
+            </div>
+          </div>
+          <div className="flex gap-1 shrink-0">
+            <button onClick={acceptBillingRecovery} className="px-2 py-1 rounded bg-neutral-900 text-white text-[11px] font-semibold hover:bg-neutral-800 transition">Restaurer</button>
+            <button onClick={dismissBillingRecovery} className="px-2 py-1 rounded text-[11px] font-semibold text-amber-600 hover:bg-[var(--w-hover)] transition">Ignorer</button>
+          </div>
+        </div>
+      )}
+      {/* ── Header ───────────────────────────────────────────── */}
+      <div ref={stickyTopRef} className={`sticky top-0 z-20 pb-3 pt-4 bg-[var(--w-surface)] space-y-3 border-b border-[var(--w-separator)] ${isDesktop ? '-mx-4 lg:-mx-5 px-4 lg:px-5' : '-mx-3 sm:-mx-5 lg:-mx-8 px-3 sm:px-5 lg:px-8 -mt-3 sm:-mt-4 lg:-mt-6'}`}>
+      <div className="md:hidden flex items-start justify-between">
+        <h1 className="text-lg font-bold text-neutral-900 leading-tight">Facturation</h1>
+        <div className="shrink-0">
+          {(() => {
+            const item = newMenuItems.find(i =>
+              (tab === 'invoices' && i.key === 'invoice') ||
+              (tab === 'quotes' && i.key === 'quote') ||
+              (tab === 'returns' && i.key === 'return') ||
+              (tab === 'credits' && i.key === 'credit')
             );
             if (!item) return null;
             const Icon = item.icon;

@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 51376)
-Total output lines: 3537
-
 import { useRealtimeTick } from '../lib/useRealtimeData';
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { Plus, Users, Truck, Loader2, CreditCard as Edit2, UserPlus, X, Calendar, FileText, Wallet, Info, ChevronRight, ChevronLeft, ShoppingBag, Check, Printer, Tag, Trash2, Download, Upload, Scale, RotateCcw, Search, TrendingUp } from 'lucide-react';
@@ -1595,7 +1592,509 @@ function CustomerDetailModal({ view, customerList, showAccounting, onClose, wind
 
   const [creditMethodIds, setCreditMethodIds] = useState<Set<string>>(new Set());
   const [profileNames, setProfileNames] = useState<Record<string, string>>({});
-  useEf…7376 tokens truncated…iv className="py-10 flex justify-center"><Loader2 className="w-5 h-5 animate-spin text-brand-700" /></div> : (
+  useEffect(() => {
+    if (!tenant) return;
+    supabase.from('profiles').select('id, full_name, email').eq('tenant_id', tenant.id).then(({ data }) => {
+      const m: Record<string, string> = {};
+      (data || []).forEach((p: any) => { m[p.id] = p.full_name || p.email || ''; });
+      setProfileNames(m);
+    });
+  }, [tenant?.id]);
+  const creatorName = (userId?: string | null) => (userId && profileNames[userId]) || 'Utilisateur non renseigné';
+  const c = useMemo(() => ({ ...initialC, balance: customerBalance } as any), [initialC, customerBalance]);
+
+  const reload = async () => {
+    if (!tenant) return;
+    setLoading(true);
+    const [sRes, pmAllRes, custRes] = await Promise.all([
+      supabase.from('sales').select('id, sale_number, total, paid, status, created_at, deleted_at, source, user_id').eq('tenant_id', tenant.id).eq('customer_id', c.id).order('created_at', { ascending: false }).limit(400),
+      supabase.from('payment_methods').select('id, name, code, payment_type').eq('tenant_id', tenant.id).eq('is_active', true).order('sort_order'),
+      supabase.from('customers').select('balance').eq('id', initialC.id).maybeSingle(),
+    ]);
+    const ss = sRes.data || [];
+    setSales(ss);
+    if (custRes.data) setCustomerBalance(Number(custRes.data.balance || 0));
+    const allPm = pmAllRes.data || [];
+    const realMethods = allPm.filter((m: any) => m.payment_type !== 'credit');
+    setMethods(realMethods);
+    const creditIds = new Set<string>(allPm.filter((m: any) => m.payment_type === 'credit').map((m: any) => m.id));
+    setCreditMethodIds(creditIds);
+    if (!payMethod && realMethods.length) setPayMethod(realMethods[0].id);
+
+    const salesIds = ss.map(s => s.id);
+    if (salesIds.length) {
+      const [{ data: pays }, { data: items }] = await Promise.all([
+        supabase.from('sale_payments').select('id, sale_id, payment_method_id, method_name, amount, reference, created_at, affects_balance').in('sale_id', salesIds).order('created_at', { ascending: false }),
+        supabase.from('sale_items').select('sale_id, name, quantity, unit_price, discount, total, purchase_cost').in('sale_id', salesIds),
+      ]);
+      setPayments(pays || []);
+      setSaleItems(items || []);
+    } else { setPayments([]); setSaleItems([]); }
+    setLoading(false);
+  };
+  useEffect(() => { reload(); }, [initialC.id]);
+
+  // Filter out credit-type "payments" — they are not real règlements, just markers for credit sales
+  const realPayments = useMemo(
+    () => payments.filter(p => !creditMethodIds.has(p.payment_method_id)),
+    [payments, creditMethodIds]
+  );
+
+  const unpaidSales = useMemo(() => {
+    const paidBySale: Record<string, number> = {};
+    realPayments.forEach(p => { paidBySale[p.sale_id] = (paidBySale[p.sale_id] || 0) + Number(p.amount); });
+    const result = sales.filter(s => {
+      if (s.status === 'cancelled') return false;
+      const realPaid = paidBySale[s.id] || 0;
+      return realPaid < Number(s.total);
+    }).map(s => {
+      const realPaid = paidBySale[s.id] || 0;
+      return { ...s, paid: realPaid };
+    });
+
+    const customerBalance = Number((c as any).balance || 0);
+    const invoiceDue = result.reduce((a, s) => a + (Number(s.total) - Number(s.paid)), 0);
+    const positionedDue = Math.max(0, customerBalance - invoiceDue);
+    if (positionedDue > 0) {
+      result.unshift({ id: '__balance__', sale_number: 'Report de solde', total: positionedDue, paid: 0, status: 'validated', created_at: new Date(0).toISOString() } as any);
+    }
+
+    return result;
+  }, [sales, realPayments, c]);
+
+  const filteredDocs = useMemo(() => sales.filter(s => {
+    if (dateFrom && new Date(s.created_at) < new Date(dateFrom)) return false;
+    if (dateTo) { const t = new Date(dateTo); t.setDate(t.getDate() + 1); if (new Date(s.created_at) >= t) return false; }
+    return true;
+  }), [sales, dateFrom, dateTo]);
+
+  const docsKpis = useMemo(() => {
+    const valid = filteredDocs.filter(s => s.status !== 'cancelled' && s.status !== 'deleted');
+    const count = valid.length;
+    const ca = valid.reduce((a, s) => a + Number(s.total), 0);
+    const items = saleItems.filter(it => valid.some(s => s.id === it.sale_id));
+    const cost = items.reduce((a, it) => a + Number(it.purchase_cost || 0) * Number(it.quantity), 0);
+    const marge = ca - cost;
+    const margePct = ca > 0 ? (marge / ca) * 100 : 0;
+    return { count, ca, marge, margePct };
+  }, [filteredDocs, saleItems]);
+
+  const yearStats = useMemo(() => {
+    const now = new Date();
+    const year = now.getFullYear();
+    const months = Array.from({ length: 12 }, (_, m) => ({ m, count: 0, total: 0, cost: 0 }));
+    sales.filter(s => s.status !== 'cancelled').forEach(s => {
+      const d = new Date(s.created_at);
+      if (d.getFullYear() !== year) return;
+      const r = months[d.getMonth()];
+      r.count += 1; r.total += Number(s.total);
+    });
+    saleItems.forEach(it => {
+      const s = sales.find(x => x.id === it.sale_id);
+      if (!s || s.status === 'cancelled') return;
+      const d = new Date(s.created_at);
+      if (d.getFullYear() !== year) return;
+      months[d.getMonth()].cost += Number(it.purchase_cost || 0) * Number(it.quantity);
+    });
+    return { year, months };
+  }, [sales, saleItems]);
+
+  const submitPayment = async () => {
+    if (!paySale) { error('Sélectionnez une facture à imputer'); return; }
+    const amt = Number(payAmount);
+    if (!amt || amt <= 0) { error('Montant invalide'); return; }
+    const pm = methods.find(m => m.id === payMethod);
+    if (!pm) { error('Mode de règlement requis'); return; }
+    if (!tenant || !currentSite) return;
+    const now = Date.now();
+    const dup = payments.find(p => Number(p.amount) === amt && Math.abs(now - new Date(p.created_at).getTime()) < 60000);
+    if (dup) { toast(`Règlement de ${formatFCFA(amt)} effectué il y a moins d'une minute — vérifiez qu'il ne s'agit pas d'un doublon.`, 'info'); }
+    setPaying(true);
+    const cashCtx = await getOperationalCashContext(currentSite.id);
+    const sess = cashCtx.session;
+    if (!sess) { setPaying(false); error(missingSessionMessage(cashCtx, "La caisse doit être ouverte d'abord")); return; }
+
+    let e: any = null;
+    if (paySale === '__balance__') {
+      const idemKey = balPayIdemRef.current;
+      const { error: rpcErr } = await supabase.rpc('register_customer_balance_payment', {
+        p_customer_id: c.id, p_payment_method_id: pm.id, p_method_name: pm.name,
+        p_amount: amt, p_reference: payRef || `Règlement solde │ ${c.name}`,
+        p_cash_session_id: sess.id, p_idempotency_key: idemKey,
+      });
+      e = rpcErr;
+    } else {
+      const sale = sales.find(s => s.id === paySale);
+      const ref = payRef || (sale ? `Règlement facture ${sale.sale_number} │ ${c.name}` : '');
+      const { error: rpcErr } = await supabase.rpc('register_sale_payment', {
+        p_sale_id: paySale, p_payment_method_id: pm.id, p_method_name: pm.name,
+        p_amount: amt, p_reference: ref, p_cash_session_id: sess.id,
+      });
+      e = rpcErr;
+    }
+
+    setPaying(false);
+    if (e) { error(e.message); return; }
+    balPayIdemRef.current = crypto.randomUUID();
+    success('Règlement enregistré │ imputé sur la caisse du jour');
+    setPaySale(''); setPayAmount(''); setPayRef('');
+    reload();
+    setStatementRefresh(n => n + 1);
+  };
+
+  const openInvoice = async (saleId: string) => {
+    const sale = sales.find(s => s.id === saleId);
+    if (!sale) return;
+    const items = saleItems.filter(it => it.sale_id === saleId);
+    const pays = payments.filter(p => p.sale_id === saleId);
+
+    if (isDesktop) {
+      setDesktopEditorInvoiceId(sale.id);
+      setDesktopEditorMode('view');
+      setDesktopEditorForm({ customer_id: sale.customer_id || '', note: '', doc_date: sale.created_at?.slice(0, 10) || '', delivery_date: '', reference: '', warranty: '', representative: '', imei: '', valid_until: '' });
+      setDesktopEditorItems(items.map((it: any) => ({
+        article_id: it.article_id, name: it.name, quantity: Number(it.quantity),
+        unit_price: Number(it.unit_price), discount: Number(it.discount || 0), total: Number(it.total),
+      })));
+      setDesktopEditorOpen(true);
+    } else {
+      setInvoiceView({ sale, items, pays });
+    }
+  };
+
+  const printInvoice = (data: { sale: any; items: any[]; pays: any[] }) => {
+    if (!tenant) return;
+    const tenantPrint: PrintTenant = buildPrintTenantForSite(tenant, currentSite);
+    const items = data.items.map(i => ({
+      name: i.name, supplier_ref: null,
+      oem_ref: i.articles?.oem_ref || null, internal_ref: i.articles?.internal_ref || null, quantity: Number(i.quantity),
+      unit_price: Number(i.unit_price), discount: Number(i.discount || 0),
+    }));
+    const subtotal = items.reduce((s, i) => s + i.quantity * i.unit_price - (i.discount || 0), 0);
+    printDocumentA4({
+      tenant: tenantPrint,
+      docLabel: 'FACTURE',
+      docNumber: data.sale.sale_number,
+      docDate: new Date(data.sale.created_at).toLocaleDateString('fr-FR'),
+      customer: { name: c.name, phone: c.phone || undefined, address: c.address || undefined },
+      items, subtotal, total: Number(data.sale.total),
+      payments: data.pays.map(p => ({ method_name: p.method_name, amount: Number(p.amount) })),
+      paid: Number(data.sale.paid),
+      issuedBy: creatorName(data.sale.user_id),
+    });
+  };
+
+  const netDebt = Math.max(0, customerBalance);
+  const creditAvailable = Math.max(0, -customerBalance);
+
+  const modalTitle = key === 'info' ? 'Interrogation client' : key === 'payment' ? 'Saisir un règlement' : key === 'pricing' ? 'Tarifs d\'exception' : 'Documents de ventes';
+  const [requestedTab, setInfoTab] = useState<TierStatementTab>('comptable');
+  const infoTab = requestedTab === 'comptable' && !showAccounting ? 'releve' : requestedTab;
+
+  useEffect(() => {
+    if (key !== 'info' || infoTab !== 'releve' || !tenant) return;
+    let cancelled = false;
+    setStatement(null);
+    setStatementLoading(true);
+    supabase.rpc('get_customer_statement', {
+      p_customer_id: c.id,
+      p_from: dateFrom || null,
+      p_to: dateTo || null,
+    }).then(({ data, error: err }) => {
+      if (cancelled) return;
+      setStatementLoading(false);
+      setStatement(err || !data ? null : (data as Statement));
+    });
+    return () => { cancelled = true; };
+  }, [key, infoTab, tenant?.id, c.id, dateFrom, dateTo, statementRefresh]);
+
+  const printStatement = () => {
+    if (!tenant || !statement) return;
+    const tenantPrint: PrintTenant = buildPrintTenantForSite(tenant, currentSite);
+    const periodLabel = (dateFrom || dateTo)
+      ? `${dateFrom ? new Date(dateFrom).toLocaleDateString('fr-FR') : '…'} — ${dateTo ? new Date(dateTo).toLocaleDateString('fr-FR') : '…'}`
+      : 'Depuis l\'origine';
+    printCustomerStatementA4({
+      tenant: tenantPrint,
+      siteName: (currentSite as any)?.name || undefined,
+      customer: { name: c.name, account_code: (c as any).account_code || undefined, phone: c.phone || undefined, address: c.address || undefined },
+      periodLabel,
+      openingBalance: Number(statement.opening_balance),
+      closingBalance: Number(statement.closing_balance),
+      totalDebit: Number(statement.total_debit),
+      totalCredit: Number(statement.total_credit),
+      rows: statement.rows.map(r => ({ ts: r.ts, piece: r.piece, label: r.label, debit: Number(r.debit), credit: Number(r.credit), running: Number(r.running), affects: r.affects })),
+    });
+  };
+
+  const custIndex = customerList.findIndex(x => x.id === activeCustomer.id);
+  const prevCust = custIndex > 0 ? customerList[custIndex - 1] : null;
+  const nextCust = custIndex >= 0 && custIndex < customerList.length - 1 ? customerList[custIndex + 1] : null;
+  const custOptions = useMemo(() => customerList.map(x => ({
+    value: x.id,
+    label: x.name,
+    sublabel: [(x as any).account_code, x.phone].filter(Boolean).join(' │ '),
+  })), [customerList]);
+  const goToCustomer = (next: Customer | null) => {
+    if (!next || next.id === activeCustomer.id) return;
+    setInvoiceView(null);
+    setStatement(null);
+    setCustomerBalance(Number((next as any).balance || 0));
+    setActiveCustomer(next);
+    if (windowed && onCustomerChange) onCustomerChange(next);
+  };
+
+  const monthNames = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'];
+
+  const commercialeSummary = useMemo(() => {
+    const validSales = sales.filter(s => s.status !== 'cancelled');
+    const itemsBySale = new Map<string, any[]>();
+    saleItems.forEach(it => {
+      const arr = itemsBySale.get(it.sale_id) || [];
+      arr.push(it);
+      itemsBySale.set(it.sale_id, arr);
+    });
+    const rows: { saleNumber: string; date: string; items: any[]; qty: number; total: number; cost: number; saleId: string }[] = [];
+    validSales.forEach(s => {
+      const its = itemsBySale.get(s.id) || [];
+      const qty = its.reduce((a: number, it: any) => a + Number(it.quantity), 0);
+      const cost = its.reduce((a: number, it: any) => a + Number(it.purchase_cost || 0) * Number(it.quantity), 0);
+      rows.push({ saleNumber: s.sale_number, date: s.created_at, items: its, qty, total: Number(s.total), cost, saleId: s.id });
+    });
+    const totalCA = rows.reduce((a, r) => a + r.total, 0);
+    const totalCost = rows.reduce((a, r) => a + r.cost, 0);
+    const totalQty = rows.reduce((a, r) => a + r.qty, 0);
+    return { rows, totalCA, totalCost, totalMarge: totalCA - totalCost, totalQty };
+  }, [sales, saleItems]);
+
+  if (key === 'info') {
+    const infoContent = (
+      <>
+      <div className="flex h-full min-h-0 flex-col overflow-hidden">
+          {/* Header */}
+          <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-[var(--w-separator)] px-3 py-2 sm:px-4">
+            <button onClick={() => goToCustomer(prevCust)} disabled={!prevCust} className="p-1 rounded hover:bg-[var(--w-hover)] text-[var(--w-text-muted)] disabled:opacity-30 disabled:cursor-not-allowed shrink-0" title="Client précédent"><ChevronLeft className="w-4 h-4" /></button>
+            <div className="min-w-0 flex-1 basis-24">
+              <SearchableSelect variant="underline" searchable menuWidth={380} wrapLabels options={custOptions} value={activeCustomer.id} onChange={(id) => goToCustomer(customerList.find(x => x.id === id) || null)} placeholder="Rechercher un client…" />
+            </div>
+            <button onClick={() => goToCustomer(nextCust)} disabled={!nextCust} className="p-1 rounded hover:bg-[var(--w-hover)] text-[var(--w-text-muted)] disabled:opacity-30 disabled:cursor-not-allowed shrink-0" title="Client suivant"><ChevronRight className="w-4 h-4" /></button>
+            {!loading && <dl aria-label="Solde commercial" className="shrink-0 text-right">
+              <dt className="text-[10px] font-semibold text-[var(--w-text-muted)]">Solde commercial</dt>
+              <dd title={netDebt > 0 ? 'Solde dû' : creditAvailable > 0 ? 'Crédit disponible' : undefined}
+                className={['num text-sm font-semibold', netDebt > 0 ? 'text-red-600' : creditAvailable > 0 ? 'text-emerald-700' : ''].join(' ')}>
+                {formatFCFA(customerBalance)}
+              </dd>
+            </dl>}
+          </div>
+
+          <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+            <TierStatementTabs active={infoTab} showAccounting={showAccounting} documentLabel="Ventes" onChange={setInfoTab} />
+            <div className="min-w-0 flex-1 overflow-auto px-3 pb-4 pt-3 sm:px-4">
+              {loading ? (
+                <div className="flex items-center justify-center py-16"><Loader2 className="w-5 h-5 animate-spin text-[var(--w-text-disabled)]" /></div>
+              ) : (
+                <>
+                  {infoTab === 'comptable' && (
+                    <TierAccountingLedger key={[tenant?.id, initialC.id, initialC.account_code].join(':')} kind="client" party={initialC} />
+                  )}
+                  {infoTab === 'releve' && (
+                    <LedgerView customerName={c.name} statement={statement} statementLoading={statementLoading}
+                      dateFrom={dateFrom} dateTo={dateTo} onOpenPicker={() => setPickerOpen(true)} onClearDates={() => { setDateFrom(''); setDateTo(''); }} onPrint={printStatement} />
+                  )}
+
+                  {infoTab === 'commerciale' && (
+                    <div>
+                      <div className="flex items-center gap-4 mb-4 pb-3 border-b border-neutral-100 text-xs">
+                        <div>
+                          <div className="text-[9px] uppercase tracking-wider text-[var(--w-text-disabled)] font-bold">Factures</div>
+                          <div className="text-sm font-bold text-black num">{commercialeSummary.rows.length}</div>
+                        </div>
+                        <div>
+                          <div className="text-[9px] uppercase tracking-wider text-[var(--w-text-disabled)] font-bold">CA total</div>
+                          <div className="text-sm font-bold text-black num">{formatFCFA(commercialeSummary.totalCA)}</div>
+                        </div>
+                        <div>
+                          <div className="text-[9px] uppercase tracking-wider text-[var(--w-text-disabled)] font-bold">Marge</div>
+                          <div className="text-sm font-bold text-black num">{formatFCFA(commercialeSummary.totalMarge)}</div>
+                        </div>
+                        <div>
+                          <div className="text-[9px] uppercase tracking-wider text-[var(--w-text-disabled)] font-bold">Articles</div>
+                          <div className="text-sm font-bold text-black num">{commercialeSummary.totalQty.toLocaleString('fr-FR')}</div>
+                        </div>
+                      </div>
+                      <div className="overflow-hidden">
+                        <div>
+                          <table className="w-full text-xs">
+                            <thead className="sticky top-0 z-[2] bg-[var(--w-surface)] border-b border-[var(--w-separator)]">
+                              <tr>
+                                <th className="pl-0 pr-1 sm:px-3 py-2 text-left font-semibold text-black">N° Facture</th>
+                                <th className="px-1 sm:px-3 py-2 text-left font-semibold text-black">Date</th>
+                                <th className="px-1 sm:px-3 py-2 text-right font-semibold text-black">Qté</th>
+                                <th className="pl-1 pr-0 sm:px-3 py-2 text-right font-semibold text-black">Total</th>
+                                <th className="px-3 py-2 text-right font-semibold text-black hidden sm:table-cell">Coût</th>
+                                <th className="px-3 py-2 text-right font-semibold text-black hidden sm:table-cell">Marge</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {commercialeSummary.rows.map(r => {
+                                const marge = r.total - r.cost;
+                                return (
+                                  <tr key={r.saleId} className="border-b border-neutral-100 hover:bg-neutral-50 cursor-pointer" onClick={() => openInvoice(r.saleId)}>
+                                    <td className="pl-0 pr-1 sm:px-3 py-2 font-mono font-semibold text-black">{r.saleNumber}</td>
+                                    <td className="px-1 sm:px-3 py-2 text-black">{new Date(r.date).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: '2-digit' })}</td>
+                                    <td className="px-1 sm:px-3 py-2 text-right num text-black">{r.qty.toLocaleString('fr-FR')}</td>
+                                    <td className="pl-1 pr-0 sm:px-3 py-2 text-right num font-semibold text-black">{formatFCFA(r.total)}</td>
+                                    <td className="px-3 py-2 text-right num text-black hidden sm:table-cell">{formatFCFA(r.cost)}</td>
+                                    <td className="px-3 py-2 text-right num font-semibold text-black hidden sm:table-cell">{formatFCFA(marge)}</td>
+                                  </tr>
+                                );
+                              })}
+                              {commercialeSummary.rows.length === 0 && (
+                                <tr><td colSpan={6} className="pl-0 pr-0 sm:px-3 py-8 text-center text-[var(--w-text-disabled)]">Aucune vente enregistrée.</td></tr>
+                              )}
+                            </tbody>
+                            {commercialeSummary.rows.length > 0 && (
+                              <tfoot className="border-t border-neutral-300 sticky bottom-0">
+                                <tr>
+                                  <td className="pl-0 pr-1 sm:px-3 py-2 font-bold text-[11px] text-black" colSpan={2}>TOTAUX</td>
+                                  <td className="px-1 sm:px-3 py-2 text-right num font-bold text-black">{commercialeSummary.totalQty.toLocaleString('fr-FR')}</td>
+                                  <td className="pl-1 pr-0 sm:px-3 py-2 text-right num font-bold text-black">{formatFCFA(commercialeSummary.totalCA)}</td>
+                                  <td className="px-3 py-2 text-right num font-bold text-black hidden sm:table-cell">{formatFCFA(commercialeSummary.totalCost)}</td>
+                                  <td className="px-3 py-2 text-right num font-bold text-black hidden sm:table-cell">{formatFCFA(commercialeSummary.totalMarge)}</td>
+                                </tr>
+                              </tfoot>
+                            )}
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {infoTab === 'statistiques' && (
+                    <div>
+                      <div className="text-xs font-bold text-black mb-3">Statistiques mensuelles {yearStats.year}</div>
+                      <div className="overflow-hidden">
+                        <table className="w-full text-xs">
+                          <thead className="border-b border-neutral-200">
+                            <tr>
+                              <th className="pl-0 pr-1 sm:px-3 py-2 text-left font-semibold text-black">Mois</th>
+                              <th className="px-1 sm:px-3 py-2 text-right font-semibold text-black">Factures</th>
+                              <th className="px-1 sm:px-3 py-2 text-right font-semibold text-black">CA</th>
+                              <th className="px-3 py-2 text-right font-semibold text-black hidden sm:table-cell">Coût</th>
+                              <th className="pl-1 pr-0 sm:px-3 py-2 text-right font-semibold text-black">Marge</th>
+                              <th className="px-3 py-2 w-24 font-semibold text-black hidden sm:table-cell"></th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {yearStats.months.map((m: any) => {
+                              const marge = m.total - m.cost;
+                              const maxTotal = Math.max(1, ...yearStats.months.map((x: any) => x.total));
+                              const pct = m.total > 0 ? (m.total / maxTotal) * 100 : 0;
+                              return (
+                                <tr key={m.m} className="border-b border-neutral-100">
+                                  <td className="pl-0 pr-1 sm:px-3 py-2 font-semibold text-black">{monthNames[m.m]}</td>
+                                  <td className="px-1 sm:px-3 py-2 text-right num text-black">{m.count}</td>
+                                  <td className="px-1 sm:px-3 py-2 text-right num font-semibold text-black">{formatFCFA(m.total)}</td>
+                                  <td className="px-3 py-2 text-right num text-black hidden sm:table-cell">{formatFCFA(m.cost)}</td>
+                                  <td className="pl-1 pr-0 sm:px-3 py-2 text-right num font-semibold text-black">{formatFCFA(marge)}</td>
+                                  <td className="px-3 py-2 hidden sm:table-cell">
+                                    <div className="h-1.5 rounded-full bg-neutral-100 overflow-hidden">
+                                      <div className="h-full bg-black rounded-full transition-all" style={{ width: `${pct}%` }} />
+                                    </div>
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                          <tfoot className="border-t border-neutral-300">
+                            <tr>
+                              <td className="pl-0 pr-1 sm:px-3 py-2 font-bold text-black">TOTAL</td>
+                              <td className="px-1 sm:px-3 py-2 text-right num font-bold text-black">{yearStats.months.reduce((a: number, m: any) => a + m.count, 0)}</td>
+                              <td className="px-1 sm:px-3 py-2 text-right num font-bold text-black">{formatFCFA(yearStats.months.reduce((a: number, m: any) => a + m.total, 0))}</td>
+                              <td className="px-3 py-2 text-right num font-bold text-black hidden sm:table-cell">{formatFCFA(yearStats.months.reduce((a: number, m: any) => a + m.cost, 0))}</td>
+                              <td className="pl-1 pr-0 sm:px-3 py-2 text-right num font-bold text-black">{formatFCFA(yearStats.months.reduce((a: number, m: any) => a + m.total - m.cost, 0))}</td>
+                              <td className="hidden sm:table-cell" />
+                            </tr>
+                          </tfoot>
+                        </table>
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+
+      <PremiumDateRangePicker open={pickerOpen} onClose={() => setPickerOpen(false)} from={dateFrom} to={dateTo} onApply={(f, t) => { setDateFrom(f); setDateTo(t); setPickerOpen(false); }} />
+
+      {invoiceView && (
+        <MobileInvoiceDetail
+          invoice={{ ...invoiceView.sale, total: Number(invoiceView.sale.total), paid: Number(invoiceView.sale.paid || 0), customers: { name: c.name } }}
+          items={invoiceView.items.map((it: any) => ({ article_id: it.article_id, name: it.name, quantity: Number(it.quantity), unit_price: Number(it.unit_price), discount: Number(it.discount || 0), total: Number(it.total) }))}
+          payments={invoiceView.pays.map((p: any) => ({ method_name: p.method_name, amount: Number(p.amount) }))}
+          onClose={() => setInvoiceView(null)}
+          onPrint={() => printInvoice(invoiceView)}
+        />
+      )}
+      </>
+    );
+
+    if (windowed) return infoContent;
+
+    return (
+      <Modal open onClose={invoiceView ? () => setInvoiceView(null) : onClose} title={modalTitle} size="xl" layer="top" fullscreenMobile
+        panelClassName="sm:!h-[min(90dvh,850px)] [&>.waarwi-window-body]:!p-0">
+        {infoContent}
+      </Modal>
+    );
+  }
+
+  return (
+    <Modal open onClose={onClose} title={modalTitle} size={key === 'pricing' ? 'xl' : 'sm'} layer="top" fullscreenMobile
+      panelClassName={key === 'payment' || key === 'docs' ? 'sm:!h-[500px]' : ''}
+      footer={key === 'payment' ? <>
+        <button type="button" onClick={onClose} className="btn-secondary text-xs">Annuler</button>
+        <button type="button" onClick={submitPayment} disabled={paying || !paySale || (Number(payAmount) || 0) <= 0} className="btn-primary text-xs">
+          {paying && <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />} Valider
+        </button>
+      </> : undefined}>
+
+
+      <div className="pb-3 border-b border-neutral-100">
+        <div className="flex items-center justify-between">
+          <div>
+            <div className="text-sm font-bold text-black">{c.name}</div>
+            <div className="text-[9px] font-semibold tracking-wider uppercase text-[var(--w-text-disabled)] mt-0.5">
+              {key === 'payment' && 'Encaissement avec imputation'}
+              {key === 'docs' && 'Documents de ventes │ statistiques'}
+              {key === 'pricing' && 'Prix spéciaux par article'}
+            </div>
+          </div>
+          {key !== 'pricing' && !loading && (
+          <div className="text-right">
+            {netDebt > 0 ? (
+              <div className="text-amber-700">
+                <div className="text-[9px] font-bold uppercase tracking-wider opacity-70 leading-none">Solde dû</div>
+                <div className="text-sm font-bold tabular-nums leading-none mt-0.5">{formatFCFA(netDebt)}</div>
+              </div>
+            ) : creditAvailable > 0 ? (
+              <div className="text-emerald-700">
+                <div className="text-[9px] font-bold uppercase tracking-wider opacity-70 leading-none">Crédit disponible</div>
+                <div className="text-sm font-bold tabular-nums leading-none mt-0.5">{formatFCFA(creditAvailable)}</div>
+              </div>
+            ) : (
+              <div className="text-[var(--w-text-muted)]">
+                <div className="text-[9px] font-bold uppercase tracking-wider opacity-70 leading-none">Solde</div>
+                <div className="text-sm font-bold tabular-nums leading-none mt-0.5">0 FCFA</div>
+              </div>
+            )}
+          </div>
+          )}
+        </div>
+      </div>
+
+      {loading ? <div className="py-10 flex justify-center"><Loader2 className="w-5 h-5 animate-spin text-brand-700" /></div> : (
         <>
           {key === 'payment' && (
             <PaymentForm

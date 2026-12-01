@@ -15,6 +15,13 @@
     box-shadow: var(--neo-shadow-panel);
   }
 
+  @media (min-width: 1024px) {
+    /* Open header menus must receive pointer events above the desktop work windows. */
+    :root[data-waarwi-neomorphism] .neo-shell-header:has(.neo-shell-popover) {
+      z-index: var(--neo-shell-menu-layer);
+    }
+  }
+
   :root[data-waarwi-neomorphism] .neo-shell-popover {
     max-inline-size: min(24rem, calc(100vw - 2 * var(--neo-gap)));
     border-radius: var(--neo-radius);

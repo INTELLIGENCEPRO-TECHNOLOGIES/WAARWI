@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 46222)
-Total output lines: 3382
-
 import { clayTouchHandlers } from '../lib/clayTouch';
 import { useSalePrice } from '../lib/useSalePrice';
 import { formatVatAmount } from '../lib/salesVat';
@@ -1835,7 +1832,189 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
     if (saleId && docRepresentative) {
       const rep = posReps.find(r => r.id === docRepresentative) || null;
       if (rep) {
-        const subtot…2222 tokens truncated…   .from('online_orders')
+        const subtotal = cart.reduce((s, i) => s + i.quantity * i.unit_price - (i.discount || 0), 0);
+        const net = Math.max(0, subtotal - (discount || 0));
+        const margin = cart.reduce((s, i) => s + (i.unit_price - (i.purchase_cost || 0)) * i.quantity - (i.discount || 0), 0);
+        const snapshot = computeRepCommission(rep, posRepSettings, { subtotal, net, margin });
+        supabase.from('sales').update({ representative_id: rep.id, rep_commission: snapshot }).eq('id', saleId).then(() => {});
+      }
+    }
+
+    const vat = await loadIssuedSaleVat(saleId);
+    setPaying(false);
+    const completedSale = {
+      sale_number: saleNum, created_at: new Date().toISOString(),
+      total, discount, items: [...cart], payments: [...payments], customer, vat: vat ?? undefined,
+    };
+    if (vat) setLastSale(completedSale);
+    setPrintInvoice(false);
+    // Auto-print if enabled
+    if (vat && autoPrintTicket) {
+      try { printSaleTicket(completedSale); } catch {}
+    }
+    if (vat && autoPrintInvoice) {
+      try { printSaleInvoice(completedSale); } catch {}
+    }
+    // Link to web order if this sale originated from one
+    const pendingWeb = (window as any).__pendingWebOrderId as string | undefined;
+    if (pendingWeb && tenant && saleId) {
+      await supabase.from('online_orders').update({
+        status: 'livree', payment_status: 'paye', sale_id: saleId,
+      }).eq('id', pendingWeb).eq('tenant_id', tenant.id);
+      await supabase.rpc('log_online_order_status', {
+        p_order_id: pendingWeb, p_old_status: 'prete', p_new_status: 'livree', p_note: `Transformée en vente ${saleNum}`,
+      }).then(() => {}, () => {});
+      (window as any).__pendingWebOrderId = undefined;
+    }
+
+    // Create IPM vente record if client is IPM beneficiary
+    if (ipmBeneficiaire && ipmPartIpm > 0 && saleId && tenant) {
+      await supabase.from('ipm_ventes').insert({
+        tenant_id: tenant.id,
+        organisme_id: ipmBeneficiaire.organisme_id,
+        beneficiaire_id: ipmBeneficiaire.id,
+        convention_id: ipmBeneficiaire.convention_id || null,
+        sale_id: saleId,
+        date_vente: new Date().toISOString().slice(0, 10),
+        part_ipm: ipmPartIpm,
+        part_client: ipmPartClient,
+        montant_total: total,
+        part_beneficiaire_payee: Math.min(totalPaid, ipmPartClient),
+        statut: 'en_attente',
+        numero_ordonnance: ipmDocuments.numero_ordonnance || null,
+        medecin_prescripteur: ipmDocuments.medecin || null,
+        numero_bon_pec: ipmDocuments.numero_bon || null,
+      });
+      // Update sale: mark as paid if client paid their part, include IPM coverage in paid amount
+      if (totalPaid >= ipmPartClient) {
+        await supabase.from('sales').update({ status: 'paid', paid: totalPaid + ipmPartIpm }).eq('id', saleId);
+      }
+    }
+    success(`Vente enregistrée${ipmBeneficiaire && ipmPartIpm > 0 ? ` │ IPM: ${ipmBeneficiaire.ipm_organismes?.nom}` : ''}`);
+    setCart([]); setDiscount(0); setCustomer(null); setPayments([]); setPayOpen(false); setMobileCartOpen(false);
+    setDocDeliveryDate(''); setDocReference(''); setDocWarranty(''); setDocRepresentative('');
+    setIpmDocuments({ numero_ordonnance: '', medecin: '', numero_bon: '' });
+    load();
+  };
+
+  // ─── Return ticket ────────────────────────────────────────────────────────
+
+  const openReturn = () => {
+    if (!session) return;
+    if (permsPending) { error(permsPending); return; }
+    if (!can('pos_returns')) { error('Vous n\'avez pas la permission d\'effectuer des retours'); return; }
+    setReturnOpen(true);
+  };
+
+  // ─── Session tickets ──────────────────────────────────────────────────────
+
+  const openTickets = () => {
+    if (!session) return;
+    setTicketsOpen(true);
+  };
+
+  // ─── Web orders ───────────────────────────────────────────────────────────
+
+  const loadWebOrders = useCallback(async () => {
+    if (!tenant) return;
+    setWebOrdersLoading(true);
+    const webStoreId = currentSite ? (currentSite.is_warehouse ? currentSite.parent_site_id || null : currentSite.id) : null;
+    let q = supabase
+      .from('online_orders')
+      .select('id, order_number, status, payment_status, delivery_mode, delivery_address, payment_mode, customer_name, customer_phone, customer_whatsapp, customer_note, subtotal, delivery_fee, total, created_at, sale_id')
+      .eq('tenant_id', tenant.id)
+      .in('status', ['nouvelle', 'confirmee', 'en_preparation', 'prete', 'livree']);
+    if (webStoreId) q = q.eq('site_id', webStoreId);
+    const { data } = await q.order('created_at', { ascending: false }).limit(200);
+    setWebOrders((data || []) as WebOrder[]);
+    setWebOrdersLoading(false);
+  }, [tenant, currentSite]);
+
+  // Fetch badge count on mount
+  useEffect(() => { if (tenant) loadWebOrders(); }, [tenant, loadWebOrders]);
+
+  const openWebOrders = () => {
+    setWebOrdersOpen(true);
+    setWebOrderDetail(null);
+    setWebOrderItems([]);
+    loadWebOrders();
+  };
+
+  const openWebOrderDetail = async (o: WebOrder) => {
+    setWebOrderDetail(o);
+    const { data } = await supabase
+      .from('online_order_items')
+      .select('id, article_id, article_name, internal_ref, quantity, unit_price, line_total')
+      .eq('order_id', o.id);
+    setWebOrderItems((data || []) as WebOrderItem[]);
+  };
+
+  const loadToCartFromWebOrder = async () => {
+    if (!tenantId || !stockSiteId || !webOrderDetail || webOrderItems.length === 0 || stockSourceLoading || productActionRequest.current) return;
+    if (cart.length > 0 && !confirm('Remplacer le panier actuel par cette commande web ?')) return;
+    const controller = new AbortController();
+    productActionRequest.current = controller;
+    setTransforming(true);
+    try {
+      const ids = webOrderItems.flatMap(item => item.article_id ? [item.article_id] : []);
+      const articles = await fetchPosArticlesById(tenantId, catalogSiteId, stockSiteId, ids, controller.signal);
+      if (controller.signal.aborted) return;
+      const newCart: CartItem[] = [];
+      const missing: string[] = [];
+      for (const it of webOrderItems) {
+        const a = articles.find(x => x.id === it.article_id);
+        if (!a) { missing.push(it.article_name); continue; }
+        const allowNeg = !!(currentSite as any)?.allow_negative_stock;
+        if (!allowNeg && tracksStock(a) && a.stock_available < it.quantity) {
+          error(`Stock insuffisant pour "${a.name}" (${a.stock_available} dispo / ${it.quantity} requis)`);
+          return;
+        }
+        newCart.push({
+          article_id: a.id, name: a.name, internal_ref: a.internal_ref, oem_ref: a.oem_ref,
+          quantity: it.quantity, unit_price: Number(it.unit_price), discount: 0,
+          stock_available: a.stock_available, purchase_cost: a.purchase_price, track_stock: a.track_stock, ipm_eligible: a.ipm_eligible,
+        });
+      }
+      if (missing.length > 0) { error(`Articles introuvables: ${missing.join(', ')}`); return; }
+      webOrderPricing.current = {
+        original: Number(webOrderDetail.subtotal), confirmed: null, paid: webOrderDetail.payment_status === 'paye',
+      };
+      setCart(newCart);
+      setDiscount(0);
+      setCustomer(null);
+      setWebOrdersOpen(false);
+      setMobileCartOpen(true);
+      success(`Commande ${webOrderDetail.order_number} chargée. Validez le paiement pour finaliser.`);
+      // Remember pending web order id for post-sale linking
+      (window as any).__pendingWebOrderId = webOrderDetail.id;
+    } catch {
+      if (!controller.signal.aborted) error('Impossible de vérifier les articles de cette commande');
+    } finally {
+      if (productActionRequest.current === controller) productActionRequest.current = null;
+      setTransforming(false);
+    }
+  };
+
+  const markWebOrderDelivered = async (o: WebOrder) => {
+    if (!tenant) return;
+    if (!o.sale_id) { error('Commande non transformée en vente'); return; }
+    const { error: e } = await supabase
+      .from('online_orders')
+      .update({ status: 'livree', payment_status: 'paye' })
+      .eq('id', o.id).eq('tenant_id', tenant.id);
+    if (e) { error(e.message); return; }
+    await supabase.rpc('log_online_order_status', {
+      p_order_id: o.id, p_old_status: o.status, p_new_status: 'livree', p_note: 'Livrée depuis caisse',
+    }).then(() => {}, () => {});
+    success('Commande marquée comme livrée');
+    loadWebOrders();
+  };
+
+  const cancelWebOrder = async (o: WebOrder) => {
+    if (!tenant) return;
+    if (!confirm(`Annuler la commande ${o.order_number} ?`)) return;
+    const { error: e } = await supabase
+      .from('online_orders')
       .update({ status: 'annulee' })
       .eq('id', o.id).eq('tenant_id', tenant.id);
     if (e) { error(e.message); return; }
