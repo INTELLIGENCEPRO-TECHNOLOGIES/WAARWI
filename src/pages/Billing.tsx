@@ -1999,7 +1999,7 @@ export function Billing({ visible = true, onNavigate }: { visible?: boolean; onN
   ];
 
   const paymentOptions = paymentMethods.map(method => ({ value: method.id, label: method.name }));
-  const quotePreviewAction = 'clay-action inline-flex h-9 w-9 shrink-0 items-center justify-center';
+  const quotePreviewAction = 'neo-document-control neo-document-icon inline-flex h-9 w-9 shrink-0 items-center justify-center';
   const invoiceDue = invoiceDetail ? invoicePatientDue(invoiceDetail) : 0;
 
   const pageContent = (
@@ -2876,9 +2876,9 @@ export function Billing({ visible = true, onNavigate }: { visible?: boolean; onN
       )}
 
       {/* ── Quote detail ─────────────────────────────────────── */}
-      <Modal open={visible && !!quoteDetail} onClose={() => setQuoteDetail(null)} title={quoteDetail ? `Devis ${quoteDetail.quote_number}` : ''} size="lg" clayPreviewActions
+      <Modal open={visible && !!quoteDetail} onClose={() => setQuoteDetail(null)} title={quoteDetail ? `Devis ${quoteDetail.quote_number}` : ''} size="lg" panelClassName="neo-quote-detail"
         footer={<>
-          <div className="flex gap-1.5 mr-auto">
+          <div className="neo-document-toolbar flex flex-wrap gap-1.5 mr-auto">
             {quoteDetail&&can('edit_quotes')&&['draft','sent'].includes(quoteDetail.status)&&<button onClick={()=>editMobileQuote(quoteDetail)} className={quotePreviewAction} title="Modifier"><Pencil className="w-4 h-4"/></button>}
             {quoteDetail?.status === 'draft' && <button onClick={() => changeQuoteStatus(quoteDetail, 'sent')} className={quotePreviewAction} title="Marquer envoyé"><CheckCircle className="w-4 h-4" /></button>}
             {quoteDetail && ['draft', 'sent'].includes(quoteDetail.status) && <button onClick={() => changeQuoteStatus(quoteDetail, 'accepted')} className={quotePreviewAction} title="Accepter"><CheckCircle className="w-4 h-4" /></button>}

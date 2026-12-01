@@ -275,16 +275,16 @@ export function Reports() {
   };
 
   return (
-    <div className="flex min-w-0 flex-col" style={{ minHeight: 'calc(100vh - 160px)' }}>
+    <div className="neo-reports flex min-w-0 flex-col" style={{ minHeight: 'calc(100vh - 160px)' }}>
 
       {/* ── Header : title + context + actions ── */}
       <div className="sm:sticky sm:top-0 z-10 -mx-3 sm:-mx-5 lg:-mx-8 px-3 sm:px-5 lg:px-8 -mt-3 sm:-mt-4 lg:-mt-6 pt-3 sm:pt-4 lg:pt-6 bg-[var(--w-surface)] border-b border-[var(--w-separator)]">
-        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 border-b border-[var(--w-separator)] pb-3">
+        <div className="neo-report-header flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-[var(--w-separator)] pb-3">
           <div className="min-w-0 flex-1 basis-48">
             <h1 className="text-lg font-bold leading-tight text-[var(--w-text)]">Rapports</h1>
             <p className="mt-0.5 break-words text-xs text-[var(--w-text-sec)]">{def.label} │ {def.context}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="neo-report-actions flex flex-wrap items-center gap-1.5">
             {!mobile && (
               <button onClick={openPreview} className="btn-secondary px-2.5 py-1.5 text-xs">
                 <Eye className="h-4 w-4" /> Aperçu
@@ -319,7 +319,7 @@ export function Reports() {
         </nav>
 
         {/* Filters */}
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 py-2">
+        <div className="neo-report-filters flex flex-wrap items-center gap-x-2 gap-y-1.5 py-2">
           <button
             onClick={() => setPickerOpen(v => !v)}
             aria-expanded={pickerOpen}
@@ -370,7 +370,7 @@ export function Reports() {
       <div className="flex-1 min-h-0 min-w-0 pt-5">
         {viewMode === 'preview' && !mobile ? (
           <div className="flex flex-col h-full">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--w-separator)] pb-3">
+            <div className="neo-report-preview-bar mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--w-separator)] pb-3">
               <button onClick={() => setViewMode('screen')} className="btn-ghost px-2.5 py-1.5 text-xs">
                 <ArrowLeft className="w-4 h-4" /> Retour au rapport
               </button>
@@ -379,7 +379,7 @@ export function Reports() {
                 <Printer className="w-4 h-4" /> Imprimer
               </button>
             </div>
-            <div ref={previewContainerRef} className="flex-1 min-h-0 overflow-y-auto bg-neutral-100 p-4 sm:p-8 flex justify-center">
+            <div ref={previewContainerRef} className="neo-report-preview flex-1 min-h-0 overflow-y-auto bg-neutral-100 p-4 sm:p-8 flex justify-center">
               <div
                 className="print-preview origin-top"
                 style={{
@@ -388,12 +388,9 @@ export function Reports() {
                   padding: '68px',
                   transform: `scale(${previewScale})`,
                   transformOrigin: 'top center',
-                  background: '#fff',
-                  color: '#111',
-                  colorScheme: 'light',
                 }}
               >
-                <style>{a4Style()}</style>
+                <style>{a4Style(true)}</style>
                 <div dangerouslySetInnerHTML={{ __html: buildHtml() }} />
               </div>
             </div>

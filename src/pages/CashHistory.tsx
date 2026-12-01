@@ -298,7 +298,7 @@ export function CashHistory() {
         <h1 className="text-lg font-bold text-neutral-900 leading-tight">Caisse</h1>
         <PageSearch value={search} onChange={setSearch} placeholder="Rechercher une session…"
           rightSlot={(
-            <button type="button" onClick={() => setPickerOpen(true)} className={`btn-ghost shrink-0 text-xs ${dateFrom || dateTo ? 'font-semibold' : ''}`}>
+            <button type="button" onClick={() => setPickerOpen(true)} className={`neo-cash-history-period btn-secondary shrink-0 text-xs ${dateFrom || dateTo ? 'font-semibold' : ''}`}>
               <Calendar className="h-4 w-4" />
               <span>{dateLabel}</span>
             </button>

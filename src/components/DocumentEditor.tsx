@@ -1,6 +1,5 @@
 import {returnLotAllocation,type ReturnLotLine} from '../lib/returnLotAllocation';
 import {ReturnLotFields} from './billing/ReturnLotFields';
-import { clayTouchHandlers } from '../lib/clayTouch';
 import { formatVatAmount, type VatAmounts } from '../lib/salesVat';
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
@@ -393,24 +392,20 @@ export function DocumentEditor(props: DocumentEditorProps) {
       ? `${labels.view}${documentNumber ? ` ${documentNumber}` : ''}`
       : editingId ? labels.edit : labels.create;
 
-  const clayPreview = (isView || !!postCreation) && (docType === 'invoice' || docType === 'quote');
-  const navigationButton = clayPreview
-    ? 'clay-action grid h-7 w-7 place-items-center disabled:opacity-25 disabled:pointer-events-none'
-    : 'p-0.5 rounded hover:bg-[var(--w-hover)] text-[var(--w-text-muted)] disabled:opacity-25 disabled:pointer-events-none transition-colors';
+  const navigationButton = 'neo-document-control neo-document-icon grid h-7 w-7 place-items-center rounded hover:bg-[var(--w-hover)] disabled:opacity-25';
 
-  const inputCls = 'w-full text-xs h-7 px-2 bg-[var(--w-surface)] border border-[var(--w-separator)] rounded focus:border-[var(--w-text-muted)] focus:ring-1 focus:ring-[var(--w-separator)] outline-none transition-all text-[var(--w-text)]';
-  const headerInputCls = 'w-full text-xs h-8 px-2 bg-transparent border-b border-[var(--w-separator)] focus:border-[var(--w-text)] outline-none transition-colors text-[var(--w-text)]';
+  const inputCls = 'neo-document-line-input w-full text-xs h-7 px-2 bg-[var(--w-surface)] border border-[var(--w-separator)] rounded focus:border-[var(--w-text-muted)] focus:ring-1 focus:ring-[var(--w-separator)] outline-none transition-all text-[var(--w-text)]';
+  const headerInputCls = 'neo-document-header-input w-full text-xs h-8 px-2 bg-transparent border-b border-[var(--w-separator)] focus:border-[var(--w-text)] outline-none transition-colors text-[var(--w-text)]';
 
   return (
     <div ref={containerRef} className={`flex min-w-0 flex-col bg-[var(--w-bg)] ${props.embedded ? 'h-full w-full' : 'fixed inset-0 z-[60] animate-fade-in'}`}>
 
       {/* ═══ Title bar ═══ */}
-      <div className={`flex items-center justify-between px-4 border-b border-[var(--w-separator)] flex-shrink-0 ${clayPreview ? 'min-h-11 flex-wrap gap-1.5 bg-[var(--w-surface)] py-1.5' : tier === 'compact' ? 'flex-wrap gap-y-1 py-1.5' : 'h-11'}`}
-        {...(clayPreview ? clayTouchHandlers : {})}>
+      <div className="neo-document-heading flex min-h-11 flex-wrap items-center justify-between gap-2 border-b border-[var(--w-separator)] bg-[var(--w-surface)] px-4 py-1.5">
         <div className="flex items-center gap-2.5 min-w-0">
           {/* Navigation arrows */}
           {(onPrev || onNext) && (
-            <div className="flex items-center gap-0.5 mr-1">
+            <div className="neo-document-navigation flex items-center gap-0.5 mr-1">
               <button onClick={onPrev} disabled={!hasPrev} className={navigationButton} title="Précédent">
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -815,10 +810,7 @@ function DocumentToolbar({ tier, docType, mode, saving, onSave, onClose, onPrint
   const canEdit = mode === 'create' || mode === 'edit';
   const compact = tier === 'compact' || tier === 'narrow';
   const isView = mode === 'view';
-  const clayPreview = isView && (docType === 'invoice' || docType === 'quote');
-  const btnCls = clayPreview
-    ? 'clay-action flex min-h-7 items-center gap-1 whitespace-nowrap px-1.5 py-1 text-[11px] font-medium'
-    : 'flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded transition-colors';
+  const btnCls = 'neo-document-control flex min-h-7 items-center gap-1 rounded px-2 py-1 text-[11px] font-medium transition-colors';
   const btnLight = `${btnCls} text-[var(--w-text-sec)] hover:text-[var(--w-text)] hover:bg-[var(--w-hover)]`;
 
   const [transformOpen, setTransformOpen] = useState(false);
@@ -853,7 +845,7 @@ function DocumentToolbar({ tier, docType, mode, saving, onSave, onClose, onPrint
   const notAccounted = accountingStatus !== 'accounted';
 
   return (
-    <div className={`flex items-center ${clayPreview ? 'ml-auto min-w-0 flex-wrap justify-end gap-1' : `gap-0.5 shrink-0 ${compact ? 'flex-wrap justify-end' : ''}`}`}>
+    <div className="neo-document-toolbar ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1">
       {/* View-mode actions */}
       {isView && editingId && (
         <>
@@ -864,7 +856,7 @@ function DocumentToolbar({ tier, docType, mode, saving, onSave, onClose, onPrint
             <button onClick={onApplyCredit} className={btnCls} title="Appliquer un avoir"><Wallet className="w-3 h-3" />{compact ? ' Avoir' : ' Appliquer un avoir'}</button>
           )}
           {onPay && docType === 'invoice' && (invoiceDue ?? 0) > 0 && notCancelled && (
-            <button onClick={onPay} className={`${btnCls} text-emerald-500 hover:bg-[var(--w-hover)]`} title="Régler"><Coins className="w-3 h-3" />{!compact && ' Régler'}</button>
+            <button onClick={onPay} className={btnLight} title="Régler"><Coins className="w-3 h-3" />{!compact && ' Régler'}</button>
           )}
           {onComptabiliser && docType === 'invoice' && notAccounted && notCancelled && (
             <button onClick={onComptabiliser} disabled={accountingBusy} className={`${btnLight} disabled:opacity-60`} title="Comptabiliser">{accountingBusy ? <Loader2 className="w-3 h-3 animate-spin" /> : <BookOpen className="w-3 h-3" />}Comptabiliser</button>
@@ -876,13 +868,13 @@ function DocumentToolbar({ tier, docType, mode, saving, onSave, onClose, onPrint
             <button onClick={onCopyLink} className={btnLight} title="Lien"><Link2 className="w-3 h-3" />{!compact && ' Lien'}</button>
           )}
           {onWhatsApp && (
-            <button onClick={onWhatsApp} className={`${btnCls} text-[#25D366] hover:bg-[var(--w-hover)]`} title="WhatsApp"><MessageCircle className="w-3 h-3" />{!compact && ' WhatsApp'}</button>
+            <button onClick={onWhatsApp} className={btnLight} title="WhatsApp"><MessageCircle className="w-3 h-3" />{!compact && ' WhatsApp'}</button>
           )}
           {onCancel && notCancelled && notAccounted && (
-            <button onClick={onCancel} className={`${btnCls} text-rose-500 hover:bg-[var(--w-hover)]`} title="Annuler"><Ban className="w-3 h-3" />{!compact && ' Annuler'}</button>
+            <button onClick={onCancel} className={`${btnCls} neo-document-destructive`} title="Annuler"><Ban className="w-3 h-3" />{!compact && ' Annuler'}</button>
           )}
           {onDelete && notAccounted && (
-            <button onClick={onDelete} className={`${btnCls} text-red-500 hover:bg-[var(--w-hover)]`} title="Supprimer"><Trash2 className="w-3 h-3" />{!compact && ' Supprimer'}</button>
+            <button onClick={onDelete} className={`${btnCls} neo-document-destructive`} title="Supprimer"><Trash2 className="w-3 h-3" />{!compact && ' Supprimer'}</button>
           )}
         </>
       )}
@@ -903,10 +895,10 @@ function DocumentToolbar({ tier, docType, mode, saving, onSave, onClose, onPrint
       {docType === 'return' && isView && editingId && documentStatus === 'pending' && (
         <>
           {onRefundCash && (
-            <button onClick={onRefundCash} className={`${btnCls} text-emerald-500 hover:bg-[var(--w-hover)]`} title="Rembourser"><Coins className="w-3 h-3" />{!compact && ' Rembourser'}</button>
+            <button onClick={onRefundCash} className={btnLight} title="Rembourser"><Coins className="w-3 h-3" />{!compact && ' Rembourser'}</button>
           )}
           {onApproveAvoir && (
-            <button onClick={onApproveAvoir} className={`${btnCls} text-blue-700 hover:bg-[var(--w-active)]`} title="Avoir"><CreditCard className="w-3 h-3" />{!compact && ' Avoir'}</button>
+            <button onClick={onApproveAvoir} className={btnLight} title="Avoir"><CreditCard className="w-3 h-3" />{!compact && ' Avoir'}</button>
           )}
         </>
       )}
@@ -918,12 +910,17 @@ function DocumentToolbar({ tier, docType, mode, saving, onSave, onClose, onPrint
 
       {/* Transformer dropdown */}
       {hasTransformations && (
-        <div className="relative" ref={transformRef}>
-          <button onClick={() => setTransformOpen(!transformOpen)} aria-expanded={transformOpen} className={clayPreview && transformOpen ? `${btnLight} clay-selected` : btnLight} title="Transformer">
+        <div className="relative" ref={transformRef} onKeyDown={event => {
+          if (event.key !== 'Escape' || !transformOpen) return;
+          event.preventDefault();
+          setTransformOpen(false);
+          transformRef.current?.querySelector('button')?.focus();
+        }}>
+          <button onClick={() => setTransformOpen(!transformOpen)} aria-expanded={transformOpen} className={btnLight} title="Transformer">
             <RefreshCw className="w-3 h-3" />{!compact && ' Transformer'} <ChevronDown className="w-2.5 h-2.5" />
           </button>
           {transformOpen && (
-            <div className="absolute right-0 top-full mt-1 bg-[var(--w-surface)] border border-[var(--w-separator)] rounded-lg shadow-lg py-1 w-52 z-20">
+            <div className="neo-document-transform-menu absolute right-0 top-full mt-1 bg-[var(--w-surface)] border border-[var(--w-separator)] rounded-lg shadow-lg py-1 w-52 z-20">
               {transformations.map(t => (
                 <button key={t.key} onClick={t.action} className="w-full text-left px-3 py-2 text-xs flex items-center gap-2 hover:bg-[var(--w-hover)] text-[var(--w-text-sec)] transition-colors">
                   <t.icon className="w-3.5 h-3.5 text-[var(--w-text-disabled)]" />
@@ -941,11 +938,11 @@ function DocumentToolbar({ tier, docType, mode, saving, onSave, onClose, onPrint
       )}
 
       {/* Separator */}
-      {editingId && <div className="w-px h-4 bg-[var(--w-separator)] mx-1" />}
+      {editingId && <div className="neo-document-separator w-px h-4 bg-[var(--w-separator)] mx-1" />}
 
       {/* Nouveau (post-creation) */}
       {onNewInvoice && (
-        <button onClick={onNewInvoice} title="Nouvelle facture" className="flex items-center gap-1 px-3 py-1 text-[11px] font-semibold text-[var(--w-accent-text)] bg-[var(--w-accent)] hover:bg-[var(--w-accent-hover)] rounded transition-colors"><Plus className="w-3 h-3" />{!compact && 'Nouveau'}</button>
+        <button onClick={onNewInvoice} title="Nouvelle facture" className="neo-document-control neo-document-primary flex items-center gap-1 px-3 py-1 text-[11px] font-semibold text-[var(--w-accent-text)] bg-[var(--w-accent)] hover:bg-[var(--w-accent-hover)] rounded transition-colors"><Plus className="w-3 h-3" />{!compact && 'Nouveau'}</button>
       )}
 
       {/* Close */}
@@ -958,7 +955,7 @@ function DocumentToolbar({ tier, docType, mode, saving, onSave, onClose, onPrint
         <button
           onClick={() => onSave()}
           disabled={saving || (ipmBeneficiaire && ipmDocValidation && !ipmDocValidation.valide)}
-          className="flex items-center gap-1 px-3 py-1 text-[11px] font-semibold bg-[var(--w-accent)] text-[var(--w-accent-text)] rounded hover:bg-[var(--w-accent-hover)] disabled:opacity-40 transition-colors"
+          className="neo-document-control neo-document-primary flex items-center gap-1 px-3 py-1 text-[11px] font-semibold bg-[var(--w-accent)] text-[var(--w-accent-text)] rounded hover:bg-[var(--w-accent-hover)] disabled:opacity-40 transition-colors"
         >
           {saving ? <Loader2 className="w-3 h-3 animate-spin" /> : <Check className="w-3 h-3" />}
           {compact ? (editingId ? 'MAJ' : 'OK') : (editingId ? 'Mettre à jour' : 'Enregistrer')}

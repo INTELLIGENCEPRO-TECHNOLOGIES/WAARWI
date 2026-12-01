@@ -30,6 +30,7 @@ export default mergeConfig(main, {
         fileName: '_headers',
         source: "/*\n  Content-Security-Policy: connect-src 'self'; base-uri 'self'; object-src 'none'\n  X-Robots-Tag: noindex, nofollow\n",
       });
+      this.emitFile({ type: 'asset', fileName: '_redirects', source: '/* /index.html 200\n' });
     },
   }],
 });

@@ -728,7 +728,7 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
   );
   return (
     <QuickActionProvider onNavigate={(r) => { onRoute(r as Route); setMobileOpen(false); }}>
-    <div className={`neo-shell flex flex-col overflow-hidden ${isPlatformAdmin ? 'h-[100dvh] bg-[var(--w-bg)]' : isAccounting ? 'h-[100dvh] min-h-0 bg-white lg:h-screen lg:min-h-screen' : 'min-h-screen h-screen bg-white'}`}>
+    <div className={`neo-shell flex flex-col overflow-hidden ${isDashboard && !dashMenuOpen ? 'neo-shell-dashboard' : ''} ${isPlatformAdmin ? 'h-[100dvh] bg-[var(--w-bg)]' : isAccounting ? 'h-[100dvh] min-h-0 bg-white lg:h-screen lg:min-h-screen' : 'min-h-screen h-screen bg-white'}`}>
       {/* Desktop header */}
       <header
         className={`neo-shell-header ${(isDashboard && !dashMenuOpen) || isPlatformAdmin ? 'hidden' : 'hidden lg:flex'} items-center h-14 border-b ${isPOS ? 'pos-header-sep' : 'border-neutral-200'} bg-white sticky top-0 z-30 flex-shrink-0`}
@@ -864,7 +864,7 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
       <div className="flex flex-1 min-h-0 overflow-hidden relative">
       {/* Desktop sidebar: relative wrapper owns layout width, aside is absolute inside */}
       {!((isDashboard && !dashMenuOpen) || isPlatformAdmin) && (
-        <div className={`hidden lg:block relative h-full flex-shrink-0 overflow-visible transition-[width] duration-200 ${sidebarCollapsed ? 'w-[72px]' : 'w-[240px]'}`}>
+        <div className={`hidden lg:block relative h-full flex-shrink-0 overflow-visible ${isDashboard ? 'neo-dashboard-sidebar' : 'transition-[width] duration-200'} ${(isDashboard ? sidebarVisualCollapsed : sidebarCollapsed) ? 'w-[72px]' : 'w-[240px]'}`}>
           <aside
             className={`absolute inset-y-0 left-0 z-40 flex flex-col h-full border-r sidebar-aside ${sidebarVisualCollapsed ? 'w-[72px]' : 'w-[240px]'} border-[var(--w-separator)]`}
             data-collapsed={sidebarVisualCollapsed || undefined}
@@ -1123,11 +1123,10 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
         {isDashboard && !dashMenuOpen && (
           <button
             onClick={() => setDashMenuOpen(true)}
-            className="neo-shell-icon hidden lg:flex fixed z-40 items-center justify-center w-9 h-9 rounded-lg hover:bg-neutral-100 transition-all active:scale-95"
-            style={{ top: '18px', left: '16px' }}
+            className="neo-shell-icon neo-dashboard-menu hidden lg:flex fixed z-40 items-center justify-center rounded-lg"
             aria-label="Menu"
           >
-            <Menu className="w-5 h-5 text-neutral-700" strokeWidth={2} />
+            <Menu className="w-5 h-5" strokeWidth={2} />
           </button>
         )}
 
@@ -1220,7 +1219,7 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
           ) : isPlatformAdmin ? (
             <div className="flex-1 min-h-0">{children}</div>
           ) : (isDashboard && !dashMenuOpen) ? (
-            <div className="flex-1 min-h-0 px-1 sm:px-2 lg:px-0 pt-3 lg:pt-0 pb-[100px] lg:pb-0 [--dashboard-toolbar-start:3.5rem]">{children}</div>
+            <div className="neo-dashboard-landing flex-1 min-h-0 px-1 sm:px-2 lg:px-0 pt-3 lg:pt-0 pb-[100px] lg:pb-0">{children}</div>
           ) : (
             <div className={`w-full max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-8 ${isAccounting?'pt-1 lg:pt-1':'pt-3 sm:pt-4 lg:pt-6'} pb-[72px] lg:pb-8 ${isDashboard ? 'dashboard-with-shell-header' : ''}`}>{children}</div>
           )}

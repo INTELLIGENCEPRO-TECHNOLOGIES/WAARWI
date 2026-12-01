@@ -28,12 +28,13 @@ export interface TenantMeta {
 
 // ── A4 document engine (strictly monochrome) ─────────────────────────────────
 
-export function a4Style(): string {
-  return `
+export function a4Style(preview = false): string {
+  const pageSetup = `
     @page { size: A4 portrait; margin: 16mm 18mm 20mm 18mm; }
     @media print {
       * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-    }
+    }`;
+  const documentStyle = `
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
       font-family: 'Inter', 'Arial', 'Helvetica Neue', sans-serif;
@@ -98,6 +99,19 @@ export function a4Style(): string {
       font-size: 7.5pt; font-weight: 500; line-height: 1.45;
     }
   `;
+  if (!preview) return pageSetup + documentStyle;
+
+  // Document rules are flat. Keep the preview reset and page selectors inside the paper.
+  const previewStyle = documentStyle.replace(/(^|})\s*([^{}]+)\{/g, (_rule, preceding: string, selectors: string) => {
+    const scoped = selectors.split(',').map(selector => {
+      const name = selector.trim();
+      if (name === '*') return '.print-preview, .print-preview *';
+      if (name === 'body') return '.print-preview';
+      return `.print-preview ${name}`;
+    });
+    return `${preceding}\n${scoped.join(', ')} {`;
+  });
+  return `.print-preview { color-scheme: light; }\n${previewStyle}`;
 }
 
 

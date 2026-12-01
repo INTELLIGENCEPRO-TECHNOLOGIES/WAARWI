@@ -8,9 +8,7 @@
     <script>
       (() => {
         const root = document.documentElement;
-        const params = new URLSearchParams(location.search);
-        const workspace = !/^\/(shop|po|inv)\//.test(location.pathname)
-          && !params.get('approve_token') && !params.get('action_result');
+        const workspace = !/^\/(shop|po|inv)\//.test(location.pathname);
         if (workspace) root.setAttribute('data-waarwi-neomorphism', '');
         let mode = workspace ? 'system' : 'light';
         try { mode = localStorage.getItem('waarwi:theme') || mode; } catch {}

@@ -1,7 +1,6 @@
 import { type ReactNode, type RefObject, type PointerEvent, type CSSProperties, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, GripVertical, Check, Trash2 } from 'lucide-react';
-import { clayTouchHandlers } from '../lib/clayTouch';
 import { useBaseLayer, useBodyScrollLock, useTopLayer } from './modalStack';
 import './window-surfaces.css';
 
@@ -18,7 +17,6 @@ type Props = {
   variant?: 'default' | 'flat';
   panelClassName?: string;
   focusOnOpen?: boolean;
-  clayPreviewActions?: boolean;
 };
 
 const dialogWidths = {
@@ -58,25 +56,24 @@ function useDialogKeys(open: boolean, isTop: boolean, onClose: () => void, panel
   }, [open, isTop, onClose, panelRef, trapFocus]);
 }
 
-function WindowHeading({ title, titleId, onClose, closeButtonRef, clayPreviewActions = false }: {
+function WindowHeading({ title, titleId, onClose, closeButtonRef }: {
   title: string;
   titleId: string;
   onClose: () => void;
   closeButtonRef?: RefObject<HTMLButtonElement>;
-  clayPreviewActions?: boolean;
 }) {
   return (
     <div className="waarwi-window-bar">
       <h3 id={titleId} className="waarwi-window-title">{title}</h3>
       <button ref={closeButtonRef} type="button" aria-label="Fermer" title="Fermer" onClick={onClose}
-        className={clayPreviewActions ? 'clay-action grid h-9 w-9 shrink-0 place-items-center' : 'waarwi-window-button'}>
+        className="waarwi-window-button">
         <X aria-hidden="true" className="h-4 w-4" />
       </button>
     </div>
   );
 }
 
-export function Modal({ open, onClose, title, children, size = 'md', footer, layer = 'base', fullMobile = false, fullscreenMobile = false, variant = 'default', panelClassName = '', focusOnOpen = false, clayPreviewActions = false }: Props) {
+export function Modal({ open, onClose, title, children, size = 'md', footer, layer = 'base', fullMobile = false, fullscreenMobile = false, variant = 'default', panelClassName = '', focusOnOpen = false }: Props) {
   const topLayer = layer === 'top';
   const front = useTopLayer(open && topLayer);
   const base = useBaseLayer(open && !topLayer);
@@ -108,9 +105,8 @@ export function Modal({ open, onClose, title, children, size = 'md', footer, lay
       <div className="waarwi-overlay-scrim" aria-hidden="true" onClick={() => { if (isTop) onClose(); }} />
       <div ref={panelRef} role="dialog" aria-modal={isTop || undefined} aria-labelledby={titleId}
         data-mobile-layout={fullMobile || fullscreenMobile ? 'screen' : 'sheet'}
-        {...(clayPreviewActions ? clayTouchHandlers : {})}
         className={`waarwi-window-surface waarwi-dialog ${dialogWidths[size]} ${variant === 'flat' ? 'flat-modal' : ''} ${panelClassName}`}>
-        <WindowHeading title={title} titleId={titleId} onClose={onClose} closeButtonRef={closeButtonRef} clayPreviewActions={clayPreviewActions} />
+        <WindowHeading title={title} titleId={titleId} onClose={onClose} closeButtonRef={closeButtonRef} />
         <div className="waarwi-window-body">{children}</div>
         {footer && <div className="waarwi-window-footer">{footer}</div>}
       </div>

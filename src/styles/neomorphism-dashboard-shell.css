@@ -1,0 +1,62 @@
+@media screen {
+  @media (min-width: 1024px) {
+    .neo-shell-dashboard {
+      --dashboard-menu-size: var(--neo-icon-height, 2.25rem);
+      --dashboard-menu-edge: max(var(--neo-pad-x, 1rem), env(safe-area-inset-left));
+      --dashboard-menu-gap: var(--neo-gap, .75rem);
+      --dashboard-toolbar-height: 72px;
+    }
+
+    .neo-shell-dashboard .neo-dashboard-menu {
+      inset-block-start: calc((var(--dashboard-toolbar-height) - var(--dashboard-menu-size)) / 2);
+      inset-inline-start: var(--dashboard-menu-edge);
+      inline-size: var(--dashboard-menu-size);
+      block-size: var(--dashboard-menu-size);
+    }
+
+    .neo-dashboard-landing {
+      --dashboard-toolbar-start: calc(var(--dashboard-menu-edge) + var(--dashboard-menu-size) + var(--dashboard-menu-gap));
+    }
+
+    .neo-dashboard-landing .dashboard-toolbar {
+      min-block-size: var(--dashboard-toolbar-height);
+    }
+
+    .neo-dashboard-landing :is(.neo-dashboard-placeholder, .neo-dashboard-feedback) {
+      padding-inline-start: var(--dashboard-toolbar-start);
+    }
+
+    .neo-dashboard-sidebar .sidebar-aside {
+      transition: box-shadow var(--neo-duration, 150ms);
+    }
+  }
+
+  .neo-dashboard-popover,
+  :is(.neo-dashboard-share-field, .neo-dashboard-share-control) {
+    border-color: var(--w-separator);
+    background: var(--w-bg);
+  }
+
+  .neo-dashboard-popover {
+    box-shadow: var(--neo-shadow-panel, none);
+  }
+
+  .neo-dashboard-share-field {
+    box-shadow: var(--neo-shadow-inset, none);
+  }
+
+  .neo-dashboard-share-control {
+    box-shadow: var(--neo-shadow-raised, none);
+  }
+
+  .neo-dashboard-share-control:active {
+    box-shadow: var(--neo-shadow-inset, none);
+  }
+
+  :is(.dashboard-toolbar, .neo-dashboard-popover) button:focus-visible,
+  .neo-dashboard-share-control:focus-visible,
+  .neo-dashboard-share-field:has(input:focus-visible) {
+    outline: var(--neo-focus-size, 2px) solid var(--w-text);
+    outline-offset: var(--neo-focus-offset, 2px);
+  }
+}

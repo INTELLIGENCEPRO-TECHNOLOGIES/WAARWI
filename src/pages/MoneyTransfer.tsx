@@ -2438,7 +2438,7 @@ function MTBalances() {
                     {lowBalanceAlerts.map((x, idx) => {
                       const ptName = x.acc.service_point_id ? ptById.get(x.acc.service_point_id)?.name : null;
                       return (
-                        <div key={idx} className="flex items-center justify-between bg-white/70 rounded-lg px-3 py-2">
+                        <div key={idx} className="flex items-center justify-between bg-[var(--w-surface)] rounded-lg px-3 py-2">
                           <div className="flex items-center gap-2.5 min-w-0">
                             {x.svc.logo_url ? <img src={x.svc.logo_url} className="w-5 h-5 object-contain" /> : <Smartphone className="w-4 h-4 text-amber-600" />}
                             <div className="min-w-0">
@@ -3144,7 +3144,7 @@ function MTSettings({ onValidated }: { onValidated: () => void }) {
   return (
     <div className="mx-auto max-w-[1100px] space-y-4">
       <h2 className="text-base font-bold">Paramètres</h2>
-      <nav aria-label="Paramètres du transfert d’argent" className="flex flex-wrap gap-1 border-b border-[var(--w-separator)] pb-2">
+      <nav aria-label="Paramètres du transfert d’argent" className="neo-tab-strip flex flex-wrap gap-1 border-b border-[var(--w-separator)] pb-2">
         {tabs.map(tab => (
           <button key={tab.key} type="button" onClick={() => setActiveTab(tab.key)}
             aria-current={currentTab === tab.key ? 'page' : undefined}

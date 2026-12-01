@@ -4,6 +4,7 @@ import { QUICK_ACTIONS, QUICK_ACTION_CATEGORIES, getDefaultFavoriteIds, type Qui
 import { usePermissions, type PermissionKey } from '../lib/permissions';
 import { useApp } from '../context/AppContext';
 import { useQuickAction } from '../context/QuickActionContext';
+import { useWindowManager } from '../context/WindowManagerContext';
 import { supabase } from '../lib/supabase';
 
 const PREFS_KEY = 'quick_actions_prefs';
@@ -28,6 +29,8 @@ export function QuickActionsPanel({ onClose }: { onClose: () => void }) {
   const { tenant, profile } = useApp();
   const { can } = usePermissions();
   const { dispatch } = useQuickAction();
+  const { topZ } = useWindowManager();
+  const overlayLayer = Math.max(60, topZ + 1);
   const [search, setSearch] = useState('');
   const [customizing, setCustomizing] = useState(false);
   const [prefs, setPrefs] = useState<UserPrefs>({ favorites: getDefaultFavoriteIds(), hidden: [] });
@@ -150,10 +153,10 @@ export function QuickActionsPanel({ onClose }: { onClose: () => void }) {
   return (
     <>
       {/* Backdrop */}
-      <div className="fixed inset-0 z-[60] bg-neutral-900/40 animate-fade-in" onClick={onClose} />
+      <div className="fixed inset-0 bg-[var(--w-overlay)] animate-fade-in" style={{ zIndex: overlayLayer }} onClick={onClose} />
 
       {/* Panel */}
-      <div className="fixed z-[61] inset-x-0 bottom-0 md:inset-auto md:right-0 md:top-0 md:bottom-0 md:w-[400px] bg-white shadow-premium flex flex-col animate-fade-in max-h-[85vh] md:max-h-full rounded-t-2xl md:rounded-none">
+      <div className="neo-quick-panel fixed inset-x-0 bottom-0 md:inset-auto md:right-0 md:top-0 md:bottom-0 md:w-[400px] bg-[var(--w-surface)] shadow-premium flex flex-col animate-fade-in max-h-[85vh] md:max-h-full rounded-t-2xl md:rounded-none" style={{ zIndex: overlayLayer + 1 }}>
         {/* Header */}
         <div className="shrink-0 px-4 pt-4 pb-3 border-b border-neutral-100">
           <div className="flex items-center justify-between mb-3">
@@ -266,10 +269,10 @@ export function QuickActionsPanel({ onClose }: { onClose: () => void }) {
                         <button
                           key={a.id}
                           onClick={() => handleAction(a)}
-                          className="flex items-center gap-2.5 px-3 py-2.5 text-left hover:bg-white/80 active:bg-white rounded-lg transition-colors"
+                          className="neo-quick-action flex min-w-0 items-center gap-2.5 px-3 py-2.5 text-left rounded-lg transition-colors"
                         >
                           <Icon className="w-4 h-4 text-neutral-600 shrink-0" />
-                          <span className="text-xs font-semibold text-neutral-800 truncate">{a.label}</span>
+                          <span className="min-w-0 text-xs font-semibold text-neutral-800">{a.label}</span>
                         </button>
                       );
                     })}
@@ -297,7 +300,7 @@ export function QuickActionsPanel({ onClose }: { onClose: () => void }) {
                       <button
                         key={a.id}
                         onClick={() => handleAction(a)}
-                        className="w-full flex items-center gap-3 px-2 py-2 text-left hover:bg-neutral-50 active:bg-neutral-100 rounded-lg transition-colors"
+                        className="neo-quick-action w-full flex items-center gap-3 px-2 py-2 text-left hover:bg-neutral-50 active:bg-neutral-100 rounded-lg transition-colors"
                       >
                         <Icon className="w-4 h-4 text-neutral-500 shrink-0" />
                         <span className="text-xs font-medium text-neutral-800">{a.label}</span>

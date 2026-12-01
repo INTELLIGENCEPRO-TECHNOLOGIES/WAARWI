@@ -1,0 +1,188 @@
+.article-bulk-body,
+.article-bulk-actions {
+  display: grid;
+  gap: var(--neo-gap, 12px);
+}
+
+.article-bulk-actions {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+
+.article-bulk-action {
+  display: flex;
+  align-items: center;
+  gap: var(--neo-icon-gap, 8px);
+  min-block-size: var(--neo-field-height, 48px);
+  min-inline-size: 0;
+  padding: var(--neo-icon-gap, 8px) var(--neo-pad-x, 16px);
+  border: 1px solid var(--w-separator);
+  border-radius: var(--neo-radius, 8px);
+  color: var(--w-text);
+  font-size: .875rem;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.article-bulk-action > input {
+  flex: none;
+  inline-size: 1rem;
+  block-size: 1rem;
+  accent-color: var(--w-text);
+}
+
+.article-bulk-action > span {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.article-bulk-action:has(input:checked) {
+  font-weight: 650;
+}
+
+.article-bulk-action:has(input:disabled) {
+  cursor: not-allowed;
+}
+
+.article-bulk-dialog .waarwi-window-footer > .article-button {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+@media screen {
+  :root[data-waarwi-neomorphism] .article-bulk-dialog .waarwi-window-body {
+    padding: var(--neo-pad-x);
+  }
+
+  :root[data-waarwi-neomorphism] .article-bulk-legend {
+    margin-block-end: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .article-bulk-action {
+    border-color: transparent;
+    background: var(--w-surface);
+    box-shadow: var(--neo-shadow-raised);
+    transition: box-shadow var(--neo-duration);
+  }
+
+  :root[data-waarwi-neomorphism] .article-bulk-action:has(input:checked) {
+    box-shadow: var(--neo-shadow-inset);
+  }
+
+  :root[data-waarwi-neomorphism] .article-bulk-action:has(input:focus-visible) {
+    outline: var(--neo-focus-size) solid var(--w-text);
+    outline-offset: var(--neo-focus-offset);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-document-heading {
+    flex: none;
+    gap: var(--neo-gap);
+    min-block-size: calc(var(--neo-icon-height) + 2 * var(--neo-gap));
+    block-size: auto;
+    padding: var(--neo-gap) var(--neo-pad-x);
+    border-color: var(--w-separator);
+    background: var(--w-surface);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-document-toolbar, .neo-document-navigation, .neo-quote-detail .waarwi-window-footer) {
+    gap: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-document-control {
+    gap: var(--neo-icon-gap);
+    min-inline-size: var(--neo-icon-height);
+    min-block-size: var(--neo-icon-height);
+    padding-inline: var(--neo-pad-x);
+    border-radius: var(--neo-radius);
+    background: var(--w-surface);
+    color: var(--w-text);
+    box-shadow: var(--neo-shadow-raised);
+    transition: box-shadow var(--neo-duration), background-color var(--neo-duration);
+    touch-action: manipulation;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-document-control > svg {
+    flex: none;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-document-control:is(:active, [aria-expanded="true"]):not(:disabled) {
+    box-shadow: var(--neo-shadow-inset);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-document-control:disabled {
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-document-control:focus-visible,
+  :root[data-waarwi-neomorphism] :is(.neo-document-header-input, .neo-document-line-input):focus-visible,
+  :root[data-waarwi-neomorphism] .neo-document-transform-menu > button:focus-visible {
+    outline: var(--neo-focus-size) solid var(--w-text);
+    outline-offset: var(--neo-focus-offset);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-document-icon {
+    inline-size: var(--neo-icon-height);
+    padding-inline: 0;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-document-primary {
+    background: var(--w-accent);
+    color: var(--w-accent-text);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-document-primary:hover:not(:disabled) {
+    background: var(--w-accent-hover);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-document-destructive {
+    color: var(--w-error);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-document-separator {
+    margin-inline: 0;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-document-transform-menu {
+    margin-block-start: var(--neo-gap);
+    inline-size: max-content;
+    max-inline-size: min(calc(100vw - 2 * var(--neo-edge)), 20rem);
+    padding: var(--neo-icon-gap);
+    border-radius: var(--neo-radius);
+    box-shadow: var(--neo-shadow-panel);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-document-transform-menu > button {
+    min-block-size: var(--neo-tab-height);
+    padding-inline: var(--neo-pad-x);
+    overflow-wrap: anywhere;
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-document-header-input, .neo-document-line-input) {
+    min-inline-size: 0;
+    border: 1px solid transparent;
+    border-radius: var(--neo-radius);
+    background: var(--w-field-bg);
+    box-shadow: var(--neo-shadow-inset);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-document-header-input {
+    min-block-size: var(--neo-tab-height);
+    padding-inline: var(--neo-pad-x);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-mobile-document-footer {
+    padding-block-start: var(--neo-gap);
+    padding-block-end: max(var(--neo-gap), env(safe-area-inset-bottom));
+    border-color: var(--w-separator);
+    background: var(--w-surface);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-mobile-billing .neo-billing-search {
+    --neo-billing-search-icon: 1rem;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-mobile-document .neo-document-heading {
+    min-block-size: calc(var(--neo-icon-height) + 2 * var(--neo-icon-gap));
+    padding-block: var(--neo-icon-gap);
+  }
+}

@@ -12,10 +12,10 @@ type Props = {
 
 export function CashModal({ open, onClose, title, children, footer, footerLeft }: Props) {
   return (
-    <Modal open={open} onClose={onClose} title={title} size="md" layer="top" fullscreenMobile
+    <Modal open={open} onClose={onClose} title={title} size="md" layer="top" fullscreenMobile panelClassName="neo-cash-dialog"
       footer={(footer || footerLeft) && (
-        <div className="flex w-full flex-wrap items-center justify-end gap-2">
-          {footerLeft && <div className="mr-auto min-w-0">{footerLeft}</div>}
+        <div className="neo-cash-modal-footer">
+          {footerLeft && <div className="neo-cash-footer-print">{footerLeft}</div>}
           {footer}
         </div>
       )}

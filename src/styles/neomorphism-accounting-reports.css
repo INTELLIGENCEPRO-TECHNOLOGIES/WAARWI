@@ -1,0 +1,366 @@
+@media screen {
+  /* Keep dense accounting tables flat and give their toolbars, menus and editors room. */
+  :root[data-waarwi-neomorphism] .accounting-workspace :is(
+    .acc-toolbar, .acc-search-actions, .acc-entry-footer, .acc-pagination
+  ) {
+    gap: var(--neo-gap);
+    padding-block: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .accounting-workspace :is(
+    .acc-page-buttons, .acc-editor-actions, .acc-bank-actions
+  ) {
+    gap: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .accounting-workspace .acc-entry-dialog .acc-entry-footer {
+    padding-block: 0;
+  }
+
+  :root[data-waarwi-neomorphism] .accounting-workspace :is(.input, .acc-input) {
+    color: var(--w-text);
+    background: var(--w-field-bg);
+    border: 1px solid transparent;
+    border-radius: var(--neo-radius);
+    box-shadow: var(--neo-shadow-inset);
+  }
+
+  :root[data-waarwi-neomorphism] .accounting-workspace :is(.input, .acc-input):focus {
+    box-shadow: var(--neo-shadow-inset);
+  }
+
+  :root[data-waarwi-neomorphism] .accounting-workspace .acc-input {
+    min-block-size: var(--neo-field-height);
+    padding-inline: var(--neo-pad-x);
+  }
+
+  :root[data-waarwi-neomorphism] .accounting-workspace .acc-page-size .w-select-trigger,
+  :root[data-waarwi-neomorphism] .acc-desktop .accounting-workspace :is(
+    .acc-entry-grid-row .input, .acc-entry-grid-row .w-select-trigger
+  ) {
+    min-block-size: var(--neo-compact-height);
+    padding-inline: var(--neo-compact-inset);
+  }
+
+  :root[data-waarwi-neomorphism] .accounting-workspace .acc-entry-account .w-select-clearable {
+    padding-inline-end: calc(var(--neo-compact-inset) + var(--neo-icon-height));
+  }
+
+  :root[data-waarwi-neomorphism] .accounting-workspace :is(
+    table .btn-icon, .acc-entry-grid-row .acc-icon
+  ) {
+    min-inline-size: var(--neo-compact-height);
+    min-block-size: var(--neo-compact-height);
+    box-shadow: none;
+  }
+
+  :root[data-waarwi-neomorphism] .accounting-workspace :is(
+    .acc-icon, .acc-context button, .acc-export-option
+  ) {
+    border-radius: var(--neo-radius);
+  }
+
+  :root[data-waarwi-neomorphism] .accounting-workspace :is(
+    .acc-context, .acc-export-menu
+  ) {
+    padding: var(--neo-compact-inset);
+    background: var(--w-surface);
+    border-radius: var(--neo-panel-radius);
+    box-shadow: var(--neo-shadow-panel);
+  }
+
+  :root[data-waarwi-neomorphism] .accounting-workspace .acc-context {
+    max-block-size: calc(var(--neo-tab-height) * 4);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  :root[data-waarwi-neomorphism] .accounting-workspace :is(
+    .acc-context button, .acc-export-option, .acc-account-picker button, .acc-overview-links button
+  ) {
+    min-block-size: var(--neo-tab-height);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.acc-bank-phases, .acc-bank-switch) {
+    gap: var(--neo-gap);
+    padding-block: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .acc-bank-switch {
+    padding-inline: var(--neo-gap);
+    border: 0;
+  }
+
+  :root[data-waarwi-neomorphism] :is(.acc-bank-phases, .acc-bank-switch) > button {
+    min-block-size: var(--neo-tab-height);
+    padding-inline: var(--neo-pad-x);
+    margin-block-end: 0;
+    border: 0;
+    border-radius: var(--neo-radius);
+    background: var(--w-surface);
+    box-shadow: var(--neo-shadow-raised);
+    transition: box-shadow var(--neo-duration);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.acc-bank-phases, .acc-bank-switch) > button:is(
+    [aria-current="step"], [aria-pressed="true"], :active
+  ) {
+    font-weight: 700;
+    color: var(--w-text);
+    box-shadow: var(--neo-shadow-inset);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.acc-bank-phases, .acc-bank-switch) > button:disabled {
+    box-shadow: none;
+  }
+
+  :root[data-waarwi-neomorphism] .acc-bank-footer {
+    gap: var(--neo-gap);
+    padding-block: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .acc-bank-message[data-tone="error"],
+  :root[data-waarwi-neomorphism] .acc-bank-checks [data-ok="false"] dd {
+    color: var(--w-error);
+    border-color: var(--w-error);
+  }
+
+  /* The window menu remains a contiguous flyout with flat list rows. */
+  :root[data-waarwi-neomorphism] .acc-navigation :is(.acc-nav-desktop, .acc-nav-mobile) {
+    gap: var(--neo-gap);
+    padding: var(--neo-gap) var(--neo-edge);
+  }
+
+  :root[data-waarwi-neomorphism] .acc-navigation .acc-nav-groups {
+    gap: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .acc-navigation :is(.acc-nav-home, .acc-nav-trigger, .acc-nav-exit) {
+    min-block-size: var(--neo-compact-height);
+    gap: var(--neo-icon-gap);
+    padding-inline: var(--neo-compact-inset);
+    background: var(--w-surface);
+    border: 0;
+    border-radius: var(--neo-radius);
+    box-shadow: var(--neo-shadow-raised);
+    transition: box-shadow var(--neo-duration);
+  }
+
+  :root[data-waarwi-neomorphism] .acc-navigation .acc-nav-mobile :is(.acc-nav-trigger, .acc-nav-exit) {
+    min-block-size: var(--neo-button-height);
+  }
+
+  :root[data-waarwi-neomorphism] .acc-navigation .acc-nav-mobile .acc-nav-exit {
+    inline-size: var(--neo-icon-height);
+    justify-content: center;
+  }
+
+  :root[data-waarwi-neomorphism] .acc-navigation :is(.acc-nav-home, .acc-nav-trigger, .acc-nav-exit):is(
+    [data-current="true"], [aria-expanded="true"], :active
+  ) {
+    font-weight: 700;
+    box-shadow: var(--neo-shadow-inset);
+  }
+
+  :root[data-waarwi-neomorphism] .acc-navigation :is(
+    .acc-nav-dropdown, .acc-nav-flyout, .acc-nav-mobile-panel
+  ) {
+    padding: var(--neo-compact-inset);
+    border-radius: var(--neo-panel-radius);
+    background: var(--w-surface);
+    box-shadow: var(--neo-shadow-panel);
+  }
+
+  :root[data-waarwi-neomorphism] .acc-navigation .acc-nav-desktop .acc-nav-leaf {
+    min-block-size: var(--neo-compact-height);
+  }
+
+  :root[data-waarwi-neomorphism] .acc-navigation .acc-nav-mobile .acc-nav-leaf {
+    min-block-size: var(--neo-button-height);
+  }
+
+  :root[data-waarwi-neomorphism] .acc-navigation .acc-nav-leaf {
+    border-radius: var(--neo-radius);
+  }
+
+  :root[data-waarwi-neomorphism] .acc-navigation .acc-nav-desktop .acc-nav-leaf:is(
+    :hover, :focus-visible, [aria-expanded="true"]
+  ),
+  :root[data-waarwi-neomorphism] .acc-navigation .acc-nav-desktop .acc-nav-sub:hover > .acc-nav-leaf {
+    background: var(--w-hover);
+    color: var(--w-text);
+  }
+
+  :root[data-waarwi-neomorphism] .acc-navigation :is(.acc-nav-desktop, .acc-nav-mobile) .acc-nav-leaf[aria-current="page"] {
+    background: var(--w-active);
+    box-shadow: var(--neo-shadow-inset);
+  }
+
+  :root[data-waarwi-neomorphism] .acc-desktop-area .acc-work-window .waarwi-window-bar,
+  :root[data-waarwi-neomorphism] .acc-mobile-header {
+    gap: var(--neo-gap);
+    padding: var(--neo-gap) var(--neo-edge);
+  }
+
+  :root[data-waarwi-neomorphism] .acc-desktop-area .acc-work-window .waarwi-window-button {
+    inline-size: var(--neo-compact-height);
+    block-size: var(--neo-compact-height);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.acc-desktop-taskbar, .acc-mobile-dock) {
+    gap: var(--neo-gap);
+    padding: var(--neo-gap) var(--neo-edge);
+    background: var(--w-surface);
+  }
+
+  :root[data-waarwi-neomorphism] .acc-desktop-tasks {
+    gap: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .acc-desktop-tasks .acc-task {
+    border: 0;
+    border-radius: var(--neo-radius);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.acc-desktop-tasks .acc-task button, .acc-task-action) {
+    min-block-size: var(--neo-compact-height);
+    border-radius: var(--neo-radius);
+  }
+
+  :root[data-waarwi-neomorphism] .acc-mobile-dock {
+    padding-block-end: max(var(--neo-gap), env(safe-area-inset-bottom));
+  }
+
+  :root[data-waarwi-neomorphism] .acc-mobile-dock > button {
+    min-inline-size: 0;
+  }
+
+  :root[data-waarwi-neomorphism] :is(
+    .acc-desktop-area .acc-work-window .waarwi-window-button, .acc-mobile-header button,
+    .acc-task-action, .acc-mobile-dock > button
+  ) {
+    border-radius: var(--neo-radius);
+    background: var(--w-surface);
+    box-shadow: var(--neo-shadow-raised);
+    transition: box-shadow var(--neo-duration);
+  }
+
+  :root[data-waarwi-neomorphism] :is(
+    .acc-desktop-area .acc-work-window .waarwi-window-button, .acc-mobile-header button,
+    .acc-task-action, .acc-mobile-dock > button
+  ):is([aria-current="page"], :active):not(:disabled),
+  :root[data-waarwi-neomorphism] .acc-desktop-tasks .acc-task[data-active="true"] {
+    box-shadow: var(--neo-shadow-inset);
+  }
+
+  :root[data-waarwi-neomorphism] .acc-task-action:disabled {
+    box-shadow: none;
+  }
+
+  :root[data-waarwi-neomorphism] :is(
+    .accounting-workspace .acc-input, .accounting-workspace .acc-icon,
+    .acc-navigation button, .acc-desktop-taskbar button, .acc-mobile button,
+    .acc-bank-phases > button, .acc-bank-switch > button
+  ):focus-visible {
+    outline: var(--neo-focus-size) solid var(--neo-accent);
+    outline-offset: var(--neo-focus-offset);
+  }
+
+  :root[data-waarwi-neomorphism] .acc-mobile .accounting-workspace .acc-mobile-command-bar {
+    gap: var(--neo-gap);
+    padding-block: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .acc-mobile .accounting-workspace .acc-entry-grid-row {
+    gap: var(--neo-gap);
+    padding-block: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .acc-guide-frame {
+    border-radius: var(--neo-radius);
+    color-scheme: inherit;
+  }
+
+  /* Reports stay flat on screen. The paper preview has its own document styles. */
+  :root[data-waarwi-neomorphism] .neo-reports :is(
+    .neo-report-header, .neo-report-preview-bar
+  ) {
+    gap: var(--neo-gap);
+    padding-block-end: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-reports :is(.neo-report-actions, .neo-report-filters) {
+    gap: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-reports .neo-report-filters {
+    padding-block: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-reports .neo-report-filter-reset {
+    min-block-size: var(--neo-button-height);
+    padding-inline: var(--neo-pad-x);
+    gap: var(--neo-icon-gap);
+    border-radius: var(--neo-radius);
+    background: var(--w-surface);
+    box-shadow: var(--neo-shadow-raised);
+    transition: box-shadow var(--neo-duration);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-reports .neo-report-filter-reset:active {
+    box-shadow: var(--neo-shadow-inset);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-reports .neo-report-filter-reset:focus-visible {
+    outline: var(--neo-focus-size) solid var(--neo-accent);
+    outline-offset: var(--neo-focus-offset);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-reports .neo-report-filters input[type="checkbox"] {
+    accent-color: var(--neo-accent);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-reports .neo-report-preview {
+    background: var(--w-surface-el);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-reports :is(.text-neutral-400, .text-neutral-500) {
+    color: var(--w-text-muted);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-reports .text-neutral-600 {
+    color: var(--w-text-sec);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-reports :is(.text-neutral-800, .text-neutral-900):not(
+    .text-neutral-400, .text-neutral-500
+  ) {
+    color: var(--w-text);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-reports :is(.border-neutral-300, .border-neutral-900) {
+    border-color: var(--w-separator);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-reports :is(
+    .border-neutral-100, .border-neutral-200, .md\:border-neutral-200
+  ) {
+    border-color: var(--w-separator-l);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-reports .hover\:bg-neutral-50:hover {
+    background: var(--w-hover);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-reports .animate-pulse :is(.bg-neutral-100, .bg-neutral-200) {
+    background: var(--w-active);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-reports .bg-neutral-300 {
+    background: var(--w-text-muted);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-reports .bg-neutral-800 {
+    background: var(--w-text-sec);
+  }
+}

@@ -114,10 +114,10 @@ export function MobileBillingWizard({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col animate-fade-in bg-white" onPointerDownCapture={onActivity} onKeyDownCapture={onActivity} onInputCapture={onActivity}>
+    <div className="neo-mobile-billing fixed inset-0 z-50 flex flex-col animate-fade-in bg-white" onPointerDownCapture={onActivity} onKeyDownCapture={onActivity} onInputCapture={onActivity}>
       {/* Header */}
-      <div className="flex items-center gap-3 px-4 py-2.5 bg-white border-b border-neutral-200 flex-shrink-0">
-        <button onClick={onClose} aria-label="Fermer" className="waarwi-window-button -ml-1">
+      <div className="neo-document-heading flex items-center gap-3 px-4 py-2.5 bg-white border-b border-neutral-200 flex-shrink-0">
+        <button onClick={onClose} aria-label="Fermer" className="neo-document-control neo-document-icon waarwi-window-button -ml-1">
           <X className="w-5 h-5" />
         </button>
         <div className="flex-1 min-w-0">
@@ -159,13 +159,13 @@ export function MobileBillingWizard({
       </div>
 
       {/* Fixed footer */}
-      <div className="flex-shrink-0 bg-white border-t border-neutral-200 pb-safe">
+      <div className="neo-mobile-document-footer flex-shrink-0 bg-white border-t border-neutral-200 pb-safe">
         {step === 1 && (
           <div className="flex items-center justify-between px-4 py-2.5">
             <button onClick={onClose} className="btn-icon" title="Annuler"><X className="w-4 h-4" /></button>
             <button
               onClick={() => setStep(2)}
-              className="h-11 flex-1 ml-3 rounded-lg bg-neutral-900 text-white font-bold text-sm flex items-center justify-center gap-2 active:scale-95 transition-all"
+              className="btn-primary flex-1 ml-3 text-sm"
             >
               Articles <ChevronRight className="w-4 h-4" />
             </button>
@@ -174,7 +174,7 @@ export function MobileBillingWizard({
         {step === 2 && (
           <div className="px-4 py-2.5 space-y-2">
             <div className="flex items-center justify-between">
-              <button onClick={() => setStep(1)} className="h-9 px-3 rounded-md text-neutral-600 font-semibold text-sm flex items-center gap-1 active:scale-95 transition-all">
+              <button onClick={() => setStep(1)} className="btn-secondary text-sm">
                 <ChevronLeft className="w-4 h-4" /> Infos
               </button>
               <div className="text-right">
@@ -186,14 +186,15 @@ export function MobileBillingWizard({
             <div className="flex items-center gap-2">
               <button
                 onClick={() => { setSearchQuery(''); setSearchOpen(true); }}
-                className="h-12 w-12 rounded-lg border border-neutral-200 bg-neutral-900 text-white flex items-center justify-center active:scale-90 transition-all flex-shrink-0"
+                aria-label="Ajouter un article"
+                className="btn-icon-primary h-12 w-12 shrink-0"
               >
                 <Plus className="w-5 h-5" />
               </button>
               <button
                 onClick={onSave}
                 disabled={saving || itemCount === 0}
-                className="flex-1 h-12 rounded-lg bg-neutral-900 text-white font-bold text-sm flex items-center justify-center gap-2 active:scale-95 transition-all disabled:opacity-50"
+                className="btn-primary flex-1 text-sm"
               >
                 {saving ? <Loader2 className="w-5 h-5 animate-spin" /> : <Check className="w-5 h-5" />}
                 {saveLabel}
@@ -208,10 +209,10 @@ export function MobileBillingWizard({
       {!editBlocked&&searchOpen && (
         <div className="fixed inset-0 z-[70] flex flex-col bg-white animate-sheet-up">
           <div className="flex items-center gap-3 px-4 py-2.5 border-b border-neutral-200 flex-shrink-0">
-            <button onClick={() => setSearchOpen(false)} className="p-2 -ml-2 rounded-md hover:bg-[var(--w-hover)] text-[var(--w-text-secondary)] active:scale-95 transition-all">
+            <button onClick={() => setSearchOpen(false)} aria-label="Fermer la recherche" className="btn-icon shrink-0">
               <X className="w-5 h-5" />
             </button>
-            <div className="flex-1 relative">
+            <div className="neo-billing-search flex-1 relative">
               <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
               <input
                 ref={searchRef}
@@ -289,7 +290,7 @@ function Step1Header({ fields, values, onChange, onCreateCustomer }: {
   onChange: (key: string, val: string) => void;
   onCreateCustomer?: (name: string) => void;
 }) {
-  const inputCls = 'w-input-ul h-11 px-1 text-sm';
+  const inputCls = 'w-input-ul h-11 text-sm';
   return (
     <div className="px-4 py-4 space-y-2.5">
       {fields.map(f => (

@@ -6,6 +6,9 @@
     --neo-muted: #6e6e73;
     --neo-accent: #0b0b0c;
     --neo-on-accent: #f4f4f5;
+    --neo-action-bg: var(--neo-accent);
+    --neo-action-text: var(--neo-on-accent);
+    --neo-action-border: var(--neo-accent);
     --neo-line: rgb(0 0 0 / 12%);
     --neo-shadow-dark: #d6d6da;
     --neo-shadow-light: #fff;
@@ -48,10 +51,10 @@
     --w-text-secondary: var(--w-text-sec);
     --w-text-muted: var(--neo-muted);
     --w-text-disabled: color-mix(in srgb, var(--neo-muted) 65%, var(--neo-bg));
-    --w-accent: var(--neo-accent);
-    --w-accent-hover: color-mix(in srgb, var(--neo-accent) 86%, var(--neo-bg));
-    --w-accent-border: var(--neo-accent);
-    --w-accent-text: var(--neo-on-accent);
+    --w-accent: var(--neo-action-bg);
+    --w-accent-hover: color-mix(in srgb, var(--neo-action-bg) 88%, var(--neo-action-text));
+    --w-accent-border: var(--neo-action-border);
+    --w-accent-text: var(--neo-action-text);
     --w-success: var(--neo-success);
     --w-warning: var(--neo-warning);
     --w-error: var(--neo-danger);
@@ -71,6 +74,9 @@
     --neo-muted: #9a9aa0;
     --neo-accent: #fff;
     --neo-on-accent: #1c1c1e;
+    --neo-action-bg: color-mix(in srgb, var(--neo-bg) 89%, var(--neo-accent));
+    --neo-action-text: var(--neo-text);
+    --neo-action-border: var(--neo-line);
     --neo-line: rgb(200 210 230 / 16%);
     --neo-shadow-dark: #0f0f10;
     --neo-shadow-light: #2a2a2d;
@@ -256,7 +262,7 @@
     block-size: var(--neo-field-height);
   }
 
-  :root[data-waarwi-neomorphism] .registration :is(input[type="checkbox"], input[type="radio"]) { accent-color: var(--w-accent); }
+  :root[data-waarwi-neomorphism] .registration :is(input[type="checkbox"], input[type="radio"]) { accent-color: var(--neo-accent); }
   :root[data-waarwi-neomorphism] .registration-field input::placeholder { color: var(--w-text-muted); }
   :root[data-waarwi-neomorphism] .registration-error { color: var(--w-error); }
 

@@ -1,0 +1,284 @@
+@media screen {
+  :root[data-waarwi-neomorphism] {
+    --neo-cash-popover-height: min(24rem, 65dvh);
+    --neo-cash-popover-width: min(26rem, calc(100dvw - 2 * var(--neo-edge)));
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-pos-popover, .neo-pos-action-sheet) {
+    background: var(--neo-bg);
+    border: 1px solid var(--neo-line);
+    box-shadow: var(--neo-shadow-panel);
+    color: var(--neo-text);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-popover {
+    inline-size: max-content;
+    max-inline-size: var(--neo-cash-popover-width);
+    max-block-size: var(--neo-cash-popover-height);
+    border-radius: var(--neo-panel-radius);
+    padding: var(--neo-gap);
+    margin-block-start: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-popover-mobile {
+    max-inline-size: min(var(--neo-cash-popover-width), calc(100dvw - var(--neo-pos-popover-left) - var(--neo-edge)));
+    margin-block-start: 0;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-action-sheet {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    border-start-start-radius: var(--neo-panel-radius);
+    border-start-end-radius: var(--neo-panel-radius);
+    max-block-size: calc(100dvh - env(safe-area-inset-top) - var(--neo-edge));
+    padding-block-end: env(safe-area-inset-bottom);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-sheet-options {
+    padding: 0 var(--neo-edge) var(--neo-edge);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.pos-pop-item, .pos-sheet-item, .neo-cash-option, .neo-pos-payment-method) {
+    min-block-size: var(--neo-button-height);
+    border: 0;
+    border-radius: 0;
+    padding: var(--neo-pad-y) var(--neo-pad-x);
+    gap: var(--neo-gap);
+    background: var(--neo-bg);
+    color: var(--neo-text);
+    box-shadow: none;
+    transform: none;
+    text-align: start;
+    transition: opacity var(--neo-duration);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.pos-pop-item, .pos-sheet-item, .neo-cash-option, .neo-pos-payment-method)
+      + :is(.pos-pop-item, .pos-sheet-item, .neo-cash-option, .neo-pos-payment-method) {
+    border-block-start: 1px solid var(--neo-line);
+    margin-block-start: 0;
+  }
+
+  :root[data-waarwi-neomorphism] :is(.pos-pop-item, .pos-sheet-item, .neo-cash-option, .neo-pos-payment-method):enabled:is(:hover, :active) {
+    background: var(--w-hover);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.pos-pop-item, .neo-cash-option):is([aria-pressed="true"], [aria-checked="true"]) {
+    font-weight: 600;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-cash-option:disabled {
+    opacity: .55;
+  }
+
+  :root[data-waarwi-neomorphism] :is(.pos-pop-item, .pos-sheet-item, .neo-cash-option, .neo-pos-payment-method, .neo-pos-catalogue-list > button):focus-visible {
+    outline: var(--neo-focus-size) solid var(--neo-accent);
+    outline-offset: calc(-1 * (var(--neo-focus-offset) + var(--neo-focus-size)));
+    border-radius: var(--neo-radius);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.pos-pop-item, .pos-sheet-item) > svg {
+    flex-shrink: 0;
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-pos-menu-divider, .neo-pos-register-heading) {
+    border-block-end: 1px solid var(--neo-line);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-register-heading {
+    padding: var(--neo-pad-y) var(--neo-pad-x);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-pos-count, .neo-pos-stock-badge) {
+    --neo-cash-status: var(--neo-text);
+    background: var(--neo-bg);
+    color: var(--neo-cash-status);
+    outline: 1px solid var(--neo-line);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-pos-count.neo-pos-count-warning, .neo-pos-stock-badge[data-status="warning"]) {
+    --neo-cash-status: var(--neo-warning);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-pos-count.neo-pos-count-danger, .neo-pos-stock-badge[data-status="danger"]) {
+    --neo-cash-status: var(--neo-danger);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-count:empty {
+    background: var(--neo-cash-status);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-pos-product-image, .neo-pos-session-total) {
+    background: var(--neo-bg);
+    color: var(--neo-text);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-catalogue-grid .product-card:focus-visible {
+    outline: var(--neo-focus-size) solid var(--neo-accent);
+    outline-offset: var(--neo-focus-offset);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-catalogue-grid .product-card:disabled {
+    box-shadow: none;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-session-total {
+    border-radius: var(--neo-radius);
+    box-shadow: var(--neo-shadow-inset);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-session-total p:first-child {
+    color: var(--neo-muted);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-customer-select > div > button {
+    justify-content: flex-start;
+    padding-inline: var(--neo-pad-x);
+    font-size: .75rem;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-cart-line {
+    background: var(--neo-bg);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-cart-line:hover {
+    background: var(--w-hover);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-cart-line[data-selected="true"] > div:first-child {
+    color: var(--neo-accent);
+    text-decoration: underline;
+    text-underline-offset: var(--neo-focus-offset);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-pos-cart-line, .neo-pos-cart-summary) input {
+    min-block-size: var(--neo-tab-height);
+    border-color: transparent;
+    border-radius: var(--neo-radius);
+    background: var(--neo-bg);
+    color: var(--neo-text);
+    box-shadow: var(--neo-shadow-inset);
+    padding: 0 var(--neo-icon-gap);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-pos-cart-line, .neo-pos-cart-summary) input:focus-visible {
+    outline: var(--neo-focus-size) solid var(--neo-accent);
+    outline-offset: var(--neo-focus-offset);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-pos-cart-summary-desktop, .neo-pos-cart-summary-mobile) .neo-pos-pay {
+    --neo-pos-pay-bg: var(--neo-action-bg, var(--neo-bg));
+    --neo-pos-pay-text: var(--neo-action-text, var(--neo-text));
+    background: var(--neo-pos-pay-bg) !important;
+    color: var(--neo-pos-pay-text) !important;
+    min-block-size: var(--neo-button-height);
+    margin-block-start: var(--neo-gap);
+    transition: box-shadow var(--neo-duration), opacity var(--neo-duration);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-pay:enabled {
+    box-shadow: var(--neo-shadow-raised);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-pay:enabled:active {
+    box-shadow: var(--neo-shadow-inset);
+    transform: none;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-pay:disabled {
+    opacity: .55;
+    box-shadow: none;
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-pos-cart-summary-desktop, .neo-pos-cart-summary-mobile) {
+    padding-inline: var(--neo-edge);
+    padding-block-end: var(--neo-edge);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-keypad .neo-keypad-field,
+  :root[data-waarwi-neomorphism] .neo-pos-keypad .neo-keypad-digits > button {
+    border-color: transparent;
+    transform: none;
+    transition: box-shadow var(--neo-duration), opacity var(--neo-duration);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-cash-option-list {
+    border-radius: var(--neo-panel-radius);
+    border: 1px solid var(--neo-line);
+    background: var(--neo-bg);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-cash-note {
+    color: var(--neo-warning);
+    border-color: var(--neo-line);
+    background: var(--neo-bg);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-cash-guide-progress {
+    background: var(--neo-line);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-cash-guide-progress[data-current="true"] {
+    background: var(--neo-accent);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-cash-actions, .neo-cash-modal-footer) {
+    gap: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-cash-modal-footer {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    inline-size: 100%;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-cash-modal-footer > button {
+    min-inline-size: 0;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-cash-footer-print {
+    margin-inline-end: auto;
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-cash-dialog, .neo-pos-payment) label:has(input:is([type="checkbox"], [type="radio"])) {
+    min-block-size: var(--neo-icon-height);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-cash-history-period {
+    box-shadow: var(--neo-shadow-inset);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-cash-guide {
+    padding-block: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-cash-dialog .neo-tab-button:disabled {
+    box-shadow: none;
+    opacity: .55;
+    cursor: not-allowed;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-cash-search > svg {
+    inset-inline-start: var(--neo-pad-x);
+    pointer-events: none;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-cash-search > input {
+    padding-inline-start: calc(var(--neo-pad-x) + var(--neo-gap) + 1em);
+  }
+
+  @media (max-width: 1023px) {
+    :root[data-waarwi-neomorphism] .neo-cash-modal-footer > button {
+      flex: 1 1 0;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    :root[data-waarwi-neomorphism] .neo-cash-footer-print {
+      flex: 1 0 100%;
+    }
+  }
+}

@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
-import { demoEmail, demoPassword, demoReadRpc, fixtures, userId } from './fixtures';
+import { adminReadAction, demoEmail, demoPassword, demoReadRpc, fixtures, userId } from './fixtures';
+import { resetSession } from './scenario';
 
 type Row = Record<string, unknown>;
 const previewOrigin = 'https://waarwi-recette.invalid';
@@ -22,7 +23,7 @@ const session = { user: demoUser, access_token: demoToken, token_type: 'bearer',
 
 const address = new URL(location.href);
 const mode = address.searchParams.get('recette');
-if (mode === 'connexion' || mode === 'demo') {
+if (mode === 'connexion' || resetSession) {
   address.searchParams.delete('recette');
   history.replaceState(history.state, '', address);
 }
@@ -33,8 +34,8 @@ function readStoredSession() {
 function storeSession(value: string) {
   try { localStorage.setItem(storageKey, value); } catch { /* the demo still works in this tab */ }
 }
-let memory = mode === 'connexion' ? signedOut : mode === 'demo' ? initialSession : readStoredSession() || initialSession;
-if (mode === 'demo') storeSession(memory);
+let memory = mode === 'connexion' ? signedOut : resetSession ? initialSession : readStoredSession() || initialSession;
+if (resetSession) storeSession(memory);
 const storage = {
   getItem(key: string) {
     if (key !== storageKey) return null;
@@ -120,6 +121,14 @@ async function demoFetch(input: RequestInfo | URL, init?: RequestInit) {
   }
   if (url.pathname === '/auth/v1/logout' && request.method === 'POST') return new Response(null, { status: 204 });
   if (url.pathname === '/auth/v1/user' && request.method === 'GET') return Response.json(demoUser);
+  if (url.pathname === '/functions/v1/admin-users' && request.method === 'POST') {
+    const parameters = await request.json() as Row;
+    const action = String(parameters.action ?? '');
+    const response = adminReadAction(action, parameters);
+    return response === undefined
+      ? Response.json({ error: 'Enregistrement désactivé dans la recette visuelle.' }, { status: 403 })
+      : Response.json(response);
+  }
 
   const rpc = url.pathname.match(/^\/rest\/v1\/rpc\/([a-z0-9_]+)$/)?.[1];
   if (rpc && Object.hasOwn(demoReadRpc, rpc)) {
@@ -131,6 +140,15 @@ async function demoFetch(input: RequestInfo | URL, init?: RequestInit) {
 
   return readOnly();
 }
+
+// A few app screens call this Edge Function with fetch directly. Intercept only
+// the synthetic preview host and leave ordinary static browser requests alone.
+const fetchNative = window.fetch.bind(window);
+window.fetch = (input, init) => {
+  const requestUrl = input instanceof Request ? input.url : String(input);
+  if (new URL(requestUrl, location.href).origin === previewOrigin) return demoFetch(input, init);
+  return fetchNative(input, init);
+};
 
 export const supabase = createClient(previewOrigin, 'recette-visuelle', {
   global: { fetch: demoFetch },
@@ -148,5 +166,5 @@ supabase.channel = ((topic: string) => {
     },
   };
   return channel;
-}) as typeof supabase.channel;
+}) as unknown as typeof supabase.channel;
 supabase.removeChannel = async () => 'ok';

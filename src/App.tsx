@@ -132,72 +132,66 @@ function getActionResult(): { result: string; tenantName: string; status: string
 }
 
 function ActionResultPage({ data }: { data: { result: string; tenantName: string; status: string; message: string } }) {
-  const config: Record<string, { icon: typeof CheckCircle; color: string; bg: string; title: string; message: string }> = {
+  const config: Record<string, { icon: typeof CheckCircle; tone: 'error' | 'success' | 'warning'; title: string; message: string }> = {
     suspended: {
       icon: Ban,
-      color: '#dc2626',
-      bg: '#fef2f2',
+      tone: 'error',
       title: 'Client suspendu',
       message: `Le compte de ${data.tenantName} a été suspendu avec succès. L'accès est immédiatement bloqué.`,
     },
     reactivated: {
       icon: Power,
-      color: '#059669',
-      bg: '#f0fdf4',
+      tone: 'success',
       title: 'Client réactivé',
       message: `Le compte de ${data.tenantName} a été réactivé avec succès. L'accès est de nouveau fonctionnel.`,
     },
     already_suspended: {
       icon: AlertCircle,
-      color: '#d97706',
-      bg: '#fffbeb',
+      tone: 'warning',
       title: 'Déjà suspendu',
       message: `Le compte de ${data.tenantName} était déjà suspendu.`,
     },
     already_active: {
       icon: AlertCircle,
-      color: '#d97706',
-      bg: '#fffbeb',
+      tone: 'warning',
       title: 'Déjà actif',
       message: `Le compte de ${data.tenantName} était déjà actif.`,
     },
     already_used: {
       icon: AlertCircle,
-      color: '#d97706',
-      bg: '#fffbeb',
+      tone: 'warning',
       title: 'Lien déjà utilisé',
       message: `Ce lien a déjà été utilisé. Le compte de ${data.tenantName} est actuellement ${data.status}.`,
     },
     error: {
       icon: XCircle,
-      color: '#dc2626',
-      bg: '#fef2f2',
+      tone: 'error',
       title: 'Erreur',
       message: data.message || 'Une erreur est survenue.',
     },
   };
 
-  const c = config[data.result] || config.error;
+  const c = Object.prototype.hasOwnProperty.call(config, data.result) ? config[data.result] : config.error;
   const Icon = c.icon;
 
   return (
-    <div className="min-h-screen bg-[#f1f5f9] flex items-center justify-center p-6">
-      <div className="bg-white rounded-2xl shadow-sm border border-[#e2e8f0] p-10 max-w-md w-full text-center">
+    <div className="min-h-screen bg-[var(--w-bg)] flex items-center justify-center p-6">
+      <div className="card p-5 sm:p-10 max-w-md w-full text-center">
         <div
-          className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-5"
-          style={{ backgroundColor: c.bg }}
+          className="neo-result-icon w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-5"
+          data-tone={c.tone}
         >
-          <Icon className="w-8 h-8" style={{ color: c.color }} />
+          <Icon className="w-8 h-8" aria-hidden="true" />
         </div>
-        <h1 className="text-xl font-bold text-[#0f172a] mb-3">{c.title}</h1>
-        <p className="text-[15px] text-[#64748b] leading-relaxed mb-8">{c.message}</p>
+        <h1 className="text-xl font-bold text-[var(--w-text)] mb-3">{c.title}</h1>
+        <p className="text-[15px] text-[var(--w-text-sec)] leading-relaxed mb-8">{c.message}</p>
         <a
           href={window.location.origin + window.location.pathname}
-          className="inline-block px-6 py-2.5 rounded-lg bg-[#0f172a] text-white text-sm font-medium hover:bg-[#1e293b] transition-colors"
+          className="btn-primary text-sm"
         >
           Ouvrir WAARWI
         </a>
-        <div className="mt-8 text-xs text-[#94a3b8] font-semibold tracking-widest">WAARWI</div>
+        <div className="mt-8 text-xs text-[var(--w-text-muted)] font-semibold tracking-widest">WAARWI</div>
       </div>
     </div>
   );
