@@ -16,7 +16,7 @@ const MODES: { key: ThemeMode; icon: typeof Sun; label: string }[] = [
 export function ThemeToggle() {
   const { mode, setMode } = useTheme();
   return (
-    <div className="flex items-center gap-1 p-1 rounded-xl bg-[var(--w-hover)]">
+    <div className="neo-theme-toggle flex items-center gap-1 p-1 rounded-xl bg-[var(--w-hover)]">
       {MODES.map(m => {
         const Icon = m.icon;
         const active = mode === m.key;
@@ -24,6 +24,7 @@ export function ThemeToggle() {
           <button
             key={m.key}
             onClick={(e) => setMode(m.key, clickCenter(e))}
+            aria-pressed={active}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
               active
                 ? 'bg-[var(--w-surface)] text-[var(--w-text)] shadow-sm'
@@ -47,7 +48,7 @@ export function CompactThemeToggle() {
   return (
     <button
       onClick={(e) => setMode(next, clickCenter(e))}
-      className="w-full text-left px-3 py-2 text-sm hover:bg-neutral-50 flex items-center gap-2 transition-colors"
+      className="neo-theme-compact w-full text-left px-3 py-2 text-sm hover:bg-neutral-50 flex items-center gap-2 transition-colors"
     >
       <Icon className="w-4 h-4 text-neutral-400" />
       <span>Thème: {label}</span>

@@ -300,7 +300,7 @@ export function Reports() {
         </div>
 
         {/* Tabs */}
-        <nav aria-label="Types de rapport" className="flex min-w-0 items-center gap-4 overflow-x-auto overscroll-x-contain border-b border-[var(--w-separator)] sm:gap-5">
+        <nav aria-label="Types de rapport" className="neo-tab-strip flex min-w-0 items-center gap-4 overflow-x-auto overscroll-x-contain border-b border-[var(--w-separator)] sm:gap-5">
           {REPORT_DEFS.map(d => {
             const active = reportType === d.key;
             return (
@@ -308,7 +308,7 @@ export function Reports() {
                 key={d.key}
                 onClick={() => { setReportType(d.key); setViewMode('screen'); }}
                 aria-current={active ? 'true' : undefined}
-                className={`shrink-0 border-b-2 py-2.5 text-[13px] transition-colors ${
+                className={`neo-tab-button shrink-0 border-b-2 py-2.5 text-[13px] transition-colors ${
                   active ? 'border-[var(--w-text)] font-semibold text-[var(--w-text)]' : 'border-transparent text-[var(--w-text-sec)] hover:text-[var(--w-text)]'
                 }`}
               >

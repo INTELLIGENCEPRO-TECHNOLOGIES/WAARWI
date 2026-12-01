@@ -789,7 +789,7 @@ function ReceiveRows({ items, articles, receiveQty, setReceiveQty, receiveLotDat
             {/* Lot fields */}
             {stockMethod === 'lot' && qty > 0 && (
               <div className="flex items-center gap-3 px-4 sm:px-11 pb-2">
-                <div className="flex-1 max-w-[200px]">
+                <div className="min-w-0 flex-1 max-w-[200px]">
                   <label className="text-[10px] text-[var(--w-text-muted)] font-medium">N° Lot</label>
                   <input
                     type="text" placeholder="Batch..."
@@ -797,10 +797,10 @@ function ReceiveRows({ items, articles, receiveQty, setReceiveQty, receiveLotDat
                     onChange={e => setReceiveLotData?.((p: ReceiveLotMap) => ({
                       ...p, [itemId]: { ...(p[itemId] || { batch_number: '', expiry_date: '' }), batch_number: e.target.value },
                     }))}
-                    className="w-full text-xs h-7 px-1 mt-0.5 bg-transparent border-0 border-b border-[var(--w-separator)] focus:border-[var(--w-text)] outline-none transition-colors text-[var(--w-text)]"
+                    className="w-input-ul text-xs mt-0.5"
                   />
                 </div>
-                <div className="flex-1 max-w-[200px]">
+                <div className="min-w-0 flex-1 max-w-[200px]">
                   <label className="text-[10px] text-[var(--w-text-muted)] font-medium">Date d'expiration</label>
                   <input
                     type="date"
@@ -808,7 +808,7 @@ function ReceiveRows({ items, articles, receiveQty, setReceiveQty, receiveLotDat
                     onChange={e => setReceiveLotData?.((p: ReceiveLotMap) => ({
                       ...p, [itemId]: { ...(p[itemId] || { batch_number: '', expiry_date: '' }), expiry_date: e.target.value },
                     }))}
-                    className="w-full text-xs h-7 px-1 mt-0.5 bg-transparent border-0 border-b border-[var(--w-separator)] focus:border-[var(--w-text)] outline-none transition-colors text-[var(--w-text)]"
+                    className="w-input-ul text-xs mt-0.5"
                   />
                 </div>
               </div>

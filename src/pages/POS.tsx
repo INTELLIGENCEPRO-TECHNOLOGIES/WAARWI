@@ -1,3 +1,6 @@
+Warning: truncated output (original token count: 46222)
+Total output lines: 3382
+
 import { clayTouchHandlers } from '../lib/clayTouch';
 import { useSalePrice } from '../lib/useSalePrice';
 import { formatVatAmount } from '../lib/salesVat';
@@ -1832,189 +1835,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
     if (saleId && docRepresentative) {
       const rep = posReps.find(r => r.id === docRepresentative) || null;
       if (rep) {
-        const subtotal = cart.reduce((s, i) => s + i.quantity * i.unit_price - (i.discount || 0), 0);
-        const net = Math.max(0, subtotal - (discount || 0));
-        const margin = cart.reduce((s, i) => s + (i.unit_price - (i.purchase_cost || 0)) * i.quantity - (i.discount || 0), 0);
-        const snapshot = computeRepCommission(rep, posRepSettings, { subtotal, net, margin });
-        supabase.from('sales').update({ representative_id: rep.id, rep_commission: snapshot }).eq('id', saleId).then(() => {});
-      }
-    }
-
-    const vat = await loadIssuedSaleVat(saleId);
-    setPaying(false);
-    const completedSale = {
-      sale_number: saleNum, created_at: new Date().toISOString(),
-      total, discount, items: [...cart], payments: [...payments], customer, vat: vat ?? undefined,
-    };
-    if (vat) setLastSale(completedSale);
-    setPrintInvoice(false);
-    // Auto-print if enabled
-    if (vat && autoPrintTicket) {
-      try { printSaleTicket(completedSale); } catch {}
-    }
-    if (vat && autoPrintInvoice) {
-      try { printSaleInvoice(completedSale); } catch {}
-    }
-    // Link to web order if this sale originated from one
-    const pendingWeb = (window as any).__pendingWebOrderId as string | undefined;
-    if (pendingWeb && tenant && saleId) {
-      await supabase.from('online_orders').update({
-        status: 'livree', payment_status: 'paye', sale_id: saleId,
-      }).eq('id', pendingWeb).eq('tenant_id', tenant.id);
-      await supabase.rpc('log_online_order_status', {
-        p_order_id: pendingWeb, p_old_status: 'prete', p_new_status: 'livree', p_note: `Transformée en vente ${saleNum}`,
-      }).then(() => {}, () => {});
-      (window as any).__pendingWebOrderId = undefined;
-    }
-
-    // Create IPM vente record if client is IPM beneficiary
-    if (ipmBeneficiaire && ipmPartIpm > 0 && saleId && tenant) {
-      await supabase.from('ipm_ventes').insert({
-        tenant_id: tenant.id,
-        organisme_id: ipmBeneficiaire.organisme_id,
-        beneficiaire_id: ipmBeneficiaire.id,
-        convention_id: ipmBeneficiaire.convention_id || null,
-        sale_id: saleId,
-        date_vente: new Date().toISOString().slice(0, 10),
-        part_ipm: ipmPartIpm,
-        part_client: ipmPartClient,
-        montant_total: total,
-        part_beneficiaire_payee: Math.min(totalPaid, ipmPartClient),
-        statut: 'en_attente',
-        numero_ordonnance: ipmDocuments.numero_ordonnance || null,
-        medecin_prescripteur: ipmDocuments.medecin || null,
-        numero_bon_pec: ipmDocuments.numero_bon || null,
-      });
-      // Update sale: mark as paid if client paid their part, include IPM coverage in paid amount
-      if (totalPaid >= ipmPartClient) {
-        await supabase.from('sales').update({ status: 'paid', paid: totalPaid + ipmPartIpm }).eq('id', saleId);
-      }
-    }
-    success(`Vente enregistrée${ipmBeneficiaire && ipmPartIpm > 0 ? ` │ IPM: ${ipmBeneficiaire.ipm_organismes?.nom}` : ''}`);
-    setCart([]); setDiscount(0); setCustomer(null); setPayments([]); setPayOpen(false); setMobileCartOpen(false);
-    setDocDeliveryDate(''); setDocReference(''); setDocWarranty(''); setDocRepresentative('');
-    setIpmDocuments({ numero_ordonnance: '', medecin: '', numero_bon: '' });
-    load();
-  };
-
-  // ─── Return ticket ────────────────────────────────────────────────────────
-
-  const openReturn = () => {
-    if (!session) return;
-    if (permsPending) { error(permsPending); return; }
-    if (!can('pos_returns')) { error('Vous n\'avez pas la permission d\'effectuer des retours'); return; }
-    setReturnOpen(true);
-  };
-
-  // ─── Session tickets ──────────────────────────────────────────────────────
-
-  const openTickets = () => {
-    if (!session) return;
-    setTicketsOpen(true);
-  };
-
-  // ─── Web orders ───────────────────────────────────────────────────────────
-
-  const loadWebOrders = useCallback(async () => {
-    if (!tenant) return;
-    setWebOrdersLoading(true);
-    const webStoreId = currentSite ? (currentSite.is_warehouse ? currentSite.parent_site_id || null : currentSite.id) : null;
-    let q = supabase
-      .from('online_orders')
-      .select('id, order_number, status, payment_status, delivery_mode, delivery_address, payment_mode, customer_name, customer_phone, customer_whatsapp, customer_note, subtotal, delivery_fee, total, created_at, sale_id')
-      .eq('tenant_id', tenant.id)
-      .in('status', ['nouvelle', 'confirmee', 'en_preparation', 'prete', 'livree']);
-    if (webStoreId) q = q.eq('site_id', webStoreId);
-    const { data } = await q.order('created_at', { ascending: false }).limit(200);
-    setWebOrders((data || []) as WebOrder[]);
-    setWebOrdersLoading(false);
-  }, [tenant, currentSite]);
-
-  // Fetch badge count on mount
-  useEffect(() => { if (tenant) loadWebOrders(); }, [tenant, loadWebOrders]);
-
-  const openWebOrders = () => {
-    setWebOrdersOpen(true);
-    setWebOrderDetail(null);
-    setWebOrderItems([]);
-    loadWebOrders();
-  };
-
-  const openWebOrderDetail = async (o: WebOrder) => {
-    setWebOrderDetail(o);
-    const { data } = await supabase
-      .from('online_order_items')
-      .select('id, article_id, article_name, internal_ref, quantity, unit_price, line_total')
-      .eq('order_id', o.id);
-    setWebOrderItems((data || []) as WebOrderItem[]);
-  };
-
-  const loadToCartFromWebOrder = async () => {
-    if (!tenantId || !stockSiteId || !webOrderDetail || webOrderItems.length === 0 || stockSourceLoading || productActionRequest.current) return;
-    if (cart.length > 0 && !confirm('Remplacer le panier actuel par cette commande web ?')) return;
-    const controller = new AbortController();
-    productActionRequest.current = controller;
-    setTransforming(true);
-    try {
-      const ids = webOrderItems.flatMap(item => item.article_id ? [item.article_id] : []);
-      const articles = await fetchPosArticlesById(tenantId, catalogSiteId, stockSiteId, ids, controller.signal);
-      if (controller.signal.aborted) return;
-      const newCart: CartItem[] = [];
-      const missing: string[] = [];
-      for (const it of webOrderItems) {
-        const a = articles.find(x => x.id === it.article_id);
-        if (!a) { missing.push(it.article_name); continue; }
-        const allowNeg = !!(currentSite as any)?.allow_negative_stock;
-        if (!allowNeg && tracksStock(a) && a.stock_available < it.quantity) {
-          error(`Stock insuffisant pour "${a.name}" (${a.stock_available} dispo / ${it.quantity} requis)`);
-          return;
-        }
-        newCart.push({
-          article_id: a.id, name: a.name, internal_ref: a.internal_ref, oem_ref: a.oem_ref,
-          quantity: it.quantity, unit_price: Number(it.unit_price), discount: 0,
-          stock_available: a.stock_available, purchase_cost: a.purchase_price, track_stock: a.track_stock, ipm_eligible: a.ipm_eligible,
-        });
-      }
-      if (missing.length > 0) { error(`Articles introuvables: ${missing.join(', ')}`); return; }
-      webOrderPricing.current = {
-        original: Number(webOrderDetail.subtotal), confirmed: null, paid: webOrderDetail.payment_status === 'paye',
-      };
-      setCart(newCart);
-      setDiscount(0);
-      setCustomer(null);
-      setWebOrdersOpen(false);
-      setMobileCartOpen(true);
-      success(`Commande ${webOrderDetail.order_number} chargée. Validez le paiement pour finaliser.`);
-      // Remember pending web order id for post-sale linking
-      (window as any).__pendingWebOrderId = webOrderDetail.id;
-    } catch {
-      if (!controller.signal.aborted) error('Impossible de vérifier les articles de cette commande');
-    } finally {
-      if (productActionRequest.current === controller) productActionRequest.current = null;
-      setTransforming(false);
-    }
-  };
-
-  const markWebOrderDelivered = async (o: WebOrder) => {
-    if (!tenant) return;
-    if (!o.sale_id) { error('Commande non transformée en vente'); return; }
-    const { error: e } = await supabase
-      .from('online_orders')
-      .update({ status: 'livree', payment_status: 'paye' })
-      .eq('id', o.id).eq('tenant_id', tenant.id);
-    if (e) { error(e.message); return; }
-    await supabase.rpc('log_online_order_status', {
-      p_order_id: o.id, p_old_status: o.status, p_new_status: 'livree', p_note: 'Livrée depuis caisse',
-    }).then(() => {}, () => {});
-    success('Commande marquée comme livrée');
-    loadWebOrders();
-  };
-
-  const cancelWebOrder = async (o: WebOrder) => {
-    if (!tenant) return;
-    if (!confirm(`Annuler la commande ${o.order_number} ?`)) return;
-    const { error: e } = await supabase
-      .from('online_orders')
+        const subtot…2222 tokens truncated…   .from('online_orders')
       .update({ status: 'annulee' })
       .eq('id', o.id).eq('tenant_id', tenant.id);
     if (e) { error(e.message); return; }
@@ -2167,10 +1988,10 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
   // ─── Main POS screen ──────────────────────────────────────────────────────
 
   const CartPanel = (
-    <div className="flex flex-col h-full bg-[var(--w-surface)]">
+    <div className="neo-pos-cart flex flex-col h-full bg-[var(--w-surface)]">
       {/* Header — single compact line: Panier | count | customer | add | held | clear */}
-      <div className="px-3 py-1.5 border-b border-[var(--w-separator)] bg-[var(--w-surface)]">
-        <div className="flex items-center gap-1.5">
+      <div className="neo-pos-cart-tools px-3 py-1.5 border-b border-[var(--w-separator)] bg-[var(--w-surface)]">
+        <div className="neo-pos-cart-tools-row flex items-center gap-1.5">
           <div className="flex-1 min-w-0 [&>div>button]:rounded-none [&>div>button]:border-0 [&>div>button]:py-1.5 [&>div>button]:px-0 [&>div>button]:text-xs [&>div>button]:shadow-none [&>div>button]:h-8 [&>div>button]:justify-start">
             <SearchableSelect
               options={[{ value: '', label: 'Client comptoir' }, ...customers.map(c => ({ value: c.id, label: c.name, sublabel: (c as any).phone || undefined }))]}
@@ -2217,7 +2038,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
       </div>
 
       {/* Cart lines */}
-      <div className="flex-1 overflow-y-auto">
+      <div className="neo-pos-cart-lines flex-1 overflow-y-auto">
         {cart.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full gap-2 text-neutral-400 p-6">
             <ShoppingCart className="w-8 h-8 opacity-30" />
@@ -2256,7 +2077,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
       </div>
 
       {/* Footer totals + pay button — MOBILE (unchanged) */}
-      <div className="lg:hidden border-t border-[var(--w-separator)] px-3 pt-2 pb-3 bg-[var(--w-surface)] pb-safe space-y-1.5">
+      <div className="neo-pos-cart-summary lg:hidden border-t border-[var(--w-separator)] px-3 pt-2 pb-3 bg-[var(--w-surface)] pb-safe space-y-1.5">
         <div className="flex items-center justify-between text-[11px]">
           <span className="text-neutral-500">Panier {cart.length} ligne{cart.length !== 1 ? 's' : ''}</span>
         </div>
@@ -2298,7 +2119,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
           <div className="text-2xl font-bold text-neutral-900 num leading-none">{pricing.price?.enabled ? formatVatAmount(total) : formatFCFA(total)}</div>
         </div>
         <button onClick={openPayment} disabled={cart.length === 0}
-          className="btn-icon-primary w-full h-10 rounded-md disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none mt-1 gap-2">
+          className="neo-pos-pay btn-icon-primary w-full h-10 rounded-md disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none mt-1 gap-2">
           <CreditCard className="w-5 h-5" />
           {cart.length > 0 && <span className="text-sm font-bold tracking-wide">PAIEMENT</span>}
         </button>
@@ -2317,7 +2138,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
             canDiscount={can('apply_discounts')}
             compact={true}
           />
-          <section aria-label="Encaissement" className="space-y-1.5 border-t border-[var(--w-separator)] px-3 pb-3 pt-2 [@media(max-height:640px)]:space-y-1 [@media(max-height:640px)]:pb-2">
+          <section aria-label="Encaissement" className="neo-pos-cart-summary space-y-1.5 border-t border-[var(--w-separator)] px-3 pb-3 pt-2 [@media(max-height:640px)]:space-y-1 [@media(max-height:640px)]:pb-2">
             <div className="text-[11px] [@media(max-height:640px)]:hidden">
               <span className="text-neutral-500">Panier {cart.length} ligne{cart.length !== 1 ? 's' : ''}</span>
             </div>
@@ -2362,7 +2183,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
                 <span className="text-sm font-semibold text-[var(--w-text)]">{pricing.price?.enabled ? 'Total TTC' : 'Total'}</span>
                 <span className="num whitespace-nowrap text-2xl font-bold leading-tight text-[var(--w-text)] [@media(max-height:640px)]:text-xl">{pricing.price?.enabled ? formatVatAmount(total) : formatFCFA(total)}</span>
               </div>
-              <button type="button" onClick={openPayment} disabled={stockSourceLoading} className="btn-primary min-h-11 w-full text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--w-text)] [@media(max-height:640px)]:w-auto">
+              <button type="button" onClick={openPayment} disabled={stockSourceLoading} className="neo-pos-pay btn-primary min-h-11 w-full text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--w-text)] [@media(max-height:640px)]:w-auto">
                 <CreditCard aria-hidden="true" className="h-4 w-4" />
                 Encaisser la vente
               </button>
@@ -2530,8 +2351,8 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
         {/* ═══ MOBILE ═══ */}
         <div className="lg:hidden">
           {/* Line 1: search + filter + actions */}
-          <div className="flex min-h-[52px] items-center gap-1.5 px-2 py-1">
-            <div className="flex items-center gap-1.5 flex-1 min-w-0 h-9">
+          <div className="neo-pos-mobile-toolbar flex min-h-[52px] items-center gap-1.5 px-2 py-1">
+            <div className="neo-pos-mobile-search flex items-center gap-1.5 flex-1 min-w-0 h-9">
               <Search className="w-4 h-4 text-[var(--w-text-muted)] shrink-0" />
               <input
                 value={search}
@@ -2555,7 +2376,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
             </button>
           </div>
           {/* Mobile catalogue filters */}
-          <div role="group" aria-label="Filtres du catalogue" className="flex flex-wrap items-center gap-1 border-t border-[var(--w-separator)] px-2 py-1">
+          <div role="group" aria-label="Filtres du catalogue" className="neo-pos-mobile-filters flex flex-wrap items-center gap-1 border-t border-[var(--w-separator)] px-2 py-1">
             {depotAllOptions.length > 1 && (
               <div className="relative shrink-0">
                 <button ref={mobileDepotTriggerRef} onClick={() => setMobileDepotOpen(v => !v)} className="pos-touch-control max-w-24 gap-0.5 rounded-md px-1.5 text-[11px] font-semibold text-[var(--w-text-sec)] hover:bg-[var(--w-hover)]" title={stockSourceName} aria-label={`Dépôt source : ${stockSourceName}`} aria-expanded={mobileDepotOpen} disabled={stockSourceLoading}>
@@ -2629,7 +2450,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
       <div className="flex-1 flex min-h-0 overflow-hidden">
         <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
           <div className="flex-1 overflow-y-auto overflow-x-hidden">
-            <div className="p-2 sm:p-3 w-full max-w-full mx-auto">
+            <div className="neo-pos-catalogue p-2 sm:p-3 w-full max-w-full mx-auto">
             {!catalogReady ? (
               <p role="status" className="py-10 text-center text-xs text-[var(--w-text-muted)]">Chargement des articles…</p>
             ) : catalogFailed ? (
@@ -2645,7 +2466,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
                 </div>
               </div>
             ) : articleView === 'grid' ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-2.5 w-full justify-center">
+              <div className="neo-pos-catalogue-grid grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-2.5 w-full justify-center">
                 {filtered.map(a => {
                   const allowNeg = !!(currentSite as any)?.allow_negative_stock;
                   const tracked = tracksStock(a);
@@ -2664,7 +2485,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
                         )}
                       </div>
                       <div className="h-px bg-neutral-200 dark:bg-neutral-600" />
-                      <div className="px-2 pt-1.5 pb-2 flex flex-col gap-1">
+                      <div className="neo-pos-product-text px-2 pt-1.5 pb-2 flex flex-col gap-1">
                         <div className="text-[10px] font-semibold text-neutral-900 dark:text-neutral-100 line-clamp-3 leading-[1.2] article-text">{a.name}</div>
                         <div className="flex items-center justify-between mt-auto">
                           <span className="text-[13px] font-bold text-neutral-900 dark:text-neutral-100 num">{formatFCFA(a.sale_price)}</span>
@@ -2723,8 +2544,8 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
 
         {mobileCartOpen && (
           <div className="fixed inset-0 z-40 lg:hidden animate-fade-in">
-            <div className="absolute inset-0 bg-[var(--w-surface)] flex flex-col overflow-hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
-              <div className="flex items-center gap-2 px-3 h-11 border-b border-[var(--w-separator)] shrink-0">
+            <div className="neo-pos-cart-overlay absolute inset-0 bg-[var(--w-surface)] flex flex-col overflow-hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+              <div className="neo-pos-cart-title flex items-center gap-2 px-3 h-11 border-b border-[var(--w-separator)] shrink-0">
                 <button onClick={() => setMobileCartOpen(false)} className="p-1 -ml-1 text-[var(--w-text-muted)] hover:text-[var(--w-text)]"><ChevronLeft className="w-5 h-5" /></button>
                 <span className="text-sm font-bold text-[var(--w-text)] leading-none">Panier</span>
                 <span className="text-[10px] font-semibold text-[var(--w-text-muted)] num">{cart.length} ligne{cart.length !== 1 ? 's' : ''}</span>

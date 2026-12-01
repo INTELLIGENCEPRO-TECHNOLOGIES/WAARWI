@@ -1263,16 +1263,18 @@ export function Stock() {
       ) : tab === 'movements' ? (
         <>
           {/* Sub-tabs: Mouvements / Documents + period filter */}
-          <div className="flex items-center gap-3">
+          <div className="neo-tab-strip flex items-center gap-3">
             <button
               onClick={() => setMvSubTab('movements')}
-              className={`text-[11px] font-bold inline-flex items-center gap-1.5 transition-colors ${mvSubTab === 'movements' ? 'text-emerald-700' : 'text-neutral-500 hover:text-neutral-700'}`}
+              aria-pressed={mvSubTab === 'movements'}
+              className={`neo-tab-button text-[11px] font-bold inline-flex items-center gap-1.5 transition-colors ${mvSubTab === 'movements' ? 'text-emerald-700' : 'text-neutral-500 hover:text-neutral-700'}`}
             >
               <History className="w-3.5 h-3.5" />Mouvements
             </button>
             <button
               onClick={() => setMvSubTab('documents')}
-              className={`text-[11px] font-bold inline-flex items-center gap-1.5 transition-colors ${mvSubTab === 'documents' ? 'text-emerald-700' : 'text-neutral-500 hover:text-neutral-700'}`}
+              aria-pressed={mvSubTab === 'documents'}
+              className={`neo-tab-button text-[11px] font-bold inline-flex items-center gap-1.5 transition-colors ${mvSubTab === 'documents' ? 'text-emerald-700' : 'text-neutral-500 hover:text-neutral-700'}`}
             >
               <ClipboardList className="w-3.5 h-3.5" />Documents
             </button>

@@ -71,7 +71,7 @@ export function PosNumpad({
       type="button"
       onClick={() => switchField(f)}
       aria-pressed={activeField === f}
-      className={`flex-1 flex flex-col items-center justify-center py-1.5 transition-all ${
+      className={`neo-keypad-field flex-1 flex flex-col items-center justify-center py-1.5 transition-all ${
         activeField === f
           ? 'border-b-2 border-[var(--w-text)]'
           : 'border-b border-[var(--w-separator)] hover:border-[var(--w-text-muted)]'
@@ -83,15 +83,15 @@ export function PosNumpad({
   );
 
   return (
-    <div role="group" aria-label="Pavé numérique" className="flex flex-col">
+    <div role="group" aria-label="Pavé numérique" className="neo-pos-keypad flex flex-col">
       {/* Field selector row — underline style */}
-      <div className="flex items-end gap-3 px-3 pt-2 pb-1 shrink-0">
+      <div className="neo-keypad-fields flex items-end gap-3 px-3 pt-2 pb-1 shrink-0">
         {fieldBtn('qty', 'Qté', activeField === 'qty' ? (buffer || '0') : String(target.qty))}
         {fieldBtn('price', 'Prix', activeField === 'price' ? (buffer || '0') : String(target.price))}
         {canDiscount && fieldBtn('discount', 'Remise', activeField === 'discount' ? (buffer || '0') : String(target.discount))}
       </div>
 
-      <div className="grid grid-cols-3 gap-px border-t border-[var(--w-separator)] bg-[var(--w-separator)]">
+      <div className="neo-keypad-digits grid grid-cols-3 gap-px border-t border-[var(--w-separator)] bg-[var(--w-separator)]">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(key => (
           <button type="button" key={key} onClick={() => pressKey(key)} className={digitClass}>{key}</button>
         ))}

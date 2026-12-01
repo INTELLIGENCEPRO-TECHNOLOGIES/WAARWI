@@ -427,14 +427,14 @@ function EditArticlePanel({ item, idx, onUpdate, onRemove, onClose }: {
   };
 
   const fieldStyle = (f: NumField) =>
-    `flex-1 py-2 flex flex-col items-center justify-center transition-all border-b-2 ${
+    `neo-keypad-field flex-1 py-2 flex flex-col items-center justify-center transition-all border-b-2 ${
       activeField === f ? 'border-neutral-900' : 'border-neutral-200'
     }`;
 
   return (
     <div className="fixed inset-0 z-[70] flex flex-col animate-fade-in">
       <div className="flex-1 bg-black/30" onClick={onClose} />
-      <div className="bg-white rounded-t-2xl shadow-2xl animate-sheet-up pb-safe flex flex-col">
+      <div className="neo-billing-keypad bg-white rounded-t-2xl shadow-2xl animate-sheet-up pb-safe flex flex-col">
         <div className="px-4 pt-3 pb-2">
           <div className="flex items-start justify-between mb-2">
             <p className="min-w-0 flex-1 pr-2 text-[13px] font-bold leading-snug text-neutral-900 [overflow-wrap:anywhere]">{item.name}</p>
@@ -448,16 +448,16 @@ function EditArticlePanel({ item, idx, onUpdate, onRemove, onClose }: {
             </div>
           </div>
 
-          <div className="flex items-center gap-3 mb-2">
-            <button onClick={() => switchField('qty')} className={fieldStyle('qty')}>
+          <div className="neo-keypad-fields flex items-center gap-3 mb-2">
+            <button onClick={() => switchField('qty')} aria-pressed={activeField === 'qty'} className={fieldStyle('qty')}>
               <span className="text-[9px] font-bold uppercase text-neutral-500">Qté</span>
               <span className="text-sm font-black num text-neutral-900">{activeField === 'qty' ? (buffer || '0') : item.quantity}</span>
             </button>
-            <button onClick={() => switchField('price')} className={fieldStyle('price')}>
+            <button onClick={() => switchField('price')} aria-pressed={activeField === 'price'} className={fieldStyle('price')}>
               <span className="text-[9px] font-bold uppercase text-neutral-500">Prix</span>
               <span className="text-sm font-black num text-neutral-900">{activeField === 'price' ? (buffer || '0') : item.unit_price}</span>
             </button>
-            <button onClick={() => switchField('discount')} className={fieldStyle('discount')}>
+            <button onClick={() => switchField('discount')} aria-pressed={activeField === 'discount'} className={fieldStyle('discount')}>
               <span className="text-[9px] font-bold uppercase text-neutral-500">Remise</span>
               <span className="text-sm font-black num text-neutral-900">{activeField === 'discount' ? (buffer || '0') : item.discount}</span>
             </button>
@@ -468,20 +468,20 @@ function EditArticlePanel({ item, idx, onUpdate, onRemove, onClose }: {
           </div>
         </div>
 
-        <div className="grid grid-cols-4 gap-px bg-neutral-200 border-t border-neutral-200">
+        <div className="neo-keypad-digits grid grid-cols-4 gap-px bg-neutral-200 border-t border-neutral-200">
           {['1','2','3','qty','4','5','6','discount','7','8','9','price','clear','0','ok','backspace'].map(key => {
             if (key === 'qty') return (
-              <button key={key} onClick={() => switchField('qty')}
+              <button key={key} onClick={() => switchField('qty')} aria-pressed={activeField === 'qty'}
                 className={`h-[52px] flex items-center justify-center text-base font-bold transition-all active:scale-95 ${activeField === 'qty' ? 'bg-neutral-200 text-neutral-900' : 'bg-neutral-50 text-neutral-600'}`}
               >Qté</button>
             );
             if (key === 'price') return (
-              <button key={key} onClick={() => switchField('price')}
+              <button key={key} onClick={() => switchField('price')} aria-pressed={activeField === 'price'}
                 className={`h-[52px] flex items-center justify-center text-base font-bold transition-all active:scale-95 ${activeField === 'price' ? 'bg-neutral-200 text-neutral-900' : 'bg-neutral-50 text-neutral-600'}`}
               >Prix</button>
             );
             if (key === 'discount') return (
-              <button key={key} onClick={() => switchField('discount')}
+              <button key={key} onClick={() => switchField('discount')} aria-pressed={activeField === 'discount'}
                 className={`h-[52px] flex items-center justify-center text-base font-bold transition-all active:scale-95 ${activeField === 'discount' ? 'bg-amber-100 text-amber-800' : 'bg-neutral-50 text-neutral-600'}`}
               >%</button>
             );
@@ -491,7 +491,7 @@ function EditArticlePanel({ item, idx, onUpdate, onRemove, onClose }: {
               >C</button>
             );
             if (key === 'ok') return (
-              <button key={key} onClick={onClose}
+              <button key={key} onClick={onClose} aria-label="Valider et revenir au panier"
                 className="h-[52px] flex items-center justify-center bg-neutral-900 text-white transition-all active:scale-95"
               ><Check className="w-5 h-5" /></button>
             );

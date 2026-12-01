@@ -940,8 +940,8 @@ function MobileDashboard({
       ) : (
       <button
         onClick={() => nav('sales')}
-        className="w-full text-left relative overflow-hidden rounded-xl p-3.5 mt-4 active:scale-[0.985] transition-transform duration-200"
-        style={{ background: 'var(--w-surface)', boxShadow: '0 1px 4px rgba(15,23,42,0.06), 0 0 0 1px var(--w-separator)' }}
+        className="neo-dashboard-panel w-full text-left relative overflow-hidden rounded-xl p-3.5 mt-4 active:scale-[0.985] transition-transform duration-200"
+        style={{ background: 'var(--w-surface)', boxShadow: 'var(--neo-shadow-panel, 0 1px 4px rgba(15,23,42,0.06), 0 0 0 1px var(--w-separator))' }}
       >
         <div className="relative">
           {/* Header row */}
@@ -1843,8 +1843,8 @@ function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, s
           <div className="flex-1 flex flex-col gap-2 min-w-0">
           {/* Situation du jour */}
           <div
-            className="relative flex flex-col overflow-hidden rounded-xl p-5 transition-all duration-300 last:flex-1"
-            style={{ background: 'var(--w-surface)', boxShadow: '0 4px 20px rgba(15,23,42,0.08), 0 0 0 1px var(--w-separator)' }}
+            className="neo-dashboard-panel relative flex flex-col overflow-hidden rounded-xl p-5 transition-all duration-300 last:flex-1"
+            style={{ background: 'var(--w-surface)', boxShadow: 'var(--neo-shadow-panel, 0 4px 20px rgba(15,23,42,0.08), 0 0 0 1px var(--w-separator))' }}
           >
 
             <div className="relative flex flex-col h-full">

@@ -1,3 +1,8 @@
+# This branch can only build the isolated, fictional-data recipe.
+[context."codex/waarwi-neomorphisme-recette"]
+  command = "npx vite build --config scripts/recette-neomorphisme/vite.config.ts"
+  publish = "dist"
+
 # Use the isolated Supabase project for the subscription payments preview.
 [context."codex/waarwi-subscription-payments".environment]
   VITE_SUPABASE_URL = "https://awrhkromycuzbqfycolc.supabase.co"
