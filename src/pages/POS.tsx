@@ -2262,15 +2262,10 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
           <div className="divide-y divide-neutral-100">
             {cart.map(i => (
               <div key={i.article_id} onClick={() => setSelectedLineId(i.article_id)} className="neo-pos-cart-line group px-3 py-1.5 cursor-pointer" data-selected={selectedLineId === i.article_id}>
-                <div className="flex items-start justify-between gap-1">
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[11px] font-semibold text-neutral-900 leading-snug">{i.name}</div>
-                    {i.tier_name && <div className="text-[9px] font-medium text-brand-600 leading-tight">{i.tier_name}</div>}
-                  </div>
-                  <button onClick={(e) => { e.stopPropagation(); removeLine(i.article_id); }} aria-label={`Retirer ${i.name}`} className="neo-pos-cart-line-remove opacity-0 focus-visible:opacity-100 group-hover:opacity-100 p-0.5 rounded hover:bg-red-50 text-red-400 transition-all shrink-0 mt-0.5">
-                    <Trash2 className="w-3 h-3" />
-                  </button>
-                </div>
+                <button type="button" onClick={() => setSelectedLineId(i.article_id)} aria-pressed={selectedLineId === i.article_id} className="neo-pos-cart-line-select block w-full min-w-0 text-start">
+                  <span className="block text-[11px] font-semibold text-neutral-900 leading-snug">{i.name}</span>
+                  {i.tier_name && <span className="block text-[9px] font-medium text-brand-600 leading-tight">{i.tier_name}</span>}
+                </button>
                 <div className="neo-pos-cart-line-values flex items-center gap-2 mt-1">
                   <QtyInput value={i.quantity} onValueChange={n => setQty(i.article_id, n)} onBlur={() => finalizeQty(i.article_id)} onClick={e => e.stopPropagation()} className="w-12 bg-transparent border-b border-neutral-200 focus:border-neutral-900 text-[10px] text-center font-bold num outline-none pb-0.5 shrink-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" title="Quantité" />
                   <span className="text-[10px] text-neutral-400">x</span>
@@ -2278,6 +2273,9 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
                   <span className="text-[10px] text-neutral-400">=</span>
                   <div className="text-[11px] font-bold text-neutral-900 num whitespace-nowrap ml-auto">{formatFCFA(i.quantity * i.unit_price - i.discount)}</div>
                 </div>
+                <button type="button" onClick={(e) => { e.stopPropagation(); removeLine(i.article_id); }} aria-label={`Retirer ${i.name}`} className="neo-pos-cart-line-remove grid place-items-center rounded p-0.5 text-red-400 hover:bg-red-50">
+                  <Trash2 className="w-3 h-3" />
+                </button>
               </div>
             ))}
           </div>
@@ -2332,8 +2330,9 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
 
       {/* Encaissement sur ordinateur */}
       {cart.length > 0 && (
-        <div className="hidden flex-col flex-shrink-0 border-t border-[var(--w-separator)] bg-[var(--w-surface)] lg:flex">
+        <div className="neo-pos-cart-checkout hidden flex-col flex-shrink-0 border-t border-[var(--w-separator)] bg-[var(--w-surface)] lg:flex">
           <PosNumpad
+            key={selectedLine?.article_id}
             target={{
               qty: selectedLine?.quantity || 1,
               price: selectedLine?.unit_price || 0,
@@ -2343,18 +2342,18 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
             canDiscount={can('apply_discounts')}
             compact={true}
           />
-          <section aria-label="Encaissement" className="neo-pos-cart-summary neo-pos-cart-summary-desktop space-y-1.5 border-t border-[var(--w-separator)] px-3 pb-3 pt-2 [@media(max-height:640px)]:space-y-1 [@media(max-height:640px)]:pb-2">
-            <div className="text-[11px] [@media(max-height:640px)]:hidden">
+          <section aria-label="Encaissement" className="neo-pos-cart-summary neo-pos-cart-summary-desktop border-t border-[var(--w-separator)]">
+            <div className="neo-pos-cart-summary-header text-[11px]">
               <span className="text-neutral-500">Panier {cart.length} ligne{cart.length !== 1 ? 's' : ''}</span>
-            </div>
-            <div className="flex items-center justify-between text-[11px]">
-              <span className="text-neutral-500">{pricing.price?.enabled ? 'Sous-total HT' : 'Sous-total'}</span>
-              <span className="font-semibold text-neutral-800 num">{formatFCFA(subtotal)}</span>
+              <div className="flex flex-wrap items-baseline justify-end gap-x-2">
+                <span className="text-neutral-500">{pricing.price?.enabled ? 'Sous-total HT' : 'Sous-total'}</span>
+                <span className="font-semibold text-neutral-800 num">{formatFCFA(subtotal)}</span>
+              </div>
             </div>
             {can('apply_discounts') && (
               <div className="flex items-center justify-between text-[11px] gap-2">
                 <span className="text-neutral-500 shrink-0">Remise globale</span>
-                <input type="number" aria-label="Remise globale" value={discount || ''} onChange={e => setDiscount(Math.max(0, Number(e.target.value)))} className="bg-transparent border-b border-neutral-200 focus:border-neutral-900 text-[11px] text-right num w-24 outline-none pb-0.5 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" placeholder="0" />
+                <input type="number" aria-label="Remise globale" value={discount || ''} onChange={e => setDiscount(Math.max(0, Number(e.target.value)))} className="neo-pos-cart-global-discount bg-transparent border-b border-neutral-200 focus:border-neutral-900 text-[11px] text-right num w-24 outline-none pb-0.5 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" placeholder="0" />
               </div>
             )}
             {pricing.price?.enabled && (
@@ -2383,12 +2382,12 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
                 )}
               </div>
             )}
-            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-t border-[var(--w-separator)] pt-2">
-              <div className="flex w-full flex-wrap items-baseline justify-between gap-x-3 gap-y-1 [@media(max-height:640px)]:w-auto [@media(max-height:640px)]:flex-col [@media(max-height:640px)]:gap-0">
+            <div className="neo-pos-cart-summary-payment flex flex-wrap items-center justify-between border-t border-[var(--w-separator)]">
+              <div className="flex flex-col">
                 <span className="text-sm font-semibold text-[var(--w-text)]">{pricing.price?.enabled ? 'Total TTC' : 'Total'}</span>
-                <span className="num whitespace-nowrap text-2xl font-bold leading-tight text-[var(--w-text)] [@media(max-height:640px)]:text-xl">{pricing.price?.enabled ? formatVatAmount(total) : formatFCFA(total)}</span>
+                <span className="num whitespace-nowrap text-xl font-bold leading-tight text-[var(--w-text)]">{pricing.price?.enabled ? formatVatAmount(total) : formatFCFA(total)}</span>
               </div>
-              <button type="button" onClick={openPayment} disabled={stockSourceLoading} className="neo-pos-pay btn-primary min-h-11 w-full text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--w-text)] [@media(max-height:640px)]:w-auto">
+              <button type="button" onClick={openPayment} disabled={stockSourceLoading} className="neo-pos-pay btn-primary min-h-11 text-sm">
                 <CreditCard aria-hidden="true" className="h-4 w-4" />
                 Encaisser la vente
               </button>
@@ -2743,7 +2742,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
           </div>
         </div>
 
-        <aside aria-label="Panier" className="hidden lg:flex w-[400px] xl:w-[440px] bg-[var(--w-surface)] border-l border-[var(--w-separator)] flex-col">
+        <aside aria-label="Panier" className="neo-pos-cart-desktop hidden lg:flex w-[400px] xl:w-[440px] bg-[var(--w-surface)] border-l border-[var(--w-separator)] flex-col">
           {CartPanel}
         </aside>
 
