@@ -271,6 +271,88 @@
   }
 
   @media (max-width: 1023px) {
+    :root[data-waarwi-neomorphism] .neo-pos-cart-overlay {
+      --pos-cart-spacing: calc(var(--neo-icon-gap) / 2);
+      --pos-cart-row-padding: calc(var(--neo-gap) / 4);
+      --pos-cart-input-height: 1.875rem;
+      --pos-cart-remove-size: 2.25rem;
+      inset-block: var(--pos-cart-viewport-top, 0px) auto;
+      block-size: var(--pos-cart-viewport-height, 100dvh);
+      padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-cart-overlay :is(.neo-pos-cart-title, .neo-pos-cart-tools) {
+      flex-shrink: 0;
+      padding-block: var(--neo-icon-gap);
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-cart-overlay .neo-pos-cart-lines {
+      min-block-size: calc(2 * (var(--pos-cart-input-height) + 1lh + 2 * var(--pos-cart-row-padding)));
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-cart-overlay .neo-pos-cart-line {
+      position: relative;
+      padding-block: var(--pos-cart-row-padding);
+      padding-inline: var(--neo-edge) calc(var(--neo-edge) + var(--pos-cart-remove-size));
+      background: transparent;
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-cart-overlay .neo-pos-cart-line + .neo-pos-cart-line {
+      border-block-start-color: var(--neo-line);
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-cart-overlay .neo-pos-cart-line > div:first-child {
+      overflow-wrap: anywhere;
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-cart-overlay .neo-pos-cart-line-values {
+      margin-block-start: 0;
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-cart-overlay .neo-pos-cart-line-remove {
+      position: absolute;
+      inset-inline-end: var(--neo-icon-gap);
+      inset-block-start: 50%;
+      translate: 0 -50%;
+      display: grid;
+      place-items: center;
+      inline-size: var(--pos-cart-remove-size);
+      block-size: var(--neo-icon-height);
+      margin: 0;
+      color: var(--neo-danger);
+      opacity: 1;
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-cart-overlay :is(.neo-pos-cart-line input, .neo-pos-cart-global-discount) {
+      min-block-size: var(--pos-cart-input-height);
+      padding: 0 var(--pos-cart-spacing);
+      border-radius: 0;
+      border-color: var(--neo-line);
+      background: transparent;
+      box-shadow: none;
+      font-size: 1rem;
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-cart-overlay :is(.neo-pos-cart-line input, .neo-pos-cart-global-discount):focus-visible {
+      outline-offset: calc(-1 * var(--neo-focus-size));
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-cart-overlay .neo-pos-cart-summary-mobile {
+      display: grid;
+      gap: var(--pos-cart-spacing);
+      padding-block-start: var(--neo-icon-gap);
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-cart-overlay .neo-pos-cart-summary-mobile > * {
+      margin-block-start: 0;
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-cart-overlay .neo-pos-cart-summary-mobile > .neo-pos-pay {
+      margin-block-start: var(--neo-icon-gap);
+    }
+
     :root[data-waarwi-neomorphism] .neo-cash-modal-footer > button {
       flex: 1 1 0;
       white-space: normal;

@@ -870,6 +870,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [discount, setDiscount] = useState(0);
   const [mobileCartOpen, setMobileCartOpen] = useState(false);
+  const mobileCartRef = useRef<HTMLDivElement>(null);
   const [sessionPopOpen, setSessionPopOpen] = useState(false);
   const [desktopDepotOpen, setDesktopDepotOpen] = useState(false);
   const [mobileDepotOpen, setMobileDepotOpen] = useState(false);
@@ -958,6 +959,27 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
   useEffect(() => {
     setMobileCartOpen(posCartOpen);
   }, [posCartOpen]);
+
+  useEffect(() => {
+    const panel = mobileCartRef.current;
+    const viewport = window.visualViewport;
+    if (!mobileCartOpen || !panel || !viewport) return;
+
+    const fitCart = () => {
+      // The virtual keyboard can resize the visual viewport without changing the layout viewport.
+      const keyboardResizesViewport = viewport.scale === 1 && viewport.height < window.innerHeight;
+      panel.style.setProperty('--pos-cart-viewport-height', keyboardResizesViewport ? `${viewport.height}px` : '');
+      panel.style.setProperty('--pos-cart-viewport-top', keyboardResizesViewport ? `${viewport.offsetTop}px` : '');
+    };
+
+    fitCart();
+    viewport.addEventListener('resize', fitCart);
+    viewport.addEventListener('scroll', fitCart);
+    return () => {
+      viewport.removeEventListener('resize', fitCart);
+      viewport.removeEventListener('scroll', fitCart);
+    };
+  }, [mobileCartOpen]);
 
   // Reset FAB state on unmount
   useEffect(() => {
@@ -2245,14 +2267,14 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
                     <div className="text-[11px] font-semibold text-neutral-900 leading-snug">{i.name}</div>
                     {i.tier_name && <div className="text-[9px] font-medium text-brand-600 leading-tight">{i.tier_name}</div>}
                   </div>
-                  <button onClick={(e) => { e.stopPropagation(); removeLine(i.article_id); }} className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-red-50 text-red-400 transition-all shrink-0 mt-0.5">
+                  <button onClick={(e) => { e.stopPropagation(); removeLine(i.article_id); }} aria-label={`Retirer ${i.name}`} className="neo-pos-cart-line-remove opacity-0 focus-visible:opacity-100 group-hover:opacity-100 p-0.5 rounded hover:bg-red-50 text-red-400 transition-all shrink-0 mt-0.5">
                     <Trash2 className="w-3 h-3" />
                   </button>
                 </div>
-                <div className="flex items-center gap-2 mt-1">
+                <div className="neo-pos-cart-line-values flex items-center gap-2 mt-1">
                   <QtyInput value={i.quantity} onValueChange={n => setQty(i.article_id, n)} onBlur={() => finalizeQty(i.article_id)} onClick={e => e.stopPropagation()} className="w-12 bg-transparent border-b border-neutral-200 focus:border-neutral-900 text-[10px] text-center font-bold num outline-none pb-0.5 shrink-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" title="Quantité" />
                   <span className="text-[10px] text-neutral-400">x</span>
-                  <input type="number" value={i.unit_price || ''} onChange={e => setPrice(i.article_id, e.target.value)} onBlur={() => finalizePrice(i.article_id)} onClick={e => e.stopPropagation()} className="w-16 bg-transparent border-b border-neutral-200 focus:border-neutral-900 text-[10px] text-right num outline-none pb-0.5 shrink-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" title="Prix unitaire" />
+                  <input type="number" inputMode="decimal" value={i.unit_price || ''} onChange={e => setPrice(i.article_id, e.target.value)} onBlur={() => finalizePrice(i.article_id)} onClick={e => e.stopPropagation()} className="w-16 bg-transparent border-b border-neutral-200 focus:border-neutral-900 text-[10px] text-right num outline-none pb-0.5 shrink-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" title="Prix unitaire" />
                   <span className="text-[10px] text-neutral-400">=</span>
                   <div className="text-[11px] font-bold text-neutral-900 num whitespace-nowrap ml-auto">{formatFCFA(i.quantity * i.unit_price - i.discount)}</div>
                 </div>
@@ -2265,16 +2287,13 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
       {/* Footer totals + pay button — mobile */}
       <div className="neo-pos-cart-summary neo-pos-cart-summary-mobile lg:hidden border-t border-[var(--w-separator)] px-3 pt-2 pb-3 bg-[var(--w-surface)] pb-safe space-y-1.5">
         <div className="flex items-center justify-between text-[11px]">
-          <span className="text-neutral-500">Panier {cart.length} ligne{cart.length !== 1 ? 's' : ''}</span>
-        </div>
-        <div className="flex items-center justify-between text-[11px]">
           <span className="text-neutral-500">{pricing.price?.enabled ? 'Sous-total HT' : 'Sous-total'}</span>
           <span className="font-semibold text-neutral-800 num">{formatFCFA(subtotal)}</span>
         </div>
         {can('apply_discounts') && (
           <div className="flex items-center justify-between text-[11px] gap-2">
             <span className="text-neutral-500 shrink-0">Remise</span>
-            <input type="number" value={discount || ''} onChange={e => setDiscount(Math.max(0, Number(e.target.value)))} className="bg-transparent border-b border-neutral-200 focus:border-neutral-900 text-[11px] text-right num w-24 outline-none pb-0.5 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" placeholder="0" />
+            <input type="number" inputMode="decimal" aria-label="Remise globale" value={discount || ''} onChange={e => setDiscount(Math.max(0, Number(e.target.value)))} className="neo-pos-cart-global-discount bg-transparent border-b border-neutral-200 focus:border-neutral-900 text-[11px] text-right num w-24 outline-none pb-0.5 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" placeholder="0" />
           </div>
         )}
         {pricing.price?.enabled && <div className="flex justify-between text-[11px]">
@@ -2730,9 +2749,9 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
 
         {mobileCartOpen && (
           <div className="fixed inset-0 z-40 lg:hidden">
-            <div className="neo-pos-cart-overlay absolute inset-0 bg-[var(--w-surface)] flex flex-col overflow-hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+            <div ref={mobileCartRef} className="neo-pos-cart-overlay absolute inset-0 bg-[var(--w-surface)] flex flex-col">
               <div className="neo-pos-cart-title flex items-center gap-2 px-3 h-11 border-b border-[var(--w-separator)] shrink-0">
-                <button onClick={() => setMobileCartOpen(false)} className="p-1 -ml-1 text-[var(--w-text-muted)] hover:text-[var(--w-text)]"><ChevronLeft className="w-5 h-5" /></button>
+                <button onClick={() => setMobileCartOpen(false)} aria-label="Fermer le panier" className="p-1 -ml-1 text-[var(--w-text-muted)] hover:text-[var(--w-text)]"><ChevronLeft className="w-5 h-5" /></button>
                 <span className="text-sm font-bold text-[var(--w-text)] leading-none">Panier</span>
                 <span className="text-[10px] font-semibold text-[var(--w-text-muted)] num">{cart.length} ligne{cart.length !== 1 ? 's' : ''}</span>
                 <div className="flex-1" />
