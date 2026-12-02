@@ -1,0 +1,280 @@
+@media screen and (max-width: 1023px) {
+  :root[data-waarwi-neomorphism] :is(
+    .neo-settings-back, .neo-settings-primary, .neo-settings-secondary, .neo-billing-mobile-create,
+    .neo-billing-mobile-filter, .neo-tier-toolbar-action, .neo-tier-activity, .neo-settings-icon
+  ) {
+    align-items: center;
+    justify-content: center;
+    gap: var(--neo-icon-gap);
+    min-block-size: var(--neo-button-height);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    padding-block: 0;
+    padding-inline: var(--neo-pad-x);
+    border-radius: var(--neo-radius);
+    background: var(--w-surface);
+    color: var(--w-text);
+    text-align: center;
+    box-shadow: var(--neo-shadow-raised);
+    cursor: pointer;
+    transition: opacity var(--neo-duration), box-shadow var(--neo-duration);
+  }
+
+  :root[data-waarwi-neomorphism] :is(
+    .neo-settings-back, .neo-settings-primary, .neo-settings-secondary, .neo-billing-mobile-create,
+    .neo-billing-mobile-filter, .neo-tier-toolbar-action, .neo-tier-activity, .neo-settings-icon
+  ) > svg {
+    flex: none;
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-settings-primary, .neo-billing-mobile-create) {
+    background: var(--w-accent) !important;
+    color: var(--w-accent-text) !important;
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-settings-back, .neo-settings-secondary) {
+    display: inline-flex;
+  }
+
+  :root[data-waarwi-neomorphism] :is(
+    .neo-settings-back, .neo-settings-primary, .neo-settings-secondary, .neo-billing-mobile-create,
+    .neo-billing-mobile-filter, .neo-tier-toolbar-action, .neo-tier-activity, .neo-settings-icon
+  ):is(:active, [aria-pressed="true"]) {
+    box-shadow: var(--neo-shadow-inset);
+    transform: none;
+  }
+
+  :root[data-waarwi-neomorphism] :is(
+    .neo-settings-back, .neo-settings-primary, .neo-settings-secondary, .neo-billing-mobile-create,
+    .neo-billing-mobile-filter, .neo-tier-toolbar-action, .neo-tier-activity, .neo-settings-icon
+  ):focus-visible {
+    outline: var(--neo-focus-size) solid var(--w-text);
+    outline-offset: var(--neo-focus-offset);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-settings-primary, .neo-tier-toolbar-action):disabled {
+    opacity: .5;
+    box-shadow: none;
+    cursor: default;
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-settings-icon, .neo-tier-toolbar-action, .neo-tier-activity) {
+    min-block-size: var(--neo-icon-height);
+    min-inline-size: var(--neo-icon-height);
+    padding-inline: var(--neo-icon-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-settings-icon {
+    display: inline-grid;
+    place-items: center;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-tier-toolbar-actions {
+    flex-wrap: nowrap;
+    gap: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-tier-import > div, .neo-article-import-actions, .neo-date-range-actions) {
+    gap: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-article-import-footer > button, .neo-mobile-actions > .neo-settings-primary, .neo-mobile-actions > .neo-settings-secondary) {
+    min-block-size: var(--neo-button-height);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-date-range-actions > button {
+    padding-inline: var(--neo-icon-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .article-guide .waarwi-window-button,
+  :root[data-waarwi-neomorphism] .article-category-row {
+    min-block-size: var(--neo-icon-height);
+  }
+
+  :root[data-waarwi-neomorphism] .article-guide .waarwi-window-button {
+    min-inline-size: var(--neo-icon-height);
+  }
+}
+
+@media screen and (max-width: 767px) {
+  :root[data-waarwi-neomorphism] .neo-billing-mobile-header {
+    align-items: center;
+    gap: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-billing-mobile-create:hover {
+    text-decoration: none;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-billing-mobile-filter[data-filter-active="true"] {
+    box-shadow: var(--neo-shadow-inset);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-billing-mobile-filters {
+    gap: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-billing-mobile-filters .w-page-search {
+    flex: 1 1 0;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-billing-tab-grid .neo-tab-button {
+    padding-inline: calc(var(--neo-icon-gap) / 2);
+    white-space: nowrap;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-tier-mobile-tabs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.7fr);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-tier-mobile-tabs > .neo-tab-button {
+    gap: calc(var(--neo-icon-gap) / 2);
+    padding-inline: var(--neo-icon-gap);
+    border-inline-color: transparent;
+    white-space: nowrap;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-tier-tab-count {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-tier-mobile-search button {
+    min-block-size: var(--neo-icon-height);
+    min-inline-size: var(--neo-icon-height);
+    display: grid;
+    place-items: center;
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-tier-import > div, .neo-article-import-actions) > button {
+    inline-size: 100%;
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-article-actions, .neo-article-selection) {
+    display: grid;
+    align-items: stretch;
+    gap: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-article-actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  :root[data-waarwi-neomorphism] .neo-article-actions > button {
+    flex-direction: column;
+    gap: calc(var(--neo-icon-gap) / 2);
+    min-block-size: calc(var(--neo-button-height) + var(--neo-icon-gap));
+    min-inline-size: 0;
+    padding: var(--neo-icon-gap) calc(var(--neo-icon-gap) / 2);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-article-actions > button > span {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-article-selection {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-block: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-article-selection > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-article-selection > .article-muted {
+    grid-column: 1 / -1;
+    text-align: center;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-article-selection > .flex-1 {
+    display: none;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-article-selection > button {
+    padding-inline: var(--neo-icon-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .article-editor .article-tabs {
+    gap: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .article-editor .article-tabs > button {
+    flex: 1 0 auto;
+    justify-content: center;
+    padding-inline: var(--neo-icon-gap);
+    white-space: nowrap;
+  }
+}
+
+@media screen and (max-width: 639px) {
+  :root[data-waarwi-neomorphism] .neo-tier-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-tier-toolbar-spacer, .neo-tier-toolbar-divider) {
+    display: none;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-tier-toolbar-actions {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(var(--neo-icon-height), 1fr);
+  }
+}
+
+@media screen and (max-width: 359px) {
+  :root[data-waarwi-neomorphism] .neo-article-actions > button {
+    font-size: .75rem;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-article-selection > button:nth-last-child(-n + 2) {
+    flex-direction: column;
+    gap: calc(var(--neo-icon-gap) / 2);
+    min-block-size: calc(var(--neo-button-height) + var(--neo-icon-gap));
+  }
+}
+
+@media screen and (max-width: 419px) {
+  :root[data-waarwi-neomorphism] .neo-tier-detail-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--neo-gap);
+    padding-inline: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-tier-detail-tabs > .neo-tab-button {
+    justify-content: center;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-tier-detail-tabs > .neo-tab-button:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media screen and (max-width: 479px) {
+  :root[data-waarwi-neomorphism] .neo-article-create .waarwi-window-footer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-article-create .waarwi-window-footer > .article-button {
+    inline-size: 100%;
+    padding-inline: var(--neo-pad-x);
+  }
+}
+
+@media screen and (prefers-reduced-motion: reduce) {
+  :root[data-waarwi-neomorphism] :is(
+    .neo-settings-back, .neo-settings-primary, .neo-settings-secondary, .neo-billing-mobile-create,
+    .neo-billing-mobile-filter, .neo-tier-toolbar-action, .neo-tier-activity, .neo-settings-icon
+  ) {
+    transition: none;
+  }
+}

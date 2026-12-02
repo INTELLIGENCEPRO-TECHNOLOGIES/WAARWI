@@ -16,7 +16,7 @@ export function CashModal({ open, onClose, title, children, footer, footerLeft }
       footer={(footer || footerLeft) && (
         <div className="neo-cash-modal-footer">
           {footerLeft && <div className="neo-cash-footer-print">{footerLeft}</div>}
-          {footer}
+          {footer && <div className="neo-mobile-actions neo-cash-footer-actions">{footer}</div>}
         </div>
       )}
     >

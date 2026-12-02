@@ -625,7 +625,7 @@ function JournalsTab({entryOnly=false,onExit,onNew,onManageTemplates,initialJour
     </div>;
     return (
     <div className="acc-fill space-y-3">
-      {mobile?<div className="acc-mobile-command-bar acc-mobile-journal-commands">
+      {mobile?<div className="acc-mobile-command-bar acc-mobile-journal-commands acc-mobile-journal-view-commands">
         <button type="button" className="btn-secondary" aria-haspopup="dialog" onClick={()=>{
           setJournalDraft({journal:journalType,from:fromDate,to:toDate});setJournalDraftError('');
         }}>Filtres{activeFilterCount?' ('+activeFilterCount+')':''}</button>

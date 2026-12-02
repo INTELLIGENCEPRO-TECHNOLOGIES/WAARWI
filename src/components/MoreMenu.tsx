@@ -30,7 +30,7 @@ export function MoreMenu({ items, triggerClassName }: MoreMenuProps) {
         <MoreVertical aria-hidden="true" className="h-5 w-5" />
       </button>
       <Modal open={open} onClose={() => setOpen(false)} title="Plus d’actions" size="sm" layer="top" focusOnOpen>
-        <div id={actionsId} className="divide-y divide-[var(--w-separator-l)]">
+        <div id={actionsId} className="neo-mobile-actions neo-mobile-more-menu divide-y divide-[var(--w-separator-l)]">
           {visibleItems.map(item => (
             <button key={item.label} type="button" aria-current={item.active || undefined}
               onClick={() => { setOpen(false); item.onClick(); }}

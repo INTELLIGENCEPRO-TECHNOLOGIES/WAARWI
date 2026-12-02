@@ -130,11 +130,12 @@ export function QuickCreateArticleModal({ open, onClose, onCreated, initialName 
   return (
     <Modal open={open} onClose={onClose} title="Créer un article" size="sm" layer="top"
       footer={
-        <div className="flex items-center gap-2">
-          <button onClick={onClose} className="btn-icon" title="Annuler"><X className="w-4 h-4" /></button>
+        <div className="neo-mobile-actions flex items-center gap-2 max-lg:w-full">
+          <button onClick={onClose} className="btn-icon neo-cash-adaptive-action" title="Annuler"><X className="w-4 h-4" /><span className="neo-cash-mobile-label">Annuler</span></button>
           <button onClick={handleSave} disabled={saving}
-            className="btn-icon-primary disabled:opacity-50" title="Enregistrer">
+            className="btn-icon-primary neo-cash-adaptive-action disabled:opacity-50" title="Enregistrer">
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
+            <span className="neo-cash-mobile-label">Enregistrer</span>
           </button>
         </div>
       }>
@@ -246,11 +247,12 @@ export function QuickCreateCustomerModal({ open, onClose, onCreated, initialName
   return (
     <Modal open={open} onClose={onClose} title="Créer un client" size="sm" layer="top" variant="flat"
       footer={
-        <div className="flex items-center gap-2">
-          <button onClick={onClose} className="btn-icon" title="Annuler"><X className="w-4 h-4" /></button>
+        <div className="neo-mobile-actions flex items-center gap-2 max-lg:w-full">
+          <button onClick={onClose} className="btn-icon neo-cash-adaptive-action" title="Annuler"><X className="w-4 h-4" /><span className="neo-cash-mobile-label">Annuler</span></button>
           <button onClick={handleSave} disabled={saving}
-            className="btn-icon-primary disabled:opacity-50" title="Enregistrer">
+            className="btn-icon-primary neo-cash-adaptive-action disabled:opacity-50" title="Enregistrer">
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
+            <span className="neo-cash-mobile-label">Enregistrer</span>
           </button>
         </div>
       }>

@@ -1,0 +1,95 @@
+@media screen and (max-width: 1023px) {
+  :root[data-waarwi-neomorphism] .neo-cash-history-query {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(104px, 35%);
+    gap: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-cash-history-query .w-page-search {
+    gap: calc(var(--neo-icon-gap) / 2);
+    padding-inline-start: var(--neo-compact-inset);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-cash-history-period--desktop {
+    display: none;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-cash-history-period--mobile {
+    display: inline-flex;
+    justify-content: center;
+    min-inline-size: 0;
+    padding-inline: var(--neo-compact-inset);
+    white-space: normal;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-cash-history-scope {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-cash-history-scope > :is(div:first-child:not(:has(+ div)), .neo-report-filter-reset) {
+    grid-column: 1 / -1;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-cash-history-scope > div > div {
+    flex: 1;
+    max-inline-size: none;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-cash-history-scope .w-select-trigger {
+    gap: calc(var(--neo-icon-gap) / 2);
+    padding-inline: var(--neo-compact-inset);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-cash-history-detail-action {
+    align-self: stretch;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-coffre-actions {
+    flex-basis: 100%;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-coffre-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: stretch;
+    gap: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-coffre-period {
+    padding-inline: var(--neo-compact-inset);
+    white-space: normal;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-coffre-period > span {
+    flex: 1;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-coffre-refresh {
+    justify-content: center;
+    padding-inline: var(--neo-compact-inset);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-coffre-refresh-icon--pending {
+    display: none;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-coffre-mobile-spinner {
+    display: block;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-coffre-refresh-status {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-coffre-modal-actions {
+    inline-size: 100%;
+  }
+}

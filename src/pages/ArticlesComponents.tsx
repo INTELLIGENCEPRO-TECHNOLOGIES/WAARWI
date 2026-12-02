@@ -232,7 +232,7 @@ export function CategoryPickerModal({ open, onClose, categories, onSelect, selec
 
   return (
     <Modal open={open} onClose={close} title={showNewCat ? 'Nouvelle catégorie' : 'Catégories'}
-      size="sm" layer="top" variant="flat" focusOnOpen
+      size="sm" layer="top" variant="flat" focusOnOpen footerClassName="neo-mobile-actions"
       footer={showNewCat ? <>
         <button type="button" onClick={close} disabled={creatingCat} className="btn-secondary article-button"><X size={15} aria-hidden="true" />Annuler</button>
         <button type="submit" form={formId} disabled={!newCatName.trim() || creatingCat} className="btn-primary article-button">
@@ -649,7 +649,7 @@ export function MobileArticleEdit({ form, setForm, editing, tab, setTab, save, s
 
   return (
     <Modal open onClose={onClose} title={form.name || 'Nouvel article'} size="xl" fullscreenMobile
-      panelClassName="article-editor" footer={
+      panelClassName={formMode === 'create' ? 'article-editor neo-article-create' : 'article-editor'} footer={
         formMode === 'create' ? <>
           <button type="button" onClick={saveAndNew} disabled={saving || switchingArticle} className="btn-secondary article-button"><Plus size={15} aria-hidden="true" />Enregistrer et nouveau</button>
           <button type="button" onClick={saveAndCloseIntent} disabled={saving || switchingArticle} className="btn-primary article-button">

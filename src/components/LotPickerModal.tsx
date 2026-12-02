@@ -91,7 +91,7 @@ export function LotPickerModal({ open, onClose, items, onConfirm, title = 'Séle
   const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Africa/Dakar' });
 
   return (
-    <Modal open={open} onClose={onClose} title={title} size="lg" layer="top"
+    <Modal open={open} onClose={onClose} title={title} size="lg" layer="top" footerClassName="neo-mobile-actions"
       footer={<>
         <button type="button" onClick={onClose} className="btn-secondary text-xs">
           <X aria-hidden="true" className="h-4 w-4" /> Annuler

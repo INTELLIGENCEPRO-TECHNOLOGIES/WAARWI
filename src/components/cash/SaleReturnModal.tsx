@@ -45,6 +45,7 @@ export function SaleReturnModal({ ctx, onClose, onDone }: Props) {
   const [returnSelected, setReturnSelected] = useState<SessionSale | null>(null);
   const [returnLines, setReturnLines] = useState<(ReturnLotLine & { sale_item_id: string; article_id: string; name: string; quantity: number; unit_price: number; purchase_cost: number; maxQty: number; selected: boolean })[]>([]);
   const lotLoadRequest=useRef(0);
+  const historicalTrigger = useRef<HTMLButtonElement | null>(null);
   const [lotLoad,setLotLoad]=useState({busy:false,error:''});
 
   const loadReturnSales = async () => {
@@ -174,12 +175,12 @@ export function SaleReturnModal({ ctx, onClose, onDone }: Props) {
         footer={!returnSelected ? (
           <button onClick={() => { onClose(); setReturnSelected(null); }} className="btn-secondary text-xs">Fermer</button>
         ) : (
-          <div className="flex w-full flex-wrap items-center justify-end gap-2">
+          <>
             <button disabled={returnProcessing} onClick={() => { onClose(); setReturnSelected(null); }} className="btn-secondary text-xs disabled:opacity-40">{pendingReturn?'Fermer':'Annuler'}</button>
             <button onClick={processReturn} disabled={returnProcessing || pendingReturn!==false || lotLoad.busy || !!lotLoad.error || !!permsPending || !returnsAllowed || !!matchArticle || returnLines.filter(l => l.selected && l.quantity>0).length === 0 || (restock&&returnLines.some(l=>l.selected&&!returnLotAllocation(l,true).valid)) || (!restock&&financialReason.trim().length<8) || (refundMode==='avoir'&&!returnSelected.customer_id)} className="btn-primary text-xs">
               {returnProcessing ? <Loader2 className="w-4 h-4 animate-spin mx-2" /> : 'Valider le retour'}
             </button>
-          </div>
+          </>
         )}
       >
         <ReturnRecoveryPanel enabled={!permsPending&&returnsAllowed} onActiveChange={setPendingReturn} onResolved={()=>{setReturnSelected(null);setReturnLines([]);setOpKey(newIdempotencyKey());void loadReturnSales();onDone();}}/>
@@ -235,12 +236,15 @@ export function SaleReturnModal({ ctx, onClose, onDone }: Props) {
             {/* Selected ticket header */}
             <div className="flex items-center justify-between pb-3 border-b border-neutral-200">
               <span className="text-[15px] font-bold text-neutral-900 doc-number">{returnSelected.sale_number}</span>
-              <button disabled={returnProcessing||pendingReturn!==false} onClick={() => {lotLoadRequest.current++;setReturnSelected(null);setMatchArticle(null);}} className="text-[13px] text-neutral-600 underline underline-offset-2 hover:text-neutral-900 transition-colors">Changer</button>
+              <button disabled={returnProcessing||pendingReturn!==false} onClick={() => {lotLoadRequest.current++;setReturnSelected(null);setMatchArticle(null);}} className="neo-cash-text-button text-[13px] text-neutral-600 underline underline-offset-2 hover:text-neutral-900 transition-colors">Changer</button>
             </div>
 
             {lotLoad.busy&&<p role="status" className="py-2 text-xs text-neutral-500">Chargement des lots d’origine…</p>}
-            {lotLoad.error&&<div role="alert" className="py-2 text-sm"><p>{lotLoad.error}</p><button type="button" className="underline" onClick={()=>selectReturnSale(returnSelected)}>Réessayer</button></div>}
-            {matchArticle&&<HistoricalLotMatchPanel key={matchArticle} saleId={returnSelected.id} articleId={matchArticle} onCancel={()=>setMatchArticle(null)} onDone={()=>{setMatchArticle(null);selectReturnSale(returnSelected);}}/>}
+            {lotLoad.error&&<div role="alert" className="py-2 text-sm"><p>{lotLoad.error}</p><button type="button" className="neo-cash-text-button underline" onClick={()=>selectReturnSale(returnSelected)}>Réessayer</button></div>}
+            {matchArticle&&<HistoricalLotMatchPanel key={matchArticle} saleId={returnSelected.id} articleId={matchArticle} onCancel={()=>{
+              setMatchArticle(null);
+              requestAnimationFrame(() => historicalTrigger.current?.focus());
+            }} onDone={()=>{setMatchArticle(null);selectReturnSale(returnSelected);}}/>}
             <fieldset disabled={returnProcessing||pendingReturn!==false||!!matchArticle} className="min-w-0">
               <div className="space-y-2 border-b border-[var(--w-separator)] py-3">
                 <p className="text-xs font-semibold">Traitement du stock</p>
@@ -279,17 +283,20 @@ export function SaleReturnModal({ ctx, onClose, onDone }: Props) {
                           <div className="text-[12px] text-red-600 font-medium mt-0.5 num">Montant du retour : -{formatFCFA(l.quantity * l.unit_price)}</div>
                         )}
                         {l.selected && (
-                          <div className="mt-3 flex items-center justify-between">
+                          <div className="neo-cash-quantity-row mt-3 flex items-center justify-between">
                             <span className="text-[12px] text-neutral-600">Quantité à retourner</span>
                             <div className="flex items-center gap-3">
-                              <button type="button" onClick={() => setQ(l.quantity - 1)} className="w-8 h-8 flex items-center justify-center text-neutral-600 hover:text-neutral-900 transition-colors"><Minus className="w-4 h-4" /></button>
+                              <button type="button" onClick={() => setQ(l.quantity - 1)} aria-label={`Diminuer la quantité à retourner pour ${l.name}`} className="neo-cash-inline-icon w-8 h-8 flex items-center justify-center text-neutral-600 hover:text-neutral-900 transition-colors"><Minus className="w-4 h-4" /></button>
                               <span className="text-[15px] font-bold num w-6 text-center">{l.quantity}</span>
-                              <button type="button" onClick={() => setQ(l.quantity + 1)} className="w-8 h-8 flex items-center justify-center text-neutral-600 hover:text-neutral-900 transition-colors"><Plus className="w-4 h-4" /></button>
+                              <button type="button" onClick={() => setQ(l.quantity + 1)} aria-label={`Augmenter la quantité à retourner pour ${l.name}`} className="neo-cash-inline-icon w-8 h-8 flex items-center justify-center text-neutral-600 hover:text-neutral-900 transition-colors"><Plus className="w-4 h-4" /></button>
                             </div>
                           </div>
                         )}
                         {restock&&l.selected&&!lotLoad.busy&&!lotLoad.error&&<ReturnLotFields line={l} restock={true} onChange={lotQuantities=>setReturnLines(lines=>lines.map((x,j)=>j===i?{...x,lotQuantities}:x))}/>}
-                        {mayMatch&&restock&&l.selected&&l.article_id&&<button type="button" onClick={()=>setMatchArticle(l.article_id)} className="mt-2 text-xs font-medium underline underline-offset-2">Rapprocher les lots historiques</button>}
+                        {mayMatch&&restock&&l.selected&&l.article_id&&<button type="button" onClick={event=>{
+                          historicalTrigger.current = event.currentTarget;
+                          setMatchArticle(l.article_id);
+                        }} className="neo-cash-text-button mt-2 text-xs font-medium underline underline-offset-2">Rapprocher les lots historiques</button>}
                       </div>
                     </div>
                   </div>

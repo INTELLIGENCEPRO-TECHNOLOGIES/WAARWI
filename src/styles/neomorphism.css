@@ -34,6 +34,7 @@
     --neo-shadow-raised: 3px 3px var(--neo-control-blur) var(--neo-shadow-dark), -3px -3px var(--neo-control-blur) var(--neo-shadow-light);
     --neo-shadow-inset: inset 3px 3px var(--neo-control-blur) var(--neo-shadow-dark), inset -3px -3px var(--neo-control-blur) var(--neo-shadow-light);
     --neo-shadow-panel: 6px 6px 12px var(--neo-shadow-dark), -6px -6px 12px var(--neo-shadow-light);
+    --neo-shadow-overlay: 0 8px 22px rgb(0 0 0 / 20%), 0 -2px 6px rgb(0 0 0 / 14%);
 
     --w-bg: var(--neo-bg);
     --w-bg-nav: var(--neo-bg);
@@ -80,6 +81,7 @@
     --neo-line: rgb(200 210 230 / 16%);
     --neo-shadow-dark: #0f0f10;
     --neo-shadow-light: #2a2a2d;
+    --neo-shadow-overlay: 0 8px 22px rgb(0 0 0 / 35%), 0 -4px 16px rgb(0 0 0 / 42%);
     --neo-warning: #e0a85c;
     --neo-success: #6fc07f;
     --neo-danger: #e08a84;

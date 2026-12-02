@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 
 type MatchLine = { sale_item_id: string; name: string; quantity: number; site_id: string | null; linked_quantity: number };
@@ -53,6 +53,14 @@ export function HistoricalLotMatchPanel({saleId,articleId,onDone,onCancel}:{
   const [confirmed,setConfirmed]=useState(false);
   const [values,setValues]=useState<Record<string,string>>({});
   const [reload,setReload]=useState(0);
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      heading.current?.focus({ preventScroll: true });
+      heading.current?.scrollIntoView({ block: 'start' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
   useEffect(()=>{
     let live=true;
     setLoading(true);setError('');setData(null);setPriorReturns([]);setValues({});setEvidence('');setConfirmed(false);
@@ -95,9 +103,9 @@ export function HistoricalLotMatchPanel({saleId,articleId,onDone,onCancel}:{
     finally{setSaving(false);}
   };
   return <section className="mt-3 min-w-0 space-y-3 border border-neutral-200 rounded-lg p-3" aria-label="Rapprochement des lots historiques">
-    <div className="flex items-start justify-between gap-2"><div className="min-w-0"><h4 className="text-sm font-semibold">Rapprochement des lots historiques</h4><p className="mt-1 text-xs text-neutral-600">Associez les sorties réellement enregistrées aux lignes de vente selon vos justificatifs. Aucun mouvement de stock n'est créé.</p></div><button type="button" disabled={saving} onClick={onCancel} className="text-xs underline shrink-0">Fermer</button></div>
+    <div className="flex items-start justify-between gap-2"><div className="min-w-0"><h4 ref={heading} tabIndex={-1} className="neo-cash-focus-heading text-sm font-semibold">Rapprochement des lots historiques</h4><p className="mt-1 text-xs text-neutral-600">Associez les sorties réellement enregistrées aux lignes de vente selon vos justificatifs. Aucun mouvement de stock n'est créé.</p></div><button type="button" disabled={saving} onClick={onCancel} aria-label="Fermer le rapprochement" className="neo-cash-text-button text-xs underline shrink-0">Fermer</button></div>
     {loading&&<p role="status" className="text-xs">Chargement des sorties historiques…</p>}
-    {error&&<div role="alert" className="text-xs text-red-700 break-words">{error} <button type="button" disabled={saving} onClick={()=>setReload(n=>n+1)} className="underline">Recharger</button></div>}
+    {error&&<div role="alert" className="text-xs text-red-700 break-words">{error} <button type="button" disabled={saving} onClick={()=>setReload(n=>n+1)} className="neo-cash-text-button underline">Recharger</button></div>}
     {data&&<fieldset disabled={saving||already} className="min-w-0 space-y-3">
       {already&&<p className="text-xs font-medium">Rapprochement déjà enregistré. Les affectations sont en lecture seule.</p>}
       {data.prior_returns&&!already&&<p className="text-xs text-amber-800">Des retours antérieurs existent. Rapprochez d'abord les sorties de la vente, puis les anciens retours approuvés. Les retours en attente doivent être traités avant le rapprochement.</p>}

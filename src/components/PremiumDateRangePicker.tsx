@@ -121,7 +121,7 @@ export function PremiumDateRangePicker({ open, onClose, from, to, onApply, extra
   return (
     <Modal open={open} onClose={onClose} title="Période" size="lg" layer="top"
       footer={
-        <div className="grid w-full grid-cols-3 gap-1.5 sm:max-w-sm sm:gap-2">
+        <div className="neo-date-range-actions grid w-full grid-cols-3 gap-1.5 sm:max-w-sm sm:gap-2">
           <button type="button" className={`btn-secondary ${actionSize}`} onClick={() => { setRange({ from: '', to: '' }); onReset?.(); }}>
             <RotateCcw aria-hidden="true" className={actionIcon} />Réinitialiser
           </button>

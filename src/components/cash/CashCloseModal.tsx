@@ -290,7 +290,7 @@ export function CashCloseModal({ ctx, session, multiEnabled, onClose, onClosed }
 
   return (
     <>
-      <Modal open={regOpen} onClose={() => setRegOpen(false)} title="Régularisation d'écart" size="sm" layer="top"
+      <Modal open={regOpen} onClose={() => setRegOpen(false)} title="Régularisation d'écart" size="sm" layer="top" footerClassName="neo-mobile-actions"
         footer={<>
           <button onClick={() => setRegOpen(false)} className="btn-secondary text-xs">Annuler</button>
           <button onClick={saveRegularization} disabled={savingReg || permsBlocked} className="btn-primary text-xs">
@@ -451,7 +451,7 @@ export function CashCloseModal({ ctx, session, multiEnabled, onClose, onClosed }
                       {r.reason && <div className="text-[10px] text-neutral-500 article-text line-clamp-1 mt-0.5">{r.reason}</div>}
                     </div>
                     <div className="num font-bold text-xs text-neutral-900 shrink-0">{formatFCFA(r.amount)}</div>
-                    <button onClick={() => deleteRegularization(i)} className="shrink-0 p-1 rounded hover:bg-red-50 text-red-400 transition-colors" title="Supprimer">
+                    <button onClick={() => deleteRegularization(i)} className="neo-cash-inline-icon shrink-0 p-1 rounded hover:bg-red-50 text-red-400 transition-colors" title="Supprimer" aria-label="Supprimer la régularisation">
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>

@@ -190,15 +190,15 @@ const load = async () => {
                         </div>
                         <span className={`text-[13px] font-bold num shrink-0 ml-3 ${s.total < 0 ? 'text-red-600' : 'text-neutral-900'}`}>{s.total < 0 ? '-' : ''}{formatFCFA(Math.abs(s.total))}</span>
                       </div>
-                      <div className="flex items-center justify-between mt-0.5">
+                      <div className="neo-cash-ticket-row flex items-center justify-between mt-0.5">
                         <div className="flex items-center gap-0 text-[11px] text-neutral-400 num whitespace-nowrap">
                           <span className={`font-semibold ${s.status === 'return' ? 'text-red-500' : ''}`}>{s.sale_number}</span>
                           <span aria-hidden="true" className="w-inline-divider mx-1" />
                           <span>{formatDateTime(s.created_at)}</span>
                         </div>
                         {s.status !== 'return' && can('pos_reprint') && (
-                          <div className="flex items-center gap-1 shrink-0">
-                            <button title="Ticket 80mm" onClick={() => {
+                          <div className="neo-cash-icon-pair flex items-center gap-1 shrink-0">
+                            <button title="Ticket 80mm" aria-label={`Réimprimer le ticket 80 mm ${s.sale_number}`} onClick={() => {
                               const fakeSale = {
                                 sale_number: s.sale_number, created_at: s.created_at, total: s.total, discount: 0,
                                 items: s.items.map(i => ({ ...i, discount: 0, article_id: '', internal_ref: '', stock_available: 0, purchase_cost: 0 })),
@@ -206,10 +206,10 @@ const load = async () => {
                                 customer: s.customer_name ? { id: '', tenant_id: '', name: s.customer_name, phone: s.customer_phone || '', email: '', address: s.customer_address || '', customer_type: '', balance: 0 } : null,
                               };
                               printSaleTicket(fakeSale as any, s.doc_header, s.user_id);
-                            }} className="p-1 text-neutral-400 hover:text-neutral-700 transition-colors">
+                            }} className="neo-cash-inline-icon p-1 text-neutral-400 hover:text-neutral-700 transition-colors">
                               <Printer className="w-3.5 h-3.5" />
                             </button>
-                            <button title="Facture A4" onClick={() => {
+                            <button title="Facture A4" aria-label={`Réimprimer la facture A4 ${s.sale_number}`} onClick={() => {
                               const fakeSale = {
                                 sale_number: s.sale_number, created_at: s.created_at, total: s.total, discount: 0,
                                 items: s.items.map(i => ({ ...i, discount: 0, article_id: '', internal_ref: '', stock_available: 0, purchase_cost: 0 })),
@@ -217,7 +217,7 @@ const load = async () => {
                                 customer: s.customer_name ? { id: '', tenant_id: '', name: s.customer_name, phone: s.customer_phone || '', email: '', address: s.customer_address || '', customer_type: '', balance: 0 } : null,
                               };
                               printSaleInvoice(fakeSale as any, s.doc_header, s.user_id);
-                            }} className="p-1 text-neutral-400 hover:text-neutral-700 transition-colors">
+                            }} className="neo-cash-inline-icon p-1 text-neutral-400 hover:text-neutral-700 transition-colors">
                               <FileText className="w-3.5 h-3.5" />
                             </button>
                           </div>
@@ -252,7 +252,7 @@ const load = async () => {
                             <div className="text-[13px] font-semibold text-neutral-900 truncate">{m.reason || 'Encaissement direct'}</div>
                             <span className="text-[13px] font-bold text-neutral-900 num shrink-0 ml-3">+{formatFCFA(m.amount)}</span>
                           </div>
-                          <div className="flex items-center justify-between mt-0.5">
+                          <div className="neo-cash-ticket-row flex items-center justify-between mt-0.5">
                             <div className="text-[11px] text-neutral-400 num">
                               <span>{m.method_name || 'Espèces'}</span>
                               <span aria-hidden="true" className="w-inline-divider mx-1" />
@@ -275,7 +275,7 @@ const load = async () => {
                                   });
                                 } catch {}
                               }}
-                              className="p-1 text-neutral-400 hover:text-neutral-700 transition-colors"
+                              className="neo-cash-inline-icon p-1 text-neutral-400 hover:text-neutral-700 transition-colors"
                             >
                               <Printer className="w-3.5 h-3.5" />
                             </button>}
@@ -342,7 +342,7 @@ const load = async () => {
                             <div className="text-[13px] font-semibold text-neutral-900 truncate">{m.customer_name || 'Client'}</div>
                             <span className="text-[13px] font-bold text-neutral-900 num shrink-0 ml-3">+{formatFCFA(m.amount)}</span>
                           </div>
-                          <div className="flex items-center justify-between mt-0.5">
+                          <div className="neo-cash-ticket-row flex items-center justify-between mt-0.5">
                             <div className="text-[11px] text-neutral-400 num">
                               <span>{m.method_name || 'Acompte'}</span>
                               <span aria-hidden="true" className="w-inline-divider mx-1" />
@@ -365,7 +365,7 @@ const load = async () => {
                                   });
                                 } catch {}
                               }}
-                              className="p-1 text-neutral-400 hover:text-neutral-700 transition-colors"
+                              className="neo-cash-inline-icon p-1 text-neutral-400 hover:text-neutral-700 transition-colors"
                             >
                               <Printer className="w-3.5 h-3.5" />
                             </button>}
@@ -398,7 +398,7 @@ const load = async () => {
                             <div className="text-[13px] font-semibold text-neutral-900 truncate">{m.reason || 'Dépense'}</div>
                             <span className="text-[13px] font-bold text-neutral-900 num shrink-0 ml-3">-{formatFCFA(m.amount)}</span>
                           </div>
-                          <div className="flex items-center justify-between mt-0.5">
+                          <div className="neo-cash-ticket-row flex items-center justify-between mt-0.5">
                             <div className="text-[11px] text-neutral-400 num">
                               <span>{m.method_name || 'Espèces'}</span>
                               <span aria-hidden="true" className="w-inline-divider mx-1" />
@@ -421,7 +421,7 @@ const load = async () => {
                                   });
                                 } catch {}
                               }}
-                              className="p-1 text-neutral-400 hover:text-neutral-700 transition-colors"
+                              className="neo-cash-inline-icon p-1 text-neutral-400 hover:text-neutral-700 transition-colors"
                             >
                               <Printer className="w-3.5 h-3.5" />
                             </button>}

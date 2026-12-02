@@ -11,6 +11,7 @@ type Props = {
   children: ReactNode;
   size?: 'sm' | 'md' | 'lg' | 'xl';
   footer?: ReactNode;
+  footerClassName?: string;
   layer?: 'base' | 'top';
   fullMobile?: boolean;
   fullscreenMobile?: boolean;
@@ -73,7 +74,7 @@ function WindowHeading({ title, titleId, onClose, closeButtonRef }: {
   );
 }
 
-export function Modal({ open, onClose, title, children, size = 'md', footer, layer = 'base', fullMobile = false, fullscreenMobile = false, variant = 'default', panelClassName = '', focusOnOpen = false }: Props) {
+export function Modal({ open, onClose, title, children, size = 'md', footer, footerClassName = '', layer = 'base', fullMobile = false, fullscreenMobile = false, variant = 'default', panelClassName = '', focusOnOpen = false }: Props) {
   const topLayer = layer === 'top';
   const front = useTopLayer(open && topLayer);
   const base = useBaseLayer(open && !topLayer);
@@ -108,7 +109,7 @@ export function Modal({ open, onClose, title, children, size = 'md', footer, lay
         className={`waarwi-window-surface waarwi-dialog ${dialogWidths[size]} ${variant === 'flat' ? 'flat-modal' : ''} ${panelClassName}`}>
         <WindowHeading title={title} titleId={titleId} onClose={onClose} closeButtonRef={closeButtonRef} />
         <div className="waarwi-window-body">{children}</div>
-        {footer && <div className="waarwi-window-footer">{footer}</div>}
+        {footer && <div className={`waarwi-window-footer ${footerClassName}`}>{footer}</div>}
       </div>
     </div>
   );

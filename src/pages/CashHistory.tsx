@@ -290,19 +290,28 @@ export function CashHistory() {
 
   const fmtDate = (d: string) => d ? new Date(d).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' }) : '';
   const dateLabel = dateFrom && dateTo ? `${fmtDate(dateFrom)} → ${fmtDate(dateTo)}` : dateFrom ? `Depuis ${fmtDate(dateFrom)}` : dateTo ? `Jusqu'au ${fmtDate(dateTo)}` : 'Période';
+  const periodButton = (layoutClass: string) => (
+    <button
+      type="button"
+      onClick={() => setPickerOpen(true)}
+      aria-expanded={pickerOpen}
+      className={`neo-cash-history-period btn-secondary text-xs ${layoutClass} ${dateFrom || dateTo ? 'font-semibold' : ''}`}
+    >
+      <Calendar aria-hidden="true" className="h-4 w-4 shrink-0" />
+      <span>{dateLabel}</span>
+    </button>
+  );
 
   return (
     <div className="space-y-3">
-      {/* Premium unified search bar with embedded title + date picker */}
+      {/* Search and date range */}
       <div className="sticky top-0 z-10 -mx-3 sm:-mx-5 lg:-mx-8 px-3 sm:px-5 lg:px-8 pb-3 pt-4 -mt-3 sm:-mt-4 lg:-mt-6 bg-[var(--w-surface)] space-y-3 border-b border-[var(--w-separator)]">
         <h1 className="text-lg font-bold text-neutral-900 leading-tight">Caisse</h1>
-        <PageSearch value={search} onChange={setSearch} placeholder="Rechercher une session…"
-          rightSlot={(
-            <button type="button" onClick={() => setPickerOpen(true)} className={`neo-cash-history-period btn-secondary shrink-0 text-xs ${dateFrom || dateTo ? 'font-semibold' : ''}`}>
-              <Calendar className="h-4 w-4" />
-              <span>{dateLabel}</span>
-            </button>
-          )} />
+        <div className="neo-cash-history-query">
+          <PageSearch value={search} onChange={setSearch} placeholder="Rechercher une session…"
+            rightSlot={periodButton('neo-cash-history-period--desktop shrink-0')} />
+          {periodButton('neo-cash-history-period--mobile hidden')}
+        </div>
       </div>
 
       {/* Inline stats chips */}
@@ -315,7 +324,7 @@ export function CashHistory() {
       </div>
 
       {scopeOptions && (
-        <div className="flex items-center gap-4 flex-wrap">
+        <div className="neo-cash-history-scope flex items-center gap-4 flex-wrap">
           <CashScopeFilters options={scopeOptions} value={scope} onChange={setScope} showSession={false} />
         </div>
       )}
@@ -475,9 +484,9 @@ export function CashHistory() {
       {/* Détail de la session */}
       <CashModal open={detailOpen} onClose={() => setDetailOpen(false)} title="Détail de la session"
         footer={<>
-          <button onClick={() => setDetailOpen(false)} className="btn-secondary text-xs"><X className="h-4 w-4" />Fermer</button>
+          <button onClick={() => setDetailOpen(false)} className="neo-cash-history-detail-action btn-secondary text-xs"><X className="h-4 w-4" />Fermer</button>
           {detail && (
-            <button onClick={() => printReport(detail)} className="btn-primary text-xs">
+            <button onClick={() => printReport(detail)} className="neo-cash-history-detail-action btn-primary text-xs">
               <Printer className="h-4 w-4" />Imprimer le X de caisse
             </button>
           )}

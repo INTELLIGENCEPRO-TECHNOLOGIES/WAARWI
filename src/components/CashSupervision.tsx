@@ -165,7 +165,7 @@ export function CashSupervision({ tenantId, methods, customers, onExit }: Props)
 
         {selected ? (
           <>
-            <div className="neo-tab-strip flex flex-wrap items-center border-b border-[var(--w-separator)]">
+            <div className="neo-tab-strip neo-mobile-actions flex flex-wrap items-center border-b border-[var(--w-separator)]">
               {actions.filter(a => a.show).map(a => (
                 <button key={a.kind} onClick={() => openModal(a.kind)} disabled={!!opening}
                   className="btn-secondary text-xs disabled:opacity-50">

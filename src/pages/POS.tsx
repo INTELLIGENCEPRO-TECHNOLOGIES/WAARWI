@@ -260,7 +260,7 @@ function OpeningFundModal({ open, onClose, amount, onAmountChange, submitting, o
   }, [open]);
 
   return (
-    <Modal open={open} onClose={close} title="Fond de caisse" size="sm" layer="top"
+    <Modal open={open} onClose={close} title="Fond de caisse" size="sm" layer="top" footerClassName="neo-mobile-actions"
       footer={<>
         <button type="button" onClick={close} disabled={submitting} className="btn-secondary text-xs disabled:opacity-50">Annuler</button>
         <button type="submit" form={formId} disabled={submitting} className="btn-primary text-xs">
@@ -369,7 +369,7 @@ function POSLandingOpenMinimal({
       </div>
 
       {/* Bottom: Menu + Quick Actions buttons */}
-      <div className="flex items-center justify-center gap-3 pb-4 sm:pb-8">
+      <div className="neo-mobile-actions neo-pos-opening-actions flex items-center justify-center gap-3 pb-4 sm:pb-8">
         <button
           onClick={onMenu}
           className="btn-secondary min-h-11 text-sm"
@@ -906,29 +906,35 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
 
   // IPM detection (pharmacy only)
   const isPharmacy = (tenant?.business_activity_type_name || '').toLowerCase() === 'pharmacie';
-  const [ipmBeneficiaire, setIpmBeneficiaire] = useState<any>(null);
-  const [ipmConvention, setIpmConvention] = useState<any>(null);
+  const ipmCustomerId = isPharmacy ? customer?.id : undefined;
+  const ipmTenantId = tenant?.id;
+  const [ipmLookupAttempt, setIpmLookupAttempt] = useState(0);
+  const ipmLookupKey = ipmTenantId && ipmCustomerId ? `${ipmTenantId}:${ipmCustomerId}:${ipmLookupAttempt}` : undefined;
+  const [ipmLookup, setIpmLookup] = useState<{ key: string; beneficiary: any; failed: boolean }>();
+  const currentIpmLookup = ipmLookup?.key === ipmLookupKey ? ipmLookup : undefined;
+  const ipmBeneficiaire = currentIpmLookup?.beneficiary;
   const [ipmDocuments, setIpmDocuments] = useState<{ numero_ordonnance: string; medecin: string; numero_bon: string }>({ numero_ordonnance: '', medecin: '', numero_bon: '' });
 
   useEffect(() => {
-    if (!isPharmacy || !customer?.id || !tenant) {
-      setIpmBeneficiaire(null); setIpmConvention(null); return;
-    }
+    setIpmLookup(undefined);
+    if (!ipmLookupKey || !ipmTenantId || !ipmCustomerId) return;
     let cancelled = false;
-    (async () => {
-      const { data } = await supabase
-        .from('ipm_beneficiaires')
-        .select('*, ipm_organismes(nom), ipm_conventions(nom, taux_defaut, plafond_facture, mode_calcul, mode_arrondi, application_plafond, ordonnance_obligatoire, bon_prise_en_charge_obligatoire, numero_bon_obligatoire, numero_ordonnance_obligatoire, medecin_prescripteur_obligatoire, matricule_obligatoire)')
-        .eq('tenant_id', tenant.id)
-        .eq('customer_id', customer.id)
-        .eq('statut', 'actif')
-        .limit(1).maybeSingle();
-      if (cancelled) return;
-      if (data) { setIpmBeneficiaire(data); setIpmConvention(data.ipm_conventions); }
-      else { setIpmBeneficiaire(null); setIpmConvention(null); }
-    })();
+    const saveLookup = (beneficiary: any, failed: boolean) => {
+      if (!cancelled) setIpmLookup({ key: ipmLookupKey, beneficiary, failed });
+    };
+    void supabase
+      .from('ipm_beneficiaires')
+      .select('*, ipm_organismes(nom), ipm_conventions(nom, taux_defaut, plafond_facture, mode_calcul, mode_arrondi, application_plafond, ordonnance_obligatoire, bon_prise_en_charge_obligatoire, numero_bon_obligatoire, numero_ordonnance_obligatoire, medecin_prescripteur_obligatoire, matricule_obligatoire)')
+      .eq('tenant_id', ipmTenantId)
+      .eq('customer_id', ipmCustomerId)
+      .eq('statut', 'actif')
+      .limit(1).maybeSingle()
+      .then(
+        ({ data, error }) => saveLookup(error ? null : data, !!error),
+        () => saveLookup(null, true),
+      );
     return () => { cancelled = true; };
-  }, [isPharmacy, customer?.id, tenant?.id]);
+  }, [ipmLookupKey, ipmTenantId, ipmCustomerId]);
 
   // Load exception prices when customer changes
   useEffect(() => {
@@ -1505,7 +1511,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
       (window as any).__pendingWebOrderId = undefined;
     }
   }, [cart.length]);
-  const ipmConfig = parseConvention(ipmConvention);
+  const ipmConfig = parseConvention(ipmBeneficiaire?.ipm_conventions);
   const ipmTaux = ipmConfig?.taux_defaut || 0;
   const ipmModeCalcul = ipmConfig?.mode_calcul || 'total_facture';
   const ipmResult = ipmBeneficiaire && ipmConfig ? (() => {
@@ -1663,10 +1669,16 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
     if (!refData) { error('Modes de règlement en cours de chargement'); return; }
     if (cart.length === 0) { error('Panier vide'); return; }
     if (!session) { error('Ouvrez d\'abord la caisse'); return; }
+    if (ipmLookupKey && !currentIpmLookup) { error('Vérification de la prise en charge IPM en cours.'); return; }
+    if (currentIpmLookup?.failed) {
+      setIpmLookupAttempt(attempt => attempt + 1);
+      error('Impossible de vérifier la prise en charge IPM. Vérification relancée.');
+      return;
+    }
     if (!checkSalePrice()) return;
     // Pre-select Espèces (cash) as the default payment method
     const cashMethod = methods.find(m => /esp[èe]ces|cash|espèces/i.test(m.name) || m.code?.toLowerCase() === 'cash') || methods[0] || null;
-    setPayments(cashMethod ? [{ payment_method_id: cashMethod.id, method_name: cashMethod.name, amount: Math.max(0, total), reference: '' }] : []);
+    setPayments(cashMethod ? [{ payment_method_id: cashMethod.id, method_name: cashMethod.name, amount: Math.max(0, ipmPartClient), reference: '' }] : []);
     setPayOpen(true);
   };
 
@@ -2130,7 +2142,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
         <button type="button" onClick={() => { setLoadingData(true); loadCashContext(); }} className="w-full mt-2 py-2 text-xs font-medium underline">Réessayer</button>
       )}
       {canSupervise && (
-        <button type="button" onClick={() => setSupervising(true)} className="w-full mt-2 inline-flex items-center justify-center gap-1.5 py-2 text-xs font-medium text-neutral-700 hover:text-black hover:underline underline-offset-4 transition-colors">
+        <button type="button" onClick={() => setSupervising(true)} className="neo-cash-text-button w-full mt-2 inline-flex items-center justify-center gap-1.5 py-2 text-xs font-medium text-neutral-700 hover:text-black hover:underline underline-offset-4 transition-colors">
           <Eye className="w-3.5 h-3.5" />Supervision
         </button>
       )}
@@ -2231,7 +2243,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
             </button>
           )}
           {cart.length > 0 && (
-            <button onClick={() => setCart([])} className="shrink-0 p-1.5 rounded-md hover:bg-red-50 text-red-400 transition-colors" title="Vider">
+            <button onClick={() => setCart([])} className="neo-pos-cart-clear shrink-0 p-1.5 rounded-md hover:bg-red-50 text-red-400 transition-colors" title="Vider les articles du panier" aria-label="Vider les articles du panier">
               <Trash2 className="w-3.5 h-3.5" />
             </button>
           )}
@@ -2583,47 +2595,53 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
             </button>
           </div>
           {/* Mobile catalogue filters */}
-          <div role="group" aria-label="Filtres du catalogue" className="neo-pos-mobile-filters flex flex-wrap items-center border-t border-[var(--w-separator)] px-2 py-1">
-            {depotAllOptions.length > 1 && (
-              <div className="relative shrink-0">
-                <button ref={mobileDepotTriggerRef} onClick={() => setMobileDepotOpen(v => !v)} className="pos-touch-control max-w-24 gap-0.5 rounded-md px-1.5 text-[11px] font-semibold text-[var(--w-text-sec)] hover:bg-[var(--w-hover)]" title={stockSourceName} aria-label={`Dépôt source : ${stockSourceName}`} aria-expanded={mobileDepotOpen} disabled={stockSourceLoading}>
-                  {stockSourceLoading && <Loader2 className="w-2.5 h-2.5 shrink-0 animate-spin" />}
-                  <span className="min-w-0 truncate">Dépôt : {stockSourceName}</span>
-                  <ChevronDown className={`w-2.5 h-2.5 shrink-0 transition-transform ${mobileDepotOpen ? 'rotate-180' : ''}`} />
-                </button>
-                {mobileDepotOpen && mobileDepotPos && ReactDOM.createPortal(
-                  <>
-                    <div className="fixed inset-0 z-[9998]" onClick={() => setMobileDepotOpen(false)} />
-                    <div className="neo-pos-popover neo-pos-popover-mobile fixed z-[9999]" style={{ ...mobileDepotPos, '--neo-pos-popover-left': `${mobileDepotPos.left}px` } as CSSProperties}>
-                      {depotAllOptions.map(o => (
-                        <button key={o.id} onClick={() => handleStockSourceChange(o.id)} className="pos-pop-item text-left" aria-pressed={o.id === saleSourceSiteId}>
-                          {o.id === saleSourceSiteId && <Check className="w-3.5 h-3.5 shrink-0" />}
-                          <span className="min-w-0 [overflow-wrap:anywhere]">{o.name}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </>,
-                  document.body
+          <div role="group" aria-label="Filtres du catalogue" className="neo-pos-mobile-filters flex flex-col border-t border-[var(--w-separator)] px-2 py-1">
+            <div className="neo-pos-mobile-filter-row flex items-center justify-end">
+              {depotAllOptions.length > 1 && (
+                <div className="relative min-w-0 flex-1">
+                  <button ref={mobileDepotTriggerRef} onClick={() => setMobileDepotOpen(v => !v)} className="neo-pos-mobile-depot pos-touch-control w-full rounded-md text-[11px] font-semibold text-[var(--w-text-sec)] hover:bg-[var(--w-hover)]" title={stockSourceName} aria-label={`Dépôt source : ${stockSourceName}`} aria-expanded={mobileDepotOpen} disabled={stockSourceLoading}>
+                    {stockSourceLoading && <Loader2 className="w-2.5 h-2.5 shrink-0 animate-spin" />}
+                    <span className="min-w-0 flex-1 truncate text-left"><span className="hidden min-[360px]:inline">Dépôt : </span>{stockSourceName}</span>
+                    <ChevronDown className={`w-2.5 h-2.5 shrink-0 transition-transform ${mobileDepotOpen ? 'rotate-180' : ''}`} />
+                  </button>
+                  {mobileDepotOpen && mobileDepotPos && ReactDOM.createPortal(
+                    <>
+                      <div className="fixed inset-0 z-[9998]" onClick={() => setMobileDepotOpen(false)} />
+                      <div className="neo-pos-popover neo-pos-popover-mobile fixed z-[9999]" style={{ ...mobileDepotPos, '--neo-pos-popover-left': `${mobileDepotPos.left}px` } as CSSProperties}>
+                        {depotAllOptions.map(o => (
+                          <button key={o.id} onClick={() => handleStockSourceChange(o.id)} className="pos-pop-item text-left" aria-pressed={o.id === saleSourceSiteId}>
+                            {o.id === saleSourceSiteId && <Check className="w-3.5 h-3.5 shrink-0" />}
+                            <span className="min-w-0 [overflow-wrap:anywhere]">{o.name}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </>,
+                    document.body
+                  )}
+                </div>
+              )}
+              <button onClick={() => setSortMode(m => m === 'top' ? 'alpha' : 'top')} className="pos-touch-control shrink-0 gap-1 px-2 text-[11px] font-semibold">
+                {sortMode === 'top' ? <TrendingUp className="w-3 h-3" /> : <ArrowDownAZ className="w-3 h-3" />}
+                {sortMode === 'top' ? 'Top' : 'A→Z'}
+              </button>
+              <button onClick={() => setArticleView(v => v === 'grid' ? 'list' : 'grid')} className="pos-touch-control shrink-0 gap-1 px-2 text-[11px] font-semibold">
+                {articleView === 'grid' ? <List className="w-3 h-3" /> : <LayoutGrid className="w-3 h-3" />}
+                {articleView === 'grid' ? 'Liste' : 'Grille'}
+              </button>
+            </div>
+            {(autoMode || categoryId) && (
+              <div className="neo-mobile-actions">
+                {autoMode && (
+                  <button onClick={() => setVehiclePickerOpen(true)} className="pos-touch-control gap-1 rounded-md text-[11px] font-semibold text-[var(--w-text-sec)] hover:bg-[var(--w-hover)]">
+                    <Car className="w-3 h-3" />Véhicule
+                  </button>
+                )}
+                {categoryId && (
+                  <button onClick={() => setCategoryId('')} className="pos-touch-control gap-1 rounded-md bg-[var(--w-active)] text-[11px] font-semibold text-[var(--w-text)]" aria-label="Effacer le filtre de catégorie" title={activeCategoryName}>
+                    <span className="min-w-0 truncate">{activeCategoryName || 'Catégorie'}</span><X className="w-2.5 h-2.5 shrink-0" />
+                  </button>
                 )}
               </div>
-            )}
-            <button onClick={() => setSortMode(m => m === 'top' ? 'alpha' : 'top')} className="pos-touch-control shrink-0 gap-1 px-2 text-[11px] font-semibold">
-              {sortMode === 'top' ? <TrendingUp className="w-3 h-3" /> : <ArrowDownAZ className="w-3 h-3" />}
-              {sortMode === 'top' ? 'Top' : 'A→Z'}
-            </button>
-            <button onClick={() => setArticleView(v => v === 'grid' ? 'list' : 'grid')} className="pos-touch-control shrink-0 gap-1 px-2 text-[11px] font-semibold">
-              {articleView === 'grid' ? <List className="w-3 h-3" /> : <LayoutGrid className="w-3 h-3" />}
-              {articleView === 'grid' ? 'Liste' : 'Grille'}
-            </button>
-            {autoMode && (
-              <button onClick={() => setVehiclePickerOpen(true)} className="pos-touch-control shrink-0 gap-1 rounded-md px-1.5 text-[11px] font-semibold text-[var(--w-text-sec)] hover:bg-[var(--w-hover)]">
-                <Car className="w-3 h-3" />Véhicule
-              </button>
-            )}
-            {categoryId && (
-              <button onClick={() => setCategoryId('')} className="pos-touch-control max-w-[7.5rem] gap-1 rounded-md bg-[var(--w-active)] px-1.5 text-[11px] font-semibold text-[var(--w-text)]" aria-label="Effacer le filtre de catégorie" title={activeCategoryName}>
-                <span className="min-w-0 truncate">{activeCategoryName || 'Catégorie'}</span><X className="w-2.5 h-2.5 shrink-0" />
-              </button>
             )}
           </div>
         </div>
@@ -2637,17 +2655,21 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
             <div className="w-10 h-1 rounded-full bg-[var(--w-text-disabled)] mx-auto mt-2 mb-3" />
             <div className="neo-pos-sheet-options">
               {activeRegisterHeader}
-              <button onClick={() => { setMobileActionsOpen(false); openTickets(); }} className="pos-sheet-item"><List className="w-5 h-5" />Tickets</button>
-              {can('pos_returns') && <button onClick={() => { setMobileActionsOpen(false); openReturn(); }} className="pos-sheet-item"><RotateCcw className="w-5 h-5" />Retour</button>}
-              {can('pos_cash_movement') && <button onClick={() => { setMobileActionsOpen(false); openMovement(); }} className="pos-sheet-item"><ArrowDownRight className="w-5 h-5" />Mouvement</button>}
-              <button onClick={() => { setMobileActionsOpen(false); openCustomerPayment(); }} className="pos-sheet-item"><Wallet className="w-5 h-5" />Encaisser un client</button>
-              {can('pos_view_session_stats') && <button onClick={() => { setMobileActionsOpen(false); openStats(); }} className="pos-sheet-item"><BarChart2 className="w-5 h-5" />Stats</button>}
-              <button onClick={() => { setMobileActionsOpen(false); holdCart(); }} className="pos-sheet-item"><Pause className="w-5 h-5" />Pause</button>
-              {hasModule('online_orders') && <button onClick={() => { setMobileActionsOpen(false); openWebOrders(); }} className="pos-sheet-item relative"><Globe className="w-5 h-5" />Commandes en ligne{webOrdersCounts.a_transformer > 0 && <span className="ml-auto min-w-[18px] h-[18px] px-1 text-[9px] rounded-full neo-pos-count neo-pos-count-danger flex items-center justify-center font-bold">{webOrdersCounts.a_transformer}</span>}</button>}
+              <div role="group" aria-label="Actions de vente" className="neo-mobile-actions neo-pos-sheet-actions">
+                <button onClick={() => { setMobileActionsOpen(false); openTickets(); }} className="pos-sheet-item"><List className="w-5 h-5" />Tickets</button>
+                {can('pos_returns') && <button onClick={() => { setMobileActionsOpen(false); openReturn(); }} className="pos-sheet-item"><RotateCcw className="w-5 h-5" />Retour</button>}
+                {can('pos_cash_movement') && <button onClick={() => { setMobileActionsOpen(false); openMovement(); }} className="pos-sheet-item"><ArrowDownRight className="w-5 h-5" />Mouvement</button>}
+                <button onClick={() => { setMobileActionsOpen(false); openCustomerPayment(); }} className="pos-sheet-item"><Wallet className="w-5 h-5" />Encaisser un client</button>
+                {can('pos_view_session_stats') && <button onClick={() => { setMobileActionsOpen(false); openStats(); }} className="pos-sheet-item"><BarChart2 className="w-5 h-5" />Stats</button>}
+                <button onClick={() => { setMobileActionsOpen(false); holdCart(); }} className="pos-sheet-item"><Pause className="w-5 h-5" />Pause</button>
+                {hasModule('online_orders') && <button onClick={() => { setMobileActionsOpen(false); openWebOrders(); }} className="pos-sheet-item relative"><Globe className="w-5 h-5" />Commandes en ligne{webOrdersCounts.a_transformer > 0 && <span className="ml-auto min-w-[18px] h-[18px] px-1 text-[9px] rounded-full neo-pos-count neo-pos-count-danger flex items-center justify-center font-bold">{webOrdersCounts.a_transformer}</span>}</button>}
+              </div>
               <div className="neo-pos-menu-divider" />
-              <button onClick={() => { setMobileActionsOpen(false); leaveSession(); }} className="pos-sheet-item"><LogOut className="w-5 h-5" />Quitter</button>
-              {multiCash && posCashCtx?.is_elevated && <button onClick={() => { setMobileActionsOpen(false); setSupervising(true); }} className="pos-sheet-item"><Eye className="w-5 h-5" />Supervision</button>}
-              {can('pos_close_session') && <button onClick={() => { setMobileActionsOpen(false); openCloseWorkflow(); }} className="pos-sheet-item"><Lock className="w-5 h-5" />Clôturer</button>}
+              <div role="group" aria-label="Gestion de la session" className="neo-mobile-actions neo-pos-sheet-actions">
+                <button onClick={() => { setMobileActionsOpen(false); leaveSession(); }} className="pos-sheet-item"><LogOut className="w-5 h-5" />Quitter</button>
+                {multiCash && posCashCtx?.is_elevated && <button onClick={() => { setMobileActionsOpen(false); setSupervising(true); }} className="pos-sheet-item"><Eye className="w-5 h-5" />Supervision</button>}
+                {can('pos_close_session') && <button onClick={() => { setMobileActionsOpen(false); openCloseWorkflow(); }} className="pos-sheet-item"><Lock className="w-5 h-5" />Clôturer</button>}
+              </div>
             </div>
           </div>
         </div>
@@ -2681,7 +2703,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
                   const low = tracked && a.stock_available > 0 && a.stock_available <= 3;
                   return (
                     <button key={a.id} onClick={() => addToCart(a)} disabled={out}
-                      className="product-card disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="product-card disabled:cursor-not-allowed"
                     >
                       <div className="neo-pos-product-image relative aspect-[4/3] overflow-hidden">
                         <PosCardImage key={a.image_url || ''} url={a.image_url} alt={a.name} />
@@ -2758,13 +2780,13 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
                 <span className="text-[10px] font-semibold text-[var(--w-text-muted)] num">{cart.length} ligne{cart.length !== 1 ? 's' : ''}</span>
                 <div className="flex-1" />
                 {heldCarts.length > 0 && (
-                  <button onClick={openTickets} className="pos-btn relative" title="Paniers en pause">
+                  <button onClick={() => setHoldOpen(true)} className="pos-btn relative" title="Paniers en pause" aria-label="Voir les paniers en pause">
                     <Pause className="w-4 h-4" />
                     <span className="absolute -top-0.5 -right-0.5 min-w-[14px] h-[14px] px-0.5 text-[8px] rounded-full neo-pos-count neo-pos-count-warning flex items-center justify-center font-bold">{heldCarts.length}</span>
                   </button>
                 )}
                 {cart.length > 0 && (
-                  <button onClick={() => { setCart([]); setDiscount(0); setCustomer(null); }} className="pos-btn text-red-500" title="Vider"><Trash2 className="w-4 h-4" /></button>
+                  <button onClick={() => { setCart([]); setDiscount(0); setCustomer(null); }} className="neo-pos-cart-clear pos-btn text-red-500" title="Réinitialiser le panier, la remise et le client" aria-label="Réinitialiser le panier, la remise et le client"><RotateCcw className="w-4 h-4" /></button>
                 )}
               </div>
               {CartPanel}
@@ -2811,14 +2833,14 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
           <Modal open={tierPickerOpen} onClose={() => { setTierPickerOpen(false); setTierPickerArticle(null); }} title="Choisir le tarif" size="sm">
             <div className="space-y-2">
               <p className="text-xs text-neutral-500 mb-3">Sélectionnez le tarif à appliquer pour <span className="font-semibold text-neutral-700">{tierPickerArticle.name}</span></p>
-              <button onClick={() => addToCartWithTier(tierPickerArticle, '', defaultPrice)} className="w-option w-full rounded-md px-3 py-2.5 text-left">
+              <button onClick={() => addToCartWithTier(tierPickerArticle, '', defaultPrice)} className="neo-pos-price-option w-option w-full rounded-md px-3 py-2.5 text-left">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-semibold text-neutral-900">Prix standard</span>
                   <span className="text-sm font-bold text-neutral-900 num">{formatFCFA(defaultPrice)}</span>
                 </div>
               </button>
               {tiers.map(t => (
-                <button key={t.tier_name} onClick={() => addToCartWithTier(tierPickerArticle, t.tier_name, t.price)} className="w-option w-full rounded-md px-3 py-2.5 text-left">
+                <button key={t.tier_name} onClick={() => addToCartWithTier(tierPickerArticle, t.tier_name, t.price)} className="neo-pos-price-option w-option w-full rounded-md px-3 py-2.5 text-left">
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-semibold text-neutral-900">{t.tier_name}</span>
                     <span className="text-sm font-bold text-brand-700 num">{formatFCFA(t.price)}</span>
@@ -2877,16 +2899,16 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
       {/* Post-sale: print choice */}
       {lastSale && (
         <Modal open={!!lastSale} onClose={() => setLastSale(null)} title="Vente enregistrée" size="sm"
-          footer={<div className="w-full flex items-center justify-end gap-2">
-            <button onClick={() => setLastSale(null)} className="btn-icon" title="Fermer"><X className="w-4 h-4" /></button>
+          footer={<div className="neo-mobile-actions w-full flex items-center justify-end gap-2">
+            <button onClick={() => setLastSale(null)} className="btn-icon neo-cash-adaptive-action" title="Fermer"><X className="w-4 h-4" /><span className="neo-cash-mobile-label">Fermer</span></button>
             <button onClick={() => {
               printSaleTicket(lastSale);
               setLastSale(null);
-            }} className="btn-icon" title="Ticket"><Printer className="w-4 h-4" /></button>
+            }} className="btn-icon neo-cash-adaptive-action" title="Ticket"><Printer className="w-4 h-4" /><span className="neo-cash-mobile-label">Ticket</span></button>
             <button onClick={() => {
               printSaleInvoice(lastSale);
               setLastSale(null);
-            }} className="btn-icon-primary" title="Facture"><FileText className="w-4 h-4" /></button>
+            }} className="btn-icon-primary neo-cash-adaptive-action" title="Facture"><FileText className="w-4 h-4" /><span className="neo-cash-mobile-label">Facture</span></button>
           </div>}
         >
           <div className="space-y-1 py-2">
@@ -2902,8 +2924,8 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
       )}
 
       {/* Held carts */}
-      <Modal open={holdOpen} onClose={() => setHoldOpen(false)} title={`Tickets en attente (${heldCarts.length})`} size="md"
-        footer={<button onClick={() => setHoldOpen(false)} className="btn-icon" title="Fermer"><X className="w-4 h-4" /></button>}
+      <Modal open={holdOpen} onClose={() => setHoldOpen(false)} title={`Tickets en attente (${heldCarts.length})`} size="md" footerClassName="neo-mobile-actions"
+        footer={<button onClick={() => setHoldOpen(false)} className="btn-icon neo-cash-adaptive-action" title="Fermer"><X className="w-4 h-4" /><span className="neo-cash-mobile-label">Fermer</span></button>}
       >
         {heldCarts.length === 0 ? (
           <div className="py-8 text-center text-sm text-neutral-500">Aucun ticket en attente.</div>
@@ -2916,11 +2938,11 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
                   <div className="text-xs text-neutral-500">{h.cart.length} article{h.cart.length > 1 ? 's' : ''} │ {formatFCFA(h.cart.reduce((s, i) => s + i.quantity * i.unit_price - i.discount, 0) - h.discount)}</div>
                   <div className="text-xs text-neutral-400">{new Date(h.savedAt).toLocaleTimeString('fr-FR')}</div>
                 </div>
-                <div className="flex items-center gap-2 ml-3 shrink-0">
+                <div className="neo-cash-icon-pair flex items-center gap-2 ml-3 shrink-0">
                   <button onClick={() => resumeHeld(h)} className="btn-icon-primary" title="Reprendre">
                     <Play className="w-4 h-4" />
                   </button>
-                  <button onClick={() => deleteHeld(h.id)} className="p-1.5 rounded hover:bg-red-50 text-red-500">
+                  <button onClick={() => deleteHeld(h.id)} className="neo-cash-inline-icon p-1.5 rounded hover:bg-red-50 text-red-500" aria-label={`Supprimer ${h.label}`}>
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
@@ -2961,8 +2983,8 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
       )}
 
       {/* Site picker modal */}
-      <Modal open={sitePickerOpen} onClose={() => setSitePickerOpen(false)} title="Changer de point de vente" size="md"
-        footer={<button onClick={() => setSitePickerOpen(false)} className="btn-icon" title="Fermer"><X className="w-4 h-4" /></button>}>
+      <Modal open={sitePickerOpen} onClose={() => setSitePickerOpen(false)} title="Changer de point de vente" size="md" footerClassName="neo-mobile-actions"
+        footer={<button onClick={() => setSitePickerOpen(false)} className="btn-icon neo-cash-adaptive-action" title="Fermer"><X className="w-4 h-4" /><span className="neo-cash-mobile-label">Fermer</span></button>}>
         {sites.length <= 1 ? (
           <div className="py-8 text-center">
             <div className="w-12 h-12 rounded-full bg-neutral-100 flex items-center justify-center mx-auto mb-3">
@@ -3005,8 +3027,8 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
       </Modal>
 
       {/* Web orders modal */}
-      <Modal open={webOrdersOpen} onClose={() => { setWebOrdersOpen(false); setWebOrderDetail(null); }} title="Commandes web" size="lg"
-        footer={<button onClick={() => { setWebOrdersOpen(false); setWebOrderDetail(null); }} className="btn-icon" title="Fermer"><X className="w-4 h-4" /></button>}>
+      <Modal open={webOrdersOpen} onClose={() => { setWebOrdersOpen(false); setWebOrderDetail(null); }} title="Commandes web" size="lg" footerClassName="neo-mobile-actions"
+        footer={<button onClick={() => { setWebOrdersOpen(false); setWebOrderDetail(null); }} className="btn-icon neo-cash-adaptive-action" title="Fermer"><X className="w-4 h-4" /><span className="neo-cash-mobile-label">Fermer</span></button>}>
         {!webOrderDetail ? (
           <div className="space-y-3">
             <div className="neo-tab-strip flex flex-wrap">
@@ -3124,7 +3146,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
                 <span className="font-bold">Note client:</span> {webOrderDetail.customer_note}
               </div>
             )}
-            <div className="flex flex-col sm:flex-row gap-2">
+            <div className="neo-mobile-actions flex flex-col sm:flex-row gap-2">
               {!webOrderDetail.sale_id && webOrderDetail.status !== 'annulee' && (
                 <button onClick={loadToCartFromWebOrder} disabled={!session || transforming}
                   className="btn-primary min-h-11 text-sm">
@@ -3239,11 +3261,11 @@ function PaymentScreen({
 
   const close = () => { if (!paying) onClose(); };
   return (
-    <Modal open onClose={close} title="Encaisser la vente" size="sm" layer="top" panelClassName="neo-pos-payment"
+    <Modal open onClose={close} title="Encaisser la vente" size="sm" layer="top" panelClassName="neo-pos-payment" footerClassName="neo-mobile-actions"
       footer={<>
         <button type="button" onClick={close} className="btn-secondary text-xs disabled:opacity-50" disabled={paying}>Annuler</button>
         {(enough || canPartial) && (
-          <button type="button" onClick={onValidate} disabled={paying || !ipmDocsValid} className="btn-primary text-xs">
+          <button type="button" onClick={onValidate} disabled={paying || !ipmDocsValid} className="btn-primary neo-cash-compact-footer-action text-xs">
             {paying ? <Loader2 className="h-4 w-4 animate-spin" /> : enough ? <Check className="h-4 w-4" /> : <FileText className="h-4 w-4" />}
             {paying ? 'Traitement…' : enough ? 'Valider le paiement' : 'Valider le paiement partiel'}
           </button>
@@ -3311,7 +3333,7 @@ function PaymentScreen({
           </div>
 
           {/* Credit sale option */}
-          {customer && totalPaid === 0 && (
+          {customer && totalPaid === 0 && !(ipmInfo && total <= 0) && (
             <div className="border-t border-[var(--w-separator)] py-2">
               <button onClick={onValidateCredit} disabled={paying || !ipmDocsValid}
                 className="btn-secondary w-full text-xs disabled:opacity-50">

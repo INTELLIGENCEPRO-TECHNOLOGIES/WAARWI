@@ -408,7 +408,7 @@ export function Coffre() {
             <p className="mt-0.5 break-words text-xs text-[var(--w-text-sec)]">{currentSite?.name || 'Point de vente'}</p>
           </div>
           {hasVault && (
-            <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+            <div className="neo-coffre-actions neo-mobile-actions flex min-w-0 flex-wrap items-center gap-1.5">
               {canDeposit && (
                 <>
                   <button onClick={() => setDepositOpen(true)} className="btn-secondary px-2.5 py-1.5 text-xs">
@@ -437,23 +437,25 @@ export function Coffre() {
         </div>
 
         {/* Filters */}
-        <div className="flex flex-wrap items-center gap-1.5 py-2">
+        <div className="neo-coffre-filters flex flex-wrap items-center gap-1.5 py-2">
           <button
             onClick={() => setPickerOpen(v => !v)}
             aria-expanded={pickerOpen}
             aria-label={`Période │ ${labelRange(range)}`}
-            className="btn-ghost min-w-0 px-2.5 py-1.5 text-xs"
+            className="neo-coffre-period btn-ghost min-w-0 px-2.5 py-1.5 text-xs"
           >
             <Calendar className="h-4 w-4 shrink-0" />
             <span className="min-w-0 break-words text-left">{labelRange(range)}</span>
             <ChevronDown className={`h-3.5 w-3.5 shrink-0 transition-transform ${pickerOpen ? 'rotate-180' : ''}`} />
           </button>
-          <button onClick={() => load()} className="btn-ghost px-2.5 py-1.5 text-xs">
-            <RefreshCw className="h-4 w-4" /> Actualiser
+          <button onClick={() => load()} aria-busy={loading} className="neo-coffre-refresh btn-ghost px-2.5 py-1.5 text-xs">
+            <RefreshCw aria-hidden="true" className={`h-4 w-4${loading ? ' neo-coffre-refresh-icon--pending' : ''}`} />
+            {loading && <Loader2 aria-hidden="true" className="neo-coffre-mobile-spinner hidden h-4 w-4 animate-spin" />}
+            Actualiser
           </button>
           {loading && (
-            <span className="ml-auto inline-flex items-center gap-1.5 text-[11px] text-neutral-400">
-              <Loader2 className="w-3 h-3 animate-spin" /> Actualisation…
+            <span role="status" className="neo-coffre-refresh-status ml-auto inline-flex items-center gap-1.5 text-[11px] text-neutral-400">
+              <Loader2 aria-hidden="true" className="w-3 h-3 animate-spin" /> Actualisation…
             </span>
           )}
         </div>
@@ -582,7 +584,7 @@ export function Coffre() {
       <Modal open={initOpen} onClose={() => setInitOpen(false)} title="Initialiser le coffre" size="sm"
         layer="top"
         footer={
-          <div className="flex flex-wrap justify-end gap-2 text-sm">
+          <div className="neo-coffre-modal-actions neo-mobile-actions flex flex-wrap justify-end gap-2 text-sm">
             <button onClick={() => setInitOpen(false)} className="btn-secondary">Annuler</button>
             <button onClick={submitInit} disabled={busy} className="btn-primary">
               {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : null} Initialiser
@@ -601,7 +603,7 @@ export function Coffre() {
       <Modal open={depositOpen} onClose={() => setDepositOpen(false)} title="Dépôt manuel au coffre" size="sm"
         layer="top"
         footer={
-          <div className="flex flex-wrap justify-end gap-2 text-sm">
+          <div className="neo-coffre-modal-actions neo-mobile-actions flex flex-wrap justify-end gap-2 text-sm">
             <button onClick={() => setDepositOpen(false)} className="btn-secondary">Annuler</button>
             <button onClick={submitDeposit} disabled={busy} className="btn-primary">
               {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : null} Enregistrer
@@ -628,7 +630,7 @@ export function Coffre() {
       <Modal open={transferOpen} onClose={() => setTransferOpen(false)} title="Transférer vers la caisse" size="sm"
         layer="top"
         footer={
-          <div className="flex flex-wrap justify-end gap-2 text-sm">
+          <div className="neo-coffre-modal-actions neo-mobile-actions flex flex-wrap justify-end gap-2 text-sm">
             <button onClick={() => setTransferOpen(false)} className="btn-secondary">Annuler</button>
             <button onClick={submitTransfer} disabled={busy} className="btn-primary">
               {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : null} Transférer
@@ -652,7 +654,7 @@ export function Coffre() {
       <Modal open={withdrawOpen} onClose={() => setWithdrawOpen(false)} title="Retrait manuel du coffre" size="sm"
         layer="top"
         footer={
-          <div className="flex flex-wrap justify-end gap-2 text-sm">
+          <div className="neo-coffre-modal-actions neo-mobile-actions flex flex-wrap justify-end gap-2 text-sm">
             <button onClick={() => setWithdrawOpen(false)} className="btn-secondary">Annuler</button>
             <button onClick={submitWithdraw} disabled={busy} className="btn-primary">
               {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : null} Enregistrer
@@ -684,7 +686,7 @@ export function Coffre() {
       <Modal open={payOpen} onClose={() => setPayOpen(false)} title="Régler un fournisseur depuis le coffre" size="sm"
         layer="top"
         footer={
-          <div className="flex flex-wrap justify-end gap-2 text-sm">
+          <div className="neo-coffre-modal-actions neo-mobile-actions flex flex-wrap justify-end gap-2 text-sm">
             <button onClick={() => setPayOpen(false)} className="btn-secondary">Annuler</button>
             <button onClick={submitPay} disabled={busy} className="btn-primary">
               {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : null} Régler

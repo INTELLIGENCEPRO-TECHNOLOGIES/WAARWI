@@ -122,7 +122,7 @@ const load = async () => {
               bound.printTenant,
               bound.operatorName, bound.siteName,
               { registerLabel: bound.registerLabel, printedBy: bound.mode === 'supervision' ? bound.userName : undefined }
-            )} className="btn-primary text-xs">
+            )} className="btn-primary neo-cash-compact-footer-action text-xs">
               <Printer className="h-4 w-4" />Imprimer le rapport
             </button>
           )}

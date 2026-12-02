@@ -232,7 +232,7 @@ export function CustomerPaymentModal({ ctx, onClose, onDone }: Props) {
           </>}>
           <div>
             {/* Flat tab navigation */}
-            <div className="neo-tab-strip mb-4 flex flex-wrap border-b border-[var(--w-separator)]" role="group" aria-label="Type d’encaissement">
+            <div className="neo-tab-strip neo-cash-mode-grid mb-4 flex flex-wrap border-b border-[var(--w-separator)]" role="group" aria-label="Type d’encaissement">
               <button type="button"
                 onClick={() => {
                   setCustPayMode('invoice');
@@ -276,7 +276,7 @@ export function CustomerPaymentModal({ ctx, onClose, onDone }: Props) {
 
                 <div>
                   <div className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 mb-2">Mode de règlement</div>
-                  <div className="neo-tab-strip flex flex-wrap" role="group" aria-label="Mode de règlement">
+                  <div className="neo-tab-strip neo-cash-mode-grid flex flex-wrap" role="group" aria-label="Mode de règlement">
                     {bound.methods.map(m => (
                       <button key={m.id} type="button" onClick={() => setCustPayMethod(m)}
                         className="neo-tab-button text-[12px] font-semibold" aria-pressed={custPayMethod?.id === m.id}>
@@ -332,7 +332,7 @@ export function CustomerPaymentModal({ ctx, onClose, onDone }: Props) {
                       {custPayUnpaid.filter(s => s.id !== '__balance__').length} facture(s) impayée(s) │ Solde {formatFCFA(Number((custPayCustomer as any).balance || 0))}
                     </div>
                   </div>
-                  <button onClick={() => setCustPayCustomer(null)} className="text-[11px] font-semibold text-neutral-500 hover:text-neutral-900 transition-colors shrink-0">Changer</button>
+                  <button onClick={() => setCustPayCustomer(null)} className="neo-cash-text-button text-[11px] font-semibold text-neutral-500 hover:text-neutral-900 transition-colors shrink-0">Changer</button>
                 </div>
 
                 {custPayUnpaid.length === 0 && Number((custPayCustomer as any).balance || 0) <= 0 ? (
@@ -375,7 +375,7 @@ export function CustomerPaymentModal({ ctx, onClose, onDone }: Props) {
 
                     <div>
                       <div className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 mb-2">Mode de règlement</div>
-                      <div className="neo-tab-strip flex flex-wrap" role="group" aria-label="Mode de règlement">
+                      <div className="neo-tab-strip neo-cash-mode-grid flex flex-wrap" role="group" aria-label="Mode de règlement">
                         {bound.methods.map(m => (
                           <button key={m.id} type="button" onClick={() => setCustPayMethod(m)}
                             className="neo-tab-button text-[12px] font-semibold" aria-pressed={custPayMethod?.id === m.id}>

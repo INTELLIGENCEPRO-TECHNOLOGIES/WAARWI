@@ -1,0 +1,141 @@
+@media screen {
+  .neo-cash-mobile-label {
+    display: none;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-cart-clear {
+    color: var(--neo-danger);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-cash-focus-heading {
+    scroll-margin-block-start: var(--neo-gap);
+  }
+
+  @media (min-width: 1024px) {
+    :root[data-waarwi-neomorphism] .neo-cash-footer-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--neo-gap);
+    }
+  }
+
+  @media (max-width: 1023px) {
+    :root[data-waarwi-neomorphism] .neo-cash-modal-footer {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      justify-content: stretch;
+    }
+
+    :root[data-waarwi-neomorphism] .neo-cash-footer-print {
+      margin-inline-end: 0;
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-opening-actions {
+      inline-size: calc(100% - 2 * var(--neo-edge));
+      margin-inline: auto;
+    }
+
+    :root[data-waarwi-neomorphism] .neo-cash-mobile-label {
+      display: inline;
+    }
+
+    :root[data-waarwi-neomorphism] .neo-mobile-actions > .neo-cash-adaptive-action {
+      inline-size: 100%;
+      block-size: auto;
+      min-block-size: var(--neo-button-height);
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-sheet-options .neo-pos-sheet-actions > .pos-sheet-item {
+      min-block-size: var(--neo-button-height);
+      justify-content: flex-start;
+      text-align: start;
+      border-block-start: 0;
+      border-block-end: 1px solid var(--neo-line);
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-sheet-options .neo-pos-menu-divider {
+      margin-block: var(--neo-gap);
+    }
+
+    :root[data-waarwi-neomorphism] .neo-cash-mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: stretch;
+    }
+
+    :root[data-waarwi-neomorphism] .neo-cash-mode-grid > .neo-tab-button {
+      min-block-size: var(--neo-icon-height);
+      justify-content: center;
+      text-align: center;
+      overflow-wrap: normal;
+    }
+
+    :root[data-waarwi-neomorphism] .neo-cash-mode-grid > .neo-tab-button:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+
+    :root[data-waarwi-neomorphism] .neo-cash-text-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-block-size: var(--neo-icon-height);
+      padding-inline: var(--neo-pad-x);
+      border-radius: var(--neo-radius);
+    }
+
+    :root[data-waarwi-neomorphism] .neo-cash-inline-icon {
+      display: inline-grid;
+      place-items: center;
+      flex-shrink: 0;
+      inline-size: var(--neo-icon-height);
+      block-size: var(--neo-icon-height);
+      padding: 0;
+      border-radius: var(--neo-radius);
+      background: var(--neo-bg);
+      box-shadow: var(--neo-shadow-raised);
+      transition: box-shadow var(--neo-duration), opacity var(--neo-duration);
+    }
+
+    :root[data-waarwi-neomorphism] .neo-cash-inline-icon:active:not(:disabled) {
+      box-shadow: var(--neo-shadow-inset);
+    }
+
+    :root[data-waarwi-neomorphism] :is(.neo-cash-inline-icon, .neo-cash-text-button, .neo-cash-focus-heading):focus-visible {
+      outline: var(--neo-focus-size) solid var(--neo-accent);
+      outline-offset: var(--neo-focus-offset);
+    }
+
+    :root[data-waarwi-neomorphism] :is(.neo-cash-quantity-row, .neo-cash-ticket-row) {
+      flex-wrap: wrap;
+      gap: var(--neo-icon-gap) var(--neo-gap);
+    }
+
+    :root[data-waarwi-neomorphism] .neo-cash-icon-pair {
+      gap: var(--neo-gap);
+      margin-inline-start: auto;
+    }
+
+    :root[data-waarwi-neomorphism] .neo-mobile-actions > .neo-cash-compact-footer-action {
+      padding-block: calc(var(--neo-icon-gap) / 2);
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-price-option {
+      min-block-size: var(--neo-button-height);
+      padding-inline: var(--neo-pad-x);
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-price-option > div {
+      gap: var(--neo-icon-gap);
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-price-option > div > span:first-child {
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-price-option > div > span:last-child {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+  }
+}

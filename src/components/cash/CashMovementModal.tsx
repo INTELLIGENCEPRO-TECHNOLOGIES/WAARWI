@@ -40,6 +40,7 @@ export function CashMovementModal({ ctx, onClose, onDone }: Props) {
   const [mvCustSearch, setMvCustSearch] = useState('');
   const [mvSubmitting, setMvSubmitting] = useState(false);
   const [mvPrint, setMvPrint] = useState(true);
+  const canPrintReceipt = mvKind === 'income' || mvKind === 'customer_prepayment' || mvKind === 'customer_withdrawal' || mvKind === 'customer_loan';
 
   useEffect(() => {
     setMvMethod(bound.methods[0] || null);
@@ -84,7 +85,7 @@ export function CashMovementModal({ ctx, onClose, onDone }: Props) {
     if (e) { setMvSubmitting(false); error(e.message); return; }
     const autoApplied = Number((data as any)?.auto_applied || 0);
 
-    const wantsReceipt = mvPrint && (mvKind === 'income' || mvKind === 'customer_prepayment' || mvKind === 'customer_withdrawal' || mvKind === 'customer_loan') && !!tenant;
+    const wantsReceipt = mvPrint && canPrintReceipt && !!tenant;
     if (wantsReceipt && tenant && mvMethod) {
       const prefix = mvKind === 'customer_prepayment' ? 'ACO' : mvKind === 'customer_withdrawal' ? 'RET' : mvKind === 'customer_loan' ? 'PRT' : 'ENC';
       const kindLabel = mvKind === 'customer_prepayment' ? 'acompte_client' : mvKind === 'customer_withdrawal' ? 'retrait_client' : mvKind === 'customer_loan' ? 'pret_client' : 'entree_caisse';
@@ -147,7 +148,7 @@ export function CashMovementModal({ ctx, onClose, onDone }: Props) {
 
   return (
         <CashModal open={true} onClose={() => onClose()} title="Mouvement de caisse"
-          footerLeft={
+          footerLeft={canPrintReceipt && (
             <label className="flex items-center gap-2 cursor-pointer select-none">
               <input type="checkbox" checked={mvPrint} onChange={e => setMvPrint(e.target.checked)}
                 className="w-4 h-4 rounded" />
@@ -155,7 +156,7 @@ export function CashMovementModal({ ctx, onClose, onDone }: Props) {
               <span className="text-[12px] font-medium text-neutral-600 hidden sm:inline">Imprimer le reçu</span>
               <span className="text-[12px] font-medium text-neutral-600 sm:hidden">Imprimer</span>
             </label>
-          }
+          )}
           footer={<>
               <button onClick={() => onClose()} className="btn-secondary text-xs">Annuler</button>
               <button onClick={submitMovement} disabled={mvSubmitting || !!permsPending || mvAmount <= 0}
@@ -166,7 +167,7 @@ export function CashMovementModal({ ctx, onClose, onDone }: Props) {
               </button>
           </>}>
           <div>
-            <div className="neo-tab-strip flex flex-wrap border-b border-[var(--w-separator)]" role="group" aria-label="Type de mouvement">
+            <div className="neo-tab-strip neo-cash-mode-grid flex flex-wrap border-b border-[var(--w-separator)]" role="group" aria-label="Type de mouvement">
               {([
                 { kind: 'expense', label: 'Dépense', icon: ArrowUpRight, visible: true },
                 { kind: 'income', label: 'Entrée', icon: ArrowDownRight, visible: true },
@@ -201,7 +202,7 @@ export function CashMovementModal({ ctx, onClose, onDone }: Props) {
                       <div className="text-[13px] font-semibold text-neutral-900 truncate">{mvCustomer.name}</div>
                       {mvCustomer.phone && <div className="text-[11px] text-neutral-500 truncate">{mvCustomer.phone}</div>}
                     </div>
-                    <button onClick={() => { setMvCustomer(null); setMvCustPrepay(0); setMvCustBalance(0); }} className="text-[11px] font-semibold text-neutral-600 hover:text-neutral-900 transition-colors shrink-0">Changer</button>
+                    <button onClick={() => { setMvCustomer(null); setMvCustPrepay(0); setMvCustBalance(0); }} className="neo-cash-text-button text-[11px] font-semibold text-neutral-600 hover:text-neutral-900 transition-colors shrink-0">Changer</button>
                   </div>
                 ) : (
                   <>
@@ -303,7 +304,7 @@ export function CashMovementModal({ ctx, onClose, onDone }: Props) {
               {(mvKind === 'income' || mvKind === 'customer_prepayment') && (
                 <div className="mt-5">
                   <div className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 mb-2">Mode de règlement</div>
-                  <div className="neo-tab-strip flex flex-wrap" role="group" aria-label="Mode de règlement">
+                  <div className="neo-tab-strip neo-cash-mode-grid flex flex-wrap" role="group" aria-label="Mode de règlement">
                     {bound.methods.map(m => (
                       <button key={m.id} type="button" onClick={() => setMvMethod(m)}
                         className="neo-tab-button text-[12px] font-semibold" aria-pressed={mvMethod?.id === m.id}>

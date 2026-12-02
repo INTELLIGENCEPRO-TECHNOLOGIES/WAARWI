@@ -1,0 +1,60 @@
+@media screen {
+  :root[data-waarwi-neomorphism] .waarwi-overlay:not(.waarwi-doc-overlay) > .waarwi-dialog[data-mobile-layout="sheet"] {
+    box-shadow: var(--neo-shadow-overlay);
+  }
+
+  @media (max-width: 1023px) {
+    :root[data-waarwi-neomorphism] :is(
+      .waarwi-doc-overlay > .waarwi-doc-panel[data-mobile-layout="sheet"],
+      .neo-pos-action-sheet, .neo-billing-keypad, .neo-quick-panel, .float-sidebar-panel
+    ) {
+      box-shadow: var(--neo-shadow-overlay);
+    }
+
+    :root[data-waarwi-neomorphism] .float-sidebar-panel .float-sidebar-content {
+      box-shadow: none;
+    }
+
+    :root[data-waarwi-neomorphism] .neo-mobile-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: stretch;
+      gap: var(--neo-gap);
+    }
+
+    :root[data-waarwi-neomorphism] .neo-mobile-actions > :last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+
+    :root[data-waarwi-neomorphism] .neo-mobile-actions > :is(button, a, [role="button"]) {
+      min-inline-size: 0;
+      inline-size: 100%;
+      min-block-size: var(--neo-icon-height);
+      block-size: auto;
+      align-items: center;
+      justify-content: center;
+      padding-inline: var(--neo-compact-inset);
+      white-space: normal;
+      overflow-wrap: normal;
+      word-break: normal;
+      text-align: center;
+    }
+
+    :root[data-waarwi-neomorphism] .neo-mobile-actions > :is(.btn-primary, .btn-danger, .btn-dark) {
+      min-block-size: var(--neo-button-height);
+    }
+
+    :root[data-waarwi-neomorphism] .neo-mobile-actions > :is(button, a, [role="button"]) > svg {
+      flex-shrink: 0;
+    }
+
+    :root[data-waarwi-neomorphism] .neo-mobile-more-menu > .neo-menu-action {
+      border: 1px solid var(--w-separator-l);
+    }
+
+    :root[data-waarwi-neomorphism] .neo-mobile-more-menu > .neo-menu-action > span:last-child {
+      overflow-wrap: normal;
+      word-break: normal;
+    }
+  }
+}

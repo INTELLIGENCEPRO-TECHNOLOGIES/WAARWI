@@ -37,7 +37,7 @@ export function AccountingMobileActions({ actions, title, showLabel = false }: {
     </button>
     <Modal open={open} onClose={() => setOpen(false)} title={title} size="sm" layer="top" variant="flat" focusOnOpen
       panelClassName="accounting-workspace acc-mobile-sheet">
-      <div className="acc-mobile-action-list">
+      <div className="acc-mobile-action-list neo-mobile-actions">
         {actions.map(action => <button type="button" key={action.label} disabled={action.disabled} onClick={() => {
           setOpen(false);
           action.run();

@@ -844,13 +844,13 @@ export function Articles({ onNavigate }: { onNavigate?: (route: string) => void 
           </button>
         </div>
         <PageSearch value={searchInput} onChange={handleSearchInput} placeholder="Référence ou désignation…" />
-        <div className="article-toolbar" aria-label="Actions du catalogue">
+        <div className="article-toolbar neo-article-actions" aria-label="Actions du catalogue">
           <button type="button" onClick={() => setFilterOpen(true)} className="btn-secondary article-button">
             <Filter size={15} aria-hidden="true" />
-            {categoryFilter ? selectedCategoryName : 'Catégorie'}
+            <span>{categoryFilter ? selectedCategoryName : 'Catégorie'}</span>
           </button>
           <button type="button" onClick={toggleSelectionMode} aria-pressed={selectionMode} className="btn-secondary article-button">
-            <CheckSquare size={15} aria-hidden="true" />{selectionMode ? 'Quitter la sélection' : 'Sélectionner'}
+            <CheckSquare size={15} aria-hidden="true" /><span>{selectionMode ? 'Quitter la sélection' : 'Sélectionner'}</span>
           </button>
           <div className="hidden md:block">
             <button type="button" onClick={() => setViewMode(viewMode === 'list' ? 'cards' : 'list')} className="btn-secondary article-button">
@@ -859,7 +859,7 @@ export function Articles({ onNavigate }: { onNavigate?: (route: string) => void 
             </button>
           </div>
           <button type="button" onClick={() => { if (!sharedArticles && currentSite) setImportTargetSite(currentSite.id); setImportExportOpen(true); }} className="btn-secondary article-button">
-            <Download size={15} aria-hidden="true" />Excel
+            <Download size={15} aria-hidden="true" /><span>Excel</span>
           </button>
         </div>
       </header>
@@ -874,7 +874,7 @@ export function Articles({ onNavigate }: { onNavigate?: (route: string) => void 
 
       {/* ── Barre de sélection en masse ────── */}
       {selectionMode && (
-        <div className="article-toolbar article-separator">
+        <div className="article-toolbar article-separator neo-article-selection">
           <button onClick={allFilteredSelected ? clearSelection : selectAllFiltered} className="btn-ghost article-button">
             {allFilteredSelected ? <CheckSquare className="w-4 h-4" /> : <Square className="w-4 h-4" />}
             {allFilteredSelected ? 'Tout désélectionner' : 'Tout sélectionner'}
@@ -1115,7 +1115,7 @@ export function Articles({ onNavigate }: { onNavigate?: (route: string) => void 
       </Modal>
 
       {/* ── Import / Export Modal ────── */}
-      <Modal open={importExportOpen} onClose={() => { if (!importingArticles) { setImportExportOpen(false); resetImport(); } }} title="Import et export Excel" size="md" variant="flat" focusOnOpen
+      <Modal open={importExportOpen} onClose={() => { if (!importingArticles) { setImportExportOpen(false); resetImport(); } }} title="Import et export Excel" size="md" variant="flat" focusOnOpen footerClassName="neo-mobile-actions neo-article-import-footer"
         footer={importRows.length > 0 ? <>
           <button type="button" onClick={resetImport} disabled={importingArticles} className="btn-secondary article-button"><X size={15} aria-hidden="true" />Effacer le fichier</button>
           <button type="button" onClick={runArticleImport} disabled={importingArticles} className="btn-primary article-button">
@@ -1160,7 +1160,7 @@ export function Articles({ onNavigate }: { onNavigate?: (route: string) => void 
               </div>
             );
           })()}
-          <div className="article-toolbar">
+          <div className="article-toolbar neo-article-import-actions">
             <button type="button" onClick={downloadArticleTemplate} className="btn-secondary article-button"><Download size={15} aria-hidden="true" />Télécharger le modèle</button>
             <button type="button" onClick={exportArticles} className="btn-secondary article-button"><Upload size={15} aria-hidden="true" />Exporter les articles</button>
           </div>

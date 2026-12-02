@@ -828,7 +828,7 @@ export function Tiers({ visible = true, onNavigate }: { visible?: boolean; onNav
       {/* ── Top bar ── */}
       <div className="shrink-0 bg-[var(--w-surface)] border-b border-[var(--w-separator-l)] px-3 sm:px-5 py-3 sm:py-4">
         {/* Row 1: title + action buttons (desktop: all on one row) */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="neo-tier-toolbar flex items-center gap-2 sm:gap-3">
           <h1 className="text-lg font-bold text-[var(--w-text)] leading-tight whitespace-nowrap">Tiers</h1>
           {/* Search — hidden on mobile row 1, shown on desktop */}
           <div className="w-page-search hidden sm:flex flex-1 min-w-0 items-center gap-1.5 px-1 py-1.5">
@@ -840,13 +840,14 @@ export function Tiers({ visible = true, onNavigate }: { visible?: boolean; onNav
               className="flex-1 min-w-0 bg-transparent text-sm focus:outline-none placeholder:text-[var(--w-text-disabled)]"
             />
             {searchInput && (
-              <button onClick={() => { setSearchInput(''); setSearch(''); }} className="p-0.5 text-[var(--w-text-disabled)] hover:text-[var(--w-text-sec)]"><X className="w-3.5 h-3.5" /></button>
+              <button onClick={() => { setSearchInput(''); setSearch(''); }} aria-label="Effacer la recherche" className="p-0.5 text-[var(--w-text-disabled)] hover:text-[var(--w-text-sec)]"><X className="w-3.5 h-3.5" /></button>
             )}
           </div>
-          <div className="flex-1 sm:hidden" />
+          <div className="neo-tier-toolbar-spacer flex-1 sm:hidden" />
           <button
             onClick={() => setStatusFilter(prev => prev === 'active' ? '' : 'active')}
-            className="shrink-0 inline-flex items-center gap-1.5 px-2 py-1 text-[11px] font-semibold text-[var(--w-text-muted)] hover:text-[var(--w-text)] transition-colors"
+            aria-pressed={statusFilter === 'active'}
+            className="neo-tier-activity shrink-0 inline-flex items-center gap-1.5 px-2 py-1 text-[11px] font-semibold text-[var(--w-text-muted)] hover:text-[var(--w-text)] transition-colors"
             title="Afficher uniquement les tiers actifs"
           >
             <span className="relative inline-flex items-center">
@@ -855,30 +856,30 @@ export function Tiers({ visible = true, onNavigate }: { visible?: boolean; onNav
             </span>
             <span className="hidden md:inline">Actifs</span>
           </button>
-          <div className="flex flex-wrap items-center justify-end gap-1">
-            <button onClick={reconcileBalances} disabled={reconciling} className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-transparent text-xs font-semibold text-black hover:bg-neutral-100 disabled:opacity-40 transition-colors" title="Rapprochement des soldes"><RotateCcw className={`w-3.5 h-3.5 ${reconciling ? 'animate-spin' : ''}`} /><span className="hidden lg:inline">Rapprochement</span></button>
-            <button onClick={exportTiers} className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-transparent text-xs font-semibold text-black hover:bg-neutral-100 transition-colors" title="Exporter"><Download className="w-3.5 h-3.5" /><span className="hidden lg:inline">Exporter</span></button>
-            <button onClick={() => { setImportRows([]); setImportFilename(''); setImportResult(null); setImportExportOpen(true); }} className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-transparent text-xs font-semibold text-black hover:bg-neutral-100 transition-colors" title="Importer"><Upload className="w-3.5 h-3.5" /><span className="hidden lg:inline">Importer</span></button>
-            <div className="w-px h-5 bg-[var(--w-separator)] mx-1" />
-            <button onClick={openCustCreate} aria-label="Nouveau client" className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold text-black hover:text-brand-700 hover:bg-neutral-100 transition-colors ${tab === 'suppliers' ? 'hidden' : ''}`}><UserPlus className="w-4 h-4" /><span className="hidden lg:inline">Nouveau client</span></button>
-            <button onClick={openSupCreate} aria-label="Nouveau fournisseur" className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold text-black hover:text-brand-700 hover:bg-neutral-100 transition-colors ${tab === 'customers' ? 'hidden' : ''}`}><Truck className="w-4 h-4" /><span className="hidden lg:inline">Nouveau fournisseur</span></button>
+          <div className="neo-tier-toolbar-actions flex flex-wrap items-center justify-end gap-1">
+            <button onClick={reconcileBalances} disabled={reconciling} className="neo-tier-toolbar-action inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-transparent text-xs font-semibold text-black hover:bg-neutral-100 disabled:opacity-40 transition-colors" title="Rapprochement des soldes"><RotateCcw className={`w-3.5 h-3.5 ${reconciling ? 'animate-spin' : ''}`} /><span className="hidden lg:inline">Rapprochement</span></button>
+            <button onClick={exportTiers} className="neo-tier-toolbar-action inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-transparent text-xs font-semibold text-black hover:bg-neutral-100 transition-colors" title="Exporter"><Download className="w-3.5 h-3.5" /><span className="hidden lg:inline">Exporter</span></button>
+            <button onClick={() => { setImportRows([]); setImportFilename(''); setImportResult(null); setImportExportOpen(true); }} className="neo-tier-toolbar-action inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-transparent text-xs font-semibold text-black hover:bg-neutral-100 transition-colors" title="Importer"><Upload className="w-3.5 h-3.5" /><span className="hidden lg:inline">Importer</span></button>
+            <div className="neo-tier-toolbar-divider w-px h-5 bg-[var(--w-separator)] mx-1" />
+            <button onClick={openCustCreate} aria-label="Nouveau client" className={`neo-tier-toolbar-action inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold text-black hover:text-brand-700 hover:bg-neutral-100 transition-colors ${tab === 'suppliers' ? 'hidden' : ''}`}><UserPlus className="w-4 h-4" /><span className="hidden lg:inline">Nouveau client</span></button>
+            <button onClick={openSupCreate} aria-label="Nouveau fournisseur" className={`neo-tier-toolbar-action inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold text-black hover:text-brand-700 hover:bg-neutral-100 transition-colors ${tab === 'customers' ? 'hidden' : ''}`}><Truck className="w-4 h-4" /><span className="hidden lg:inline">Nouveau fournisseur</span></button>
           </div>
         </div>
         {/* Row 2: search bar (mobile only) */}
-        <div className="sm:hidden mt-2 flex items-center gap-1.5 px-1 py-1.5">
+        <div className="w-page-search neo-tier-mobile-search sm:hidden mt-2 flex items-center gap-1.5">
           <Search className="w-3.5 h-3.5 text-[var(--w-text-disabled)] shrink-0" />
           <input
             value={searchInput}
             onChange={e => { setSearchInput(e.target.value); if (searchTimerRef.current) clearTimeout(searchTimerRef.current); searchTimerRef.current = setTimeout(() => setSearch(e.target.value), 250); }}
-            placeholder="Rechercher"
+            placeholder="Rechercher" aria-label="Rechercher"
             className="flex-1 min-w-0 bg-transparent text-xs focus:outline-none placeholder:text-[var(--w-text-disabled)]"
           />
           {searchInput && (
-            <button onClick={() => { setSearchInput(''); setSearch(''); }} className="p-0.5 text-[var(--w-text-disabled)] hover:text-[var(--w-text-sec)]"><X className="w-3 h-3" /></button>
+            <button onClick={() => { setSearchInput(''); setSearch(''); }} aria-label="Effacer la recherche" className="p-0.5 text-[var(--w-text-disabled)] hover:text-[var(--w-text-sec)]"><X className="w-3 h-3" /></button>
           )}
         </div>
         {/* Row 3: filter tabs (mobile only, wrapping) */}
-        <div className="neo-tab-strip mt-2 flex items-center divide-x divide-[var(--w-separator)] md:hidden">
+        <div className="neo-tab-strip neo-tier-mobile-tabs mt-2 flex items-center divide-x divide-[var(--w-separator)] md:hidden">
           {filterTabs.map(ft => (
             <button
               key={ft.k}
@@ -886,7 +887,7 @@ export function Tiers({ visible = true, onNavigate }: { visible?: boolean; onNav
               aria-pressed={tab === ft.k}
               className="neo-tab-button inline-flex min-h-9 flex-1 items-center justify-center gap-1 px-2 py-1 text-xs font-medium text-[var(--w-text-sec)] aria-pressed:bg-[var(--w-active)] aria-pressed:font-semibold aria-pressed:text-[var(--w-text)]"
             >
-              {ft.l} <span className="num">{ft.count}</span>
+              <span className="neo-tier-tab-label">{ft.l}</span> <span className="neo-tier-tab-count num" title={String(ft.count)}>{ft.count}</span>
             </button>
           ))}
         </div>
@@ -1105,6 +1106,7 @@ export function Tiers({ visible = true, onNavigate }: { visible?: boolean; onNav
       {/* Customer form */}
       <Modal open={custOpen} onClose={() => setCustOpen(false)} title={custEdit ? t('tiers.editCustomer') : t('tiers.addCustomer')}
         size="sm" layer="top" fullscreenMobile variant="flat"
+        footerClassName="neo-mobile-actions"
         footer={<>
           <button type="button" onClick={() => setCustOpen(false)} className="btn-secondary text-xs">Annuler</button>
           <button type="button" onClick={saveCust} disabled={saving} className="btn-primary text-xs">
@@ -1194,6 +1196,7 @@ export function Tiers({ visible = true, onNavigate }: { visible?: boolean; onNav
       {/* Supplier form */}
       <Modal open={supOpen} onClose={() => setSupOpen(false)} title={supEdit ? t('tiers.editSupplier') : t('tiers.addSupplier')}
         size="sm" layer="top" fullscreenMobile variant="flat"
+        footerClassName="neo-mobile-actions"
         footer={<>
           <button type="button" onClick={() => setSupOpen(false)} className="btn-secondary text-xs">Annuler</button>
           <button type="button" onClick={saveSup} disabled={saving} className="btn-primary text-xs">
@@ -1333,6 +1336,7 @@ export function Tiers({ visible = true, onNavigate }: { visible?: boolean; onNav
 
       {/* Import modal */}
       <Modal open={importExportOpen} onClose={() => setImportExportOpen(false)} title={`Importer des ${tab === 'suppliers' ? 'fournisseurs' : 'clients'}`} size="sm" layer="top" fullscreenMobile
+        footerClassName="neo-mobile-actions"
         footer={importRows.length > 0 && !importResult ? <>
           <button type="button" onClick={() => setImportExportOpen(false)} className="btn-secondary text-xs">Annuler</button>
           <button type="button" onClick={runImport} disabled={importing} className="btn-primary text-xs">
@@ -1341,7 +1345,7 @@ export function Tiers({ visible = true, onNavigate }: { visible?: boolean; onNav
           </button>
         </> : undefined}
       >
-        <div className="space-y-0">
+        <div className="neo-tier-import space-y-0">
           {!importResult && (
             <>
               <div className="flex flex-wrap items-center gap-2 border-b border-[var(--w-separator)] pb-3">
@@ -1422,6 +1426,7 @@ export function Tiers({ visible = true, onNavigate }: { visible?: boolean; onNav
 
       {/* Balance adjustment modal */}
       <Modal open={balanceOpen && !!balanceTarget} onClose={() => { setBalanceOpen(false); setBalanceTarget(null); }} title="Positionner le solde" size="sm" layer="top" fullscreenMobile
+        footerClassName="neo-mobile-actions"
         footer={<>
           <button type="button" onClick={() => { setBalanceOpen(false); setBalanceTarget(null); }} className="btn-secondary text-xs">Annuler</button>
           <button type="button" onClick={saveBalance} disabled={savingBalance} className="btn-primary text-xs">
@@ -2053,6 +2058,7 @@ function CustomerDetailModal({ view, customerList, showAccounting, onClose, wind
   return (
     <Modal open onClose={onClose} title={modalTitle} size={key === 'pricing' ? 'xl' : 'sm'} layer="top" fullscreenMobile
       panelClassName={key === 'payment' || key === 'docs' ? 'sm:!h-[500px]' : ''}
+      footerClassName="neo-mobile-actions"
       footer={key === 'payment' ? <>
         <button type="button" onClick={onClose} className="btn-secondary text-xs">Annuler</button>
         <button type="button" onClick={submitPayment} disabled={paying || !paySale || (Number(payAmount) || 0) <= 0} className="btn-primary text-xs">
@@ -2546,7 +2552,7 @@ function TierStatementTabs({ active, showAccounting, documentLabel, onChange }: 
     { key: 'statistiques', label: 'Statistiques', accessibleLabel: 'Statistiques', Icon: TrendingUp },
   ] as const;
   return (
-    <nav aria-label="Rubriques du compte" className="neo-tab-strip flex shrink-0 flex-wrap gap-1 border-b border-[var(--w-separator)] px-2 py-1.5 md:w-40 md:flex-col md:flex-nowrap md:border-b-0 md:border-r md:py-2">
+    <nav aria-label="Rubriques du compte" className="neo-tab-strip neo-tier-detail-tabs flex shrink-0 flex-wrap gap-1 border-b border-[var(--w-separator)] px-2 py-1.5 md:w-40 md:flex-col md:flex-nowrap md:border-b-0 md:border-r md:py-2">
       {tabs.filter(tab => showAccounting || tab.key !== 'comptable').map(({ key, label, accessibleLabel, Icon }) => (
         <button type="button" key={key} aria-label={accessibleLabel} aria-pressed={active === key} onClick={() => onChange(key)}
           className="neo-tab-button flex min-h-9 items-center gap-2 rounded-sm px-2 text-left text-xs font-medium text-[var(--w-text-sec)] hover:bg-[var(--w-hover)] aria-pressed:bg-[var(--w-active)] aria-pressed:font-semibold aria-pressed:text-[var(--w-text)]">
@@ -2568,6 +2574,7 @@ function MobileSupplierOrderDetail({ order, items, payments: pays, supplierName,
 
   return (
     <Modal open onClose={onClose} title={order.order_number} size="md" layer="top" fullscreenMobile focusOnOpen
+      footerClassName="neo-mobile-actions"
       footer={<button type="button" onClick={onPrint} className="btn-primary text-xs"><Printer aria-hidden="true" className="h-4 w-4" /> Imprimer</button>}>
       <div className="space-y-1 border-b border-[var(--w-separator)] pb-3">
         <div className="flex flex-wrap items-center gap-2 text-sm text-[var(--w-text)]">

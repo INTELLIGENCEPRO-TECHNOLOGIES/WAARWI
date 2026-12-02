@@ -2,6 +2,7 @@
   :root[data-waarwi-neomorphism] {
     --neo-cash-popover-height: min(24rem, 65dvh);
     --neo-cash-popover-width: min(26rem, calc(100dvw - 2 * var(--neo-edge)));
+    --neo-pos-photo-bg: #fff;
   }
 
   :root[data-waarwi-neomorphism] :is(.neo-pos-popover, .neo-pos-action-sheet) {
@@ -109,9 +110,17 @@
     background: var(--neo-cash-status);
   }
 
-  :root[data-waarwi-neomorphism] :is(.neo-pos-product-image, .neo-pos-session-total) {
+  :root[data-waarwi-neomorphism] .neo-pos-session-total {
     background: var(--neo-bg);
     color: var(--neo-text);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-product-image {
+    background: var(--neo-pos-photo-bg);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-catalogue-grid .neo-pos-product-image .pos-card-noimg {
+    background: transparent;
   }
 
   :root[data-waarwi-neomorphism] .neo-pos-catalogue-grid .product-card:focus-visible {
@@ -121,6 +130,10 @@
 
   :root[data-waarwi-neomorphism] .neo-pos-catalogue-grid .product-card:disabled {
     box-shadow: none;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-catalogue-grid .product-card:disabled :is(.neo-pos-product-text, .neo-pos-product-image img) {
+    opacity: .55;
   }
 
   :root[data-waarwi-neomorphism] .neo-pos-session-total {
@@ -402,6 +415,14 @@
   }
 
   @media (max-width: 1023px) {
+    :root[data-waarwi-neomorphism] .neo-pos-mobile-filter-row {
+      gap: var(--neo-gap);
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-mobile-filter-row > .pos-touch-control {
+      justify-content: center;
+    }
+
     :root[data-waarwi-neomorphism] .neo-pos-cart-overlay {
       --pos-cart-spacing: calc(var(--neo-icon-gap) / 2);
       --pos-cart-row-padding: calc(var(--neo-gap) / 4);

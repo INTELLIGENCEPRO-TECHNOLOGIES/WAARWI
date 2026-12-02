@@ -271,6 +271,39 @@
     padding-block: var(--neo-gap);
   }
 
+  :root[data-waarwi-neomorphism] .acc-mobile .accounting-workspace :is(
+    .acc-mobile-balance-commands, .acc-mobile-journal-view-commands:has(> .btn-primary)
+  ):has(> .acc-mobile-more) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) var(--neo-icon-height);
+  }
+
+  :root[data-waarwi-neomorphism] .acc-mobile .accounting-workspace :is(
+    .acc-mobile-balance-commands, .acc-mobile-journal-view-commands
+  ) > :is(.btn-primary, .btn-secondary):not(.acc-mobile-more) {
+    padding-inline: var(--neo-compact-inset);
+  }
+
+  :root[data-waarwi-neomorphism] .acc-mobile .accounting-workspace :is(
+    .acc-mobile-balance-commands, .acc-mobile-journal-view-commands
+  ) > button > svg {
+    flex-shrink: 0;
+  }
+
+  :root[data-waarwi-neomorphism] .acc-mobile-sheet .acc-mobile-action-list > button {
+    padding: var(--neo-compact-inset);
+    justify-content: center;
+    text-align: center;
+    border-bottom: 0;
+  }
+
+  :root[data-waarwi-neomorphism] .acc-mobile-sheet .waarwi-window-footer {
+    gap: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .acc-mobile-filter-sheet .waarwi-window-footer > button {
+    padding-inline: var(--neo-compact-inset);
+  }
+
   :root[data-waarwi-neomorphism] .acc-mobile .accounting-workspace .acc-entry-grid-row {
     gap: var(--neo-gap);
     padding-block: var(--neo-gap);

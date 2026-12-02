@@ -110,7 +110,7 @@ export function Settings({ initialTab }: { initialTab?: TabKey } = {}) {
   return (
     <div className="space-y-4">
       <div className="sticky -top-px z-10 -mx-3 sm:-mx-5 lg:-mx-8 px-3 sm:px-5 lg:px-8 py-2 pt-3 sm:pt-4 lg:pt-6 -mt-3 sm:-mt-4 lg:-mt-6 bg-[var(--w-bg)] border-b border-transparent [&.scrolled]:border-[var(--w-separator)]" ref={(el) => { if (!el) return; const obs = new IntersectionObserver(([e]) => el.classList.toggle('scrolled', e.intersectionRatio < 1), { threshold: [1] }); obs.observe(el); }}>
-      <button onClick={() => setTab('home')} className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--w-text-sec)] hover:text-[var(--w-text)] transition-colors">
+      <button onClick={() => setTab('home')} className="neo-settings-back inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--w-text-sec)] hover:text-[var(--w-text)] transition-colors">
         <ArrowLeft className="w-3.5 h-3.5" />Paramètres / {currentLabel}
       </button>
       </div>
@@ -272,7 +272,7 @@ function CompanyTab({ onRefresh }: { onRefresh: () => void }) {
 
       {/* Save */}
       <div className="flex justify-end pt-4 border-t border-neutral-100">
-        <button onClick={save} disabled={saving} className="inline-flex items-center gap-2 px-5 py-2.5 bg-neutral-900 text-white text-sm font-medium rounded-md hover:bg-neutral-800 transition-all active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed">
+        <button onClick={save} disabled={saving} className="neo-settings-primary inline-flex items-center gap-2 px-5 py-2.5 bg-neutral-900 text-white text-sm font-medium rounded-md hover:bg-neutral-800 transition-all active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed">
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           Enregistrer
         </button>
@@ -520,7 +520,7 @@ function BoutiqueTab() {
           <div className="sm:col-span-2"><label className="label">Pied de page</label><input value={settings.footer_text || ''} onChange={e => setSettings({ ...settings, footer_text: e.target.value })} className="input" /></div>
         </div>
         <div className="flex justify-end pt-4">
-          <button onClick={saveSettings} disabled={saving} className="inline-flex items-center gap-2 px-4 py-2 bg-neutral-900 text-white text-xs font-medium rounded-md hover:bg-neutral-800 transition active:scale-[0.97] disabled:opacity-50">
+          <button onClick={saveSettings} disabled={saving} className="neo-settings-primary inline-flex items-center gap-2 px-4 py-2 bg-neutral-900 text-white text-xs font-medium rounded-md hover:bg-neutral-800 transition active:scale-[0.97] disabled:opacity-50">
             {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
             Enregistrer
           </button>
@@ -955,7 +955,8 @@ function SitesTab() {
 
       {/* ═══ EDIT / CREATE MODAL ═══ */}
       <Modal open={open} onClose={() => setOpen(false)} title={editing ? (form.is_warehouse ? 'Modifier le dépôt' : 'Modifier le magasin') : (form.is_warehouse ? 'Nouveau dépôt' : 'Nouveau magasin')} size="md" fullscreenMobile
-        footer={<><button onClick={() => setOpen(false)} className="text-xs font-medium text-neutral-500 hover:text-neutral-700 transition">Annuler</button><button onClick={save} disabled={saving} className="inline-flex items-center gap-1.5 px-4 py-2 bg-neutral-900 text-white text-xs font-medium rounded-md hover:bg-neutral-800 transition active:scale-[0.97] disabled:opacity-50">{saving ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Enregistrer'}</button></>}>
+        footerClassName="neo-mobile-actions"
+        footer={<><button onClick={() => setOpen(false)} className="neo-settings-secondary text-xs font-medium text-neutral-500 hover:text-neutral-700 transition">Annuler</button><button onClick={save} disabled={saving} className="neo-settings-primary inline-flex items-center gap-1.5 px-4 py-2 bg-neutral-900 text-white text-xs font-medium rounded-md hover:bg-neutral-800 transition active:scale-[0.97] disabled:opacity-50">{saving ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Enregistrer'}</button></>}>
         <div className="flat-form space-y-4">
           <div><label className="label">Nom *</label><input value={form.name || ''} onChange={e => setForm({ ...form, name: e.target.value })} className="input" autoFocus={desktopAutoFocus} /></div>
           <div><label className="label">Code court</label><input value={form.code || ''} onChange={e => setForm({ ...form, code: e.target.value.toUpperCase() })} className="input" placeholder="EX: DEP-01" /></div>
@@ -1065,7 +1066,7 @@ function PaymentsTab() {
   return (
     <div className="space-y-3">
       <div className="flex justify-end">
-        <button onClick={() => { setEditing(null); setForm({ payment_type: 'cash', is_active: true, sort_order: list.length + 1 }); setOpen(true); }} className="inline-flex items-center gap-1.5 px-3 py-2 bg-neutral-900 text-white text-xs font-medium rounded-md hover:bg-neutral-800 transition active:scale-[0.97]" title="Nouveau mode"><Plus className="w-3.5 h-3.5" />Nouveau</button>
+        <button onClick={() => { setEditing(null); setForm({ payment_type: 'cash', is_active: true, sort_order: list.length + 1 }); setOpen(true); }} className="neo-settings-primary inline-flex items-center gap-1.5 px-3 py-2 bg-neutral-900 text-white text-xs font-medium rounded-md hover:bg-neutral-800 transition active:scale-[0.97]" title="Nouveau mode"><Plus className="w-3.5 h-3.5" />Nouveau</button>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
@@ -1084,14 +1085,15 @@ function PaymentsTab() {
                     <span className={`inline-block w-4 h-4 rounded-full bg-white shadow transform transition-all ${m.is_active ? 'translate-x-[18px]' : 'translate-x-0.5'}`} />
                   </button>
                 </td>
-                <td className="px-3 py-2.5 text-right"><button onClick={() => { setEditing(m); setForm({ ...m }); setOpen(true); }} className="p-1.5 rounded-md hover:bg-neutral-100 transition"><Edit2 className="w-3.5 h-3.5 text-neutral-500" /></button></td>
+                <td className="px-3 py-2.5 text-right"><button onClick={() => { setEditing(m); setForm({ ...m }); setOpen(true); }} className="neo-settings-icon p-1.5 rounded-md hover:bg-neutral-100 transition"><Edit2 className="w-3.5 h-3.5 text-neutral-500" /></button></td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
       <Modal open={open} onClose={() => setOpen(false)} title={editing ? 'Modifier le mode' : 'Nouveau mode de règlement'} size="sm" fullscreenMobile
-        footer={<><button onClick={() => setOpen(false)} className="text-xs font-medium text-neutral-500 hover:text-neutral-700 transition">Annuler</button><button onClick={save} disabled={saving} className="inline-flex items-center gap-1.5 px-4 py-2 bg-neutral-900 text-white text-xs font-medium rounded-md hover:bg-neutral-800 transition active:scale-[0.97] disabled:opacity-50">{saving ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Enregistrer'}</button></>}>
+        footerClassName="neo-mobile-actions"
+        footer={<><button onClick={() => setOpen(false)} className="neo-settings-secondary text-xs font-medium text-neutral-500 hover:text-neutral-700 transition">Annuler</button><button onClick={save} disabled={saving} className="neo-settings-primary inline-flex items-center gap-1.5 px-4 py-2 bg-neutral-900 text-white text-xs font-medium rounded-md hover:bg-neutral-800 transition active:scale-[0.97] disabled:opacity-50">{saving ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Enregistrer'}</button></>}>
         <div className="flat-form space-y-3">
           <div><label className="label">Nom *</label><input value={form.name || ''} onChange={e => setForm({ ...form, name: e.target.value })} className="input" autoFocus={desktopAutoFocus} /></div>
           <div><label className="label">Code *</label><input value={form.code || ''} onChange={e => setForm({ ...form, code: e.target.value.toUpperCase() })} className="input" placeholder="EX: WAVE" /></div>
@@ -1167,7 +1169,7 @@ function CategoriesTab() {
 
   return (
     <div className="space-y-3">
-      <div className="flex justify-end"><button onClick={() => openCreate()} className="inline-flex items-center gap-1.5 px-3 py-2 bg-neutral-900 text-white text-xs font-medium rounded-md hover:bg-neutral-800 transition active:scale-[0.97]" title="Nouvelle catégorie"><Plus className="w-3.5 h-3.5" />Nouvelle</button></div>
+      <div className="flex justify-end"><button onClick={() => openCreate()} className="neo-settings-primary inline-flex items-center gap-1.5 px-3 py-2 bg-neutral-900 text-white text-xs font-medium rounded-md hover:bg-neutral-800 transition active:scale-[0.97]" title="Nouvelle catégorie"><Plus className="w-3.5 h-3.5" />Nouvelle</button></div>
       <div className="overflow-x-auto">
         <div className="max-h-[520px] overflow-y-auto">
           {roots.length === 0 ? <div className="py-8 text-center text-sm text-neutral-400">Aucune catégorie</div> : (
@@ -1214,7 +1216,8 @@ function CategoriesTab() {
       </div>
 
       <Modal open={open} onClose={() => setOpen(false)} title={editing ? 'Modifier la catégorie' : (form.parent_id ? 'Nouvelle sous-catégorie' : 'Nouvelle catégorie')} size="sm" fullscreenMobile
-        footer={<><button onClick={() => setOpen(false)} className="text-xs font-medium text-neutral-500 hover:text-neutral-700 transition">Annuler</button><button onClick={save} disabled={saving} className="inline-flex items-center gap-1.5 px-4 py-2 bg-neutral-900 text-white text-xs font-medium rounded-md hover:bg-neutral-800 transition active:scale-[0.97] disabled:opacity-50">{saving ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Enregistrer'}</button></>}>
+        footerClassName="neo-mobile-actions"
+        footer={<><button onClick={() => setOpen(false)} className="neo-settings-secondary text-xs font-medium text-neutral-500 hover:text-neutral-700 transition">Annuler</button><button onClick={save} disabled={saving} className="neo-settings-primary inline-flex items-center gap-1.5 px-4 py-2 bg-neutral-900 text-white text-xs font-medium rounded-md hover:bg-neutral-800 transition active:scale-[0.97] disabled:opacity-50">{saving ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Enregistrer'}</button></>}>
         <div className="flat-form space-y-3">
           <div><label className="label">Nom *</label><input value={form.name || ''} onChange={e => setForm({ ...form, name: e.target.value })} className="input" autoFocus={desktopAutoFocus} /></div>
           <div><label className="label">Code</label><input value={form.code || ''} onChange={e => setForm({ ...form, code: e.target.value.toUpperCase() })} className="input" placeholder="EX: FIL-HUI" /></div>
@@ -1353,7 +1356,7 @@ function BrandsTab() {
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-xs font-bold text-neutral-400 uppercase tracking-wider">Marques ({brands.length})</h2>
-          <button onClick={() => openBrandModal()} className="inline-flex items-center gap-1.5 px-3 py-2 bg-neutral-900 text-white text-xs font-medium rounded-md hover:bg-neutral-800 transition active:scale-[0.97]" title="Ajouter une marque"><Plus className="w-3.5 h-3.5" />Ajouter</button>
+          <button onClick={() => openBrandModal()} className="neo-settings-primary inline-flex items-center gap-1.5 px-3 py-2 bg-neutral-900 text-white text-xs font-medium rounded-md hover:bg-neutral-800 transition active:scale-[0.97]" title="Ajouter une marque"><Plus className="w-3.5 h-3.5" />Ajouter</button>
         </div>
         <div className="max-h-[480px] overflow-y-auto">
           {brands.length === 0 ? <div className="py-6 text-center text-xs text-neutral-400">Aucune marque</div> : (
@@ -1382,7 +1385,7 @@ function BrandsTab() {
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-xs font-bold text-neutral-400 uppercase tracking-wider">Modèles {brandName ? `— ${brandName}` : ''} ({filteredModels.length})</h2>
-          <button onClick={() => { setEditingModel(null); setModelForm({ brand_id: selectedBrand, fuel: 'essence' }); setOpenModel(true); }} disabled={!selectedBrand} className="inline-flex items-center gap-1.5 px-3 py-2 bg-neutral-900 text-white text-xs font-medium rounded-md hover:bg-neutral-800 transition active:scale-[0.97] disabled:opacity-50" title="Ajouter un modèle"><Plus className="w-3.5 h-3.5" />Ajouter</button>
+          <button onClick={() => { setEditingModel(null); setModelForm({ brand_id: selectedBrand, fuel: 'essence' }); setOpenModel(true); }} disabled={!selectedBrand} className="neo-settings-primary inline-flex items-center gap-1.5 px-3 py-2 bg-neutral-900 text-white text-xs font-medium rounded-md hover:bg-neutral-800 transition active:scale-[0.97] disabled:opacity-50" title="Ajouter un modèle"><Plus className="w-3.5 h-3.5" />Ajouter</button>
         </div>
         <div className="max-h-[480px] overflow-y-auto">
           {filteredModels.length === 0 ? <div className="py-6 text-center text-xs text-neutral-400">Sélectionnez une marque</div> : (
@@ -1403,7 +1406,8 @@ function BrandsTab() {
 
       {/* Modal marque */}
       <Modal open={openBrand} onClose={() => setOpenBrand(false)} title={editingBrand ? 'Modifier la marque' : 'Nouvelle marque'} size="sm" fullscreenMobile
-        footer={<><button onClick={() => setOpenBrand(false)} className="text-xs font-medium text-neutral-500 hover:text-neutral-700 transition">Annuler</button><button onClick={saveBrand} disabled={saving || uploadingLogo} className="inline-flex items-center gap-1.5 px-4 py-2 bg-neutral-900 text-white text-xs font-medium rounded-md hover:bg-neutral-800 transition active:scale-[0.97] disabled:opacity-50">{(saving || uploadingLogo) ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Enregistrer'}</button></>}>
+        footerClassName="neo-mobile-actions"
+        footer={<><button onClick={() => setOpenBrand(false)} className="neo-settings-secondary text-xs font-medium text-neutral-500 hover:text-neutral-700 transition">Annuler</button><button onClick={saveBrand} disabled={saving || uploadingLogo} className="neo-settings-primary inline-flex items-center gap-1.5 px-4 py-2 bg-neutral-900 text-white text-xs font-medium rounded-md hover:bg-neutral-800 transition active:scale-[0.97] disabled:opacity-50">{(saving || uploadingLogo) ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Enregistrer'}</button></>}>
         <div className="flat-form space-y-3">
           <div><label className="label">Nom de la marque *</label><input value={brandForm.name || ''} onChange={e => setBrandForm({ ...brandForm, name: e.target.value })} className="input" autoFocus={desktopAutoFocus} /></div>
           <div>
@@ -1431,7 +1435,8 @@ function BrandsTab() {
 
       {/* Modal modèle */}
       <Modal open={openModel} onClose={() => setOpenModel(false)} title={editingModel ? 'Modifier le modèle' : 'Nouveau modèle'} size="sm" fullscreenMobile
-        footer={<><button onClick={() => setOpenModel(false)} className="text-xs font-medium text-neutral-500 hover:text-neutral-700 transition">Annuler</button><button onClick={saveModel} disabled={saving} className="inline-flex items-center gap-1.5 px-4 py-2 bg-neutral-900 text-white text-xs font-medium rounded-md hover:bg-neutral-800 transition active:scale-[0.97] disabled:opacity-50">{saving ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Enregistrer'}</button></>}>
+        footerClassName="neo-mobile-actions"
+        footer={<><button onClick={() => setOpenModel(false)} className="neo-settings-secondary text-xs font-medium text-neutral-500 hover:text-neutral-700 transition">Annuler</button><button onClick={saveModel} disabled={saving} className="neo-settings-primary inline-flex items-center gap-1.5 px-4 py-2 bg-neutral-900 text-white text-xs font-medium rounded-md hover:bg-neutral-800 transition active:scale-[0.97] disabled:opacity-50">{saving ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Enregistrer'}</button></>}>
         <div className="flat-form space-y-3">
           <div><label className="label">Marque *</label>
             <SearchableSelect options={brands.map(b => ({ value: b.id, label: b.name }))} value={modelForm.brand_id || ''} onChange={v => setModelForm({ ...modelForm, brand_id: v })} placeholder="— Choisir —" />
@@ -1500,7 +1505,7 @@ function AccountingTab() {
         <p className="text-xs text-neutral-500">{list.length} compte{list.length > 1 ? 's' : ''} — SYSCOHADA révisé</p>
 <div className="flex items-center gap-1.5">
           <AccountingPlanIO accounts={list} onImportDone={load} />
-          {canManage && <button onClick={() => { setEditing(null); setForm({}); setOpen(true); }} className="inline-flex items-center gap-1.5 px-3 py-2 bg-neutral-900 text-white text-xs font-medium rounded-md hover:bg-neutral-800 transition active:scale-[0.97]" title="Nouveau compte"><Plus className="w-3.5 h-3.5" />Nouveau</button>}
+          {canManage && <button onClick={() => { setEditing(null); setForm({}); setOpen(true); }} className="neo-settings-primary inline-flex items-center gap-1.5 px-3 py-2 bg-neutral-900 text-white text-xs font-medium rounded-md hover:bg-neutral-800 transition active:scale-[0.97]" title="Nouveau compte"><Plus className="w-3.5 h-3.5" />Nouveau</button>}
         </div>
       </div>
 
@@ -1518,7 +1523,7 @@ function AccountingTab() {
                   <tr key={a.id} className="hover:bg-neutral-50/60 transition-colors">
                     <td className="px-3 py-2 font-mono text-xs w-20 text-neutral-600">{a.code}</td>
                     <td className="px-3 py-2 text-xs font-medium text-neutral-900">{a.name}</td>
-                    <td className="px-3 py-2 text-right">{canManage && <button onClick={() => { setEditing(a); setForm({ ...a }); setOpen(true); }} className="p-1.5 rounded-md hover:bg-neutral-100 transition"><Edit2 className="w-3.5 h-3.5 text-neutral-500" /></button>}</td>
+                    <td className="px-3 py-2 text-right">{canManage && <button onClick={() => { setEditing(a); setForm({ ...a }); setOpen(true); }} className="neo-settings-icon p-1.5 rounded-md hover:bg-neutral-100 transition"><Edit2 className="w-3.5 h-3.5 text-neutral-500" /></button>}</td>
                   </tr>
                 ))}
               </tbody>
@@ -1528,7 +1533,8 @@ function AccountingTab() {
       </div>
 
       <Modal open={open} onClose={() => setOpen(false)} title={editing ? 'Modifier le compte' : 'Nouveau compte'} size="sm" fullscreenMobile
-        footer={<><button onClick={() => setOpen(false)} className="text-xs font-medium text-neutral-500 hover:text-neutral-700 transition">Annuler</button><button onClick={save} disabled={saving} className="inline-flex items-center gap-1.5 px-4 py-2 bg-neutral-900 text-white text-xs font-medium rounded-md hover:bg-neutral-800 transition active:scale-[0.97] disabled:opacity-50">{saving ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Enregistrer'}</button></>}>
+        footerClassName="neo-mobile-actions"
+        footer={<><button onClick={() => setOpen(false)} className="neo-settings-secondary text-xs font-medium text-neutral-500 hover:text-neutral-700 transition">Annuler</button><button onClick={save} disabled={saving} className="neo-settings-primary inline-flex items-center gap-1.5 px-4 py-2 bg-neutral-900 text-white text-xs font-medium rounded-md hover:bg-neutral-800 transition active:scale-[0.97] disabled:opacity-50">{saving ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Enregistrer'}</button></>}>
         <div className="flat-form space-y-3">
           <div>
             <label className="label">Code comptable (7 chiffres) *</label>
@@ -1663,7 +1669,7 @@ function UsersTab() {
     <div className="space-y-4 max-w-none">
       <div className="flex items-center justify-between">
         <p className="text-xs text-neutral-500">{list.length} utilisateur{list.length > 1 ? 's' : ''}</p>
-        <button onClick={() => { setEditing(null); setForm({ email: '', password: '', full_name: '', role: 'cashier', assigned_site_ids: [] }); setOpen(true); }} className="inline-flex items-center gap-1.5 px-3 py-2 bg-neutral-900 text-white text-xs font-medium rounded-md hover:bg-neutral-800 transition active:scale-[0.97]"><Plus className="w-3.5 h-3.5" />Ajouter</button>
+        <button onClick={() => { setEditing(null); setForm({ email: '', password: '', full_name: '', role: 'cashier', assigned_site_ids: [] }); setOpen(true); }} className="neo-settings-primary inline-flex items-center gap-1.5 px-3 py-2 bg-neutral-900 text-white text-xs font-medium rounded-md hover:bg-neutral-800 transition active:scale-[0.97]"><Plus className="w-3.5 h-3.5" />Ajouter</button>
       </div>
 
       {loading ? (
@@ -1700,7 +1706,8 @@ function UsersTab() {
       )}
 
       <Modal open={open} onClose={() => setOpen(false)} title={editing ? 'Modifier l\'utilisateur' : 'Nouvel utilisateur'} size="md" fullscreenMobile
-        footer={<><button onClick={() => setOpen(false)} className="text-xs font-medium text-neutral-500 hover:text-neutral-700 transition">Annuler</button><button onClick={save} disabled={saving} className="inline-flex items-center gap-1.5 px-4 py-2 bg-neutral-900 text-white text-xs font-medium rounded-md hover:bg-neutral-800 transition active:scale-[0.97] disabled:opacity-50">{saving ? <Loader2 className="w-4 h-4 animate-spin" /> : (editing ? 'Enregistrer' : 'Créer')}</button></>}>
+        footerClassName="neo-mobile-actions"
+        footer={<><button onClick={() => setOpen(false)} className="neo-settings-secondary text-xs font-medium text-neutral-500 hover:text-neutral-700 transition">Annuler</button><button onClick={save} disabled={saving} className="neo-settings-primary inline-flex items-center gap-1.5 px-4 py-2 bg-neutral-900 text-white text-xs font-medium rounded-md hover:bg-neutral-800 transition active:scale-[0.97] disabled:opacity-50">{saving ? <Loader2 className="w-4 h-4 animate-spin" /> : (editing ? 'Enregistrer' : 'Créer')}</button></>}>
         <div className="flat-form space-y-3">
           <div><label className="label">Email *</label><input value={form.email || ''} onChange={e => setForm({ ...form, email: e.target.value })} disabled={!!editing} className="input" placeholder="utilisateur@exemple.com" /></div>
           <div><label className="label">Nom complet</label><input value={form.full_name || ''} onChange={e => setForm({ ...form, full_name: e.target.value })} className="input" /></div>
@@ -1746,7 +1753,8 @@ function UsersTab() {
       </Modal>
 
       <Modal open={!!resetFor} onClose={() => { setResetFor(null); setNewPass(''); }} title="Réinitialiser le mot de passe" size="sm"
-        footer={<><button onClick={() => { setResetFor(null); setNewPass(''); }} className="text-xs font-medium text-neutral-500 hover:text-neutral-700 transition">Annuler</button><button onClick={doReset} className="inline-flex items-center gap-1.5 px-4 py-2 bg-neutral-900 text-white text-xs font-medium rounded-md hover:bg-neutral-800 transition active:scale-[0.97]">Réinitialiser</button></>}>
+        footerClassName="neo-mobile-actions"
+        footer={<><button onClick={() => { setResetFor(null); setNewPass(''); }} className="neo-settings-secondary text-xs font-medium text-neutral-500 hover:text-neutral-700 transition">Annuler</button><button onClick={doReset} className="neo-settings-primary inline-flex items-center gap-1.5 px-4 py-2 bg-neutral-900 text-white text-xs font-medium rounded-md hover:bg-neutral-800 transition active:scale-[0.97]">Réinitialiser</button></>}>
         <div className="space-y-3">
           <p className="text-xs text-slate-600">Nouveau mot de passe pour <strong>{resetFor?.full_name || resetFor?.email}</strong>.</p>
           <div><label className="label">Nouveau mot de passe *</label><input type="password" value={newPass} onChange={e => setNewPass(e.target.value)} className="input" placeholder="Min. 6 caractères" /></div>
@@ -2317,7 +2325,7 @@ function PricingTiersTab() {
             placeholder="Nom du tarif (ex : Grossiste)"
             className="input flex-1"
           />
-          <button onClick={addTier} disabled={adding || !newName.trim()} className="inline-flex items-center gap-1.5 px-3 py-2 bg-neutral-900 text-white text-xs font-medium rounded-md hover:bg-neutral-800 transition active:scale-[0.97] disabled:opacity-50 shrink-0">
+          <button onClick={addTier} disabled={adding || !newName.trim()} className="neo-settings-primary inline-flex items-center gap-1.5 px-3 py-2 bg-neutral-900 text-white text-xs font-medium rounded-md hover:bg-neutral-800 transition active:scale-[0.97] disabled:opacity-50 shrink-0">
             {adding ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
             Ajouter
           </button>
