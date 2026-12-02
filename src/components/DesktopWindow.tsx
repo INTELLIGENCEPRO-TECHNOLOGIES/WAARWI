@@ -42,7 +42,16 @@ export function DesktopWindow({ id, title, icon, children, onClose, initialRect,
 
   useEffect(() => {
     if (inline) return;
-    register(id, title, initialRect, icon, siteId, background, groupId, startMaximized);
+    const area = getArea();
+    const width = Math.min(initialRect?.w ?? area.w, area.w);
+    const height = Math.min(initialRect?.h ?? area.h, area.h);
+    const bounds = initialRect && {
+      x: initialRect.x === undefined ? undefined : Math.max(area.x, Math.min(initialRect.x, area.x + area.w - width)),
+      y: initialRect.y === undefined ? undefined : Math.max(area.y, Math.min(initialRect.y, area.y + area.h - height)),
+      w: initialRect.w === undefined ? undefined : width,
+      h: initialRect.h === undefined ? undefined : height,
+    };
+    register(id, title, bounds, icon, siteId, background, groupId, startMaximized);
     return () => unregister(id);
   }, [id, inline]);
 
