@@ -1,0 +1,233 @@
+import base64
+import datetime as dt
+import json
+import os
+import re
+import subprocess
+import tempfile
+import time
+from pathlib import Path
+from urllib.parse import parse_qs, urljoin, urlsplit
+from urllib.request import urlopen
+
+from playwright.sync_api import sync_playwright
+
+PROFILE = 'ffffffff-0000-4000-8000-000000000001'
+TENANT = 'ffffffff-0000-4000-8000-000000000002'
+STORE = 'ffffffff-0000-4000-8000-000000000003'
+NOW = dt.datetime.now(dt.timezone.utc).isoformat()
+EXPIRES = 3000000000
+tenant = dict(id=TENANT, name='Magasin de recette', owner_user_id=PROFILE, is_active=True,
+              approval_status='approved', status='active', subscription_status='active', billing_cycle='lifetime',
+              business_type='auto_parts', business_activity_type_name='Électroménager',
+              enabled_modules=['dashboard','pos','cash_history','coffre','vault','articles','master_catalog','stock','tiers','sales','billing','supplier_orders','online_orders','accounting','settings','reports','ipm','warranties','representatives','money_transfer'])
+profile = dict(id=PROFILE, tenant_id=TENANT, email='recette@example.test', full_name='Équipe de recette',
+               role='admin', site_access_mode='all', default_site_id=STORE)
+sites = [dict(id=STORE, tenant_id=TENANT, name='Magasin principal', code='PRIN', is_active=True, is_warehouse=False),
+         dict(id=STORE[:-1]+'4', tenant_id=TENANT, name='Magasin secondaire', code='SEC', is_active=True, is_warehouse=False)]
+articles = [dict(id=f'ffffffff-0000-4000-8000-{n:012}', tenant_id=TENANT, name=f'{name} – Pièce de rechange',
+                 internal_ref=f'ART-{n:03}', oem_ref=f'FAB-{n:03}', barcode=str(n), brand='Waarwi',
+                 is_active=True, unit='Pièce', track_stock=True, stock_min=5, stock_quantity=27, sale_price=34750+int(n), purchase_price=21440,
+                 stock_levels=[{'qty': 27, 'quantity': 27, 'site_id': STORE}])
+            for n, name in enumerate(['Filtre à huile','Kit frein avant','Courroie','Filtre à air','Plaquettes','Bougie','Ampoule','Pompe'], 101)]
+sales = [dict(id='ffffffff-0000-4000-8000-000000000200', site_id=STORE, user_id=PROFILE, tenant_id=TENANT,
+              status='paid', sale_number='V-000200', total=1275580, amount_paid=1250000, paid_amount=1250000,
+              created_at=NOW, accounting_status='accounted', customers={'name':'Client de recette'}, sale_payments=[])]
+session = dict(id='ffffffff-0000-4000-8000-000000000300', site_id=STORE, tenant_id=TENANT, user_id=PROFILE,
+               status='open', opened_at=NOW, opening_amount=45000, cashier_id=PROFILE, opened_by=PROFILE, profiles={'full_name':'Équipe de recette'})
+data = {
+    'profiles':[profile], 'tenants':[tenant], 'sites':sites, 'articles':articles,
+    'sales':sales, 'sale_payments':[dict(amount=1250000, method_name='Espèces', created_at=NOW, sales=sales[0])],
+    'cash_sessions':[session], 'cash_movements':[], 'customers':[dict(id=PROFILE, name='Client de recette', balance=52500)],
+    'suppliers':[dict(id=PROFILE, name='Fournisseur de recette', balance=48500)],
+    'payment_methods':[dict(id=PROFILE, name='Espèces', is_active=True, payment_type='cash')],
+    'representatives':[dict(id=PROFILE, code='REP01', name='Représentant de recette', is_active=True)],
+}
+rpc = {
+    'get_financial_summary':dict(ca_net=1275580, marge_brute=238400, taux_marge=19, charges_exploitation=32000, resultat_exploitation=206400),
+    'get_session_financial_summary':dict(ca_net=623480, encaissements=600000, marge_brute=89200),
+    'dashboard_stock_counts':dict(out_of_stock_count=3,low_stock_count=8,articles_count=130),
+    'search_articles_paginated':articles,
+    'rpc_paginated_articles':dict(rows=articles,total_count=len(articles),totals=dict(in_stock=len(articles),out_stock=0,low_stock=0)),
+}
+user = dict(id=PROFILE, email=profile['email'], aud='authenticated', role='authenticated', app_metadata={}, user_metadata={})
+enc = lambda obj: base64.urlsafe_b64encode(json.dumps(obj).encode()).decode().rstrip('=')
+token = '.'.join([enc({'alg':'HS256'}),enc(dict(sub=PROFILE,role='authenticated',exp=EXPIRES)), 'fixture'])
+auth = dict(access_token=token, token_type='bearer', refresh_token='fixture', expires_at=EXPIRES,
+            expires_in=3600, user=user)
+
+
+PREVIEW = os.environ['WAARWI_PREVIEW_URL']
+HOST = urlsplit(PREVIEW).hostname
+
+
+def detect_project():
+    with urlopen(PREVIEW, timeout=25) as response:
+        markup = response.read().decode()
+    script = re.search(r'<script[^>]+src="([^"]+/index-[^"]+\.js)"', markup)
+    assert script, 'Application absente de la page d’aperçu'
+    with urlopen(urljoin(PREVIEW, script[1]), timeout=25) as response:
+        bundle = response.read().decode()
+    assert 'Réduire et garder la saisie' in bundle, 'Version des fenêtres absente du bundle'
+    refs = sorted(set(re.findall(r'https://([a-z]{20})\.supabase\.co', bundle)))
+    assert refs, 'Projet API non identifié dans le build Netlify'
+    print('Aperçu Netlify vérifié, module des fenêtres présent', flush=True)
+    return refs
+
+
+def intercept(route):
+    req = route.request
+    url = urlsplit(req.url)
+    headers = {'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*',
+               'Access-Control-Allow-Methods': 'GET,HEAD,POST,OPTIONS',
+               'Access-Control-Expose-Headers': 'Content-Range'}
+    if url.path.startswith(('/rest/v1/', '/auth/v1/', '/functions/v1/')):
+        if req.method == 'OPTIONS':
+            return route.fulfill(status=204, headers=headers)
+        if url.path.endswith('/user'):
+            return route.fulfill(json=user, headers=headers)
+        if url.path.endswith('/token'):
+            return route.fulfill(json=auth, headers=headers)
+        name = url.path.rsplit('/', 1)[-1]
+        rows = rpc.get(name, []) if '/rpc/' in url.path else data.get(name, [])
+        if isinstance(rows, list):
+            args = parse_qs(url.query)
+            by_id = args.get('id', [''])[0]
+            if by_id.startswith('eq.'):
+                rows = [r for r in rows if str(r.get('id')) == by_id[3:]]
+            headers['Content-Range'] = f'0-{len(rows)-1}/{len(rows)}' if rows else '*/0'
+            if 'vnd.pgrst.object' in req.headers.get('accept', ''):
+                rows = rows[0] if rows else None
+        if req.method == 'HEAD':
+            return route.fulfill(status=200, headers=headers)
+        return route.fulfill(json=rows, headers=headers)
+    if url.hostname in {HOST, 'fonts.googleapis.com', 'fonts.gstatic.com'} and req.method in {'GET', 'HEAD'}:
+        return route.continue_()
+    return route.abort()
+
+
+def open_section(page, name):
+    sidebar = page.locator('.waarwi-sidebar-layout:visible nav')
+    sidebar.get_by_role('button', name=name, exact=True).last.click()
+
+
+def check_installed_app(page):
+    page.bring_to_front()
+    page.wait_for_function(
+        """() => navigator.platform.startsWith('Win') &&
+           ['standalone', 'fullscreen', 'minimal-ui'].some(mode => matchMedia('(display-mode:' + mode + ')').matches)"""
+    )
+    print('Chrome a lancé une PWA installée sur Windows', flush=True)
+    page.set_viewport_size({'width': 1536, 'height': 960})
+    page.locator('.neo-shell main').wait_for()
+    dashboard = page.get_by_role('region', name='Tableau de bord', exact=True)
+    dashboard.wait_for(state='visible')
+    assert dashboard.get_attribute('data-maximized') == 'true'
+    dashboard.get_by_role('button', name='Réduire', exact=True).click()
+
+    open_section(page, 'Articles')
+    articles_win = page.get_by_role('region', name='Articles', exact=True)
+    articles_win.wait_for()
+    assert articles_win.get_attribute('data-maximized') == 'true'
+    open_section(page, 'Stock')
+    stock_win = page.get_by_role('region', name='Stock', exact=True)
+    stock_win.wait_for()
+    assert stock_win.get_attribute('data-maximized') == 'true'
+    stock_win.get_by_role('button', name='Répartir les fenêtres', exact=True).click()
+    page.wait_for_function(
+        """() => {
+           const a = document.querySelector('[data-management-window][aria-label="Articles"]');
+           const b = document.querySelector('[data-management-window][aria-label="Stock"]');
+           if (!a || !b) return false;
+           const l = a.getBoundingClientRect(), r = b.getBoundingClientRect();
+           return l.width > 0 && r.width > 0 && l.right < r.left && l.y === r.y;
+        }"""
+    )
+    print('Articles et Stock maximisés puis répartis côte à côte', flush=True)
+
+    page.locator('.neo-shell-profile:visible').last.click()
+    page.locator('.neo-shell-popover:visible').get_by_role('button', name='Paramètres', exact=True).click()
+    settings = page.get_by_role('region', name='Paramètres', exact=True)
+    settings.get_by_role('button', name='Identification', exact=True).click()
+    field = settings.locator('section').filter(
+        has=page.get_by_role('heading', name='Identification', exact=True)).locator('input').first
+    field.fill('Saisie Windows à conserver')
+    settings.get_by_role('button', name='Fermer', exact=True).click()
+    confirmation = page.get_by_role('dialog', name='Saisie en cours')
+    confirmation.get_by_role('button', name='Réduire et garder la saisie', exact=True).click()
+    settings.wait_for(state='hidden')
+    page.get_by_role('navigation', name='Fenêtres réduites').get_by_role(
+        'button', name='Paramètres', exact=True).click()
+    assert field.input_value() == 'Saisie Windows à conserver'
+    settings.get_by_role('button', name='Fermer', exact=True).click()
+    confirmation.get_by_role('button', name='Fermer quand même', exact=True).click()
+    settings.wait_for(state='detached')
+    print('Avertissement à la fermeture et saisie conservée après restauration', flush=True)
+
+    page.set_viewport_size({'width': 820, 'height': 1180})
+    page.locator('[data-tablet-rail] .waarwi-sidebar-layout').wait_for()
+    open_section(page, 'Tableau de bord')
+    page.locator('.dashboard-compact').wait_for()
+    size = page.evaluate("""() => ({
+        width: innerWidth,
+        body: document.body.scrollWidth,
+        rail: document.querySelector('.waarwi-sidebar-layout').getBoundingClientRect().width,
+        columns: getComputedStyle(document.querySelector('.dashboard-compact')).gridTemplateColumns.split(' ').length,
+        font: parseFloat(getComputedStyle(document.querySelector('main')).fontSize)
+    })""")
+    assert size['width'] == size['body'] == 820 and size['rail'] == 72
+    assert size['columns'] == 2 and size['font'] >= 16
+    print(f'Tablette à 820 px vérifiée dans la PWA installée. {size}', flush=True)
+
+
+def main():
+    assert os.name == 'nt', 'Ce test exige une installation Windows'
+    refs = detect_project()
+    chrome_candidates = [Path(os.environ.get(var, 'C:/Program Files')) / 'Google/Chrome/Application/chrome.exe'
+                         for var in ('ProgramFiles', 'ProgramFiles(x86)')]
+    chrome = next((candidate for candidate in chrome_candidates if candidate.is_file()), None)
+    assert chrome, 'Chrome complet introuvable sur le poste Windows'
+    with tempfile.TemporaryDirectory(prefix='waarwi-pwa-win-') as directory, sync_playwright() as playwright:
+        profile_dir = Path(directory)
+        process = subprocess.Popen([str(chrome), '--user-data-dir=' + str(profile_dir),
+                                    '--remote-debugging-port=0', '--remote-debugging-address=127.0.0.1',
+                                    '--no-first-run', '--no-default-browser-check', '--disable-background-networking',
+                                    '--lang=fr-FR', 'about:blank'])
+        try:
+            port_file = profile_dir / 'DevToolsActivePort'
+            for _ in range(100):
+                if port_file.is_file():
+                    break
+                time.sleep(.2)
+            assert port_file.is_file(), 'Chrome n’a pas démarré'
+            port = port_file.read_text().splitlines()[0]
+            browser = playwright.chromium.connect_over_cdp('http://127.0.0.1:' + port)
+            context = browser.contexts[0]
+            context.set_default_timeout(12000)
+            context.route('**/*', intercept)
+            context.route_web_socket('**/*', lambda websocket: websocket.close())
+            context.add_init_script(
+                f"""if (location.hostname === {json.dumps(HOST)}) {{
+                    for (const ref of {json.dumps(refs)})
+                        localStorage.setItem('sb-' + ref + '-auth-token', {json.dumps(json.dumps(auth))});
+                    localStorage.setItem('waarwi:theme', 'light');
+                }}"""
+            )
+            first_page = context.pages[0]
+            first_page.goto(PREVIEW, wait_until='load')
+            first_page.locator('.neo-shell').wait_for()
+            first_page.wait_for_function("""async () => !!(await navigator.serviceWorker.ready).active""")
+            control = browser.new_browser_cdp_session()
+            control.send('PWA.install', {'manifestId': PREVIEW, 'installUrlOrBundleUrl': PREVIEW})
+            with context.expect_page(timeout=20000) as launched:
+                control.send('PWA.launch', {'manifestId': PREVIEW})
+            check_installed_app(launched.value)
+            browser.close()
+        finally:
+            if process.poll() is None:
+                process.terminate()
+                process.wait(timeout=10)
+
+
+if __name__ == '__main__':
+    main()
