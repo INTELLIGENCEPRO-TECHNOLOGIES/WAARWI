@@ -2192,6 +2192,17 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
   const isResumeScreen = screen === 'resume' && !!session;
 
   const selectedLine = cart.find(i => i.article_id === selectedLineId) || null;
+  const vatPrice = pricing.price?.enabled ? pricing.price : undefined;
+  const subtotalLabel = vatPrice ? 'Sous-total HT' : 'Sous-total';
+  const subtotalAmount = vatPrice ? formatVatAmount(vatPrice.subtotal) : formatFCFA(subtotal);
+  const totalLabel = vatPrice ? 'Total TTC' : 'Total';
+  const totalAmount = vatPrice ? formatVatAmount(vatPrice.ttc) : formatFCFA(total);
+  const vatBreakdown = vatPrice && (
+    <div className="flex flex-wrap items-baseline justify-between gap-x-2 text-[11px] text-[var(--w-text-sec)]">
+      <span>Total HT <strong className="num whitespace-nowrap">{formatVatAmount(vatPrice.ht)}</strong></span>
+      <span>TVA <span className="num whitespace-nowrap">{formatVatAmount(vatPrice.vat)}</span></span>
+    </div>
+  );
 
   // ─── Main POS screen ──────────────────────────────────────────────────────
 
@@ -2285,8 +2296,8 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
       {/* Footer totals + pay button — mobile */}
       <div className="neo-pos-cart-summary neo-pos-cart-summary-mobile lg:hidden border-t border-[var(--w-separator)] px-3 pt-2 pb-3 bg-[var(--w-surface)] pb-safe space-y-1.5">
         <div className="flex items-center justify-between text-[11px]">
-          <span className="text-neutral-500">{pricing.price?.enabled ? 'Sous-total HT' : 'Sous-total'}</span>
-          <span className="font-semibold text-neutral-800 num">{formatFCFA(subtotal)}</span>
+          <span className="text-neutral-500">{subtotalLabel}</span>
+          <span className="font-semibold text-neutral-800 num">{subtotalAmount}</span>
         </div>
         {can('apply_discounts') && (
           <div className="flex items-center justify-between text-[11px] gap-2">
@@ -2294,9 +2305,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
             <input type="number" inputMode="decimal" aria-label="Remise globale" value={discount || ''} onChange={e => setDiscount(Math.max(0, Number(e.target.value)))} className="neo-pos-cart-global-discount bg-transparent border-b border-neutral-200 focus:border-neutral-900 text-[11px] text-right num w-24 outline-none pb-0.5 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" placeholder="0" />
           </div>
         )}
-        {pricing.price?.enabled && <div className="flex justify-between text-[11px]">
-          <span>TVA</span><span className="num">{formatVatAmount(pricing.price.vat)}</span>
-        </div>}
+        {vatBreakdown}
         {ipmBeneficiaire && total > 0 && (
           <div className="px-2 py-1.5 bg-neutral-100 border border-neutral-200 rounded-lg text-[10px] space-y-1">
             <div className="flex items-center gap-2">
@@ -2318,8 +2327,8 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
           </div>
         )}
         <div className="flex items-center justify-between pt-1.5 border-t border-neutral-200">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">Total</span>
-          <div className="text-2xl font-bold text-neutral-900 num leading-none">{pricing.price?.enabled ? formatVatAmount(total) : formatFCFA(total)}</div>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">{totalLabel}</span>
+          <div className="text-2xl font-bold text-neutral-900 num leading-none">{totalAmount}</div>
         </div>
         <button onClick={openPayment} disabled={cart.length === 0}
           className="neo-pos-pay btn-icon-primary w-full h-10 rounded-md disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none mt-1 gap-2">
@@ -2340,14 +2349,13 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
             }}
             onCommit={commitNumpad}
             canDiscount={can('apply_discounts')}
-            compact={true}
           />
           <section aria-label="Encaissement" className="neo-pos-cart-summary neo-pos-cart-summary-desktop border-t border-[var(--w-separator)]">
             <div className="neo-pos-cart-summary-header text-[11px]">
               <span className="text-neutral-500">Panier {cart.length} ligne{cart.length !== 1 ? 's' : ''}</span>
               <div className="flex flex-wrap items-baseline justify-end gap-x-2">
-                <span className="text-neutral-500">{pricing.price?.enabled ? 'Sous-total HT' : 'Sous-total'}</span>
-                <span className="font-semibold text-neutral-800 num">{formatFCFA(subtotal)}</span>
+                <span className="text-neutral-500">{subtotalLabel}</span>
+                <span className="font-semibold text-neutral-800 num">{subtotalAmount}</span>
               </div>
             </div>
             {can('apply_discounts') && (
@@ -2356,12 +2364,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
                 <input type="number" aria-label="Remise globale" value={discount || ''} onChange={e => setDiscount(Math.max(0, Number(e.target.value)))} className="neo-pos-cart-global-discount bg-transparent border-b border-neutral-200 focus:border-neutral-900 text-[11px] text-right num w-24 outline-none pb-0.5 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" placeholder="0" />
               </div>
             )}
-            {pricing.price?.enabled && (
-              <div className="flex items-center justify-between text-[11px] text-[var(--w-text-sec)]">
-                <span>TVA</span>
-                <span className="num">{formatVatAmount(pricing.price.vat)}</span>
-              </div>
-            )}
+            {vatBreakdown}
             {ipmBeneficiaire && total > 0 && (
               <div className="px-2 py-1.5 bg-neutral-100 border border-neutral-200 rounded-lg text-[10px] space-y-1">
                 <div className="flex items-center gap-2">
@@ -2384,8 +2387,8 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
             )}
             <div className="neo-pos-cart-summary-payment flex flex-wrap items-center justify-between border-t border-[var(--w-separator)]">
               <div className="flex flex-col">
-                <span className="text-sm font-semibold text-[var(--w-text)]">{pricing.price?.enabled ? 'Total TTC' : 'Total'}</span>
-                <span className="num whitespace-nowrap text-xl font-bold leading-tight text-[var(--w-text)]">{pricing.price?.enabled ? formatVatAmount(total) : formatFCFA(total)}</span>
+                <span className="text-sm font-semibold text-[var(--w-text)]">{totalLabel}</span>
+                <span className="num whitespace-nowrap text-xl font-bold leading-tight text-[var(--w-text)]">{totalAmount}</span>
               </div>
               <button type="button" onClick={openPayment} disabled={stockSourceLoading} className="neo-pos-pay btn-primary min-h-11 text-sm">
                 <CreditCard aria-hidden="true" className="h-4 w-4" />

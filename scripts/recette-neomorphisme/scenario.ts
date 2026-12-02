@@ -1,4 +1,4 @@
-const examples = ['demo', 'caisses', 'pharmacie', 'garanties', 'plateforme'] as const;
+const examples = ['demo', 'caisses', 'pharmacie', 'garanties', 'plateforme', 'tva'] as const;
 type Scenario = (typeof examples)[number];
 const scenarioStorage = 'waarwi:recette:scenario';
 const selected = new URL(location.href).searchParams.get('recette');

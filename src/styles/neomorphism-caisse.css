@@ -337,10 +337,7 @@
     }
 
     :root[data-waarwi-neomorphism] .neo-pos-cart-desktop .neo-pos-keypad {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr);
-      align-items: center;
-      gap: var(--neo-gap);
+      gap: var(--neo-icon-gap);
       padding: var(--neo-icon-gap) var(--neo-edge);
     }
 
@@ -350,23 +347,32 @@
       border: 0;
     }
 
-    :root[data-waarwi-neomorphism] .neo-pos-cart-desktop .neo-keypad-fields {
-      flex-direction: column;
-    }
-
-    :root[data-waarwi-neomorphism] .neo-pos-cart-desktop :is(.neo-keypad-field, .neo-keypad-digits > button) {
+    :root[data-waarwi-neomorphism] .neo-pos-cart-desktop .neo-pos-keypad-key {
       min-block-size: var(--pos-cart-key-height);
+      border: 1px solid transparent;
+      border-radius: var(--neo-radius);
+      background: var(--neo-bg);
+      color: var(--neo-text);
       box-shadow: var(--pos-cart-key-shadow);
+      transition: box-shadow var(--neo-duration), opacity var(--neo-duration);
     }
 
-    :root[data-waarwi-neomorphism] .neo-pos-cart-desktop :is(.neo-keypad-field, .neo-keypad-digits > button):is(:active, [aria-pressed="true"]) {
+    :root[data-waarwi-neomorphism] .neo-pos-cart-desktop .neo-pos-keypad-key:is(:active, [aria-pressed="true"]) {
       box-shadow: var(--pos-cart-key-inset);
     }
 
+    :root[data-waarwi-neomorphism] .neo-pos-cart-desktop .neo-pos-keypad-key:focus-visible {
+      outline: var(--neo-focus-size) solid var(--neo-accent);
+      outline-offset: var(--neo-focus-offset);
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-cart-desktop .neo-pos-keypad-clear {
+      grid-column: 4;
+    }
+
     :root[data-waarwi-neomorphism] .neo-pos-cart-desktop .neo-keypad-field {
-      flex-direction: row;
       justify-content: space-between;
-      gap: var(--pos-cart-spacing);
+      gap: 0 var(--pos-cart-spacing);
       text-align: end;
     }
 

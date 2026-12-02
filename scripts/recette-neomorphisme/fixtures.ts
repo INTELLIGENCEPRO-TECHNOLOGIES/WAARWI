@@ -41,17 +41,18 @@ const tenant = {
 const categories = ['Épicerie', 'Boissons', 'Entretien', 'Hygiène', 'Maison', 'Produits frais', 'Papeterie']
   .map((name, i) => ({ ...scope, id: uid(20 + i), code: `CAT-${i + 1}`, name, parent_id: null, track_stock: true }));
 const products = [
-  ['Riz parfumé 5 kg', 3800, 8, 0], ['Huile végétale 1 L', 1500, 14, 0],
+  ['Riz parfumé 5 kg', 3800, 8, 0, 18], ['Huile végétale 1 L', 1500, 14, 0, 0],
   ['Eau minérale 1,5 L', 400, 36, 1], ['Jus de bissap 33 cl', 600, 15, 1],
   ['Liquide vaisselle citron 750 ml', 1950, 10, 2], ['Lessive poudre 500 g', 1000, 0, 2],
   ['Savon doux 100 g', 650, 3, 3], ['Essuie-tout 2 rouleaux', 1300, 12, 4],
   ['Lait entier 1 L', 1000, 27, 5], ['Œufs frais – plateau de 30', 2950, 5, 5],
   ['Papier A4 500 feuilles', 3500, 11, 6], ['Cahier 96 pages', 800, 4, 6],
 ] as const;
-export const articles = products.map(([name, price, quantity, category], i) => ({
+export const articles = products.map(([name, price, quantity, category, vatRate = 18], i) => ({
   ...scope, id: uid(50 + i), name, internal_ref: `ART-${String(i + 1).padStart(3, '0')}`,
   oem_ref: '', supplier_ref: '', image_url: null, category_id: categories[category].id,
   category_name: categories[category].name, sale_price: price, purchase_price: Math.round(price * .7),
+  vat_rate: vatRate,
   track_stock: true, stock_min: 5, stock_quantity: quantity, quantity, unit: 'pièce',
   barcode: String(1000000000000 + i), created_at: today,
 }));
@@ -349,6 +350,34 @@ function tiersBalanceReport(parameters: Row) {
     totals: { customers: reportTotals(customerBalances, ['due', 'credit']), suppliers: reportTotals(supplierBalances, ['due', 'advance']) } };
 }
 
+function previewSalePrice(parameters: Row) {
+  const lines = Array.isArray(parameters.p_items) ? parameters.p_items as Row[] : [];
+  const bases = lines.map(line => ({
+    amount: Number(line.quantity ?? 0) * Number(line.unit_price ?? 0) - Number(line.discount ?? 0),
+    rate: articles.find(article => article.id === line.article_id)?.vat_rate ?? 0,
+  }));
+  const subtotal = bases.reduce((sum, line) => sum + line.amount, 0);
+  const discounted = Math.max(0, subtotal - Number(parameters.p_discount ?? 0));
+  const enabled = scenario === 'tva';
+  if (!enabled) return { enabled, subtotal, ht: discounted, vat: 0, ttc: discounted };
+
+  const cents = (amount: number) => Math.round(amount * 100);
+  const htCents = cents(discounted);
+  const groups = new Map<number, number>();
+  for (const line of bases) groups.set(line.rate, (groups.get(line.rate) ?? 0) + line.amount);
+  let running = 0;
+  let usedCents = 0;
+  let vatCents = 0;
+  // Each fixed demo rate receives its share of the HT discount before VAT is applied.
+  for (const [rate, groupBase] of [...groups.entries()].sort(([a], [b]) => a - b)) {
+    running += groupBase;
+    const allocated = subtotal > 0 ? Math.round(running / subtotal * htCents) : 0;
+    vatCents += Math.round((allocated - usedCents) * rate / 100);
+    usedCents = allocated;
+  }
+  return { enabled, subtotal, ht: htCents / 100, vat: vatCents / 100, ttc: (htCents + vatCents) / 100 };
+}
+
 export const demoReadRpc: Record<string, (parameters: Row) => unknown> = {
   get_financial_summary: () => financial,
   get_cash_report: cashReport,
@@ -383,12 +412,7 @@ export const demoReadRpc: Record<string, (parameters: Row) => unknown> = {
   tenant_usage: () => ({ articles: articles.length }),
   touch_tenant_activity: () => null,
   read_active_return_request: () => null,
-  preview_sale_price: parameters => {
-    const lines = Array.isArray(parameters.p_items) ? parameters.p_items as Row[] : [];
-    const subtotal = lines.reduce((sum, line) => sum + Number(line.quantity ?? 0) * Number(line.unit_price ?? 0) - Number(line.discount ?? 0), 0);
-    const total = Math.max(0, subtotal - Number(parameters.p_discount ?? 0));
-    return { enabled: false, subtotal, ht: total, vat: 0, ttc: total };
-  },
+  preview_sale_price: previewSalePrice,
   rpc_paginated_articles: parameters => page(articles, parameters),
   rpc_paginated_stock: parameters => page(articles.map(a => ({ ...a, article_id: a.id })), parameters),
   rpc_paginated_invoices: parameters => page(sales, parameters),

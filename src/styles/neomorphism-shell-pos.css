@@ -298,7 +298,7 @@
     padding-inline: var(--neo-gap);
   }
 
-  :root[data-waarwi-neomorphism] :is(.neo-pos-cart-tools, .neo-pos-cart-title, .pos-toolbar-desktop, .neo-pos-mobile-toolbar, .neo-pos-mobile-filters) {
+  :root[data-waarwi-neomorphism] :is(.neo-pos-cart-tools, .neo-pos-cart-title, .neo-pos-mobile-toolbar, .neo-pos-mobile-filters) {
     padding-block: var(--neo-gap);
   }
 
@@ -352,9 +352,29 @@
     box-shadow: none;
   }
 
+  :root[data-waarwi-neomorphism] .pos-toolbar-desktop {
+    --neo-pos-toolbar-control-height: 2.5rem;
+    padding-block: var(--neo-shell-compact-padding);
+  }
+
+  @media (pointer: coarse) {
+    :root[data-waarwi-neomorphism] .pos-toolbar-desktop {
+      --neo-pos-toolbar-control-height: var(--neo-shell-touch);
+    }
+  }
+
+  :root[data-waarwi-neomorphism] .pos-toolbar-desktop .pos-search {
+    block-size: var(--neo-pos-toolbar-control-height);
+    min-block-size: var(--neo-pos-toolbar-control-height);
+  }
+
+  :root[data-waarwi-neomorphism] .pos-toolbar-desktop .pos-search > input {
+    align-self: stretch;
+  }
+
   :root[data-waarwi-neomorphism] .pos-toolbar-desktop .chip {
     height: auto;
-    min-block-size: var(--neo-shell-touch);
+    min-block-size: var(--neo-pos-toolbar-control-height);
     gap: var(--neo-icon-gap);
     padding-inline: var(--neo-pad-x);
   }
