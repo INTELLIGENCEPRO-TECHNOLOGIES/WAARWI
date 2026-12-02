@@ -35,7 +35,7 @@ function PriorReturnMatch({item,onDone}:{item:PriorReturn;onDone:()=>void}){
    <p className="text-xs tabular-nums">Affecté : {total} / {item.quantity}</p>
    <label className="block text-xs">Référence du justificatif<textarea className="mt-1 w-full rounded border border-neutral-300 p-2 text-sm" rows={2} maxLength={1000} value={evidence} onChange={e=>setEvidence(e.target.value)}/></label>
    <label className="flex gap-2 items-start text-xs"><input type="checkbox" className="mt-0.5 shrink-0" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/><span>{item.restock?'Je confirme les quantités et les mouvements physiques déjà vérifiés. Aucun stock ni remboursement supplémentaire ne sera créé.':'Je confirme les affectations selon les justificatifs. Aucun remboursement supplémentaire ne sera créé.'}</span></label>
-   <button type="button" disabled={!valid||!confirmed||evidence.trim().length<8||saving} onClick={save} className="min-h-10 w-full rounded bg-neutral-900 text-white text-xs font-semibold disabled:opacity-40">{saving?'Enregistrement…':'Rapprocher cet ancien retour'}</button>
+   <button type="button" disabled={!valid||!confirmed||evidence.trim().length<8||saving} onClick={save} className="btn-primary w-full text-xs font-semibold">{saving?'Enregistrement…':'Rapprocher cet ancien retour'}</button>
    {error&&<p role="alert" className="text-xs text-red-700 break-words">{error}</p>}
   </fieldset>}
  </div>;
@@ -114,7 +114,7 @@ export function HistoricalLotMatchPanel({saleId,articleId,onDone,onCancel}:{
         <div className="border-t border-neutral-200 pt-2 text-xs space-y-1" aria-live="polite">{data.lines.map((l,index)=><div key={l.sale_item_id} className="flex justify-between gap-2"><span>Ligne {index+1}</span><strong className="tabular-nums">{Number(l.linked_quantity)+data.deductions.reduce((sum,d)=>sum+qty(d.deduction_id,l.sale_item_id),0)} / {l.quantity}</strong></div>)}</div>
         <label className="block text-xs font-medium">Référence du justificatif<textarea className="mt-1 w-full border border-neutral-300 rounded p-2 text-sm" rows={2} maxLength={1000} value={evidence} onChange={e=>setEvidence(e.target.value)} placeholder="Ex. bordereau de livraison, référence d'inventaire"/></label>
         <label className="flex gap-2 items-start text-xs"><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)} className="mt-0.5 shrink-0"/><span>Je confirme que les affectations correspondent aux documents vérifiés.</span></label>
-        <button type="button" disabled={!complete||!confirmed||evidence.trim().length<8||saving} onClick={save} className="w-full min-h-10 rounded bg-neutral-900 text-white text-xs font-semibold disabled:opacity-40">{saving?'Enregistrement…':'Enregistrer le rapprochement'}</button>
+        <button type="button" disabled={!complete||!confirmed||evidence.trim().length<8||saving} onClick={save} className="btn-primary w-full text-xs font-semibold">{saving?'Enregistrement…':'Enregistrer le rapprochement'}</button>
       </>}
     </fieldset>}
     {priorReturns.length>0&&<div className="space-y-2 border-t border-neutral-200 pt-3"><h4 className="text-sm font-semibold">Anciens retours à rapprocher</h4>{priorReturns.map(item=><PriorReturnMatch key={item.return_item_id} item={item} onDone={onDone}/>)}</div>}

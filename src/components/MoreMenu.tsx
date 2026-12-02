@@ -34,7 +34,7 @@ export function MoreMenu({ items, triggerClassName }: MoreMenuProps) {
           {visibleItems.map(item => (
             <button key={item.label} type="button" aria-current={item.active || undefined}
               onClick={() => { setOpen(false); item.onClick(); }}
-              className={`flex min-h-10 w-full items-center gap-2.5 rounded-sm px-2 py-2 text-left text-sm focus-visible:outline focus-visible:-outline-offset-2 hover:bg-[var(--w-hover)]
+              className={`neo-menu-action flex min-h-10 w-full items-center gap-2.5 rounded-sm px-2 py-2 text-left text-sm focus-visible:outline focus-visible:-outline-offset-2 hover:bg-[var(--w-hover)]
                 ${item.active ? 'font-medium text-[var(--w-text)]' : 'text-[var(--w-text-sec)]'}`}>
               <span aria-hidden="true" className="flex shrink-0 items-center text-[var(--w-text-muted)]">{item.icon}</span>
               <span className="min-w-0 break-words">{item.label}</span>

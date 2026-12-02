@@ -1,7 +1,6 @@
-import { clayTouchHandlers } from '../lib/clayTouch';
 import { useSalePrice } from '../lib/useSalePrice';
 import { formatVatAmount } from '../lib/salesVat';
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
 import ReactDOM from 'react-dom';
 import {
   Search,
@@ -605,13 +604,13 @@ function POSLandingResume({
               <h3 className="text-sm font-bold text-neutral-900 mb-3">Accès rapide</h3>
 
               {/* Main actions: Reprendre / Clôturer */}
-              <div className="grid grid-cols-2 gap-2 mb-2">
-                <button onClick={onResume} className="flex items-center gap-2.5 px-3 py-3 rounded-md bg-neutral-50 hover:bg-neutral-100 text-neutral-900 transition-all active:scale-[0.98]">
+              <div className="neo-cash-actions grid grid-cols-2 mb-2">
+                <button onClick={onResume} className="btn-secondary justify-start">
                   <Play className="w-4 h-4 fill-current shrink-0 text-neutral-700" />
                   <span className="text-[13px] font-bold">Reprendre</span>
                 </button>
                 {actions?.canClose ? (
-                  <button onClick={actions.onClose} disabled={!isOpen} className="flex items-center gap-2.5 px-3 py-3 rounded-md bg-neutral-50 hover:bg-neutral-100 text-neutral-900 transition-all active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none">
+                  <button onClick={actions.onClose} disabled={!isOpen} className="btn-secondary justify-start disabled:opacity-40 disabled:pointer-events-none">
                     <Lock className="w-4 h-4 shrink-0 text-neutral-600" />
                     <span className="text-[13px] font-bold">Clôturer</span>
                   </button>
@@ -620,9 +619,9 @@ function POSLandingResume({
 
               {/* Shortcut buttons */}
               {shortcutBtns.length > 0 && (
-                <div className="grid grid-cols-2 gap-2 mb-3">
+                <div className="neo-cash-actions grid grid-cols-2 mb-3">
                   {shortcutBtns.map(btn => (
-                    <button key={btn.label} onClick={btn.onClick} disabled={!isOpen} className="flex items-center gap-2.5 px-3 py-2.5 rounded-md bg-neutral-50 hover:bg-neutral-100 text-neutral-700 transition-all active:scale-[0.97] disabled:opacity-40 disabled:pointer-events-none">
+                    <button key={btn.label} onClick={btn.onClick} disabled={!isOpen} className="btn-secondary justify-start disabled:opacity-40 disabled:pointer-events-none">
                       <btn.icon className="w-4 h-4 shrink-0 text-neutral-600" />
                       <span className="text-[12px] font-medium">{btn.label}</span>
                     </button>
@@ -633,7 +632,7 @@ function POSLandingResume({
               {/* Links without titles */}
               <div className="space-y-0.5 mt-auto">
                 {onSeeAll && (
-                  <button onClick={onSeeAll} className="w-full flex items-center gap-2.5 px-2.5 py-2.5 rounded-md hover:bg-neutral-50 text-left transition-colors group">
+                  <button onClick={onSeeAll} className="neo-cash-option w-full flex items-center group">
                     <History className="w-4 h-4 text-neutral-500 shrink-0" />
                     <div className="flex-1 min-w-0">
                       <p className="text-[13px] font-medium text-neutral-700 leading-tight">Historique des sessions</p>
@@ -641,7 +640,7 @@ function POSLandingResume({
                     <ChevronRight className="w-4 h-4 text-neutral-300 group-hover:text-neutral-500 shrink-0" />
                   </button>
                 )}
-                <button onClick={() => { if (siteCount && siteCount > 1 && onSwitchSite) onSwitchSite(); else if (onResume) onResume(); }} className="w-full flex items-center gap-2.5 px-2.5 py-2.5 rounded-md hover:bg-neutral-50 text-left transition-colors group">
+                <button onClick={() => { if (siteCount && siteCount > 1 && onSwitchSite) onSwitchSite(); else if (onResume) onResume(); }} className="neo-cash-option w-full flex items-center group">
                   <Store className="w-4 h-4 text-neutral-500 shrink-0" />
                   <div className="flex-1 min-w-0">
                     <p className="text-[13px] font-medium text-neutral-700 leading-tight">Point de vente</p>
@@ -709,9 +708,9 @@ function POSLandingResume({
                 </div>
               ) : summary ? (
                 <>
-                  <div className="rounded-md bg-neutral-900 px-4 py-3.5">
-                    <p className="text-[9px] text-white/40 uppercase tracking-wider leading-none mb-1.5">Total encaissé</p>
-                    <p className="text-xl font-bold text-white tabular-nums leading-tight">{formatFCFA(summary.salesTotal)}</p>
+                  <div className="neo-pos-session-total px-4 py-3.5">
+                    <p className="text-[9px] uppercase tracking-wider leading-none mb-1.5">Total encaissé</p>
+                    <p className="text-xl font-bold tabular-nums leading-tight">{formatFCFA(summary.salesTotal)}</p>
                   </div>
                   <div className="flex items-center mt-3">
                     <div className="flex-1 text-center">
@@ -741,13 +740,13 @@ function POSLandingResume({
             <h3 className="text-[13px] font-bold text-neutral-900 mb-3">Accès rapide</h3>
 
             {/* Main actions */}
-            <div className="grid grid-cols-2 gap-2 mb-2">
-              <button onClick={onResume} className="flex items-center gap-2 px-3 py-3 rounded-md bg-neutral-50 hover:bg-neutral-100 text-neutral-900 transition-all active:scale-[0.97]">
+            <div className="neo-cash-actions grid grid-cols-2 mb-2">
+              <button onClick={onResume} className="btn-secondary justify-start">
                 <Play className="w-4 h-4 fill-current shrink-0 text-neutral-700" />
                 <span className="text-[13px] font-bold">Reprendre</span>
               </button>
               {actions?.canClose ? (
-                <button onClick={actions.onClose} disabled={!isOpen} className="flex items-center gap-2 px-3 py-3 rounded-md bg-neutral-50 hover:bg-neutral-100 text-neutral-900 transition-all active:scale-[0.97] disabled:opacity-40 disabled:pointer-events-none">
+                <button onClick={actions.onClose} disabled={!isOpen} className="btn-secondary justify-start disabled:opacity-40 disabled:pointer-events-none">
                   <Lock className="w-4 h-4 shrink-0 text-neutral-600" />
                   <span className="text-[13px] font-bold">Clôturer</span>
                 </button>
@@ -756,9 +755,9 @@ function POSLandingResume({
 
             {/* Shortcut buttons */}
             {shortcutBtns.length > 0 && (
-              <div className="grid grid-cols-2 gap-2 mb-3">
+              <div className="neo-cash-actions grid grid-cols-2 mb-3">
                 {shortcutBtns.map(btn => (
-                  <button key={btn.label} onClick={btn.onClick} disabled={!isOpen} className="flex items-center gap-2 px-3 py-2.5 rounded-md bg-neutral-50 hover:bg-neutral-100 text-neutral-700 transition-all active:scale-[0.97] disabled:opacity-40 disabled:pointer-events-none">
+                  <button key={btn.label} onClick={btn.onClick} disabled={!isOpen} className="btn-secondary justify-start disabled:opacity-40 disabled:pointer-events-none">
                     <btn.icon className="w-4 h-4 shrink-0 text-neutral-600" />
                     <span className="text-[12px] font-medium">{btn.label}</span>
                   </button>
@@ -769,13 +768,13 @@ function POSLandingResume({
             {/* Links without titles */}
             <div className="space-y-0.5">
               {onSeeAll && (
-                <button onClick={onSeeAll} className="w-full flex items-center gap-2.5 px-2.5 py-2.5 rounded-md hover:bg-neutral-50 text-left transition-colors group">
+                <button onClick={onSeeAll} className="neo-cash-option w-full flex items-center group">
                   <History className="w-4 h-4 text-neutral-500 shrink-0" />
                   <p className="flex-1 text-[13px] font-medium text-neutral-700 leading-tight">Historique des sessions</p>
                   <ChevronRight className="w-4 h-4 text-neutral-300 group-hover:text-neutral-500 shrink-0" />
                 </button>
               )}
-              <button onClick={() => { if (siteCount && siteCount > 1 && onSwitchSite) onSwitchSite(); else if (onResume) onResume(); }} className="w-full flex items-center gap-2.5 px-2.5 py-2.5 rounded-md hover:bg-neutral-50 text-left transition-colors group">
+              <button onClick={() => { if (siteCount && siteCount > 1 && onSwitchSite) onSwitchSite(); else if (onResume) onResume(); }} className="neo-cash-option w-full flex items-center group">
                 <Store className="w-4 h-4 text-neutral-500 shrink-0" />
                 <p className="flex-1 text-[13px] font-medium text-neutral-700 leading-tight">Point de vente</p>
                 <ChevronRight className="w-4 h-4 text-neutral-300 group-hover:text-neutral-500 shrink-0" />
@@ -871,6 +870,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [discount, setDiscount] = useState(0);
   const [mobileCartOpen, setMobileCartOpen] = useState(false);
+  const mobileCartRef = useRef<HTMLDivElement>(null);
   const [sessionPopOpen, setSessionPopOpen] = useState(false);
   const [desktopDepotOpen, setDesktopDepotOpen] = useState(false);
   const [mobileDepotOpen, setMobileDepotOpen] = useState(false);
@@ -960,6 +960,27 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
     setMobileCartOpen(posCartOpen);
   }, [posCartOpen]);
 
+  useEffect(() => {
+    const panel = mobileCartRef.current;
+    const viewport = window.visualViewport;
+    if (!mobileCartOpen || !panel || !viewport) return;
+
+    const fitCart = () => {
+      // The virtual keyboard can resize the visual viewport without changing the layout viewport.
+      const keyboardResizesViewport = viewport.scale === 1 && viewport.height < window.innerHeight;
+      panel.style.setProperty('--pos-cart-viewport-height', keyboardResizesViewport ? `${viewport.height}px` : '');
+      panel.style.setProperty('--pos-cart-viewport-top', keyboardResizesViewport ? `${viewport.offsetTop}px` : '');
+    };
+
+    fitCart();
+    viewport.addEventListener('resize', fitCart);
+    viewport.addEventListener('scroll', fitCart);
+    return () => {
+      viewport.removeEventListener('resize', fitCart);
+      viewport.removeEventListener('scroll', fitCart);
+    };
+  }, [mobileCartOpen]);
+
   // Reset FAB state on unmount
   useEffect(() => {
     return () => { setPosCart(0, false); };
@@ -972,14 +993,22 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
       const el = mobileDepotTriggerRef.current;
       if (!el) return;
       const r = el.getBoundingClientRect();
-      const spaceAbove = r.top - 8;
-      const spaceBelow = window.innerHeight - r.bottom - 8;
-      const flip = spaceBelow < Math.min(depotAllOptions.length * 52 + 8, 320) && spaceAbove > spaceBelow;
+      const theme = getComputedStyle(el);
+      const edge = Number.parseFloat(theme.getPropertyValue('--neo-edge'));
+      const gap = Number.parseFloat(theme.getPropertyValue('--neo-gap'));
+      const rowHeight = Number.parseFloat(theme.getPropertyValue('--neo-button-height'));
+      const viewport = window.visualViewport;
+      const viewportHeight = viewport?.height ?? window.innerHeight;
+      const viewportTop = viewport?.offsetTop ?? 0;
+      const viewportBottom = viewportTop + viewportHeight;
+      const spaceAbove = r.top - viewportTop - edge - gap;
+      const spaceBelow = viewportBottom - r.bottom - edge - gap;
+      const flip = spaceBelow < depotAllOptions.length * rowHeight + gap * 2 && spaceAbove > spaceBelow;
       setMobileDepotPos({
-        top: flip ? undefined : r.bottom + 4,
-        bottom: flip ? window.innerHeight - r.top + 4 : undefined,
-        left: Math.max(8, Math.min(r.left, window.innerWidth - 184)),
-        maxHeight: Math.min(320, Math.max(0, (flip ? spaceAbove : spaceBelow) - 4)),
+        top: flip ? undefined : r.bottom + gap,
+        bottom: flip ? window.innerHeight - r.top + gap : undefined,
+        left: Math.max(edge, r.left),
+        maxHeight: Math.max(0, flip ? spaceAbove : spaceBelow),
       });
     };
     reposition();
@@ -2163,15 +2192,26 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
   const isResumeScreen = screen === 'resume' && !!session;
 
   const selectedLine = cart.find(i => i.article_id === selectedLineId) || null;
+  const vatPrice = pricing.price?.enabled ? pricing.price : undefined;
+  const subtotalLabel = vatPrice ? 'Sous-total HT' : 'Sous-total';
+  const subtotalAmount = vatPrice ? formatVatAmount(vatPrice.subtotal) : formatFCFA(subtotal);
+  const totalLabel = vatPrice ? 'Total TTC' : 'Total';
+  const totalAmount = vatPrice ? formatVatAmount(vatPrice.ttc) : formatFCFA(total);
+  const vatBreakdown = vatPrice && (
+    <div className="flex flex-wrap items-baseline justify-between gap-x-2 text-[11px] text-[var(--w-text-sec)]">
+      <span>Total HT <strong className="num whitespace-nowrap">{formatVatAmount(vatPrice.ht)}</strong></span>
+      <span>TVA <span className="num whitespace-nowrap">{formatVatAmount(vatPrice.vat)}</span></span>
+    </div>
+  );
 
   // ─── Main POS screen ──────────────────────────────────────────────────────
 
   const CartPanel = (
-    <div className="flex flex-col h-full bg-[var(--w-surface)]">
+    <div className="neo-pos-cart flex flex-col h-full bg-[var(--w-surface)]">
       {/* Header — single compact line: Panier | count | customer | add | held | clear */}
-      <div className="px-3 py-1.5 border-b border-[var(--w-separator)] bg-[var(--w-surface)]">
-        <div className="flex items-center gap-1.5">
-          <div className="flex-1 min-w-0 [&>div>button]:rounded-none [&>div>button]:border-0 [&>div>button]:py-1.5 [&>div>button]:px-0 [&>div>button]:text-xs [&>div>button]:shadow-none [&>div>button]:h-8 [&>div>button]:justify-start">
+      <div className="neo-pos-cart-tools px-3 py-1.5 border-b border-[var(--w-separator)] bg-[var(--w-surface)]">
+        <div className="neo-pos-cart-tools-row flex items-center gap-1.5">
+          <div className="neo-pos-customer-select flex-1 min-w-0">
             <SearchableSelect
               options={[{ value: '', label: 'Client comptoir' }, ...customers.map(c => ({ value: c.id, label: c.name, sublabel: (c as any).phone || undefined }))]}
               value={customer?.id || ''}
@@ -2187,7 +2227,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
           {heldCarts.length > 0 && (
             <button onClick={() => setHoldOpen(true)} className="relative shrink-0 p-1.5 rounded-md hover:bg-amber-50 text-amber-600 transition-colors" title="Tickets en attente">
               <List className="w-3.5 h-3.5" />
-              <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 text-[9px] rounded-full bg-amber-500 text-white flex items-center justify-center font-bold">{heldCarts.length}</span>
+              <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 text-[9px] rounded-full neo-pos-count neo-pos-count-warning flex items-center justify-center font-bold">{heldCarts.length}</span>
             </button>
           )}
           {cart.length > 0 && (
@@ -2217,7 +2257,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
       </div>
 
       {/* Cart lines */}
-      <div className="flex-1 overflow-y-auto">
+      <div className="neo-pos-cart-lines flex-1 overflow-y-auto">
         {cart.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full gap-2 text-neutral-400 p-6">
             <ShoppingCart className="w-8 h-8 opacity-30" />
@@ -2232,47 +2272,40 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
         ) : (
           <div className="divide-y divide-neutral-100">
             {cart.map(i => (
-              <div key={i.article_id} onClick={() => setSelectedLineId(i.article_id)} className={`group px-3 py-1.5 cursor-pointer transition-colors ${selectedLineId === i.article_id ? 'bg-[var(--w-active)] border-l-2 border-l-brand-600' : 'hover:bg-neutral-50 border-l-2 border-l-transparent'}`}>
-                <div className="flex items-start justify-between gap-1">
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[11px] font-semibold text-neutral-900 leading-snug">{i.name}</div>
-                    {i.tier_name && <div className="text-[9px] font-medium text-brand-600 leading-tight">{i.tier_name}</div>}
-                  </div>
-                  <button onClick={(e) => { e.stopPropagation(); removeLine(i.article_id); }} className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-red-50 text-red-400 transition-all shrink-0 mt-0.5">
-                    <Trash2 className="w-3 h-3" />
-                  </button>
-                </div>
-                <div className="flex items-center gap-2 mt-1">
+              <div key={i.article_id} onClick={() => setSelectedLineId(i.article_id)} className="neo-pos-cart-line group px-3 py-1.5 cursor-pointer" data-selected={selectedLineId === i.article_id}>
+                <button type="button" onClick={() => setSelectedLineId(i.article_id)} aria-pressed={selectedLineId === i.article_id} className="neo-pos-cart-line-select block w-full min-w-0 text-start">
+                  <span className="block text-[11px] font-semibold text-neutral-900 leading-snug">{i.name}</span>
+                  {i.tier_name && <span className="block text-[9px] font-medium text-brand-600 leading-tight">{i.tier_name}</span>}
+                </button>
+                <div className="neo-pos-cart-line-values flex items-center gap-2 mt-1">
                   <QtyInput value={i.quantity} onValueChange={n => setQty(i.article_id, n)} onBlur={() => finalizeQty(i.article_id)} onClick={e => e.stopPropagation()} className="w-12 bg-transparent border-b border-neutral-200 focus:border-neutral-900 text-[10px] text-center font-bold num outline-none pb-0.5 shrink-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" title="Quantité" />
                   <span className="text-[10px] text-neutral-400">x</span>
-                  <input type="number" value={i.unit_price || ''} onChange={e => setPrice(i.article_id, e.target.value)} onBlur={() => finalizePrice(i.article_id)} onClick={e => e.stopPropagation()} className="w-16 bg-transparent border-b border-neutral-200 focus:border-neutral-900 text-[10px] text-right num outline-none pb-0.5 shrink-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" title="Prix unitaire" />
+                  <input type="number" inputMode="decimal" value={i.unit_price || ''} onChange={e => setPrice(i.article_id, e.target.value)} onBlur={() => finalizePrice(i.article_id)} onClick={e => e.stopPropagation()} className="w-16 bg-transparent border-b border-neutral-200 focus:border-neutral-900 text-[10px] text-right num outline-none pb-0.5 shrink-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" title="Prix unitaire" />
                   <span className="text-[10px] text-neutral-400">=</span>
                   <div className="text-[11px] font-bold text-neutral-900 num whitespace-nowrap ml-auto">{formatFCFA(i.quantity * i.unit_price - i.discount)}</div>
                 </div>
+                <button type="button" onClick={(e) => { e.stopPropagation(); removeLine(i.article_id); }} aria-label={`Retirer ${i.name}`} className="neo-pos-cart-line-remove grid place-items-center rounded p-0.5 text-red-400 hover:bg-red-50">
+                  <Trash2 className="w-3 h-3" />
+                </button>
               </div>
             ))}
           </div>
         )}
       </div>
 
-      {/* Footer totals + pay button — MOBILE (unchanged) */}
-      <div className="lg:hidden border-t border-[var(--w-separator)] px-3 pt-2 pb-3 bg-[var(--w-surface)] pb-safe space-y-1.5">
+      {/* Footer totals + pay button — mobile */}
+      <div className="neo-pos-cart-summary neo-pos-cart-summary-mobile lg:hidden border-t border-[var(--w-separator)] px-3 pt-2 pb-3 bg-[var(--w-surface)] pb-safe space-y-1.5">
         <div className="flex items-center justify-between text-[11px]">
-          <span className="text-neutral-500">Panier {cart.length} ligne{cart.length !== 1 ? 's' : ''}</span>
-        </div>
-        <div className="flex items-center justify-between text-[11px]">
-          <span className="text-neutral-500">{pricing.price?.enabled ? 'Sous-total HT' : 'Sous-total'}</span>
-          <span className="font-semibold text-neutral-800 num">{formatFCFA(subtotal)}</span>
+          <span className="text-neutral-500">{subtotalLabel}</span>
+          <span className="font-semibold text-neutral-800 num">{subtotalAmount}</span>
         </div>
         {can('apply_discounts') && (
           <div className="flex items-center justify-between text-[11px] gap-2">
             <span className="text-neutral-500 shrink-0">Remise</span>
-            <input type="number" value={discount || ''} onChange={e => setDiscount(Math.max(0, Number(e.target.value)))} className="bg-transparent border-b border-neutral-200 focus:border-neutral-900 text-[11px] text-right num w-24 outline-none pb-0.5 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" placeholder="0" />
+            <input type="number" inputMode="decimal" aria-label="Remise globale" value={discount || ''} onChange={e => setDiscount(Math.max(0, Number(e.target.value)))} className="neo-pos-cart-global-discount bg-transparent border-b border-neutral-200 focus:border-neutral-900 text-[11px] text-right num w-24 outline-none pb-0.5 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" placeholder="0" />
           </div>
         )}
-        {pricing.price?.enabled && <div className="flex justify-between text-[11px]">
-          <span>TVA</span><span className="num">{formatVatAmount(pricing.price.vat)}</span>
-        </div>}
+        {vatBreakdown}
         {ipmBeneficiaire && total > 0 && (
           <div className="px-2 py-1.5 bg-neutral-100 border border-neutral-200 rounded-lg text-[10px] space-y-1">
             <div className="flex items-center gap-2">
@@ -2294,11 +2327,11 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
           </div>
         )}
         <div className="flex items-center justify-between pt-1.5 border-t border-neutral-200">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">Total</span>
-          <div className="text-2xl font-bold text-neutral-900 num leading-none">{pricing.price?.enabled ? formatVatAmount(total) : formatFCFA(total)}</div>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">{totalLabel}</span>
+          <div className="text-2xl font-bold text-neutral-900 num leading-none">{totalAmount}</div>
         </div>
         <button onClick={openPayment} disabled={cart.length === 0}
-          className="btn-icon-primary w-full h-10 rounded-md disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none mt-1 gap-2">
+          className="neo-pos-pay btn-icon-primary w-full h-10 rounded-md disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none mt-1 gap-2">
           <CreditCard className="w-5 h-5" />
           {cart.length > 0 && <span className="text-sm font-bold tracking-wide">PAIEMENT</span>}
         </button>
@@ -2306,8 +2339,9 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
 
       {/* Encaissement sur ordinateur */}
       {cart.length > 0 && (
-        <div className="hidden flex-col flex-shrink-0 border-t border-[var(--w-separator)] bg-[var(--w-surface)] lg:flex">
+        <div className="neo-pos-cart-checkout hidden flex-col flex-shrink-0 border-t border-[var(--w-separator)] bg-[var(--w-surface)] lg:flex">
           <PosNumpad
+            key={selectedLine?.article_id}
             target={{
               qty: selectedLine?.quantity || 1,
               price: selectedLine?.unit_price || 0,
@@ -2315,28 +2349,22 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
             }}
             onCommit={commitNumpad}
             canDiscount={can('apply_discounts')}
-            compact={true}
           />
-          <section aria-label="Encaissement" className="space-y-1.5 border-t border-[var(--w-separator)] px-3 pb-3 pt-2 [@media(max-height:640px)]:space-y-1 [@media(max-height:640px)]:pb-2">
-            <div className="text-[11px] [@media(max-height:640px)]:hidden">
+          <section aria-label="Encaissement" className="neo-pos-cart-summary neo-pos-cart-summary-desktop border-t border-[var(--w-separator)]">
+            <div className="neo-pos-cart-summary-header text-[11px]">
               <span className="text-neutral-500">Panier {cart.length} ligne{cart.length !== 1 ? 's' : ''}</span>
-            </div>
-            <div className="flex items-center justify-between text-[11px]">
-              <span className="text-neutral-500">{pricing.price?.enabled ? 'Sous-total HT' : 'Sous-total'}</span>
-              <span className="font-semibold text-neutral-800 num">{formatFCFA(subtotal)}</span>
+              <div className="flex flex-wrap items-baseline justify-end gap-x-2">
+                <span className="text-neutral-500">{subtotalLabel}</span>
+                <span className="font-semibold text-neutral-800 num">{subtotalAmount}</span>
+              </div>
             </div>
             {can('apply_discounts') && (
               <div className="flex items-center justify-between text-[11px] gap-2">
                 <span className="text-neutral-500 shrink-0">Remise globale</span>
-                <input type="number" aria-label="Remise globale" value={discount || ''} onChange={e => setDiscount(Math.max(0, Number(e.target.value)))} className="bg-transparent border-b border-neutral-200 focus:border-neutral-900 text-[11px] text-right num w-24 outline-none pb-0.5 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" placeholder="0" />
+                <input type="number" aria-label="Remise globale" value={discount || ''} onChange={e => setDiscount(Math.max(0, Number(e.target.value)))} className="neo-pos-cart-global-discount bg-transparent border-b border-neutral-200 focus:border-neutral-900 text-[11px] text-right num w-24 outline-none pb-0.5 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" placeholder="0" />
               </div>
             )}
-            {pricing.price?.enabled && (
-              <div className="flex items-center justify-between text-[11px] text-[var(--w-text-sec)]">
-                <span>TVA</span>
-                <span className="num">{formatVatAmount(pricing.price.vat)}</span>
-              </div>
-            )}
+            {vatBreakdown}
             {ipmBeneficiaire && total > 0 && (
               <div className="px-2 py-1.5 bg-neutral-100 border border-neutral-200 rounded-lg text-[10px] space-y-1">
                 <div className="flex items-center gap-2">
@@ -2357,12 +2385,12 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
                 )}
               </div>
             )}
-            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-t border-[var(--w-separator)] pt-2">
-              <div className="flex w-full flex-wrap items-baseline justify-between gap-x-3 gap-y-1 [@media(max-height:640px)]:w-auto [@media(max-height:640px)]:flex-col [@media(max-height:640px)]:gap-0">
-                <span className="text-sm font-semibold text-[var(--w-text)]">{pricing.price?.enabled ? 'Total TTC' : 'Total'}</span>
-                <span className="num whitespace-nowrap text-2xl font-bold leading-tight text-[var(--w-text)] [@media(max-height:640px)]:text-xl">{pricing.price?.enabled ? formatVatAmount(total) : formatFCFA(total)}</span>
+            <div className="neo-pos-cart-summary-payment flex flex-wrap items-center justify-between border-t border-[var(--w-separator)]">
+              <div className="flex flex-col">
+                <span className="text-sm font-semibold text-[var(--w-text)]">{totalLabel}</span>
+                <span className="num whitespace-nowrap text-xl font-bold leading-tight text-[var(--w-text)]">{totalAmount}</span>
               </div>
-              <button type="button" onClick={openPayment} disabled={stockSourceLoading} className="btn-primary min-h-11 w-full text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--w-text)] [@media(max-height:640px)]:w-auto">
+              <button type="button" onClick={openPayment} disabled={stockSourceLoading} className="neo-pos-pay btn-primary min-h-11 text-sm">
                 <CreditCard aria-hidden="true" className="h-4 w-4" />
                 Encaisser la vente
               </button>
@@ -2374,7 +2402,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
   );
 
   const activeRegisterHeader = multiCash && (session?.register_code || session?.register_name) && (
-    <div className="border-b border-[var(--w-separator)] px-3 py-2">
+    <div className="neo-pos-register-heading">
       <div className="text-[11px] text-[var(--w-text-muted)]">Caisse active</div>
       <div className="break-words text-sm font-semibold text-[var(--w-text)]">
         {registerText(session.register_code, session.register_name)}
@@ -2422,7 +2450,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
     <>
     <div className="flex-1 flex flex-col overflow-hidden w-full min-h-0" style={{ height: 'calc(100dvh - 56px - env(safe-area-inset-top))' }}>
       {/* ── Unified command bar ─────────────────────────────────────── */}
-      <div className="pos-command-bar shrink-0 relative z-20" {...clayTouchHandlers}>
+      <div className="pos-command-bar shrink-0 relative z-20">
         {/* ═══ DESKTOP ═══ */}
         <div className="pos-toolbar-desktop hidden min-h-[52px] flex-wrap items-center gap-x-3 gap-y-1.5 px-2 py-2 lg:flex">
           <div role="group" aria-label="Recherche et filtres du catalogue" className="flex flex-auto flex-wrap items-center gap-1.5">
@@ -2432,7 +2460,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 placeholder="Rechercher…"
-                className="flex-1 min-w-0 w-0 bg-transparent text-sm text-[var(--w-text)] focus:outline-none placeholder:text-[var(--w-text-disabled)]"
+                className="flex-1 min-w-0 w-0 bg-transparent text-sm text-[var(--w-text)] focus:outline-none placeholder:text-[var(--neo-muted)]"
                 autoFocus={desktopAutoFocus}
               />
               {search && (
@@ -2452,9 +2480,9 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
                 {desktopDepotOpen && (
                   <>
                     <div className="fixed inset-0 z-40" onClick={() => setDesktopDepotOpen(false)} />
-                    <div className="absolute left-0 top-full mt-1 z-[9999] w-72 max-h-[min(320px,60vh)] overflow-y-auto rounded-lg border border-[var(--w-separator)] bg-[var(--w-surface)] shadow-lg py-1 animate-fade-in">
+                    <div className="neo-pos-popover absolute left-0 top-full z-[9999]">
                       {depotAllOptions.map(o => (
-                        <button key={o.id} onClick={() => handleStockSourceChange(o.id)} className={`pos-pop-item text-left ${o.id === saleSourceSiteId ? 'text-brand-700 font-semibold' : ''}`}>
+                        <button key={o.id} onClick={() => handleStockSourceChange(o.id)} className="pos-pop-item text-left" aria-pressed={o.id === saleSourceSiteId}>
                           {o.id === saleSourceSiteId && <Check className="w-4 h-4 shrink-0" />}
                           <span className="min-w-0 [overflow-wrap:anywhere]">{o.name}</span>
                         </button>
@@ -2465,7 +2493,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
               </div>
             )}
             <div className="relative flex shrink-0 items-center">
-              <button onClick={() => setCategoryPickerOpen(true)} className={`chip clay-action ${categoryId ? 'pr-7' : ''} ${categoryId || categoryPickerOpen ? 'clay-selected' : ''}`} title={activeCategoryName || 'Catégorie'} aria-expanded={categoryPickerOpen}>
+              <button onClick={() => setCategoryPickerOpen(true)} className={`chip ${categoryId ? 'pr-7' : ''}`} title={activeCategoryName || 'Catégorie'} aria-expanded={categoryPickerOpen} aria-pressed={!!categoryId}>
                 <Tag className="w-3.5 h-3.5" />
                 <span className="pos-toolbar-label max-w-[100px] truncate">{activeCategoryName || 'Catégorie'}</span>
               </button>
@@ -2476,12 +2504,12 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
               )}
             </div>
             {/* Top / Alpha */}
-            <button onClick={() => setSortMode(m => m === 'top' ? 'alpha' : 'top')} className="chip clay-action" title={sortMode === 'top' ? 'Top ventes' : 'A→Z'}>
+            <button onClick={() => setSortMode(m => m === 'top' ? 'alpha' : 'top')} className="chip" title={sortMode === 'top' ? 'Top ventes' : 'A→Z'}>
               {sortMode === 'top' ? <TrendingUp className="w-3.5 h-3.5" /> : <ArrowDownAZ className="w-3.5 h-3.5" />}
               <span className="pos-toolbar-label">{sortMode === 'top' ? 'Top' : 'A→Z'}</span>
             </button>
             {/* Grid / List */}
-            <button onClick={() => setArticleView(v => v === 'grid' ? 'list' : 'grid')} className="chip clay-action" title={articleView === 'grid' ? 'Liste' : 'Grille'}>
+            <button onClick={() => setArticleView(v => v === 'grid' ? 'list' : 'grid')} className="chip" title={articleView === 'grid' ? 'Liste' : 'Grille'}>
               {articleView === 'grid' ? <List className="w-3.5 h-3.5" /> : <LayoutGrid className="w-3.5 h-3.5" />}
               <span className="pos-toolbar-label">{articleView === 'grid' ? 'Liste' : 'Grille'}</span>
             </button>
@@ -2492,15 +2520,15 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
             )}
           </div>
           <div role="group" aria-label="Actions de caisse" className="flex shrink-0 items-center gap-1.5 border-l border-[var(--w-separator)] pl-3">
-            <button onClick={openTickets} className="chip clay-action" data-label="Tickets" aria-label="Tickets"><List className="w-3.5 h-3.5" /><span className="pos-toolbar-label">Tickets</span></button>
-            {can('pos_returns') && <button onClick={openReturn} className="chip clay-action" data-label="Retour" aria-label="Retour"><RotateCcw className="w-3.5 h-3.5" /><span className="pos-toolbar-label">Retour</span></button>}
-            {can('pos_cash_movement') && <button onClick={openMovement} className="chip clay-action" data-label="Mouvement" aria-label="Mouvement"><ArrowDownRight className="w-3.5 h-3.5" /><span className="pos-toolbar-label">Mouv.</span></button>}
-            <button onClick={holdCart} className="chip clay-action" data-label="Pause" aria-label="Pause"><Pause className="w-3.5 h-3.5" /><span className="pos-toolbar-label">Pause</span></button>
+            <button onClick={openTickets} className="chip" data-label="Tickets" aria-label="Tickets"><List className="w-3.5 h-3.5" /><span className="pos-toolbar-label">Tickets</span></button>
+            {can('pos_returns') && <button onClick={openReturn} className="chip" data-label="Retour" aria-label="Retour"><RotateCcw className="w-3.5 h-3.5" /><span className="pos-toolbar-label">Retour</span></button>}
+            {can('pos_cash_movement') && <button onClick={openMovement} className="chip" data-label="Mouvement" aria-label="Mouvement"><ArrowDownRight className="w-3.5 h-3.5" /><span className="pos-toolbar-label">Mouv.</span></button>}
+            <button onClick={holdCart} className="chip" data-label="Pause" aria-label="Pause"><Pause className="w-3.5 h-3.5" /><span className="pos-toolbar-label">Pause</span></button>
             {/* Session popover button */}
             <div className="relative">
               <button
                 onClick={() => setSessionPopOpen(v => !v)}
-                className={`chip clay-action ${sessionPopOpen ? 'clay-selected' : ''}`}
+                className="chip"
                 aria-expanded={sessionPopOpen}
                 aria-label="Session"
                 data-label={sessionPopOpen ? undefined : 'Session'}
@@ -2511,15 +2539,15 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
               {sessionPopOpen && (
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setSessionPopOpen(false)} />
-                  <div className="absolute right-0 top-full mt-1 z-50 w-52 rounded-lg border border-[var(--w-separator)] bg-[var(--w-surface)] shadow-lg p-1 space-y-0.5 animate-fade-in">
+                  <div className="neo-pos-popover absolute right-0 top-full z-50">
                     {activeRegisterHeader}
-                    {can('pos_view_session_stats') && <button onClick={() => { setSessionPopOpen(false); openStats(); }} className="pos-pop-item clay-action"><BarChart2 className="w-4 h-4" />Stats</button>}
-                    <button onClick={() => { setSessionPopOpen(false); openCustomerPayment(); }} className="pos-pop-item clay-action"><Wallet className="w-4 h-4" />Encaisser un client</button>
-                    {hasModule('online_orders') && <button onClick={() => { setSessionPopOpen(false); openWebOrders(); }} className="pos-pop-item clay-action relative"><Globe className="w-4 h-4" />Commandes en ligne{webOrdersCounts.a_transformer > 0 && <span className="ml-auto min-w-[18px] h-[18px] px-1 text-[9px] rounded-full bg-red-500 text-white flex items-center justify-center font-bold">{webOrdersCounts.a_transformer}</span>}</button>}
-                    <div className="h-px bg-[var(--w-separator)] my-1" />
-                    <button onClick={() => { setSessionPopOpen(false); leaveSession(); }} className="pos-pop-item clay-action"><LogOut className="w-4 h-4" />Quitter</button>
-                    {multiCash && posCashCtx?.is_elevated && <button onClick={() => { setSessionPopOpen(false); setSupervising(true); }} className="pos-pop-item clay-action"><Eye className="w-4 h-4" />Supervision</button>}
-                    {can('pos_close_session') && <button onClick={() => { setSessionPopOpen(false); openCloseWorkflow(); }} className="pos-pop-item clay-action"><Lock className="w-4 h-4" />Clôturer</button>}
+                    {can('pos_view_session_stats') && <button onClick={() => { setSessionPopOpen(false); openStats(); }} className="pos-pop-item"><BarChart2 className="w-4 h-4" />Stats</button>}
+                    <button onClick={() => { setSessionPopOpen(false); openCustomerPayment(); }} className="pos-pop-item"><Wallet className="w-4 h-4" />Encaisser un client</button>
+                    {hasModule('online_orders') && <button onClick={() => { setSessionPopOpen(false); openWebOrders(); }} className="pos-pop-item relative"><Globe className="w-4 h-4" />Commandes en ligne{webOrdersCounts.a_transformer > 0 && <span className="ml-auto min-w-[18px] h-[18px] px-1 text-[9px] rounded-full neo-pos-count neo-pos-count-danger flex items-center justify-center font-bold">{webOrdersCounts.a_transformer}</span>}</button>}
+                    <div className="neo-pos-menu-divider" />
+                    <button onClick={() => { setSessionPopOpen(false); leaveSession(); }} className="pos-pop-item"><LogOut className="w-4 h-4" />Quitter</button>
+                    {multiCash && posCashCtx?.is_elevated && <button onClick={() => { setSessionPopOpen(false); setSupervising(true); }} className="pos-pop-item"><Eye className="w-4 h-4" />Supervision</button>}
+                    {can('pos_close_session') && <button onClick={() => { setSessionPopOpen(false); openCloseWorkflow(); }} className="pos-pop-item"><Lock className="w-4 h-4" />Clôturer</button>}
                   </div>
                 </>
               )}
@@ -2530,14 +2558,14 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
         {/* ═══ MOBILE ═══ */}
         <div className="lg:hidden">
           {/* Line 1: search + filter + actions */}
-          <div className="flex min-h-[52px] items-center gap-1.5 px-2 py-1">
-            <div className="flex items-center gap-1.5 flex-1 min-w-0 h-9">
+          <div className="neo-pos-mobile-toolbar flex min-h-[52px] items-center gap-1.5 px-2 py-1">
+            <div className="neo-pos-mobile-search flex items-center gap-1.5 flex-1 min-w-0 h-9">
               <Search className="w-4 h-4 text-[var(--w-text-muted)] shrink-0" />
               <input
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 placeholder="Rechercher…"
-                className="flex-1 min-w-0 w-0 bg-transparent text-sm text-[var(--w-text)] focus:outline-none placeholder:text-[var(--w-text-disabled)]"
+                className="flex-1 min-w-0 w-0 bg-transparent text-sm text-[var(--w-text)] focus:outline-none placeholder:text-[var(--neo-muted)]"
               />
               {search && (
                 <button onClick={() => setSearch('')} className="shrink-0 p-1 text-[var(--w-text-muted)] hover:text-[var(--w-text)] transition-colors">
@@ -2546,16 +2574,16 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
               )}
             </div>
             <span className="num shrink-0 text-[10px] text-[var(--w-text-muted)]">{filtered.length} art.</span>
-            <button onClick={() => setCategoryPickerOpen(true)} className={`pos-touch-control shrink-0 clay-action ${categoryId || categoryPickerOpen ? 'clay-selected' : ''}`} aria-expanded={categoryPickerOpen} title="Catégorie">
+            <button onClick={() => setCategoryPickerOpen(true)} className="pos-touch-control shrink-0" aria-expanded={categoryPickerOpen} aria-pressed={!!categoryId} title="Catégorie">
               <Tag className="h-5 w-5" />
             </button>
-            <button onClick={() => setMobileActionsOpen(true)} className={`pos-touch-control relative shrink-0 clay-action ${mobileActionsOpen ? 'clay-selected' : ''}`} aria-expanded={mobileActionsOpen} aria-label="Actions de caisse" title="Actions">
+            <button onClick={() => setMobileActionsOpen(true)} className="pos-touch-control relative shrink-0" aria-expanded={mobileActionsOpen} aria-label="Actions de caisse" title="Actions">
               <MoreHorizontal className="h-5 w-5" />
-              {webOrdersCounts.a_transformer > 0 && <span className="absolute top-0.5 right-0.5 w-2 h-2 rounded-full bg-red-500" />}
+              {webOrdersCounts.a_transformer > 0 && <span className="absolute top-0.5 right-0.5 w-2 h-2 rounded-full neo-pos-count neo-pos-count-danger" />}
             </button>
           </div>
           {/* Mobile catalogue filters */}
-          <div role="group" aria-label="Filtres du catalogue" className="flex flex-wrap items-center gap-1 border-t border-[var(--w-separator)] px-2 py-1">
+          <div role="group" aria-label="Filtres du catalogue" className="neo-pos-mobile-filters flex flex-wrap items-center border-t border-[var(--w-separator)] px-2 py-1">
             {depotAllOptions.length > 1 && (
               <div className="relative shrink-0">
                 <button ref={mobileDepotTriggerRef} onClick={() => setMobileDepotOpen(v => !v)} className="pos-touch-control max-w-24 gap-0.5 rounded-md px-1.5 text-[11px] font-semibold text-[var(--w-text-sec)] hover:bg-[var(--w-hover)]" title={stockSourceName} aria-label={`Dépôt source : ${stockSourceName}`} aria-expanded={mobileDepotOpen} disabled={stockSourceLoading}>
@@ -2566,9 +2594,9 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
                 {mobileDepotOpen && mobileDepotPos && ReactDOM.createPortal(
                   <>
                     <div className="fixed inset-0 z-[9998]" onClick={() => setMobileDepotOpen(false)} />
-                    <div className="fixed z-[9999] w-44 overflow-y-auto rounded-lg border border-[var(--w-separator)] bg-[var(--w-surface)] shadow-lg py-1 animate-fade-in" style={mobileDepotPos}>
+                    <div className="neo-pos-popover neo-pos-popover-mobile fixed z-[9999]" style={{ ...mobileDepotPos, '--neo-pos-popover-left': `${mobileDepotPos.left}px` } as CSSProperties}>
                       {depotAllOptions.map(o => (
-                        <button key={o.id} onClick={() => handleStockSourceChange(o.id)} className={`pos-pop-item text-left text-[11px] ${o.id === saleSourceSiteId ? 'text-brand-700 font-semibold' : ''}`}>
+                        <button key={o.id} onClick={() => handleStockSourceChange(o.id)} className="pos-pop-item text-left" aria-pressed={o.id === saleSourceSiteId}>
                           {o.id === saleSourceSiteId && <Check className="w-3.5 h-3.5 shrink-0" />}
                           <span className="min-w-0 [overflow-wrap:anywhere]">{o.name}</span>
                         </button>
@@ -2579,11 +2607,11 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
                 )}
               </div>
             )}
-            <button onClick={() => setSortMode(m => m === 'top' ? 'alpha' : 'top')} className="pos-touch-control shrink-0 gap-1 px-2 text-[11px] font-semibold clay-action">
+            <button onClick={() => setSortMode(m => m === 'top' ? 'alpha' : 'top')} className="pos-touch-control shrink-0 gap-1 px-2 text-[11px] font-semibold">
               {sortMode === 'top' ? <TrendingUp className="w-3 h-3" /> : <ArrowDownAZ className="w-3 h-3" />}
               {sortMode === 'top' ? 'Top' : 'A→Z'}
             </button>
-            <button onClick={() => setArticleView(v => v === 'grid' ? 'list' : 'grid')} className="pos-touch-control shrink-0 gap-1 px-2 text-[11px] font-semibold clay-action">
+            <button onClick={() => setArticleView(v => v === 'grid' ? 'list' : 'grid')} className="pos-touch-control shrink-0 gap-1 px-2 text-[11px] font-semibold">
               {articleView === 'grid' ? <List className="w-3 h-3" /> : <LayoutGrid className="w-3 h-3" />}
               {articleView === 'grid' ? 'Liste' : 'Grille'}
             </button>
@@ -2603,23 +2631,23 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
 
       {/* ── Mobile actions bottom sheet ──────────────────────────────── */}
       {mobileActionsOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden animate-fade-in">
-          <div className="absolute inset-0 bg-black/30 backdrop-blur-[2px]" onClick={() => setMobileActionsOpen(false)} />
-          <div className="absolute bottom-0 inset-x-0 max-h-[100dvh] overflow-y-auto bg-[var(--w-surface)] rounded-t-2xl shadow-lg animate-slide-up" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <div className="waarwi-overlay-scrim" aria-hidden="true" onClick={() => setMobileActionsOpen(false)} />
+          <div className="neo-pos-action-sheet absolute bottom-0 inset-x-0">
             <div className="w-10 h-1 rounded-full bg-[var(--w-text-disabled)] mx-auto mt-2 mb-3" />
-            <div className="px-4 pb-4 space-y-0.5" {...clayTouchHandlers}>
+            <div className="neo-pos-sheet-options">
               {activeRegisterHeader}
-              <button onClick={() => { setMobileActionsOpen(false); openTickets(); }} className="pos-sheet-item clay-action"><List className="w-5 h-5" />Tickets</button>
-              {can('pos_returns') && <button onClick={() => { setMobileActionsOpen(false); openReturn(); }} className="pos-sheet-item clay-action"><RotateCcw className="w-5 h-5" />Retour</button>}
-              {can('pos_cash_movement') && <button onClick={() => { setMobileActionsOpen(false); openMovement(); }} className="pos-sheet-item clay-action"><ArrowDownRight className="w-5 h-5" />Mouvement</button>}
-              <button onClick={() => { setMobileActionsOpen(false); openCustomerPayment(); }} className="pos-sheet-item clay-action"><Wallet className="w-5 h-5" />Encaisser un client</button>
-              {can('pos_view_session_stats') && <button onClick={() => { setMobileActionsOpen(false); openStats(); }} className="pos-sheet-item clay-action"><BarChart2 className="w-5 h-5" />Stats</button>}
-              <button onClick={() => { setMobileActionsOpen(false); holdCart(); }} className="pos-sheet-item clay-action"><Pause className="w-5 h-5" />Pause</button>
-              {hasModule('online_orders') && <button onClick={() => { setMobileActionsOpen(false); openWebOrders(); }} className="pos-sheet-item clay-action relative"><Globe className="w-5 h-5" />Commandes en ligne{webOrdersCounts.a_transformer > 0 && <span className="ml-auto min-w-[18px] h-[18px] px-1 text-[9px] rounded-full bg-red-500 text-white flex items-center justify-center font-bold">{webOrdersCounts.a_transformer}</span>}</button>}
-              <div className="h-px bg-[var(--w-separator)] my-1" />
-              <button onClick={() => { setMobileActionsOpen(false); leaveSession(); }} className="pos-sheet-item clay-action"><LogOut className="w-5 h-5" />Quitter</button>
-              {multiCash && posCashCtx?.is_elevated && <button onClick={() => { setMobileActionsOpen(false); setSupervising(true); }} className="pos-sheet-item clay-action"><Eye className="w-5 h-5" />Supervision</button>}
-              {can('pos_close_session') && <button onClick={() => { setMobileActionsOpen(false); openCloseWorkflow(); }} className="pos-sheet-item clay-action"><Lock className="w-5 h-5" />Clôturer</button>}
+              <button onClick={() => { setMobileActionsOpen(false); openTickets(); }} className="pos-sheet-item"><List className="w-5 h-5" />Tickets</button>
+              {can('pos_returns') && <button onClick={() => { setMobileActionsOpen(false); openReturn(); }} className="pos-sheet-item"><RotateCcw className="w-5 h-5" />Retour</button>}
+              {can('pos_cash_movement') && <button onClick={() => { setMobileActionsOpen(false); openMovement(); }} className="pos-sheet-item"><ArrowDownRight className="w-5 h-5" />Mouvement</button>}
+              <button onClick={() => { setMobileActionsOpen(false); openCustomerPayment(); }} className="pos-sheet-item"><Wallet className="w-5 h-5" />Encaisser un client</button>
+              {can('pos_view_session_stats') && <button onClick={() => { setMobileActionsOpen(false); openStats(); }} className="pos-sheet-item"><BarChart2 className="w-5 h-5" />Stats</button>}
+              <button onClick={() => { setMobileActionsOpen(false); holdCart(); }} className="pos-sheet-item"><Pause className="w-5 h-5" />Pause</button>
+              {hasModule('online_orders') && <button onClick={() => { setMobileActionsOpen(false); openWebOrders(); }} className="pos-sheet-item relative"><Globe className="w-5 h-5" />Commandes en ligne{webOrdersCounts.a_transformer > 0 && <span className="ml-auto min-w-[18px] h-[18px] px-1 text-[9px] rounded-full neo-pos-count neo-pos-count-danger flex items-center justify-center font-bold">{webOrdersCounts.a_transformer}</span>}</button>}
+              <div className="neo-pos-menu-divider" />
+              <button onClick={() => { setMobileActionsOpen(false); leaveSession(); }} className="pos-sheet-item"><LogOut className="w-5 h-5" />Quitter</button>
+              {multiCash && posCashCtx?.is_elevated && <button onClick={() => { setMobileActionsOpen(false); setSupervising(true); }} className="pos-sheet-item"><Eye className="w-5 h-5" />Supervision</button>}
+              {can('pos_close_session') && <button onClick={() => { setMobileActionsOpen(false); openCloseWorkflow(); }} className="pos-sheet-item"><Lock className="w-5 h-5" />Clôturer</button>}
             </div>
           </div>
         </div>
@@ -2629,7 +2657,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
       <div className="flex-1 flex min-h-0 overflow-hidden">
         <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
           <div className="flex-1 overflow-y-auto overflow-x-hidden">
-            <div className="p-2 sm:p-3 w-full max-w-full mx-auto">
+            <div className="neo-pos-catalogue p-2 sm:p-3 w-full max-w-full mx-auto">
             {!catalogReady ? (
               <p role="status" className="py-10 text-center text-xs text-[var(--w-text-muted)]">Chargement des articles…</p>
             ) : catalogFailed ? (
@@ -2645,7 +2673,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
                 </div>
               </div>
             ) : articleView === 'grid' ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-2.5 w-full justify-center">
+              <div className="neo-pos-catalogue-grid grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-2.5 w-full justify-center">
                 {filtered.map(a => {
                   const allowNeg = !!(currentSite as any)?.allow_negative_stock;
                   const tracked = tracksStock(a);
@@ -2655,16 +2683,16 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
                     <button key={a.id} onClick={() => addToCart(a)} disabled={out}
                       className="product-card disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      <div className="relative aspect-[4/3] overflow-hidden" style={{ background: '#FFFFFF', margin: 0, padding: 0 }}>
+                      <div className="neo-pos-product-image relative aspect-[4/3] overflow-hidden">
                         <PosCardImage key={a.image_url || ''} url={a.image_url} alt={a.name} />
                         {tracked && can('view_stock_levels') && (
-                          <span className={`absolute top-1 right-1 text-[9px] font-bold px-1.5 py-0.5 rounded-full ${a.stock_available <= 0 ? (allowNeg ? 'bg-orange-500 text-white' : 'bg-red-500 text-white') : low ? 'bg-amber-500 text-white' : 'bg-white/90 text-neutral-700 border border-neutral-200'} shadow-sm num`}>
+                          <span className="neo-pos-stock-badge absolute top-1 right-1 text-[9px] font-bold px-1.5 py-0.5 rounded-full num" data-status={a.stock_available <= 0 ? (allowNeg ? 'warning' : 'danger') : low ? 'warning' : undefined}>
                             {a.stock_available <= 0 ? (allowNeg ? '×0' : 'Rupture') : `×${a.stock_available}`}
                           </span>
                         )}
                       </div>
-                      <div className="h-px bg-neutral-200 dark:bg-neutral-600" />
-                      <div className="px-2 pt-1.5 pb-2 flex flex-col gap-1">
+                      <div className="h-px bg-[var(--w-separator)]" />
+                      <div className="neo-pos-product-text px-2 pt-1.5 pb-2 flex flex-col gap-1">
                         <div className="text-[10px] font-semibold text-neutral-900 dark:text-neutral-100 line-clamp-3 leading-[1.2] article-text">{a.name}</div>
                         <div className="flex items-center justify-between mt-auto">
                           <span className="text-[13px] font-bold text-neutral-900 dark:text-neutral-100 num">{formatFCFA(a.sale_price)}</span>
@@ -2675,7 +2703,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
                 })}
               </div>
             ) : (
-              <div className="flex flex-col divide-y divide-neutral-100 border-y border-neutral-100">
+              <div className="neo-pos-catalogue-list flex flex-col divide-y divide-neutral-100 border-y border-neutral-100">
                 {filtered.map(a => {
                   const allowNeg = !!(currentSite as any)?.allow_negative_stock;
                   const tracked = tracksStock(a);
@@ -2717,22 +2745,22 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
           </div>
         </div>
 
-        <aside aria-label="Panier" className="hidden lg:flex w-[400px] xl:w-[440px] bg-[var(--w-surface)] border-l border-[var(--w-separator)] flex-col">
+        <aside aria-label="Panier" className="neo-pos-cart-desktop hidden lg:flex w-[400px] xl:w-[440px] bg-[var(--w-surface)] border-l border-[var(--w-separator)] flex-col">
           {CartPanel}
         </aside>
 
         {mobileCartOpen && (
-          <div className="fixed inset-0 z-40 lg:hidden animate-fade-in">
-            <div className="absolute inset-0 bg-[var(--w-surface)] flex flex-col overflow-hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
-              <div className="flex items-center gap-2 px-3 h-11 border-b border-[var(--w-separator)] shrink-0">
-                <button onClick={() => setMobileCartOpen(false)} className="p-1 -ml-1 text-[var(--w-text-muted)] hover:text-[var(--w-text)]"><ChevronLeft className="w-5 h-5" /></button>
+          <div className="fixed inset-0 z-40 lg:hidden">
+            <div ref={mobileCartRef} className="neo-pos-cart-overlay absolute inset-0 bg-[var(--w-surface)] flex flex-col">
+              <div className="neo-pos-cart-title flex items-center gap-2 px-3 h-11 border-b border-[var(--w-separator)] shrink-0">
+                <button onClick={() => setMobileCartOpen(false)} aria-label="Fermer le panier" className="p-1 -ml-1 text-[var(--w-text-muted)] hover:text-[var(--w-text)]"><ChevronLeft className="w-5 h-5" /></button>
                 <span className="text-sm font-bold text-[var(--w-text)] leading-none">Panier</span>
                 <span className="text-[10px] font-semibold text-[var(--w-text-muted)] num">{cart.length} ligne{cart.length !== 1 ? 's' : ''}</span>
                 <div className="flex-1" />
                 {heldCarts.length > 0 && (
                   <button onClick={openTickets} className="pos-btn relative" title="Paniers en pause">
                     <Pause className="w-4 h-4" />
-                    <span className="absolute -top-0.5 -right-0.5 min-w-[14px] h-[14px] px-0.5 text-[8px] rounded-full bg-amber-500 text-white flex items-center justify-center font-bold">{heldCarts.length}</span>
+                    <span className="absolute -top-0.5 -right-0.5 min-w-[14px] h-[14px] px-0.5 text-[8px] rounded-full neo-pos-count neo-pos-count-warning flex items-center justify-center font-bold">{heldCarts.length}</span>
                   </button>
                 )}
                 {cart.length > 0 && (
@@ -2981,7 +3009,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
         footer={<button onClick={() => { setWebOrdersOpen(false); setWebOrderDetail(null); }} className="btn-icon" title="Fermer"><X className="w-4 h-4" /></button>}>
         {!webOrderDetail ? (
           <div className="space-y-3">
-            <div className="flex flex-wrap gap-1.5">
+            <div className="neo-tab-strip flex flex-wrap">
               {([
                 { k: 'a_transformer', label: 'À transformer', count: webOrdersCounts.a_transformer, icon: ArrowRightCircle },
                 { k: 'livraison', label: 'Livraison', count: webOrdersCounts.livraison, icon: Truck },
@@ -2992,7 +3020,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
                 const active = webOrdersFilter === f.k;
                 return (
                   <button key={f.k} onClick={() => setWebOrdersFilter(f.k as any)}
-                    aria-pressed={active} className={`btn-secondary text-xs ${active ? 'w-option-selected font-semibold' : ''}`}>
+                    aria-pressed={active} className="neo-tab-button text-xs font-semibold">
                     <Icon className="w-3.5 h-3.5" />{f.label}
                     <span className="num text-[var(--w-text-sec)]">({f.count})</span>
                   </button>
@@ -3211,7 +3239,7 @@ function PaymentScreen({
 
   const close = () => { if (!paying) onClose(); };
   return (
-    <Modal open onClose={close} title="Encaisser la vente" size="sm" layer="top"
+    <Modal open onClose={close} title="Encaisser la vente" size="sm" layer="top" panelClassName="neo-pos-payment"
       footer={<>
         <button type="button" onClick={close} className="btn-secondary text-xs disabled:opacity-50" disabled={paying}>Annuler</button>
         {(enough || canPartial) && (
@@ -3262,7 +3290,7 @@ function PaymentScreen({
                       placeholder="0"
                     />
                   </div>
-                  <button onClick={() => setExact(idx)} className="px-1.5 py-0.5 text-[9px] font-bold text-neutral-600 hover:text-neutral-900 transition-colors">Exact</button>
+                  <button onClick={() => setExact(idx)} className="btn-secondary text-xs font-bold">Exact</button>
                   <button onClick={() => removePayment(idx)} aria-label={`Retirer ${p.method_name}`} className="btn-icon"><Trash2 className="w-3 h-3" /></button>
                 </div>
               ))}
@@ -3275,7 +3303,7 @@ function PaymentScreen({
             <div>
               {methods.filter(m => !payments.some(p => p.payment_method_id === m.id)).map(m => (
                 <button key={m.id} onClick={() => selectMethod(m)}
-                  className="w-full text-left py-1.5 border-b border-neutral-100 last:border-b-0 text-[12px] font-semibold text-neutral-700 hover:text-neutral-900 transition-colors">
+                  className="neo-pos-payment-method w-full text-left text-[12px] font-semibold">
                   {m.name}
                 </button>
               ))}
@@ -3323,11 +3351,14 @@ function PaymentScreen({
               )}
               {docSettings.show_representative && (
                 <div className="mb-2">
-                  <label className="text-[9px] text-neutral-400 block">Représentant</label>
-                  <select value={docFields.representative} onChange={e => setDocFields.setRepresentative(e.target.value)} className="w-full bg-transparent border-b border-neutral-200 focus:border-neutral-900 text-[12px] text-neutral-900 outline-none pb-1 transition-colors cursor-pointer">
-                    <option value="">Aucun</option>
-                    {(reps || []).map(r => <option key={r.id} value={r.id}>{repDisplayName(r)}</option>)}
-                  </select>
+                  <SearchableSelect
+                    label="Représentant"
+                    options={[{ value: '', label: 'Aucun' }, ...(reps || []).map(r => ({ value: r.id, label: repDisplayName(r) }))]}
+                    value={docFields.representative}
+                    onChange={setDocFields.setRepresentative}
+                    placeholder="Aucun"
+                    searchable={false}
+                  />
                 </div>
               )}
             </div>

@@ -110,7 +110,7 @@ export function CashScopeFilters({ options, value, onChange, showSession = true 
         <button
           onClick={() => onChange(EMPTY_SCOPE)}
           title={options.elevated ? 'Rapport consolidé de toutes les caisses autorisées' : 'Toutes mes caisses'}
-          className="inline-flex items-center gap-1 text-[12px] font-semibold text-neutral-600 hover:text-neutral-900 transition-colors"
+          className="neo-report-filter-reset inline-flex items-center gap-1 text-[12px] font-semibold text-neutral-600 hover:text-neutral-900 transition-colors"
         >
           <Layers className="w-3.5 h-3.5" /> Toutes les caisses
         </button>

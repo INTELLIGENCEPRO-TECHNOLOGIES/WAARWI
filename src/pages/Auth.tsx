@@ -8,7 +8,7 @@ import { useLoginConfig, LOGIN_ICON_MAP } from '../lib/loginConfig';
 
 function AuthLoadingOverlay({ logoSrc, brandName }: { logoSrc: string; brandName: string }) {
   return (
-    <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-white">
+    <div className="neo-auth fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-white">
       <img src={logoSrc} alt={brandName} className="h-8 w-auto object-contain mb-6 w-platform-logo" />
       <Loader2 className="w-5 h-5 animate-spin text-neutral-400" />
     </div>
@@ -44,7 +44,7 @@ function UnderlineInput({
       </label>
       <div className="relative">
         {Icon && (
-          <Icon className="absolute left-0 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-300 pointer-events-none" />
+          <Icon className="neo-auth-field-icon absolute left-0 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-300 pointer-events-none" />
         )}
         <input
           required={required}
@@ -52,7 +52,7 @@ function UnderlineInput({
           value={value}
           onChange={e => onChange(e.target.value)}
           placeholder={placeholder}
-          className={`w-input-ul h-11 text-[15px] ${Icon ? 'pl-6' : 'pl-0'} pr-0`}
+          className={`w-input-ul neo-auth-field h-11 text-[15px] ${Icon ? 'neo-auth-field-with-icon pl-6' : 'pl-0'} pr-0`}
         />
       </div>
       {hint && <p className="mt-1 text-[11px] text-neutral-400">{hint}</p>}
@@ -116,7 +116,7 @@ export function Auth({ onRegister }: { onRegister: () => void }) {
   if (loading) return <AuthLoadingOverlay logoSrc={logoSrc} brandName={brandName} />;
 
   return (
-    <div className="min-h-[100dvh] flex flex-col bg-white">
+    <div className="neo-auth min-h-[100dvh] flex flex-col bg-white">
       {/* Top: logo left aligned, desktop only */}
       <header className="hidden lg:flex items-center px-10 pt-8">
         <img src={logoSrc} alt={brandName} className="h-8 w-auto w-platform-logo" />
@@ -161,7 +161,7 @@ export function Auth({ onRegister }: { onRegister: () => void }) {
                       const IconC = LOGIN_ICON_MAP[m.icon] || Shield;
                       return (
                         <div key={`${carouselSlide}-${i}`} className="flex items-center gap-4">
-                          <div className="w-9 h-9 rounded-full bg-neutral-50 flex items-center justify-center flex-shrink-0">
+                          <div className="neo-auth-feature-icon w-9 h-9 rounded-full bg-neutral-50 flex items-center justify-center flex-shrink-0">
                             <IconC className="w-4 h-4 text-neutral-600" />
                           </div>
                           <div>
@@ -196,7 +196,7 @@ export function Auth({ onRegister }: { onRegister: () => void }) {
             </div>
 
             {/* RIGHT: Login form — NO card wrapper */}
-            <div className="w-full max-w-[400px] mx-auto lg:mx-0">
+            <div className="neo-auth-card w-full max-w-[400px] mx-auto lg:mx-0">
               {/* Mobile logo */}
               <div className="lg:hidden flex justify-center mb-12">
                 <img src={logoSrc} alt={brandName} className="h-9 w-auto w-platform-logo" />
@@ -242,12 +242,12 @@ export function Auth({ onRegister }: { onRegister: () => void }) {
                       value={password}
                       onChange={e => setPassword(e.target.value)}
                       placeholder="Votre mot de passe"
-                      className="w-input-ul h-11 text-[15px] pl-0 pr-8"
+                      className="w-input-ul neo-auth-field neo-auth-field-password h-11 text-[15px] pl-0 pr-8"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-0 top-1/2 -translate-y-1/2 text-neutral-300 hover:text-neutral-600 transition-colors"
+                      className="neo-auth-eye absolute right-0 top-1/2 -translate-y-1/2 text-neutral-300 hover:text-neutral-600 transition-colors"
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -270,7 +270,7 @@ export function Auth({ onRegister }: { onRegister: () => void }) {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="h-11 px-10 bg-neutral-900 text-white text-[14px] font-semibold hover:bg-black transition-all disabled:opacity-40 flex items-center justify-center gap-2"
+                    className="neo-auth-submit h-11 px-10 bg-neutral-900 text-white text-[14px] font-semibold hover:bg-black transition-all disabled:opacity-40 flex items-center justify-center gap-2"
                   >
                     {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Se connecter'}
                   </button>

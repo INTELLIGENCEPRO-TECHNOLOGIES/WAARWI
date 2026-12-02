@@ -1,6 +1,6 @@
 import { clayTouchHandlers } from '../lib/clayTouch';
 import { useRealtimeTick } from '../lib/useRealtimeData';
-import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { LayoutDashboard, ShoppingCart, Package, Boxes, Users, BookOpen, Settings, LogOut, Menu, ChevronDown, Calculator, History, FileText, TrendingUp, Globe, Bell, Crown, Library, Truck, Plus, ChevronRight, BarChart3, ClipboardList, Star, PanelLeftClose, PanelLeftOpen, Search, Lock, HeartPulse, ShieldCheck, ArrowRightLeft, UserCheck, X, Monitor, Check, Activity } from 'lucide-react';
 import { AddressBook, CashRegister } from './Icons';
 import { AccountingNavigation } from './AccountingNavigation';
@@ -600,7 +600,7 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
       {!sidebarVisualCollapsed && (
         <div className="px-1 mb-1">
           {searchExpanded ? (
-            <div className="relative flex items-center">
+            <div className="neo-shell-search relative flex items-center">
               <Search className={`absolute left-1 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[var(--w-text-muted)]`} />
               <input
                 ref={navSearchRef}
@@ -611,7 +611,7 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
                 onFocus={() => setSearchFocused(true)}
                 onBlur={() => { setTimeout(() => setSearchFocused(false), 150); if (!navSearch) setSearchExpanded(false); }}
                 placeholder={t('nav.search')}
-                className={`w-full pl-7 pr-6 py-1.5 text-[13px] outline-none bg-transparent border-0 transition-colors text-[var(--w-text)] placeholder:text-[var(--w-text-muted)]`}
+                className={`neo-shell-search-input w-full pl-7 pr-6 py-1.5 text-[13px] outline-none bg-transparent border-0 transition-colors text-[var(--w-text)] placeholder:text-[var(--w-text-muted)]`}
               />
               {navSearch ? (
                 <button onClick={() => { setNavSearch(''); navSearchRef.current?.focus(); }} className={`absolute right-1 top-1/2 -translate-y-1/2 text-[var(--w-text-muted)] hover:text-[var(--w-text-sec)]`}>
@@ -626,7 +626,7 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
           ) : (
             <button
               onClick={() => { setSearchExpanded(true); setTimeout(() => navSearchRef.current?.focus(), 10); }}
-              className={`flex items-center justify-center w-8 h-8 rounded-lg transition-colors text-[var(--w-text-muted)] hover:bg-[var(--w-hover)] hover:text-[var(--w-text-sec)]`}
+              className={`neo-shell-icon flex items-center justify-center w-8 h-8 rounded-lg transition-colors text-[var(--w-text-muted)] hover:bg-[var(--w-hover)] hover:text-[var(--w-text-sec)]`}
               title={t('nav.search')}
             >
               <Search className="w-4 h-4" />
@@ -728,10 +728,11 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
   );
   return (
     <QuickActionProvider onNavigate={(r) => { onRoute(r as Route); setMobileOpen(false); }}>
-    <div className={`flex flex-col overflow-hidden ${isPlatformAdmin ? 'h-[100dvh] bg-[var(--w-bg)]' : isAccounting ? 'h-[100dvh] min-h-0 bg-white lg:h-screen lg:min-h-screen' : 'min-h-screen h-screen bg-white'}`}>
+    <div className={`neo-shell flex flex-col overflow-hidden ${isDashboard && !dashMenuOpen ? 'neo-shell-dashboard' : ''} ${isPlatformAdmin ? 'h-[100dvh] bg-[var(--w-bg)]' : isAccounting ? 'h-[100dvh] min-h-0 bg-white lg:h-screen lg:min-h-screen' : 'min-h-screen h-screen bg-white'}`}>
       {/* Desktop header */}
       <header
-        className={`${(isDashboard && !dashMenuOpen) || isPlatformAdmin ? 'hidden' : 'hidden lg:flex'} items-center h-14 border-b ${isPOS ? 'pos-header-sep' : 'border-neutral-200'} bg-white sticky top-0 z-30 flex-shrink-0`}
+        className={`neo-shell-header ${(isDashboard && !dashMenuOpen) || isPlatformAdmin ? 'hidden' : 'hidden lg:flex'} items-center h-14 border-b ${isPOS ? 'pos-header-sep' : 'border-neutral-200'} bg-white sticky top-0 z-30 flex-shrink-0`}
+        style={{ '--neo-shell-menu-layer': wm.topZ + 1 } as CSSProperties}
       >
         <div className={`flex items-center gap-2.5 px-4 h-full transition-all duration-200 ${sidebarCollapsed ? 'w-[72px]' : ''}`}>
           {brandLogo ? (
@@ -760,7 +761,8 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
             <div className="relative">
               <button
                 onClick={() => setSiteOpen(!siteOpen)}
-                className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-neutral-50 transition-colors"
+                aria-expanded={siteOpen}
+                className="neo-shell-header-action flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-neutral-50 transition-colors"
               >
                 <span className="text-[12px] text-neutral-500 whitespace-nowrap">Magasin actif:</span>
                 <span className="text-[12px] font-semibold text-neutral-900 whitespace-nowrap">{currentSite?.name || 'Site'}</span>
@@ -769,7 +771,7 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
               {siteOpen && (
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setSiteOpen(false)} />
-                  <div className="absolute right-0 top-full mt-1.5 w-60 bg-white rounded-xl shadow-elevated border border-neutral-200 py-1 z-50 max-h-80 overflow-y-auto">
+                  <div className="neo-shell-popover absolute right-0 top-full mt-1.5 w-60 bg-white rounded-xl shadow-elevated border border-neutral-200 py-1 z-50 max-h-80 overflow-y-auto">
                     <div className="px-3 py-1.5 text-[10px] font-semibold text-neutral-400 uppercase tracking-wider">Magasins</div>
                     {sites.map(s => {
                       const isActive = currentSite?.id === s.id;
@@ -805,7 +807,8 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
           <div className={`flex items-center gap-2 shrink-0 ${isDashboard ? 'hidden' : ''}`}>
             <button
               onClick={() => setFabOpen(v => !v)}
-              className={`flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-medium transition-colors ${fabOpen ? 'text-neutral-900 bg-neutral-50' : 'text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 quick-action-pulse'}`}
+              aria-expanded={fabOpen}
+              className={`neo-shell-header-action flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-medium transition-colors ${fabOpen ? 'text-neutral-900 bg-neutral-50' : 'text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 quick-action-pulse'}`}
             >
               <Activity className="w-3.5 h-3.5" />
               <span>{t('quickAction.title')}</span>
@@ -813,7 +816,7 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
             {newOrdersCount > 0 && (
               <button
                 onClick={() => onRoute('online_orders')}
-                className="relative w-9 h-9 rounded-lg border border-neutral-200 flex items-center justify-center hover:bg-neutral-50 transition-colors"
+                className="neo-shell-icon relative w-9 h-9 rounded-lg border border-neutral-200 flex items-center justify-center hover:bg-neutral-50 transition-colors"
               >
                 <Bell className="w-4 h-4 text-neutral-700" />
                 <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center border-2 border-white num">
@@ -824,7 +827,8 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
             <div className="relative">
               <button
                 onClick={() => setUserOpen(v => !v)}
-                className="flex items-center gap-2 pl-1 pr-2 h-9 rounded-lg hover:bg-neutral-50 transition-colors"
+                aria-expanded={userOpen}
+                className="neo-shell-profile flex items-center gap-2 pl-1 pr-2 h-9 rounded-lg hover:bg-neutral-50 transition-colors"
               >
                 <div className="w-8 h-8 rounded-lg bg-neutral-900 flex items-center justify-center text-white text-[12px] font-bold">
                   {(profile?.full_name || profile?.email || '?').charAt(0).toUpperCase()}
@@ -837,7 +841,7 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
               {userOpen && (
                 <>
                   <div className="fixed inset-0 z-10" onClick={() => setUserOpen(false)} />
-                  <div className="absolute right-0 mt-2 w-56 bg-white border border-neutral-200 rounded-xl shadow-elevated py-1 animate-slide-down z-20">
+                  <div className="neo-shell-popover absolute right-0 mt-2 w-56 bg-white border border-neutral-200 rounded-xl shadow-elevated py-1 animate-slide-down z-20">
                     <div className="px-3 py-2.5 border-b border-neutral-100">
                       <div className="text-sm font-semibold text-neutral-900 truncate">{profile?.full_name}</div>
                       <div className="text-xs text-neutral-500 truncate">{profile?.email}</div>
@@ -860,9 +864,10 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
       <div className="flex flex-1 min-h-0 overflow-hidden relative">
       {/* Desktop sidebar: relative wrapper owns layout width, aside is absolute inside */}
       {!((isDashboard && !dashMenuOpen) || isPlatformAdmin) && (
-        <div className={`hidden lg:block relative h-full flex-shrink-0 overflow-visible transition-[width] duration-200 ${sidebarCollapsed ? 'w-[72px]' : 'w-[240px]'}`}>
+        <div className={`hidden lg:block relative h-full flex-shrink-0 overflow-visible ${isDashboard ? 'neo-dashboard-sidebar' : 'transition-[width] duration-200'} ${(isDashboard ? sidebarVisualCollapsed : sidebarCollapsed) ? 'w-[72px]' : 'w-[240px]'}`}>
           <aside
             className={`absolute inset-y-0 left-0 z-40 flex flex-col h-full border-r sidebar-aside ${sidebarVisualCollapsed ? 'w-[72px]' : 'w-[240px]'} border-[var(--w-separator)]`}
+            data-collapsed={sidebarVisualCollapsed || undefined}
             style={{ background: 'var(--w-surface)' }}
             onMouseEnter={onSidebarEnter}
             onMouseLeave={onSidebarLeave}
@@ -871,14 +876,14 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
             {...clayTouchHandlers}
           >
             {navList}
-            <div className={`p-3 border-t space-y-2 border-[var(--w-separator-l)]`}>
-              <button onClick={signOut} className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${sidebarVisualCollapsed ? 'justify-center' : ''} text-[var(--w-text-muted)] hover:bg-[var(--w-hover)] hover:text-[var(--w-text)]`}>
+            <div className="neo-sidebar-footer p-3 border-t space-y-2 border-[var(--w-separator-l)]">
+              <button onClick={signOut} className={`neo-sidebar-footer-action w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${sidebarVisualCollapsed ? 'justify-center' : ''} text-[var(--w-text-muted)] hover:bg-[var(--w-hover)] hover:text-[var(--w-text)]`}>
                 <LogOut className="w-4 h-4 flex-shrink-0" /> {!sidebarVisualCollapsed && 'Déconnexion'}
               </button>
               <div className={`flex items-center ${sidebarVisualCollapsed ? 'flex-col gap-1' : 'gap-1'}`}>
                 <button
                   onClick={() => { setSidebarCollapsed(v => !v); if (isPOS) setSidebarManualOverride(true); }}
-                  className={`flex-1 flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors justify-center text-[var(--w-text-muted)] hover:bg-[var(--w-hover)] hover:text-[var(--w-text-sec)]`}
+                  className={`neo-sidebar-footer-action flex-1 flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors justify-center text-[var(--w-text-muted)] hover:bg-[var(--w-hover)] hover:text-[var(--w-text-sec)]`}
                   title={sidebarCollapsed ? 'Ouvrir le menu' : 'Réduire le menu'}
                 >
                   {sidebarCollapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
@@ -945,7 +950,7 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
                 {!isSuperAdmin && (
                   <div className="px-1 mb-1">
                     {searchExpanded ? (
-                      <div className="relative flex items-center">
+                      <div className="neo-shell-search relative flex items-center">
                         <Search className={`absolute left-1 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[var(--w-text-muted)]`} />
                         <input
                           ref={navSearchRef}
@@ -955,7 +960,7 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
                           onChange={e => setNavSearch(e.target.value)}
                           onBlur={() => { if (!navSearch) setSearchExpanded(false); }}
                           placeholder={t('nav.search')}
-                          className={`w-full pl-7 pr-6 py-2 text-[13px] outline-none bg-transparent border-0 text-[var(--w-text)] placeholder:text-[var(--w-text-muted)]`}
+                          className={`neo-shell-search-input w-full pl-7 pr-6 py-2 text-[13px] outline-none bg-transparent border-0 text-[var(--w-text)] placeholder:text-[var(--w-text-muted)]`}
                         />
                         {navSearch ? (
                           <button onClick={() => { setNavSearch(''); navSearchRef.current?.focus(); }} className={`absolute right-1 top-1/2 -translate-y-1/2 text-[var(--w-text-muted)] hover:text-[var(--w-text-sec)]`}>
@@ -970,7 +975,7 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
                     ) : (
                       <button
                         onClick={() => { setSearchExpanded(true); setTimeout(() => navSearchRef.current?.focus(), 10); }}
-                        className={`flex items-center justify-center w-8 h-8 rounded-lg transition-colors text-[var(--w-text-muted)] hover:bg-[var(--w-hover)] hover:text-[var(--w-text-sec)]`}
+                        className={`neo-shell-icon flex items-center justify-center w-8 h-8 rounded-lg transition-colors text-[var(--w-text-muted)] hover:bg-[var(--w-hover)] hover:text-[var(--w-text-sec)]`}
                         title={t('nav.search')}
                       >
                         <Search className="w-4 h-4" />
@@ -1090,7 +1095,7 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
         {!isPlatformAdmin && (
         <button
           onClick={() => setMobileOpen(true)}
-          className="lg:hidden fixed z-40 flex items-center justify-center transition-all active:scale-90"
+          className="neo-shell-mobile-menu lg:hidden fixed z-40 flex items-center justify-center transition-all active:scale-90"
           style={{
             top: isAccounting ? 'env(safe-area-inset-top)' : 'calc(env(safe-area-inset-top) + 14px)',
             left: '12px',
@@ -1118,17 +1123,16 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
         {isDashboard && !dashMenuOpen && (
           <button
             onClick={() => setDashMenuOpen(true)}
-            className="hidden lg:flex fixed z-40 items-center justify-center w-9 h-9 rounded-lg hover:bg-neutral-100 transition-all active:scale-95"
-            style={{ top: '18px', left: '16px' }}
+            className="neo-shell-icon neo-dashboard-menu hidden lg:flex fixed z-40 items-center justify-center rounded-lg"
             aria-label="Menu"
           >
-            <Menu className="w-5 h-5 text-neutral-700" strokeWidth={2} />
+            <Menu className="w-5 h-5" strokeWidth={2} />
           </button>
         )}
 
         {/* Mobile header */}
         <header
-          className={`${isPlatformAdmin ? 'hidden' : 'lg:hidden'} sticky top-0 z-30 flex items-center border-b border-neutral-200 bg-white`}
+          className={`neo-shell-header ${isPlatformAdmin ? 'hidden' : 'lg:hidden'} sticky top-0 z-30 flex items-center border-b border-neutral-200 bg-white`}
           style={{
             paddingTop: isAccounting ? 'env(safe-area-inset-top)' : 'calc(env(safe-area-inset-top) + 12px)',
             paddingBottom: isAccounting ? '0' : '12px',
@@ -1158,7 +1162,7 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
           {newOrdersCount > 0 && (
             <button
               onClick={() => onRoute('online_orders')}
-              className="relative w-9 h-9 rounded-lg border border-neutral-200 flex items-center justify-center hover:bg-neutral-50 transition-colors"
+              className="neo-shell-icon relative w-9 h-9 rounded-lg border border-neutral-200 flex items-center justify-center hover:bg-neutral-50 transition-colors"
             >
               <Bell className="w-4 h-4 text-neutral-700" />
               <span className="absolute -top-1 -right-1 min-w-[14px] h-[14px] px-0.5 rounded-full bg-red-500 text-white text-[8px] font-bold flex items-center justify-center border-2 border-white num">
@@ -1169,14 +1173,15 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
           <div className="relative">
             <button
               onClick={() => setUserOpen(v => !v)}
-              className="w-10 h-10 rounded-full bg-neutral-900 flex items-center justify-center text-white text-[13px] font-bold"
+              aria-expanded={userOpen}
+              className="neo-shell-avatar w-10 h-10 rounded-full bg-neutral-900 flex items-center justify-center text-white text-[13px] font-bold"
             >
               {(profile?.full_name || profile?.email || '?').charAt(0).toUpperCase()}
             </button>
             {userOpen && (
               <>
                 <div className="fixed inset-0 z-10" onClick={() => setUserOpen(false)} />
-                <div className="absolute right-0 mt-2 w-56 bg-white border border-neutral-200 rounded-xl shadow-elevated py-1 animate-slide-down z-20">
+                <div className="neo-shell-popover absolute right-0 mt-2 w-56 bg-white border border-neutral-200 rounded-xl shadow-elevated py-1 animate-slide-down z-20">
                   <div className="px-3 py-2.5 border-b border-neutral-100">
                     <div className="text-sm font-semibold text-neutral-900 truncate">{profile?.full_name}</div>
                     <div className="text-xs text-neutral-500 truncate">{profile?.email}</div>
@@ -1214,7 +1219,7 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
           ) : isPlatformAdmin ? (
             <div className="flex-1 min-h-0">{children}</div>
           ) : (isDashboard && !dashMenuOpen) ? (
-            <div className="flex-1 min-h-0 px-1 sm:px-2 lg:px-0 pt-3 lg:pt-0 pb-[100px] lg:pb-0 [--dashboard-toolbar-start:3.5rem]">{children}</div>
+            <div className="neo-dashboard-landing flex-1 min-h-0 px-1 sm:px-2 lg:px-0 pt-3 lg:pt-0 pb-[100px] lg:pb-0">{children}</div>
           ) : (
             <div className={`w-full max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-8 ${isAccounting?'pt-1 lg:pt-1':'pt-3 sm:pt-4 lg:pt-6'} pb-[72px] lg:pb-8 ${isDashboard ? 'dashboard-with-shell-header' : ''}`}>{children}</div>
           )}
@@ -1224,7 +1229,7 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
         {!isAccounting && !isPlatformAdmin && !(isPOS && posCartOpen) && (
         <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 pointer-events-none" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
           <div className="pointer-events-auto">
-            <div className="relative flex items-center justify-around h-[52px] bg-[var(--w-surface)] border-t border-neutral-200">
+            <div className="neo-bottom-nav relative flex items-center justify-around h-[52px] bg-[var(--w-surface)] border-t border-neutral-200">
               <div className="absolute top-0 inset-x-0 h-px bg-neutral-100" />
               {(() => {
                 const tabs = isSuperAdmin ? [{ key: 'platform_admin' as Route, labelKey: 'nav.platform', icon: Crown }] : visibleMobileTabs;
@@ -1241,7 +1246,8 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
                         <button
                           key={tab.key}
                           onClick={() => onRoute(tab.key)}
-                          className="relative flex flex-col items-center justify-center gap-[2px] transition-all duration-150 active:scale-[0.88] min-w-0 flex-1 h-full"
+                          aria-current={active ? 'page' : undefined}
+                          className="neo-bottom-nav-item relative flex flex-col items-center justify-center gap-[2px] transition-all duration-150 active:scale-[0.88] min-w-0 flex-1 h-full"
                         >
                           <div className="relative flex items-center justify-center">
                             <Icon className={`w-[17px] h-[17px] ${active ? 'text-neutral-900' : 'text-neutral-400'}`} strokeWidth={active ? 2.2 : 1.8} />
@@ -1252,7 +1258,7 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
                             )}
                           </div>
                           <span className={`text-[8px] font-medium leading-none ${active ? 'text-neutral-900' : 'text-neutral-400'}`}>{t(tab.labelKey)}</span>
-                          {active && <span className="absolute bottom-[5px] left-1/2 -translate-x-1/2 w-3 h-[1.5px] rounded-full bg-neutral-900" />}
+                          {active && <span className="neo-bottom-nav-marker absolute bottom-[5px] left-1/2 -translate-x-1/2 w-3 h-[1.5px] rounded-full bg-neutral-900" />}
                         </button>
                       );
                     })}
@@ -1265,7 +1271,8 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
                         <button
                           key={tab.key}
                           onClick={() => onRoute(tab.key)}
-                          className="relative flex flex-col items-center justify-center gap-[2px] transition-all duration-150 active:scale-[0.88] min-w-0 flex-1 h-full"
+                          aria-current={active ? 'page' : undefined}
+                          className="neo-bottom-nav-item relative flex flex-col items-center justify-center gap-[2px] transition-all duration-150 active:scale-[0.88] min-w-0 flex-1 h-full"
                         >
                           <div className="relative flex items-center justify-center">
                             <Icon className={`w-[17px] h-[17px] ${active ? 'text-neutral-900' : 'text-neutral-400'}`} strokeWidth={active ? 2.2 : 1.8} />
@@ -1276,7 +1283,7 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
                             )}
                           </div>
                           <span className={`text-[8px] font-medium leading-none ${active ? 'text-neutral-900' : 'text-neutral-400'}`}>{t(tab.labelKey)}</span>
-                          {active && <span className="absolute bottom-[5px] left-1/2 -translate-x-1/2 w-3 h-[1.5px] rounded-full bg-neutral-900" />}
+                          {active && <span className="neo-bottom-nav-marker absolute bottom-[5px] left-1/2 -translate-x-1/2 w-3 h-[1.5px] rounded-full bg-neutral-900" />}
                         </button>
                       );
                     })}
@@ -1295,7 +1302,8 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
         {!isAccounting && !isPlatformAdmin && !(isPOS && posCartOpen) && (route === 'pos' ? (
           <button
             onClick={() => setPosCart(posCartCount, !posCartOpen)}
-            className={`lg:hidden fixed z-[45] left-1/2 flex items-center justify-center transition-all duration-200 active:scale-90${posCartCount > 0 && !posCartOpen ? ' cart-fab-blink' : ''}`}
+            aria-label="Ouvrir le panier"
+            className={`neo-cart-fab lg:hidden fixed z-[45] left-1/2 flex items-center justify-center transition-all duration-200 active:scale-90${posCartCount > 0 && !posCartOpen ? ' cart-fab-blink' : ''}`}
             style={{
               bottom: 'calc(env(safe-area-inset-bottom) + 26px)',
               transform: 'translateX(-50%)',
@@ -1315,7 +1323,7 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
         ) : (
           <button
             onClick={() => setFabOpen(v => !v)}
-            className={`lg:hidden fixed z-[45] left-1/2 flex items-center justify-center transition-all duration-200 active:scale-90 ${!fabOpen ? 'quick-action-pulse' : ''}`}
+            className={`neo-quick-fab lg:hidden fixed z-[45] left-1/2 flex items-center justify-center transition-all duration-200 active:scale-90 ${!fabOpen ? 'quick-action-pulse' : ''}`}
             style={{
               bottom: 'calc(env(safe-area-inset-bottom) + 26px)',
               transform: `translateX(-50%) ${fabOpen ? 'rotate(135deg)' : 'rotate(0deg)'}`,

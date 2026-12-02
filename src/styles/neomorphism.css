@@ -1,0 +1,278 @@
+/* Waarwi workspace. Public storefront, documents and marketing retain their own themes. */
+@media screen {
+  :root[data-waarwi-neomorphism] {
+    --neo-bg: #f4f4f5;
+    --neo-text: #0b0b0c;
+    --neo-muted: #6e6e73;
+    --neo-accent: #0b0b0c;
+    --neo-on-accent: #f4f4f5;
+    --neo-action-bg: var(--neo-accent);
+    --neo-action-text: var(--neo-on-accent);
+    --neo-action-border: var(--neo-accent);
+    --neo-line: rgb(0 0 0 / 12%);
+    --neo-shadow-dark: #d6d6da;
+    --neo-shadow-light: #fff;
+    --neo-warning: #7a4f1d;
+    --neo-success: #2f6b3a;
+    --neo-danger: #b0524d;
+
+    --neo-gap: 12px;
+    --neo-pad-x: 16px;
+    --neo-pad-y: 12px;
+    --neo-edge: var(--neo-pad-x);
+    --neo-icon-gap: 8px;
+    --neo-field-height: 48px;
+    --neo-button-height: 44px;
+    --neo-icon-height: 44px;
+    --neo-tab-height: 44px;
+    --neo-radius: 8px;
+    --neo-panel-radius: 12px;
+    --neo-focus-size: 2px;
+    --neo-focus-offset: 2px;
+    --neo-duration: 150ms;
+    --neo-control-blur: 7px;
+    --neo-shadow-raised: 3px 3px var(--neo-control-blur) var(--neo-shadow-dark), -3px -3px var(--neo-control-blur) var(--neo-shadow-light);
+    --neo-shadow-inset: inset 3px 3px var(--neo-control-blur) var(--neo-shadow-dark), inset -3px -3px var(--neo-control-blur) var(--neo-shadow-light);
+    --neo-shadow-panel: 6px 6px 12px var(--neo-shadow-dark), -6px -6px 12px var(--neo-shadow-light);
+
+    --w-bg: var(--neo-bg);
+    --w-bg-nav: var(--neo-bg);
+    --w-surface: var(--neo-bg);
+    --w-surface-el: color-mix(in srgb, var(--neo-text) 3%, var(--neo-bg));
+    --w-surface-el2: var(--neo-bg);
+    --w-hover: color-mix(in srgb, var(--neo-text) 5%, var(--neo-bg));
+    --w-active: color-mix(in srgb, var(--neo-text) 8%, var(--neo-bg));
+    --w-separator: var(--neo-line);
+    --w-separator-l: color-mix(in srgb, var(--neo-line) 60%, transparent);
+    --w-field-bg: var(--neo-bg);
+    --w-field-border: var(--neo-line);
+    --w-text: var(--neo-text);
+    --w-text-sec: color-mix(in srgb, var(--neo-text) 35%, var(--neo-muted));
+    --w-text-secondary: var(--w-text-sec);
+    --w-text-muted: var(--neo-muted);
+    --w-text-disabled: color-mix(in srgb, var(--neo-muted) 65%, var(--neo-bg));
+    --w-accent: var(--neo-action-bg);
+    --w-accent-hover: color-mix(in srgb, var(--neo-action-bg) 88%, var(--neo-action-text));
+    --w-accent-border: var(--neo-action-border);
+    --w-accent-text: var(--neo-action-text);
+    --w-success: var(--neo-success);
+    --w-warning: var(--neo-warning);
+    --w-error: var(--neo-danger);
+    --w-focus-ring: color-mix(in srgb, var(--neo-accent) 20%, transparent);
+    --w-scrollbar: color-mix(in srgb, var(--neo-muted) 55%, var(--neo-bg));
+    --w-scrollbar-h: var(--neo-muted);
+    --w-modal-header: var(--neo-bg);
+    --w-modal-header-border: var(--neo-line);
+    --w-modal-header-text: var(--neo-text);
+    --w-modal-close-hover: var(--w-hover);
+    --w-modal-close-text: var(--neo-muted);
+  }
+
+  :root[data-waarwi-neomorphism][data-theme="dark"] {
+    --neo-bg: #1c1c1e;
+    --neo-text: #f5f5f7;
+    --neo-muted: #9a9aa0;
+    --neo-accent: #fff;
+    --neo-on-accent: #1c1c1e;
+    --neo-action-bg: color-mix(in srgb, var(--neo-bg) 89%, var(--neo-accent));
+    --neo-action-text: var(--neo-text);
+    --neo-action-border: var(--neo-line);
+    --neo-line: rgb(200 210 230 / 16%);
+    --neo-shadow-dark: #0f0f10;
+    --neo-shadow-light: #2a2a2d;
+    --neo-warning: #e0a85c;
+    --neo-success: #6fc07f;
+    --neo-danger: #e08a84;
+  }
+
+  @media (max-width: 1023px) {
+    :root[data-waarwi-neomorphism] {
+      --neo-radius: 14px;
+      --neo-panel-radius: 14px;
+      --neo-control-blur: 6px;
+      --neo-button-height: 48px;
+      --neo-tab-height: 40px;
+    }
+
+    :root[data-waarwi-neomorphism][data-theme="dark"] {
+      --neo-shadow-dark: #0b0b0c;
+      --neo-shadow-light: #323236;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root[data-waarwi-neomorphism] { --neo-duration: 0ms; }
+  }
+
+  :root[data-waarwi-neomorphism] :where(.bg-white):not(.print-preview, .print-preview *, [data-print], [data-print] *) {
+    background-color: var(--w-surface);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.card, .card-premium, .neo-dashboard-panel):not(.print-preview *):not(:has(> table, > .overflow-x-auto > table)) {
+    border-color: var(--w-separator-l);
+    border-radius: var(--neo-panel-radius);
+    background: var(--w-surface);
+    box-shadow: var(--neo-shadow-panel);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.card, .card-premium):has(> table, > .overflow-x-auto > table) {
+    box-shadow: none;
+  }
+
+  :root[data-waarwi-neomorphism] .card-premium {
+    transition: box-shadow var(--neo-duration);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.w-badge-success, .w-badge-warning, .w-badge-error) {
+    background: color-mix(in srgb, currentColor 11%, var(--w-surface));
+  }
+
+  :root[data-waarwi-neomorphism] :is(.waarwi-dialog, .waarwi-desktop-window):not([data-maximized="true"], [data-mobile-layout="screen"]) {
+    border-color: var(--w-separator-l);
+    box-shadow: var(--neo-shadow-panel);
+  }
+
+  :root[data-waarwi-neomorphism] .waarwi-window-bar {
+    padding-inline: var(--neo-pad-x);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.waarwi-dialog, .waarwi-doc-panel) .waarwi-window-bar {
+    min-height: calc(var(--neo-icon-height) + var(--neo-gap));
+  }
+
+  :root[data-waarwi-neomorphism] :is(.waarwi-dialog, .waarwi-doc-panel) .waarwi-window-button {
+    inline-size: var(--neo-icon-height);
+    block-size: var(--neo-icon-height);
+    border-radius: var(--neo-radius);
+  }
+
+  :root[data-waarwi-neomorphism] .waarwi-window-button:active { box-shadow: var(--neo-shadow-inset); }
+
+  :root[data-waarwi-neomorphism] .waarwi-window-footer {
+    gap: var(--neo-gap);
+    padding-block-start: var(--neo-gap);
+    padding-block-end: max(var(--neo-gap), env(safe-area-inset-bottom));
+  }
+
+  /* Authentication uses the same surfaces and controls as the workspace. */
+  :root[data-waarwi-neomorphism] :is(.neo-auth, .registration) {
+    background: var(--w-bg);
+    color: var(--w-text);
+    color-scheme: inherit;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-auth-card {
+    padding: clamp(var(--neo-pad-x), 3vw, 28px);
+    border-radius: var(--neo-panel-radius);
+    background: var(--w-surface);
+    box-shadow: var(--neo-shadow-panel);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-auth-card > :first-child {
+    margin-block-end: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-auth :is(.text-neutral-300, .text-neutral-400, .text-neutral-500) { color: var(--w-text-muted); }
+  :root[data-waarwi-neomorphism] .neo-auth :is(.text-neutral-800, .text-neutral-900) { color: var(--w-text); }
+
+  :root[data-waarwi-neomorphism] .neo-auth-feature-icon {
+    background: var(--w-surface);
+    box-shadow: var(--neo-shadow-inset);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-auth .neo-auth-field {
+    min-height: var(--neo-field-height);
+    padding-inline: var(--neo-pad-x) !important;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-auth .neo-auth-field-with-icon {
+    padding-inline-start: calc(var(--neo-pad-x) * 2 + var(--neo-icon-gap)) !important;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-auth .neo-auth-field-password {
+    padding-inline-end: calc(var(--neo-icon-height) + var(--neo-icon-gap)) !important;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-auth-field-icon { inset-inline-start: var(--neo-pad-x); }
+
+  :root[data-waarwi-neomorphism] .neo-auth-eye {
+    display: grid;
+    place-items: center;
+    inline-size: var(--neo-icon-height);
+    block-size: var(--neo-icon-height);
+    border-radius: var(--neo-radius);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-auth .neo-auth-submit,
+  :root[data-waarwi-neomorphism] .registration .registration-primary {
+    min-height: var(--neo-button-height);
+    padding-inline: var(--neo-pad-x);
+    border: 1px solid var(--w-accent-border);
+    border-radius: var(--neo-radius);
+    background: var(--w-accent) !important;
+    color: var(--w-accent-text) !important;
+    transition: opacity var(--neo-duration);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-auth-submit { inline-size: 100%; }
+
+  :root[data-waarwi-neomorphism] :is(.neo-auth-submit, .registration-primary):enabled:hover { opacity: .86; }
+
+  :root[data-waarwi-neomorphism] .registration {
+    --registration-ink: var(--w-text);
+    --registration-muted: var(--w-text-muted);
+    --registration-line: var(--w-separator);
+  }
+
+  :root[data-waarwi-neomorphism] .registration-aside {
+    background: var(--w-surface);
+    color: var(--w-text);
+    border-inline-end: 1px solid var(--w-separator);
+  }
+
+  :root[data-waarwi-neomorphism] .registration :is(.registration-progress li, .registration-summary dt, .registration-summary dd span) {
+    color: var(--w-text-muted);
+    border-color: var(--w-separator);
+  }
+
+  :root[data-waarwi-neomorphism] .registration .registration-progress :is([aria-current="step"], .is-complete) {
+    color: var(--w-text);
+    border-color: var(--w-text-muted);
+  }
+
+  :root[data-waarwi-neomorphism][data-theme="dark"] .registration-brand img {
+    filter: invert(1) brightness(2);
+  }
+
+  :root[data-waarwi-neomorphism] .registration-field input:not([type="checkbox"], [type="radio"]) {
+    min-height: var(--neo-field-height);
+    padding-inline: var(--neo-pad-x);
+    border: 0;
+    border-radius: var(--neo-radius);
+    background: var(--w-field-bg);
+    box-shadow: var(--neo-shadow-inset);
+  }
+
+  :root[data-waarwi-neomorphism] .registration-password .registration-field input {
+    padding-inline-end: calc(var(--neo-icon-height) + var(--neo-icon-gap));
+  }
+
+  :root[data-waarwi-neomorphism] .registration-password > button {
+    inline-size: var(--neo-icon-height);
+    block-size: var(--neo-field-height);
+  }
+
+  :root[data-waarwi-neomorphism] .registration :is(input[type="checkbox"], input[type="radio"]) { accent-color: var(--neo-accent); }
+  :root[data-waarwi-neomorphism] .registration-field input::placeholder { color: var(--w-text-muted); }
+  :root[data-waarwi-neomorphism] .registration-error { color: var(--w-error); }
+
+  :root[data-waarwi-neomorphism] :is(.neo-auth, .registration) :is(button, a, input):focus-visible {
+    outline: var(--neo-focus-size) solid var(--w-accent);
+    outline-offset: var(--neo-focus-offset);
+  }
+
+  @media (max-width: 760px) {
+    :root[data-waarwi-neomorphism] .registration-aside { border-inline-end: 0; }
+    :root[data-waarwi-neomorphism] .registration .registration-progress li:not([aria-current="step"]) { border-color: transparent; }
+  }
+}

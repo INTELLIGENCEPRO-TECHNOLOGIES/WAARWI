@@ -7,6 +7,7 @@ import { useToast } from '../../context/ToastContext';
 import { formatFCFA } from '../../lib/format';
 import { Modal } from '../Modal';
 import { CashModal } from '../CashModal';
+import { SearchableSelect } from '../SearchableSelect';
 import { newIdempotencyKey } from '../../lib/cashSession';
 import { buildCloseControlLines, type ControlLine } from '../../lib/cashClose';
 import { isSaleSettlementIncome, type CashMovementKind } from '../../lib/cashMovements';
@@ -298,15 +299,19 @@ export function CashCloseModal({ ctx, session, multiEnabled, onClose, onClosed }
         </>}
       >
         <div className="space-y-4 text-xs text-[var(--w-text-sec)]">
-          <label className="block font-medium">
-            Type de régularisation
-            <select value={regType} onChange={e => setRegType(e.target.value as typeof regType)} className="w-select-ul py-2 text-sm">
-              <option value="manquant">Manquant (déficit)</option>
-              <option value="excedent">Excédent (surplus)</option>
-              <option value="depot">Dépôt</option>
-              <option value="retrait">Retrait</option>
-            </select>
-          </label>
+          <SearchableSelect
+            label="Type de régularisation"
+            options={[
+              { value: 'manquant', label: 'Manquant (déficit)' },
+              { value: 'excedent', label: 'Excédent (surplus)' },
+              { value: 'depot', label: 'Dépôt' },
+              { value: 'retrait', label: 'Retrait' },
+            ]}
+            value={regType}
+            onChange={value => setRegType(value as typeof regType)}
+            searchable={false}
+            clearable={false}
+          />
           <label className="block font-medium">
             Montant (FCFA)
             <input type="number" inputMode="numeric" value={regAmount || ''} onChange={e => setRegAmount(Number(e.target.value))} className="w-input-ul py-2 text-sm num [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" min="0" />
@@ -455,7 +460,7 @@ export function CashCloseModal({ ctx, session, multiEnabled, onClose, onClosed }
             ) : (
               <div className="text-center py-4 text-[11px] text-neutral-500">Aucune régularisation.</div>
             )}
-            <button onClick={() => setRegOpen(true)} className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md text-xs font-semibold bg-white border border-dashed border-neutral-300 text-neutral-700 hover:border-brand-400 hover:bg-brand-50/40 transition">
+            <button onClick={() => setRegOpen(true)} className="btn-secondary w-full text-xs">
               <Plus className="w-3.5 h-3.5" /> Ajouter une régularisation
             </button>
           </div>

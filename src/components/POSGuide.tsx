@@ -47,11 +47,11 @@ export function POSGuideCardTrigger({ label = 'Voir le guide complet de la caiss
     <button
       type="button"
       onClick={() => dispatchOpen(0)}
-      className="mt-4 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-br from-amber-50 to-amber-100 border border-amber-200 text-amber-900 text-xs font-bold hover:from-amber-100 hover:to-amber-200 hover:shadow-sm active:scale-[0.99] transition-all"
+      className="btn-secondary mt-4 w-full text-xs font-bold"
     >
-      <span className="relative flex items-center justify-center w-6 h-6 rounded-full bg-amber-500 text-white shadow-sm">
+      <span className="relative grid place-items-center w-6 h-6 text-[var(--neo-text)]">
         <Lightbulb className="w-3.5 h-3.5" />
-        <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-white" />
+        <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-[var(--neo-accent)]" />
       </span>
       <span className="tracking-wide">{label}</span>
       <ChevronRight className="w-3.5 h-3.5 opacity-60" />
@@ -66,9 +66,9 @@ export function POSGuideInlineTrigger() {
       onClick={() => dispatchOpen(0)}
       title="Guide caisse"
       aria-label="Ouvrir le guide caisse"
-      className="shrink-0 group inline-flex items-center justify-center gap-1 h-8 px-2.5 rounded-md bg-transparent hover:bg-neutral-100 text-black text-[11px] font-semibold transition-all active:scale-95"
+      className="btn-secondary shrink-0 text-[11px] font-semibold"
     >
-      <span className="relative flex items-center justify-center w-4 h-4 text-black">
+      <span className="relative flex items-center justify-center w-4 h-4 text-[var(--neo-text)]">
         <HelpCircle className="w-3.5 h-3.5" />
       </span>
       <span className="hidden sm:inline tracking-wide">Guide</span>
@@ -132,29 +132,29 @@ export function POSGuide({ tenantId, hasSession: _hasSession, businessType, auto
 
   if (dismissed) {
     return (
-      <button onClick={reopen} className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 hover:text-brand-700 transition-colors px-1 mt-1">
+      <button onClick={reopen} className="btn-secondary text-[11px] font-semibold mt-1">
         <Lightbulb className="w-3.5 h-3.5" />Revoir le guide de la caisse
       </button>
     );
   }
 
   return (
-    <div className="relative py-3 border-b border-neutral-100 animate-fade-in">
-      <button onClick={dismiss} className="absolute top-3 right-0 p-1 text-neutral-400 hover:text-neutral-600 transition-colors"><X className="w-4 h-4" /></button>
+    <div className="neo-cash-guide relative border-b border-[var(--neo-line)]">
+      <button onClick={dismiss} className="btn-icon absolute top-3 right-0"><X className="w-4 h-4" /></button>
       <div className="flex items-start gap-3">
-        <Icon className="w-5 h-5 text-brand-700 shrink-0 mt-0.5" />
-        <div className="flex-1 min-w-0 pr-6">
+        <Icon className="w-5 h-5 text-[var(--neo-text)] shrink-0 mt-0.5" />
+        <div className="flex-1 min-w-0 pr-[var(--neo-icon-height)]">
           <h4 className="text-sm font-bold text-neutral-900">{s.title}</h4>
           <p className="text-xs text-neutral-500 mt-0.5">{s.desc}</p>
           <div className="flex items-center gap-2 mt-3">
-            {STEPS.map((_, i) => <span key={i} className={`w-1.5 h-1.5 rounded-full transition-all ${i === current ? 'bg-brand-600 w-4' : 'bg-neutral-200'}`} />)}
+            {STEPS.map((_, i) => <span key={i} className={`neo-cash-guide-progress h-1.5 rounded-full ${i === current ? 'w-4' : 'w-1.5'}`} data-current={i === current} />)}
             <div className="flex-1" />
             {current < STEPS.length - 1 ? (
-              <button onClick={() => setStep(current + 1)} className="inline-flex items-center gap-1 text-[11px] font-bold text-brand-700 hover:text-brand-800 transition-colors">
+              <button onClick={() => setStep(current + 1)} className="btn-secondary text-[11px] font-bold">
                 Suivant <ArrowRight className="w-3 h-3" />
               </button>
             ) : (
-              <button onClick={dismiss} className="inline-flex items-center gap-1 text-[11px] font-bold text-brand-700 hover:text-brand-800 transition-colors">
+              <button onClick={dismiss} className="btn-secondary text-[11px] font-bold">
                 Compris <Check className="w-3 h-3" />
               </button>
             )}

@@ -401,7 +401,7 @@ export function AccountingPlanIO({ accounts, onImportDone, importOnly=false,onCl
                       <th className="px-3 py-1.5 text-left text-neutral-400 font-medium w-24">Statut</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-neutral-50">
+                  <tbody className="divide-y divide-[var(--w-separator-l)]">
                     {pagedRows.map(r => (
                       <tr key={r.line}>
                         <td className="px-3 py-1.5 text-neutral-400">L{r.line}</td>

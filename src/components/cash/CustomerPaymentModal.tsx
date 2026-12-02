@@ -232,7 +232,7 @@ export function CustomerPaymentModal({ ctx, onClose, onDone }: Props) {
           </>}>
           <div>
             {/* Flat tab navigation */}
-            <div className="mb-4 flex flex-wrap gap-x-4 gap-y-1 border-b border-[var(--w-separator)]">
+            <div className="neo-tab-strip mb-4 flex flex-wrap border-b border-[var(--w-separator)]" role="group" aria-label="Type d’encaissement">
               <button type="button"
                 onClick={() => {
                   setCustPayMode('invoice');
@@ -240,7 +240,7 @@ export function CustomerPaymentModal({ ctx, onClose, onDone }: Props) {
                   if (!custPayCustomer) setCustPayAmount(0);
                 }}
                 aria-pressed={custPayMode === 'invoice'}
-                className={`px-0 pb-2 text-sm font-semibold transition-colors border-b-2 -mb-px ${custPayMode === 'invoice' ? 'border-neutral-900 text-neutral-900' : 'border-transparent text-neutral-400 hover:text-neutral-600'}`}>
+                className="neo-tab-button text-sm font-semibold">
                 Client en attente
               </button>
               <button type="button" disabled={!directAllowed} title={directAllowed ? undefined : directBlockedMsg}
@@ -254,7 +254,7 @@ export function CustomerPaymentModal({ ctx, onClose, onDone }: Props) {
                   if (!custPayMethod) setCustPayMethod(bound.methods[0] || null);
                 }}
                 aria-pressed={custPayMode === 'direct'}
-                className={`px-0 pb-2 text-sm font-semibold transition-colors border-b-2 -mb-px ${custPayMode === 'direct' ? 'border-neutral-900 text-neutral-900' : 'border-transparent text-neutral-400 hover:text-neutral-600'} disabled:text-neutral-300 disabled:hover:text-neutral-300 disabled:cursor-not-allowed`}>
+                className="neo-tab-button flex-col justify-center text-sm font-semibold">
                 Encaissement direct
                 {!directAllowed && <span className="block text-[10px] font-medium text-neutral-400 mt-0.5">{directBlockedMsg}</span>}
               </button>
@@ -276,10 +276,10 @@ export function CustomerPaymentModal({ ctx, onClose, onDone }: Props) {
 
                 <div>
                   <div className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 mb-2">Mode de règlement</div>
-                  <div className="flex flex-wrap gap-3">
+                  <div className="neo-tab-strip flex flex-wrap" role="group" aria-label="Mode de règlement">
                     {bound.methods.map(m => (
                       <button key={m.id} type="button" onClick={() => setCustPayMethod(m)}
-                        className={`px-0 py-1 text-[12px] font-semibold border-b-2 transition-all ${custPayMethod?.id === m.id ? 'border-neutral-900 text-neutral-900' : 'border-transparent text-neutral-500 hover:text-neutral-700'}`}>
+                        className="neo-tab-button text-[12px] font-semibold" aria-pressed={custPayMethod?.id === m.id}>
                         {m.name}
                       </button>
                     ))}
@@ -295,7 +295,7 @@ export function CustomerPaymentModal({ ctx, onClose, onDone }: Props) {
               <div>
                 <div className="text-[13px] font-semibold text-neutral-900 mb-2">Rechercher un client</div>
                 <div className="group">
-                  <div className="relative">
+                  <div className="neo-cash-search relative">
                     <Search className="w-4 h-4 absolute left-0 top-1/2 -translate-y-1/2 text-neutral-400" />
                     <input autoFocus value={custPaySearch} onChange={e => setCustPaySearch(e.target.value)}
                       className="w-input-ul pl-6 text-[13px]" placeholder="Nom, téléphone…" />
@@ -311,7 +311,7 @@ export function CustomerPaymentModal({ ctx, onClose, onDone }: Props) {
                     .slice(0, 30)
                     .map(c => (
                       <button key={c.id} onClick={() => loadCustomerUnpaid(c)}
-                        className="w-full flex items-center gap-3 px-1 py-3 text-left transition-colors hover:bg-neutral-50 active:bg-neutral-100 border-b border-neutral-100 last:border-b-0">
+                        className="neo-cash-option flex w-full items-center">
                         <User className="w-4 h-4 text-neutral-400 shrink-0" />
                         <div className="min-w-0 flex-1">
                           <div className="text-[13px] font-semibold text-neutral-900 truncate">{c.name}</div>
@@ -347,7 +347,7 @@ export function CustomerPaymentModal({ ctx, onClose, onDone }: Props) {
                       <div className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 mb-2">Imputation</div>
                       <div className="max-h-48 overflow-y-auto -mx-1">
                         <button type="button" onClick={() => { setCustPaySaleId(''); setCustPayAmount(custPayUnpaid.reduce((a, s) => a + (s.total - s.paid), 0)); }}
-                          className={`w-full flex items-center gap-3 px-1 py-3 text-left transition-colors border-b border-neutral-100 ${!custPaySaleId ? 'bg-neutral-50' : 'hover:bg-neutral-50'}`}>
+                          className="neo-cash-option flex w-full items-center" aria-pressed={!custPaySaleId}>
                           <div className="min-w-0 flex-1">
                             <div className={`text-[13px] truncate ${!custPaySaleId ? 'font-bold text-neutral-900' : 'font-medium text-neutral-700'}`}>Repartir automatiquement</div>
                             <div className="text-[11px] text-neutral-400">Plus ancienne d'abord</div>
@@ -356,7 +356,7 @@ export function CustomerPaymentModal({ ctx, onClose, onDone }: Props) {
                         </button>
                         {custPayUnpaid.map(s => (
                           <button key={s.id} type="button" onClick={() => { setCustPaySaleId(s.id); setCustPayAmount(s.total - s.paid); }}
-                            className={`w-full flex items-center gap-3 px-1 py-3 text-left transition-colors border-b border-neutral-100 last:border-b-0 ${custPaySaleId === s.id ? 'bg-neutral-50' : 'hover:bg-neutral-50'}`}>
+                            className="neo-cash-option flex w-full items-center" aria-pressed={custPaySaleId === s.id}>
                             <div className="min-w-0 flex-1">
                               <div className={`text-[13px] truncate ${custPaySaleId === s.id ? 'font-bold text-neutral-900' : 'font-medium text-neutral-700'}`}>{s.sale_number} │ dû {formatFCFA(s.total - s.paid)}</div>
                               <div className="text-[11px] text-neutral-400">{s.id === '__balance__' ? 'Solde positionné' : new Date(s.created_at).toLocaleDateString('fr-FR')}</div>
@@ -375,10 +375,10 @@ export function CustomerPaymentModal({ ctx, onClose, onDone }: Props) {
 
                     <div>
                       <div className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 mb-2">Mode de règlement</div>
-                      <div className="flex flex-wrap gap-3">
+                      <div className="neo-tab-strip flex flex-wrap" role="group" aria-label="Mode de règlement">
                         {bound.methods.map(m => (
                           <button key={m.id} type="button" onClick={() => setCustPayMethod(m)}
-                            className={`px-0 py-1 text-[12px] font-semibold border-b-2 transition-all ${custPayMethod?.id === m.id ? 'border-neutral-900 text-neutral-900' : 'border-transparent text-neutral-500 hover:text-neutral-700'}`}>
+                            className="neo-tab-button text-[12px] font-semibold" aria-pressed={custPayMethod?.id === m.id}>
                             {m.name}
                           </button>
                         ))}

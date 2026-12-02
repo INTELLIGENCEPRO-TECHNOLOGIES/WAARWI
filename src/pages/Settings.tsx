@@ -716,20 +716,22 @@ function SitesTab() {
   return (
     <div className="max-w-none">
       {/* Tabs */}
-      <div className="flex gap-8 border-b border-neutral-200 mt-4">
+      <div className="neo-tab-strip flex gap-8 border-b border-neutral-200 mt-4">
         <button
           onClick={() => setActiveTab('stores')}
-          className={`relative pb-3 text-[13px] font-bold transition-colors ${activeTab === 'stores' ? 'text-neutral-900' : 'text-neutral-400 hover:text-neutral-600'}`}
+          aria-pressed={activeTab === 'stores'}
+          className={`neo-tab-button relative pb-3 text-[13px] font-bold transition-colors ${activeTab === 'stores' ? 'text-neutral-900' : 'text-neutral-400 hover:text-neutral-600'}`}
         >
           Magasins <span className="font-medium text-neutral-400 ml-1">{stores.length}</span>
-          {activeTab === 'stores' && <span className="absolute left-0 right-0 -bottom-px h-[2px] bg-neutral-900" />}
+          {activeTab === 'stores' && <span className="neo-tab-legacy-line absolute left-0 right-0 -bottom-px h-[2px] bg-neutral-900" />}
         </button>
         <button
           onClick={() => setActiveTab('warehouses')}
-          className={`relative pb-3 text-[13px] font-bold transition-colors ${activeTab === 'warehouses' ? 'text-neutral-900' : 'text-neutral-400 hover:text-neutral-600'}`}
+          aria-pressed={activeTab === 'warehouses'}
+          className={`neo-tab-button relative pb-3 text-[13px] font-bold transition-colors ${activeTab === 'warehouses' ? 'text-neutral-900' : 'text-neutral-400 hover:text-neutral-600'}`}
         >
           Dépôts & entrepôts <span className="font-medium text-neutral-400 ml-1">{depots.length}</span>
-          {activeTab === 'warehouses' && <span className="absolute left-0 right-0 -bottom-px h-[2px] bg-neutral-900" />}
+          {activeTab === 'warehouses' && <span className="neo-tab-legacy-line absolute left-0 right-0 -bottom-px h-[2px] bg-neutral-900" />}
         </button>
       </div>
 

@@ -5,6 +5,19 @@
     <link rel="icon" type="image/png" href="/icone.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#0d9488" />
+    <script>
+      (() => {
+        const root = document.documentElement;
+        const workspace = !/^\/(shop|po|inv)\//.test(location.pathname);
+        if (workspace) root.setAttribute('data-waarwi-neomorphism', '');
+        let mode = workspace ? 'system' : 'light';
+        try { mode = localStorage.getItem('waarwi:theme') || mode; } catch {}
+        const dark = mode === 'dark' || mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches;
+        root.dataset.theme = dark ? 'dark' : 'light';
+        document.querySelector('meta[name="theme-color"]').content = workspace
+          ? (dark ? '#1c1c1e' : '#f4f4f5') : (dark ? '#111111' : '#ffffff');
+      })();
+    </script>
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -27,9 +40,6 @@
     <meta name="twitter:image" content="/waarwi-mark.png">
 </head>
   <body>
-    <script>
-      (function(){try{var m=localStorage.getItem('waarwi:theme');var r=m==='dark'?'dark':m==='system'&&window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',r);if(r==='dark'){document.querySelector('meta[name="theme-color"]').setAttribute('content','#111111')}}catch(e){}})();
-    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
     <script>

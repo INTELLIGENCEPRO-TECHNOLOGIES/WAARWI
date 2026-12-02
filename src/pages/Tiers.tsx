@@ -831,7 +831,7 @@ export function Tiers({ visible = true, onNavigate }: { visible?: boolean; onNav
         <div className="flex items-center gap-2 sm:gap-3">
           <h1 className="text-lg font-bold text-[var(--w-text)] leading-tight whitespace-nowrap">Tiers</h1>
           {/* Search — hidden on mobile row 1, shown on desktop */}
-          <div className="hidden sm:flex flex-1 min-w-0 items-center gap-1.5 px-1 py-1.5">
+          <div className="w-page-search hidden sm:flex flex-1 min-w-0 items-center gap-1.5 px-1 py-1.5">
             <Search className="w-4 h-4 text-[var(--w-text-disabled)] shrink-0" />
             <input
               value={searchInput}
@@ -878,13 +878,13 @@ export function Tiers({ visible = true, onNavigate }: { visible?: boolean; onNav
           )}
         </div>
         {/* Row 3: filter tabs (mobile only, wrapping) */}
-        <div className="mt-2 flex items-center divide-x divide-[var(--w-separator)] md:hidden">
+        <div className="neo-tab-strip mt-2 flex items-center divide-x divide-[var(--w-separator)] md:hidden">
           {filterTabs.map(ft => (
             <button
               key={ft.k}
               onClick={() => { setTab(ft.k); setSelectedRow(null); }}
               aria-pressed={tab === ft.k}
-              className="inline-flex min-h-9 flex-1 items-center justify-center gap-1 px-2 py-1 text-xs font-medium text-[var(--w-text-sec)] aria-pressed:bg-[var(--w-active)] aria-pressed:font-semibold aria-pressed:text-[var(--w-text)]"
+              className="neo-tab-button inline-flex min-h-9 flex-1 items-center justify-center gap-1 px-2 py-1 text-xs font-medium text-[var(--w-text-sec)] aria-pressed:bg-[var(--w-active)] aria-pressed:font-semibold aria-pressed:text-[var(--w-text)]"
             >
               {ft.l} <span className="num">{ft.count}</span>
             </button>
@@ -895,14 +895,15 @@ export function Tiers({ visible = true, onNavigate }: { visible?: boolean; onNav
       {/* ── Body: filter panel + table ── */}
       <div className="flex-1 flex min-h-0 overflow-hidden">
         {/* Left filter panel — desktop */}
-        <aside className="hidden md:flex flex-col w-48 shrink-0 bg-[var(--w-surface)] border-r border-[var(--w-separator)] py-3 divide-y divide-[var(--w-separator)]">
+        <aside className="neo-tab-strip neo-tier-filter hidden md:flex flex-col w-48 shrink-0 bg-[var(--w-surface)] border-r border-[var(--w-separator)] py-3 divide-y divide-[var(--w-separator)]">
           {filterTabs.map(ft => {
             const active = tab === ft.k;
             return (
               <button
                 key={ft.k}
                 onClick={() => { setTab(ft.k); setSelectedRow(null); }}
-                className={`flex items-center gap-2 px-3 py-2.5 text-left text-xs font-medium transition-colors ${active ? 'text-black font-bold' : 'text-[var(--w-text-muted)] hover:text-[var(--w-text)]'}`}
+                aria-pressed={active}
+                className={`neo-tab-button flex items-center gap-2 px-3 py-2.5 text-left text-xs font-medium transition-colors ${active ? 'text-black font-bold' : 'text-[var(--w-text-muted)] hover:text-[var(--w-text)]'}`}
               >
                 <ft.Icon className="w-3.5 h-3.5 shrink-0" />
                 <span className="flex-1">{ft.l}</span>
@@ -2545,10 +2546,10 @@ function TierStatementTabs({ active, showAccounting, documentLabel, onChange }: 
     { key: 'statistiques', label: 'Statistiques', accessibleLabel: 'Statistiques', Icon: TrendingUp },
   ] as const;
   return (
-    <nav aria-label="Rubriques du compte" className="flex shrink-0 flex-wrap gap-1 border-b border-[var(--w-separator)] px-2 py-1.5 md:w-40 md:flex-col md:flex-nowrap md:border-b-0 md:border-r md:py-2">
+    <nav aria-label="Rubriques du compte" className="neo-tab-strip flex shrink-0 flex-wrap gap-1 border-b border-[var(--w-separator)] px-2 py-1.5 md:w-40 md:flex-col md:flex-nowrap md:border-b-0 md:border-r md:py-2">
       {tabs.filter(tab => showAccounting || tab.key !== 'comptable').map(({ key, label, accessibleLabel, Icon }) => (
         <button type="button" key={key} aria-label={accessibleLabel} aria-pressed={active === key} onClick={() => onChange(key)}
-          className="flex min-h-9 items-center gap-2 rounded-sm px-2 text-left text-xs font-medium text-[var(--w-text-sec)] hover:bg-[var(--w-hover)] aria-pressed:bg-[var(--w-active)] aria-pressed:font-semibold aria-pressed:text-[var(--w-text)]">
+          className="neo-tab-button flex min-h-9 items-center gap-2 rounded-sm px-2 text-left text-xs font-medium text-[var(--w-text-sec)] hover:bg-[var(--w-hover)] aria-pressed:bg-[var(--w-active)] aria-pressed:font-semibold aria-pressed:text-[var(--w-text)]">
           <Icon aria-hidden="true" className="hidden h-4 w-4 shrink-0 md:block" /> {label}
         </button>
       ))}

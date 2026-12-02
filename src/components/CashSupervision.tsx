@@ -134,9 +134,9 @@ export function CashSupervision({ tenantId, methods, customers, onExit }: Props)
   return (
     <div className="flex-1 overflow-y-auto bg-[var(--w-surface)]">
       <div className="w-full px-3 sm:px-6 lg:px-8 py-4">
-        <div className="flex items-center gap-2 pb-3 border-b border-[var(--w-separator)]">
+        <div className="neo-cash-actions flex items-center pb-3 border-b border-[var(--w-separator)]">
           {selected && (
-            <button onClick={() => { setSelectedId(null); setActionError(''); }} className="p-1.5 -ml-1.5 text-neutral-700 hover:text-black" title="Retour à la liste">
+            <button onClick={() => { setSelectedId(null); setActionError(''); }} className="btn-icon" title="Retour à la liste">
               <ArrowLeft className="w-4 h-4" />
             </button>
           )}
@@ -165,7 +165,7 @@ export function CashSupervision({ tenantId, methods, customers, onExit }: Props)
 
         {selected ? (
           <>
-            <div className="flex flex-wrap items-center gap-x-1 gap-y-1 py-2 border-b border-[var(--w-separator)]">
+            <div className="neo-tab-strip flex flex-wrap items-center border-b border-[var(--w-separator)]">
               {actions.filter(a => a.show).map(a => (
                 <button key={a.kind} onClick={() => openModal(a.kind)} disabled={!!opening}
                   className="btn-secondary text-xs disabled:opacity-50">
@@ -189,10 +189,10 @@ export function CashSupervision({ tenantId, methods, customers, onExit }: Props)
           </>
         ) : (
           <>
-            <div className="flex flex-wrap items-end gap-4 border-b border-[var(--w-separator)]">
+            <div className="neo-tab-strip flex flex-wrap items-center border-b border-[var(--w-separator)]">
               {(['open', 'closed'] as const).map(s => (
                 <button key={s} onClick={() => changeScope(s)}
-                  className={`py-2.5 text-sm -mb-px border-b-2 transition-colors ${scope === s ? 'border-black text-black font-semibold' : 'border-transparent text-neutral-500 hover:text-black'}`}>
+                  className="neo-tab-button text-sm font-semibold" aria-pressed={scope === s}>
                   {s === 'open' ? 'Ouvertes' : 'Clôturées (30 j)'}
                 </button>
               ))}

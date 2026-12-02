@@ -1,13 +1,13 @@
 type SubInfo = { planName: string; status: string; expiresAt: string | null; billingCycle: string };
 
 const STATUS_STYLE: Record<string, { label: string; color: string }> = {
-  trial_active: { label: 'Essai', color: 'text-blue-600' },
-  active: { label: 'Actif', color: 'text-emerald-600' },
-  expired: { label: 'Expiré', color: 'text-red-600' },
+  trial_active: { label: 'Essai', color: 'text-[var(--w-text-sec)]' },
+  active: { label: 'Actif', color: 'text-[var(--w-success)]' },
+  expired: { label: 'Expiré', color: 'text-[var(--w-error)]' },
 };
 
 export default function SubscriptionStatus({ info, onClick, compact = false }: { info: SubInfo; onClick: () => void; compact?: boolean }) {
-  const style = STATUS_STYLE[info.status] || { label: 'En attente', color: 'text-amber-600' };
+  const style = STATUS_STYLE[info.status] || { label: 'En attente', color: 'text-[var(--w-warning)]' };
   const date = info.expiresAt
     ? new Date(info.expiresAt).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' })
     : null;

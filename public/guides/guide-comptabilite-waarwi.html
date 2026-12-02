@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Guide utilisateur de la comptabilité │ Waarwi</title>
     <meta name="description" content="Saisir et contrôler les écritures, rapprocher la banque, réviser les comptes et préparer les clôtures et les états financiers.">
+    <script>
+      const theme = new URLSearchParams(location.hash.slice(1)).get('theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+    </script>
     <style>
 :root{font:normal 100%/1.6 Inter,system-ui,sans-serif;color:#151515;background:#fff;color-scheme:light}
 *{box-sizing:border-box}
@@ -44,6 +48,19 @@ table.is-pair th:first-child{width:34%}
 .back{display:inline-block;margin-top:1.15rem;font-size:.88rem}
 @media(max-width:800px){.layout{display:block;max-width:45rem;padding-top:0}.intro{padding-top:1.1rem;margin-bottom:1rem}aside{position:static;max-height:none;border-bottom:1px solid #ddd;margin-bottom:1.5rem;padding-bottom:1rem}.toc{columns:2;column-gap:1.25rem}.toc li{break-inside:avoid}}
 @media(max-width:440px){.toc{columns:1}.toc a{padding:.48rem 0}th,td{padding:.4rem;font-size:.8rem}.site{gap:.55rem}.download{padding:.35rem .5rem}section{padding:1.65rem 0}}
+@media screen {
+  :root[data-theme] { color: var(--w-text, CanvasText); background: var(--w-bg, Canvas); }
+  :root[data-theme="dark"] { color-scheme: dark; }
+  [data-theme] :is(.site, .intro, aside, section, th, td) { border-color: var(--w-separator, GrayText); }
+  [data-theme] :is(.route, .edition) { color: var(--w-text-sec, GrayText); }
+  [data-theme] :is(.skip, .download) { background: var(--w-bg, Canvas); }
+  [data-theme] .download { border-color: var(--w-separator, GrayText); border-radius: var(--neo-radius); box-shadow: var(--neo-shadow-raised); }
+  [data-theme] .download:hover { color: var(--w-text, CanvasText); background: var(--w-hover, Canvas); }
+  [data-theme] .download:active { box-shadow: var(--neo-shadow-inset); }
+  [data-theme] :is(th, tbody tr:nth-child(even), .note) { background: var(--w-surface-el, Canvas); color: var(--w-text, CanvasText); }
+  [data-theme] .note { border-color: var(--w-separator, GrayText); }
+  [data-theme] a:focus-visible { outline-color: var(--neo-accent, CanvasText); }
+}
 </style>
     </head>
     <body>

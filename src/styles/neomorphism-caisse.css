@@ -1,0 +1,479 @@
+@media screen {
+  :root[data-waarwi-neomorphism] {
+    --neo-cash-popover-height: min(24rem, 65dvh);
+    --neo-cash-popover-width: min(26rem, calc(100dvw - 2 * var(--neo-edge)));
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-pos-popover, .neo-pos-action-sheet) {
+    background: var(--neo-bg);
+    border: 1px solid var(--neo-line);
+    box-shadow: var(--neo-shadow-panel);
+    color: var(--neo-text);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-popover {
+    inline-size: max-content;
+    max-inline-size: var(--neo-cash-popover-width);
+    max-block-size: var(--neo-cash-popover-height);
+    border-radius: var(--neo-panel-radius);
+    padding: var(--neo-gap);
+    margin-block-start: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-popover-mobile {
+    max-inline-size: min(var(--neo-cash-popover-width), calc(100dvw - var(--neo-pos-popover-left) - var(--neo-edge)));
+    margin-block-start: 0;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-action-sheet {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    border-start-start-radius: var(--neo-panel-radius);
+    border-start-end-radius: var(--neo-panel-radius);
+    max-block-size: calc(100dvh - env(safe-area-inset-top) - var(--neo-edge));
+    padding-block-end: env(safe-area-inset-bottom);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-sheet-options {
+    padding: 0 var(--neo-edge) var(--neo-edge);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.pos-pop-item, .pos-sheet-item, .neo-cash-option, .neo-pos-payment-method) {
+    min-block-size: var(--neo-button-height);
+    border: 0;
+    border-radius: 0;
+    padding: var(--neo-pad-y) var(--neo-pad-x);
+    gap: var(--neo-gap);
+    background: var(--neo-bg);
+    color: var(--neo-text);
+    box-shadow: none;
+    transform: none;
+    text-align: start;
+    transition: opacity var(--neo-duration);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.pos-pop-item, .pos-sheet-item, .neo-cash-option, .neo-pos-payment-method)
+      + :is(.pos-pop-item, .pos-sheet-item, .neo-cash-option, .neo-pos-payment-method) {
+    border-block-start: 1px solid var(--neo-line);
+    margin-block-start: 0;
+  }
+
+  :root[data-waarwi-neomorphism] :is(.pos-pop-item, .pos-sheet-item, .neo-cash-option, .neo-pos-payment-method):enabled:is(:hover, :active) {
+    background: var(--w-hover);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.pos-pop-item, .neo-cash-option):is([aria-pressed="true"], [aria-checked="true"]) {
+    font-weight: 600;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-cash-option:disabled {
+    opacity: .55;
+  }
+
+  :root[data-waarwi-neomorphism] :is(.pos-pop-item, .pos-sheet-item, .neo-cash-option, .neo-pos-payment-method, .neo-pos-catalogue-list > button):focus-visible {
+    outline: var(--neo-focus-size) solid var(--neo-accent);
+    outline-offset: calc(-1 * (var(--neo-focus-offset) + var(--neo-focus-size)));
+    border-radius: var(--neo-radius);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.pos-pop-item, .pos-sheet-item) > svg {
+    flex-shrink: 0;
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-pos-menu-divider, .neo-pos-register-heading) {
+    border-block-end: 1px solid var(--neo-line);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-register-heading {
+    padding: var(--neo-pad-y) var(--neo-pad-x);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-pos-count, .neo-pos-stock-badge) {
+    --neo-cash-status: var(--neo-text);
+    background: var(--neo-bg);
+    color: var(--neo-cash-status);
+    outline: 1px solid var(--neo-line);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-pos-count.neo-pos-count-warning, .neo-pos-stock-badge[data-status="warning"]) {
+    --neo-cash-status: var(--neo-warning);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-pos-count.neo-pos-count-danger, .neo-pos-stock-badge[data-status="danger"]) {
+    --neo-cash-status: var(--neo-danger);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-count:empty {
+    background: var(--neo-cash-status);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-pos-product-image, .neo-pos-session-total) {
+    background: var(--neo-bg);
+    color: var(--neo-text);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-catalogue-grid .product-card:focus-visible {
+    outline: var(--neo-focus-size) solid var(--neo-accent);
+    outline-offset: var(--neo-focus-offset);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-catalogue-grid .product-card:disabled {
+    box-shadow: none;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-session-total {
+    border-radius: var(--neo-radius);
+    box-shadow: var(--neo-shadow-inset);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-session-total p:first-child {
+    color: var(--neo-muted);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-customer-select > div > button {
+    justify-content: flex-start;
+    padding-inline: var(--neo-pad-x);
+    font-size: .75rem;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-cart-line {
+    background: var(--neo-bg);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-cart-line:hover {
+    background: var(--w-hover);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-cart-line-select[aria-pressed="true"] {
+    color: var(--neo-accent);
+    text-decoration: underline;
+    text-underline-offset: var(--neo-focus-offset);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-cart :is(.neo-pos-cart-line input, .neo-pos-cart-global-discount) {
+    min-block-size: var(--pos-cart-input-height);
+    border-radius: 0;
+    border-color: var(--neo-line);
+    background: transparent;
+    color: var(--neo-text);
+    box-shadow: none;
+    padding: 0 var(--pos-cart-spacing);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-cart :is(.neo-pos-cart-line input, .neo-pos-cart-global-discount, .neo-pos-cart-line-select, .neo-pos-cart-line-remove):focus-visible {
+    outline: var(--neo-focus-size) solid var(--neo-accent);
+    outline-offset: calc(-1 * var(--neo-focus-size));
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-cart-line-select {
+    overflow-wrap: anywhere;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-cart-line + .neo-pos-cart-line {
+    border-block-start-color: var(--neo-line);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-pos-cart-summary-desktop, .neo-pos-cart-summary-mobile) .neo-pos-pay {
+    --neo-pos-pay-bg: var(--neo-action-bg, var(--neo-bg));
+    --neo-pos-pay-text: var(--neo-action-text, var(--neo-text));
+    background: var(--neo-pos-pay-bg) !important;
+    color: var(--neo-pos-pay-text) !important;
+    min-block-size: var(--neo-button-height);
+    margin-block-start: var(--neo-gap);
+    transition: box-shadow var(--neo-duration), opacity var(--neo-duration);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-pay:enabled {
+    box-shadow: var(--neo-shadow-raised);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-pay:enabled:active {
+    box-shadow: var(--neo-shadow-inset);
+    transform: none;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-pay:disabled {
+    opacity: .55;
+    box-shadow: none;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-pay:focus-visible {
+    outline: var(--neo-focus-size) solid var(--neo-accent);
+    outline-offset: var(--neo-focus-offset);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-pos-cart-summary-desktop, .neo-pos-cart-summary-mobile) {
+    padding-inline: var(--neo-edge);
+    padding-block-end: var(--neo-edge);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-keypad .neo-keypad-field,
+  :root[data-waarwi-neomorphism] .neo-pos-keypad .neo-keypad-digits > button {
+    border-color: transparent;
+    transform: none;
+    transition: box-shadow var(--neo-duration), opacity var(--neo-duration);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-cash-option-list {
+    border-radius: var(--neo-panel-radius);
+    border: 1px solid var(--neo-line);
+    background: var(--neo-bg);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-cash-note {
+    color: var(--neo-warning);
+    border-color: var(--neo-line);
+    background: var(--neo-bg);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-cash-guide-progress {
+    background: var(--neo-line);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-cash-guide-progress[data-current="true"] {
+    background: var(--neo-accent);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-cash-actions, .neo-cash-modal-footer) {
+    gap: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-cash-modal-footer {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    inline-size: 100%;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-cash-modal-footer > button {
+    min-inline-size: 0;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-cash-footer-print {
+    margin-inline-end: auto;
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-cash-dialog, .neo-pos-payment) label:has(input:is([type="checkbox"], [type="radio"])) {
+    min-block-size: var(--neo-icon-height);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-cash-history-period {
+    box-shadow: var(--neo-shadow-inset);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-cash-guide {
+    padding-block: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-cash-dialog .neo-tab-button:disabled {
+    box-shadow: none;
+    opacity: .55;
+    cursor: not-allowed;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-cash-search > svg {
+    inset-inline-start: var(--neo-pad-x);
+    pointer-events: none;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-cash-search > input {
+    padding-inline-start: calc(var(--neo-pad-x) + var(--neo-gap) + 1em);
+  }
+
+  @media (min-width: 1024px) {
+    :root[data-waarwi-neomorphism] .neo-pos-cart-desktop {
+      --pos-cart-spacing: calc(var(--neo-icon-gap) / 2);
+      --pos-cart-input-height: 1.75rem;
+      --pos-cart-key-height: calc(var(--neo-compact-height) - var(--pos-cart-spacing));
+      --pos-cart-clearance: calc(var(--neo-icon-gap) + var(--pos-cart-spacing));
+      --pos-cart-key-shadow: 2px 2px 4px var(--neo-shadow-dark), -2px -2px 4px var(--neo-shadow-light);
+      --pos-cart-key-inset: inset 2px 2px 4px var(--neo-shadow-dark), inset -2px -2px 4px var(--neo-shadow-light);
+      min-inline-size: 0;
+      flex-shrink: 0;
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-cart-desktop .neo-pos-cart {
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-cart-desktop .neo-pos-cart-tools {
+      flex-shrink: 0;
+      padding-block: var(--neo-icon-gap);
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-cart-desktop .neo-pos-cart-lines {
+      min-block-size: calc(3 * (var(--pos-cart-input-height) + 2 * var(--pos-cart-spacing)));
+      scrollbar-gutter: stable;
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-cart-desktop .neo-pos-cart-line {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto var(--pos-cart-input-height);
+      align-items: center;
+      gap: var(--neo-icon-gap);
+      padding: var(--pos-cart-spacing) var(--neo-icon-gap) var(--pos-cart-spacing) var(--neo-edge);
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-cart-desktop .neo-pos-cart-line-values {
+      display: grid;
+      grid-template-columns: 2.375rem auto 3.875rem auto minmax(4.75rem, max-content);
+      justify-items: end;
+      gap: var(--pos-cart-spacing);
+      margin-block-start: 0;
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-cart-desktop .neo-pos-cart-line-values input {
+      width: 100%;
+      font-size: .75rem;
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-cart-desktop .neo-pos-cart-line-remove {
+      min-block-size: var(--pos-cart-input-height);
+      color: var(--neo-danger);
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-cart-desktop .neo-pos-keypad {
+      gap: var(--neo-icon-gap);
+      padding: var(--neo-icon-gap) var(--neo-edge);
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-cart-desktop :is(.neo-keypad-fields, .neo-keypad-digits) {
+      padding: 0;
+      gap: var(--neo-icon-gap);
+      border: 0;
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-cart-desktop .neo-pos-keypad-key {
+      min-block-size: var(--pos-cart-key-height);
+      border: 1px solid transparent;
+      border-radius: var(--neo-radius);
+      background: var(--neo-bg);
+      color: var(--neo-text);
+      box-shadow: var(--pos-cart-key-shadow);
+      transition: box-shadow var(--neo-duration), opacity var(--neo-duration);
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-cart-desktop .neo-pos-keypad-key:is(:active, [aria-pressed="true"]) {
+      box-shadow: var(--pos-cart-key-inset);
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-cart-desktop .neo-pos-keypad-key:focus-visible {
+      outline: var(--neo-focus-size) solid var(--neo-accent);
+      outline-offset: var(--neo-focus-offset);
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-cart-desktop .neo-pos-keypad-clear {
+      grid-column: 4;
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-cart-desktop .neo-keypad-field {
+      justify-content: space-between;
+      gap: 0 var(--pos-cart-spacing);
+      text-align: end;
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-cart-summary-desktop {
+      display: grid;
+      gap: var(--pos-cart-spacing);
+      padding-block: var(--neo-icon-gap) var(--pos-cart-clearance);
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-cart-summary-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--pos-cart-spacing) var(--neo-icon-gap);
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-cart-summary-payment {
+      gap: var(--neo-icon-gap);
+      padding-block-start: var(--pos-cart-clearance);
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-cart-summary-payment .neo-pos-pay {
+      margin-block-start: 0;
+      margin-inline-start: auto;
+    }
+  }
+
+  @media (max-width: 1023px) {
+    :root[data-waarwi-neomorphism] .neo-pos-cart-overlay {
+      --pos-cart-spacing: calc(var(--neo-icon-gap) / 2);
+      --pos-cart-row-padding: calc(var(--neo-gap) / 4);
+      --pos-cart-input-height: 1.875rem;
+      --pos-cart-remove-size: 2.25rem;
+      inset-block: var(--pos-cart-viewport-top, 0px) auto;
+      block-size: var(--pos-cart-viewport-height, 100dvh);
+      padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-cart-overlay :is(.neo-pos-cart-title, .neo-pos-cart-tools) {
+      flex-shrink: 0;
+      padding-block: var(--neo-icon-gap);
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-cart-overlay .neo-pos-cart-lines {
+      min-block-size: calc(2 * (var(--pos-cart-input-height) + 1lh + 2 * var(--pos-cart-row-padding)));
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-cart-overlay .neo-pos-cart-line {
+      position: relative;
+      padding-block: var(--pos-cart-row-padding);
+      padding-inline: var(--neo-edge) calc(var(--neo-edge) + var(--pos-cart-remove-size));
+      background: transparent;
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-cart-overlay .neo-pos-cart-line-values {
+      margin-block-start: 0;
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-cart-overlay .neo-pos-cart-line-remove {
+      position: absolute;
+      inset-inline-end: var(--neo-icon-gap);
+      inset-block-start: 50%;
+      translate: 0 -50%;
+      display: grid;
+      place-items: center;
+      inline-size: var(--pos-cart-remove-size);
+      block-size: var(--neo-icon-height);
+      margin: 0;
+      color: var(--neo-danger);
+      opacity: 1;
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-cart-overlay :is(.neo-pos-cart-line input, .neo-pos-cart-global-discount) {
+      font-size: 1rem;
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-cart-overlay .neo-pos-cart-summary-mobile {
+      display: grid;
+      gap: var(--pos-cart-spacing);
+      padding-block-start: var(--neo-icon-gap);
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-cart-overlay .neo-pos-cart-summary-mobile > * {
+      margin-block-start: 0;
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-cart-overlay .neo-pos-cart-summary-mobile > .neo-pos-pay {
+      margin-block-start: var(--neo-icon-gap);
+    }
+
+    :root[data-waarwi-neomorphism] .neo-cash-modal-footer > button {
+      flex: 1 1 0;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    :root[data-waarwi-neomorphism] .neo-cash-footer-print {
+      flex: 1 0 100%;
+    }
+  }
+}

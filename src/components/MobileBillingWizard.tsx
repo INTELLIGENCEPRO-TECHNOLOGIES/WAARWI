@@ -114,10 +114,10 @@ export function MobileBillingWizard({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col animate-fade-in bg-white" onPointerDownCapture={onActivity} onKeyDownCapture={onActivity} onInputCapture={onActivity}>
+    <div className="neo-mobile-billing fixed inset-0 z-50 flex flex-col animate-fade-in bg-white" onPointerDownCapture={onActivity} onKeyDownCapture={onActivity} onInputCapture={onActivity}>
       {/* Header */}
-      <div className="flex items-center gap-3 px-4 py-2.5 bg-white border-b border-neutral-200 flex-shrink-0">
-        <button onClick={onClose} aria-label="Fermer" className="waarwi-window-button -ml-1">
+      <div className="neo-document-heading flex items-center gap-3 px-4 py-2.5 bg-white border-b border-neutral-200 flex-shrink-0">
+        <button onClick={onClose} aria-label="Fermer" className="neo-document-control neo-document-icon waarwi-window-button -ml-1">
           <X className="w-5 h-5" />
         </button>
         <div className="flex-1 min-w-0">
@@ -159,13 +159,13 @@ export function MobileBillingWizard({
       </div>
 
       {/* Fixed footer */}
-      <div className="flex-shrink-0 bg-white border-t border-neutral-200 pb-safe">
+      <div className="neo-mobile-document-footer flex-shrink-0 bg-white border-t border-neutral-200 pb-safe">
         {step === 1 && (
           <div className="flex items-center justify-between px-4 py-2.5">
             <button onClick={onClose} className="btn-icon" title="Annuler"><X className="w-4 h-4" /></button>
             <button
               onClick={() => setStep(2)}
-              className="h-11 flex-1 ml-3 rounded-lg bg-neutral-900 text-white font-bold text-sm flex items-center justify-center gap-2 active:scale-95 transition-all"
+              className="btn-primary flex-1 ml-3 text-sm"
             >
               Articles <ChevronRight className="w-4 h-4" />
             </button>
@@ -174,7 +174,7 @@ export function MobileBillingWizard({
         {step === 2 && (
           <div className="px-4 py-2.5 space-y-2">
             <div className="flex items-center justify-between">
-              <button onClick={() => setStep(1)} className="h-9 px-3 rounded-md text-neutral-600 font-semibold text-sm flex items-center gap-1 active:scale-95 transition-all">
+              <button onClick={() => setStep(1)} className="btn-secondary text-sm">
                 <ChevronLeft className="w-4 h-4" /> Infos
               </button>
               <div className="text-right">
@@ -186,14 +186,15 @@ export function MobileBillingWizard({
             <div className="flex items-center gap-2">
               <button
                 onClick={() => { setSearchQuery(''); setSearchOpen(true); }}
-                className="h-12 w-12 rounded-lg border border-neutral-200 bg-neutral-900 text-white flex items-center justify-center active:scale-90 transition-all flex-shrink-0"
+                aria-label="Ajouter un article"
+                className="btn-icon-primary h-12 w-12 shrink-0"
               >
                 <Plus className="w-5 h-5" />
               </button>
               <button
                 onClick={onSave}
                 disabled={saving || itemCount === 0}
-                className="flex-1 h-12 rounded-lg bg-neutral-900 text-white font-bold text-sm flex items-center justify-center gap-2 active:scale-95 transition-all disabled:opacity-50"
+                className="btn-primary flex-1 text-sm"
               >
                 {saving ? <Loader2 className="w-5 h-5 animate-spin" /> : <Check className="w-5 h-5" />}
                 {saveLabel}
@@ -208,10 +209,10 @@ export function MobileBillingWizard({
       {!editBlocked&&searchOpen && (
         <div className="fixed inset-0 z-[70] flex flex-col bg-white animate-sheet-up">
           <div className="flex items-center gap-3 px-4 py-2.5 border-b border-neutral-200 flex-shrink-0">
-            <button onClick={() => setSearchOpen(false)} className="p-2 -ml-2 rounded-md hover:bg-[var(--w-hover)] text-[var(--w-text-secondary)] active:scale-95 transition-all">
+            <button onClick={() => setSearchOpen(false)} aria-label="Fermer la recherche" className="btn-icon shrink-0">
               <X className="w-5 h-5" />
             </button>
-            <div className="flex-1 relative">
+            <div className="neo-billing-search flex-1 relative">
               <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
               <input
                 ref={searchRef}
@@ -289,7 +290,7 @@ function Step1Header({ fields, values, onChange, onCreateCustomer }: {
   onChange: (key: string, val: string) => void;
   onCreateCustomer?: (name: string) => void;
 }) {
-  const inputCls = 'w-input-ul h-11 px-1 text-sm';
+  const inputCls = 'w-input-ul h-11 text-sm';
   return (
     <div className="px-4 py-4 space-y-2.5">
       {fields.map(f => (
@@ -427,14 +428,14 @@ function EditArticlePanel({ item, idx, onUpdate, onRemove, onClose }: {
   };
 
   const fieldStyle = (f: NumField) =>
-    `flex-1 py-2 flex flex-col items-center justify-center transition-all border-b-2 ${
+    `neo-keypad-field flex-1 py-2 flex flex-col items-center justify-center transition-all border-b-2 ${
       activeField === f ? 'border-neutral-900' : 'border-neutral-200'
     }`;
 
   return (
     <div className="fixed inset-0 z-[70] flex flex-col animate-fade-in">
       <div className="flex-1 bg-black/30" onClick={onClose} />
-      <div className="bg-white rounded-t-2xl shadow-2xl animate-sheet-up pb-safe flex flex-col">
+      <div className="neo-billing-keypad bg-white rounded-t-2xl shadow-2xl animate-sheet-up pb-safe flex flex-col">
         <div className="px-4 pt-3 pb-2">
           <div className="flex items-start justify-between mb-2">
             <p className="min-w-0 flex-1 pr-2 text-[13px] font-bold leading-snug text-neutral-900 [overflow-wrap:anywhere]">{item.name}</p>
@@ -448,16 +449,16 @@ function EditArticlePanel({ item, idx, onUpdate, onRemove, onClose }: {
             </div>
           </div>
 
-          <div className="flex items-center gap-3 mb-2">
-            <button onClick={() => switchField('qty')} className={fieldStyle('qty')}>
+          <div className="neo-keypad-fields flex items-center gap-3 mb-2">
+            <button onClick={() => switchField('qty')} aria-pressed={activeField === 'qty'} className={fieldStyle('qty')}>
               <span className="text-[9px] font-bold uppercase text-neutral-500">Qté</span>
               <span className="text-sm font-black num text-neutral-900">{activeField === 'qty' ? (buffer || '0') : item.quantity}</span>
             </button>
-            <button onClick={() => switchField('price')} className={fieldStyle('price')}>
+            <button onClick={() => switchField('price')} aria-pressed={activeField === 'price'} className={fieldStyle('price')}>
               <span className="text-[9px] font-bold uppercase text-neutral-500">Prix</span>
               <span className="text-sm font-black num text-neutral-900">{activeField === 'price' ? (buffer || '0') : item.unit_price}</span>
             </button>
-            <button onClick={() => switchField('discount')} className={fieldStyle('discount')}>
+            <button onClick={() => switchField('discount')} aria-pressed={activeField === 'discount'} className={fieldStyle('discount')}>
               <span className="text-[9px] font-bold uppercase text-neutral-500">Remise</span>
               <span className="text-sm font-black num text-neutral-900">{activeField === 'discount' ? (buffer || '0') : item.discount}</span>
             </button>
@@ -468,20 +469,20 @@ function EditArticlePanel({ item, idx, onUpdate, onRemove, onClose }: {
           </div>
         </div>
 
-        <div className="grid grid-cols-4 gap-px bg-neutral-200 border-t border-neutral-200">
+        <div className="neo-keypad-digits grid grid-cols-4 gap-px bg-neutral-200 border-t border-neutral-200">
           {['1','2','3','qty','4','5','6','discount','7','8','9','price','clear','0','ok','backspace'].map(key => {
             if (key === 'qty') return (
-              <button key={key} onClick={() => switchField('qty')}
+              <button key={key} onClick={() => switchField('qty')} aria-pressed={activeField === 'qty'}
                 className={`h-[52px] flex items-center justify-center text-base font-bold transition-all active:scale-95 ${activeField === 'qty' ? 'bg-neutral-200 text-neutral-900' : 'bg-neutral-50 text-neutral-600'}`}
               >Qté</button>
             );
             if (key === 'price') return (
-              <button key={key} onClick={() => switchField('price')}
+              <button key={key} onClick={() => switchField('price')} aria-pressed={activeField === 'price'}
                 className={`h-[52px] flex items-center justify-center text-base font-bold transition-all active:scale-95 ${activeField === 'price' ? 'bg-neutral-200 text-neutral-900' : 'bg-neutral-50 text-neutral-600'}`}
               >Prix</button>
             );
             if (key === 'discount') return (
-              <button key={key} onClick={() => switchField('discount')}
+              <button key={key} onClick={() => switchField('discount')} aria-pressed={activeField === 'discount'}
                 className={`h-[52px] flex items-center justify-center text-base font-bold transition-all active:scale-95 ${activeField === 'discount' ? 'bg-amber-100 text-amber-800' : 'bg-neutral-50 text-neutral-600'}`}
               >%</button>
             );
@@ -491,7 +492,7 @@ function EditArticlePanel({ item, idx, onUpdate, onRemove, onClose }: {
               >C</button>
             );
             if (key === 'ok') return (
-              <button key={key} onClick={onClose}
+              <button key={key} onClick={onClose} aria-label="Valider et revenir au panier"
                 className="h-[52px] flex items-center justify-center bg-neutral-900 text-white transition-all active:scale-95"
               ><Check className="w-5 h-5" /></button>
             );

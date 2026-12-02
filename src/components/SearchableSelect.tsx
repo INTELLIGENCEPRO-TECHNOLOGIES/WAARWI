@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useMemo, useCallback, useId, type KeyboardEvent } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback, useId, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { Search, ChevronDown, Check, X } from 'lucide-react';
 import './window-surfaces.css';
@@ -32,6 +32,8 @@ type MenuPosition = {
   top: number;
   left: number;
   width: number;
+  minWidth: number;
+  maxWidth: number;
   maxHeight: number;
   above: boolean;
 };
@@ -40,7 +42,7 @@ const dropdownHeight = 272;
 const edge = 8;
 const gap = 4;
 
-function getPosition(rect: DOMRect, menuWidth?: number): MenuPosition {
+function getPosition(rect: DOMRect, menuWidth: number | undefined, separation: number): MenuPosition {
   const viewport = window.visualViewport;
   const viewportLeft = viewport?.offsetLeft ?? 0;
   const viewportTop = viewport?.offsetTop ?? 0;
@@ -48,10 +50,11 @@ function getPosition(rect: DOMRect, menuWidth?: number): MenuPosition {
   const viewportBottom = viewportTop + (viewport?.height ?? window.innerHeight);
   const innerTop = viewportTop + edge;
   const innerBottom = viewportBottom - edge;
-  const width = Math.min(menuWidth ?? rect.width, viewportRight - viewportLeft - edge * 2);
+  const maxWidth = Math.max(0, viewportRight - viewportLeft - edge * 2);
+  const width = Math.min(menuWidth ?? rect.width, maxWidth);
   const left = Math.max(viewportLeft + edge, Math.min(rect.left, viewportRight - edge - width));
-  const belowAnchor = Math.max(innerTop, Math.min(innerBottom, rect.bottom + gap));
-  const aboveAnchor = Math.max(innerTop, Math.min(innerBottom, rect.top - gap));
+  const belowAnchor = Math.max(innerTop, Math.min(innerBottom, rect.bottom + separation));
+  const aboveAnchor = Math.max(innerTop, Math.min(innerBottom, rect.top - separation));
   const belowSpace = innerBottom - belowAnchor;
   const aboveSpace = aboveAnchor - innerTop;
   const above = belowSpace < dropdownHeight && aboveSpace > belowSpace;
@@ -60,9 +63,15 @@ function getPosition(rect: DOMRect, menuWidth?: number): MenuPosition {
     top: above ? aboveAnchor : belowAnchor,
     left,
     width,
+    minWidth: Math.min(rect.width, maxWidth),
+    maxWidth,
     maxHeight: Math.min(dropdownHeight, above ? aboveSpace : belowSpace),
     above,
   };
+}
+
+function searchText(value: string) {
+  return value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('fr');
 }
 
 export function SearchableSelect({
@@ -99,11 +108,13 @@ export function SearchableSelect({
   const canClear = clearable && !!value && !disabled;
   const accessibleName = ariaLabel ?? label;
   const textOverflow = wrapLabels ? 'break-words' : 'truncate';
+  const themed = document.documentElement.hasAttribute('data-waarwi-neomorphism');
+  const fitContent = themed && menuWidth == null;
 
   const filtered = useMemo(() => {
-    const filter = query.trim().toLowerCase();
+    const filter = searchText(query.trim());
     const result = filter ? options.filter(option =>
-      option.label.toLowerCase().includes(filter) || option.sublabel?.toLowerCase().includes(filter),
+      searchText(option.label).includes(filter) || (option.sublabel && searchText(option.sublabel).includes(filter)),
     ) : options;
     return maxResults != null ? result.slice(0, maxResults) : result;
   }, [options, query, maxResults]);
@@ -114,8 +125,11 @@ export function SearchableSelect({
   }, []);
 
   const updatePos = useCallback(() => {
-    if (triggerRef.current) setPos(getPosition(triggerRef.current.getBoundingClientRect(), menuWidth));
-  }, [menuWidth]);
+    if (!triggerRef.current) return;
+    const width = fitContent ? dropdownRef.current?.getBoundingClientRect().width : menuWidth;
+    const separation = themed ? parseFloat(getComputedStyle(triggerRef.current).getPropertyValue('--neo-gap')) || gap : gap;
+    setPos(getPosition(triggerRef.current.getBoundingClientRect(), width, separation));
+  }, [fitContent, menuWidth, themed]);
 
   const show = () => {
     if (disabled) return;
@@ -129,11 +143,21 @@ export function SearchableSelect({
     if (visible && searchable) inputRef.current?.focus({ preventScroll: true });
   }, [visible, searchable]);
 
+  useLayoutEffect(() => {
+    if (!visible || !fitContent || !triggerRef.current || !dropdownRef.current) return;
+    // Intrinsic width comes from the rendered options, then the portal is aligned inside the usable viewport.
+    const observer = new ResizeObserver(updatePos);
+    observer.observe(dropdownRef.current);
+    observer.observe(triggerRef.current);
+    updatePos();
+    return () => observer.disconnect();
+  }, [visible, fitContent, updatePos]);
+
   useEffect(() => {
     setHighlightIdx(index => filtered[index] && !filtered[index].disabled && !query
       ? index
       : filtered.findIndex(option => !option.disabled));
-  }, [filtered.length, query]);
+  }, [filtered, query]);
 
   useEffect(() => {
     if (!visible) return;
@@ -220,10 +244,12 @@ export function SearchableSelect({
   const activeOptionId = filtered[highlightIdx] ? `${listId}-${highlightIdx}` : undefined;
   const dropdown = visible && pos ? createPortal(
     <div ref={dropdownRef}
-      style={{ position: 'fixed', top: pos.top, left: pos.left, width: pos.width, maxHeight: pos.maxHeight, transform: pos.above ? 'translateY(-100%)' : undefined, zIndex: 2147483000 }}
-      className="flex min-h-0 flex-col overflow-hidden rounded-md border border-[var(--w-separator)] bg-[var(--w-surface)] text-[var(--w-text)] shadow-md">
+      style={{ position: 'fixed', top: pos.top, left: pos.left, width: fitContent ? 'max-content' : pos.width,
+        minWidth: fitContent ? pos.minWidth : undefined, maxWidth: pos.maxWidth, maxHeight: pos.maxHeight,
+        transform: pos.above ? 'translateY(-100%)' : undefined, zIndex: 2147483000 }}
+      className="w-select-popover flex min-h-0 flex-col overflow-hidden rounded-md border border-[var(--w-separator)] bg-[var(--w-surface)] text-[var(--w-text)] shadow-md">
       {searchable && (
-        <div className="relative shrink-0 border-b border-[var(--w-separator)]">
+        <div className="w-select-search relative shrink-0 border-b border-[var(--w-separator)]">
           <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--w-text-muted)]" />
           <input ref={inputRef} role="combobox" aria-label={accessibleName ? `Rechercher : ${accessibleName}` : 'Rechercher une option'}
             aria-expanded="true" aria-autocomplete="list" aria-controls={listId} aria-activedescendant={activeOptionId}
@@ -244,8 +270,8 @@ export function SearchableSelect({
               className={`flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm data-[active=true]:bg-[var(--w-hover)] disabled:cursor-not-allowed disabled:opacity-50
                 ${current ? 'font-medium text-[var(--w-text)]' : 'text-[var(--w-text-sec)]'}`}>
               <span className="min-w-0 flex-1">
-                <span className={`block ${textOverflow}`}>{option.label}</span>
-                {option.sublabel && <span className={`mt-0.5 block text-xs text-[var(--w-text-muted)] ${textOverflow}`}>{option.sublabel}</span>}
+                <span className={`w-select-option-text block ${textOverflow}`}>{option.label}</span>
+                {option.sublabel && <span className={`w-select-option-text mt-0.5 block text-xs text-[var(--w-text-muted)] ${textOverflow}`}>{option.sublabel}</span>}
               </span>
               {current && <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-[var(--w-text)]" />}
             </button>
@@ -267,15 +293,15 @@ export function SearchableSelect({
       <div className="relative min-w-0">
         <button ref={triggerRef} id={triggerId} type="button" disabled={disabled} aria-label={ariaLabel} aria-describedby={accessibleName ? triggerId + "-value" : undefined} aria-haspopup="listbox" aria-expanded={visible}
           aria-controls={visible ? listId : undefined} onClick={visible ? close : show} onKeyDown={handleKeyDown}
-          className={`flex w-full min-w-0 items-center gap-2 py-2.5 text-left text-sm focus-visible:outline focus-visible:outline-1 focus-visible:outline-[var(--w-text)] disabled:cursor-not-allowed disabled:opacity-60
-            ${triggerStyle} ${borderStyle} ${canClear ? 'pr-9' : ''}`}>
+          className={`w-select-trigger flex w-full min-w-0 items-center gap-2 py-2.5 text-left text-sm focus-visible:outline focus-visible:outline-1 focus-visible:outline-[var(--w-text)] disabled:cursor-not-allowed disabled:opacity-60
+            ${triggerStyle} ${borderStyle} ${canClear ? 'w-select-clearable pr-9' : ''}`}>
           <span id={triggerId + '-value'} className={`min-w-0 flex-1 ${wrapLabels ? 'break-words' : 'truncate'} ${selected ? 'font-medium text-[var(--w-text)]' : 'text-[var(--w-text-muted)]'}`}>
             {selected ? selected.label : placeholder}
           </span>
           {!canClear && <ChevronDown aria-hidden="true" className={`h-4 w-4 shrink-0 text-[var(--w-text-muted)] ${visible ? 'rotate-180' : ''}`}/>}
         </button>
         {canClear && <button type="button" onClick={() => choose('')} aria-label="Effacer la sélection" title="Effacer la sélection"
-          className="waarwi-window-button absolute right-0.5 top-1/2 -translate-y-1/2">
+          className="w-select-clear waarwi-window-button absolute right-0.5 top-1/2 -translate-y-1/2">
           <X aria-hidden="true" className="h-4 w-4" />
         </button>}
       </div>

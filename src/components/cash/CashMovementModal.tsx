@@ -166,7 +166,7 @@ export function CashMovementModal({ ctx, onClose, onDone }: Props) {
               </button>
           </>}>
           <div>
-            <div className="flex flex-wrap gap-1 border-b border-[var(--w-separator)] pb-2" role="group" aria-label="Type de mouvement">
+            <div className="neo-tab-strip flex flex-wrap border-b border-[var(--w-separator)]" role="group" aria-label="Type de mouvement">
               {([
                 { kind: 'expense', label: 'Dépense', icon: ArrowUpRight, visible: true },
                 { kind: 'income', label: 'Entrée', icon: ArrowDownRight, visible: true },
@@ -182,7 +182,7 @@ export function CashMovementModal({ ctx, onClose, onDone }: Props) {
                       setMvCustPrepay(0);
                       setMvCustBalance(0);
                     }
-                  }} className={`w-option inline-flex min-h-9 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium ${active ? 'w-option-selected' : ''}`}>
+                  }} className="neo-tab-button text-xs font-medium">
                     <option.icon className="h-4 w-4 shrink-0" />
                     {option.label}
                   </button>
@@ -205,7 +205,7 @@ export function CashMovementModal({ ctx, onClose, onDone }: Props) {
                   </div>
                 ) : (
                   <>
-                    <div className="relative group">
+                    <div className="neo-cash-search relative group">
                       <Search className="w-4 h-4 absolute left-0 top-1/2 -translate-y-1/2 text-neutral-400" />
                       <input autoFocus value={mvCustSearch} onChange={e => setMvCustSearch(e.target.value)}
                         className="w-input-ul pl-6 text-[13px]" placeholder="Rechercher un client…" />
@@ -237,7 +237,7 @@ export function CashMovementModal({ ctx, onClose, onDone }: Props) {
                               setMvCustBalance(Math.max(0, Number(cu.balance || 0)));
                             }
                           }}
-                            className="w-full flex items-center gap-2.5 py-1.5 hover:bg-neutral-50 text-left transition-colors">
+                            className="neo-cash-option flex w-full items-center">
                             <User className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
                             <span className="text-[12px] font-semibold text-neutral-800 truncate">{cu.name}</span>
                             {cu.phone && <span className="text-[11px] text-neutral-500 ml-auto shrink-0">{cu.phone}</span>}
@@ -303,10 +303,10 @@ export function CashMovementModal({ ctx, onClose, onDone }: Props) {
               {(mvKind === 'income' || mvKind === 'customer_prepayment') && (
                 <div className="mt-5">
                   <div className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 mb-2">Mode de règlement</div>
-                  <div className="flex flex-wrap gap-3">
+                  <div className="neo-tab-strip flex flex-wrap" role="group" aria-label="Mode de règlement">
                     {bound.methods.map(m => (
                       <button key={m.id} type="button" onClick={() => setMvMethod(m)}
-                        className={`px-0 py-1 text-[12px] font-semibold border-b-2 transition-all ${mvMethod?.id === m.id ? 'border-neutral-900 text-neutral-900' : 'border-transparent text-neutral-500 hover:text-neutral-700'}`}>
+                        className="neo-tab-button text-[12px] font-semibold" aria-pressed={mvMethod?.id === m.id}>
                         {m.name}
                       </button>
                     ))}

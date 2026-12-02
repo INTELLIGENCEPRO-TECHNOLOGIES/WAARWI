@@ -1979,7 +1979,7 @@ export function Billing({ visible = true, onNavigate }: { visible?: boolean; onN
   const stockSourceSelect = (
     <SearchableSelect
       ariaLabel="Source du stock"
-      className="min-w-0 flex-1 md:w-40"
+      className="neo-billing-stock-source min-w-0 flex-1 md:w-40"
       searchable={availableDepots.length > 8}
       clearable={false}
       menuWidth={264}
@@ -1999,7 +1999,7 @@ export function Billing({ visible = true, onNavigate }: { visible?: boolean; onN
   ];
 
   const paymentOptions = paymentMethods.map(method => ({ value: method.id, label: method.name }));
-  const quotePreviewAction = 'clay-action inline-flex h-9 w-9 shrink-0 items-center justify-center';
+  const quotePreviewAction = 'neo-document-control neo-document-icon inline-flex h-9 w-9 shrink-0 items-center justify-center';
   const invoiceDue = invoiceDetail ? invoicePatientDue(invoiceDetail) : 0;
 
   const pageContent = (
@@ -2088,8 +2088,8 @@ export function Billing({ visible = true, onNavigate }: { visible?: boolean; onN
         const ActionIcon = actionItem?.icon;
         const filtersActive = !!(statusFilter || customerFilter || dateFrom || dateTo || minAmount || maxAmount);
         return (
-          <div className="hidden md:flex items-end gap-4">
-            <div className="relative flex-1 min-w-0">
+          <div className="neo-billing-toolbar hidden md:flex items-end gap-4">
+            <div className="neo-billing-search relative flex-1 min-w-0">
               <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-neutral-400 pointer-events-none" />
               <input
                 value={search}
@@ -2098,14 +2098,15 @@ export function Billing({ visible = true, onNavigate }: { visible?: boolean; onN
                 className="w-input-ul w-full text-sm py-1.5 pl-5 pr-6"
               />
               {search && (
-                <button onClick={() => setSearch('')} className="absolute right-0 top-1/2 -translate-y-1/2 p-1 text-neutral-400 hover:text-neutral-600 transition-colors">
+                <button onClick={() => setSearch('')} className="absolute right-0 top-1/2 -translate-y-1/2 p-1 text-neutral-400 hover:text-neutral-600 transition-colors" aria-label="Effacer la recherche">
                   <X className="w-3.5 h-3.5" />
                 </button>
               )}
             </div>
             <button
               onClick={openFilters}
-              className={`shrink-0 inline-flex items-center gap-1.5 pb-1.5 text-sm font-semibold transition-colors ${
+              data-filter-active={filtersActive}
+              className={`neo-billing-action shrink-0 inline-flex items-center gap-1.5 pb-1.5 text-sm font-semibold transition-colors ${
                 filtersActive
                   ? 'text-brand-700 hover:text-brand-800'
                   : 'text-neutral-500 hover:text-neutral-800'
@@ -2115,7 +2116,7 @@ export function Billing({ visible = true, onNavigate }: { visible?: boolean; onN
               <span>Filtres</span>
             </button>
             {availableDepots.length > 0 && (
-              <div className="inline-flex shrink-0 items-center gap-2">
+              <div className="neo-billing-stock inline-flex shrink-0 items-center gap-2">
                 <span className="text-xs font-medium text-[var(--w-text-sec)]">Stock</span>
                 {stockSourceSelect}
               </div>
@@ -2123,7 +2124,7 @@ export function Billing({ visible = true, onNavigate }: { visible?: boolean; onN
             {actionItem && ActionIcon && (
               <button
                 onClick={actionItem.action}
-                className="shrink-0 inline-flex items-center gap-1.5 pb-1.5 text-sm font-semibold text-neutral-700 hover:text-brand-700 transition-colors"
+                className="neo-billing-action shrink-0 inline-flex items-center gap-1.5 pb-1.5 text-sm font-semibold text-neutral-700 hover:text-brand-700 transition-colors"
               >
                 <ActionIcon className="w-4 h-4" /><span>{actionItem.label}</span>
               </button>
@@ -2134,7 +2135,7 @@ export function Billing({ visible = true, onNavigate }: { visible?: boolean; onN
 
       {/* ── Tabs ─────────────────────────────────────────────── */}
       {/* Mobile: centered, dividers, active top border + bg */}
-      <div className="md:hidden grid grid-cols-4 items-stretch text-sm -mb-3">
+      <div className="neo-tab-strip neo-billing-tab-grid md:hidden grid grid-cols-4 items-stretch text-sm -mb-3">
           {TABS.map(t => {
             const active = tab === t.key;
             return (
@@ -2142,7 +2143,7 @@ export function Billing({ visible = true, onNavigate }: { visible?: boolean; onN
                 <button
                   aria-pressed={active}
                   onClick={() => switchTab(t.key)}
-                  className={`flex-1 flex items-center justify-center py-2.5 px-1 transition-colors ${
+                  className={`neo-tab-button flex-1 flex items-center justify-center py-2.5 px-1 transition-colors ${
                     active
                       ? 'text-[var(--w-text)] border-b-2 border-[var(--w-text)] font-semibold'
                       : 'text-[var(--w-text-secondary)] border-b-2 border-transparent'
@@ -2155,7 +2156,7 @@ export function Billing({ visible = true, onNavigate }: { visible?: boolean; onN
           })}
         </div>
       {/* Desktop: bigger, more impactful tab bar */}
-      <div className="hidden md:flex items-center gap-1 -mb-3">
+      <div className="neo-tab-strip neo-billing-tabs hidden md:flex items-center gap-1 -mb-3">
           {TABS.map(t => {
             const active = tab === t.key;
             const count = counts[t.key];
@@ -2164,7 +2165,7 @@ export function Billing({ visible = true, onNavigate }: { visible?: boolean; onN
                 key={t.key}
                 aria-pressed={active}
                   onClick={() => switchTab(t.key)}
-                className={`shrink-0 inline-flex items-center gap-2 px-3 py-2.5 text-sm font-semibold border-b-2 -mb-px transition-colors ${
+                className={`neo-tab-button shrink-0 inline-flex items-center gap-2 px-3 py-2.5 text-sm font-semibold border-b-2 -mb-px transition-colors ${
                   active
                     ? 'text-[var(--w-text)] border-[var(--w-text)]'
                     : 'text-neutral-500 border-transparent hover:text-neutral-800 hover:border-neutral-200'
@@ -2875,9 +2876,9 @@ export function Billing({ visible = true, onNavigate }: { visible?: boolean; onN
       )}
 
       {/* ── Quote detail ─────────────────────────────────────── */}
-      <Modal open={visible && !!quoteDetail} onClose={() => setQuoteDetail(null)} title={quoteDetail ? `Devis ${quoteDetail.quote_number}` : ''} size="lg" clayPreviewActions
+      <Modal open={visible && !!quoteDetail} onClose={() => setQuoteDetail(null)} title={quoteDetail ? `Devis ${quoteDetail.quote_number}` : ''} size="lg" panelClassName="neo-quote-detail"
         footer={<>
-          <div className="flex gap-1.5 mr-auto">
+          <div className="neo-document-toolbar flex flex-wrap gap-1.5 mr-auto">
             {quoteDetail&&can('edit_quotes')&&['draft','sent'].includes(quoteDetail.status)&&<button onClick={()=>editMobileQuote(quoteDetail)} className={quotePreviewAction} title="Modifier"><Pencil className="w-4 h-4"/></button>}
             {quoteDetail?.status === 'draft' && <button onClick={() => changeQuoteStatus(quoteDetail, 'sent')} className={quotePreviewAction} title="Marquer envoyé"><CheckCircle className="w-4 h-4" /></button>}
             {quoteDetail && ['draft', 'sent'].includes(quoteDetail.status) && <button onClick={() => changeQuoteStatus(quoteDetail, 'accepted')} className={quotePreviewAction} title="Accepter"><CheckCircle className="w-4 h-4" /></button>}

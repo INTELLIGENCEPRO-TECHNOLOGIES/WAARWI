@@ -21,9 +21,11 @@ function resolve(mode: ThemeMode): ResolvedTheme {
 }
 
 function applyTheme(resolved: ResolvedTheme) {
-  document.documentElement.setAttribute('data-theme', resolved);
+  const root = document.documentElement;
+  root.setAttribute('data-theme', resolved);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', resolved === 'dark' ? '#111111' : '#ffffff');
+  const color = getComputedStyle(root).getPropertyValue('--w-bg-nav').trim();
+  if (meta && color) meta.setAttribute('content', color);
 }
 
 function prefersReducedMotion(): boolean {
@@ -38,7 +40,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (stored === 'dark' || stored === 'light' || stored === 'system') return stored;
     } catch {}
-    return 'light';
+    return document.documentElement.hasAttribute('data-waarwi-neomorphism') ? 'system' : 'light';
   });
   const [resolved, setResolved] = useState<ResolvedTheme>(() => resolve(mode));
   const isInitial = useRef(true);
@@ -58,6 +60,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     if (
       !themeActuallyChanges ||
       isInitial.current ||
+      document.documentElement.hasAttribute('data-waarwi-neomorphism') ||
       prefersReducedMotion() ||
       !(document as any).startViewTransition
     ) {

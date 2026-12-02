@@ -1,0 +1,161 @@
+@media screen {
+  /* Controls with older utility classes share the workspace surfaces and status palette. */
+  :root[data-waarwi-neomorphism] :is(input[type="checkbox"], input[type="radio"], input[type="range"]) {
+    accent-color: var(--neo-accent);
+  }
+
+  :root[data-waarwi-neomorphism] :where(button.clay-action):not(.nav-item, .float-nav-item-compact) {
+    background: var(--w-surface);
+    color: var(--w-text);
+    border-radius: var(--neo-radius);
+    box-shadow: var(--neo-shadow-raised);
+    transition: box-shadow var(--neo-duration);
+  }
+
+  :root[data-waarwi-neomorphism] :where(button.clay-action):is(.clay-selected, [aria-pressed="true"], [data-clay-pressed], :active):not(:disabled) {
+    box-shadow: var(--neo-shadow-inset);
+  }
+
+  :root[data-waarwi-neomorphism] :where(button.clay-action):disabled { box-shadow: none; }
+
+  :root[data-waarwi-neomorphism] :where(button, a):is(.bg-neutral-900, .bg-slate-900, .bg-black).text-white:not(:where(.print-preview *, [data-print] *)) {
+    background: var(--neo-action-bg) !important;
+    color: var(--neo-action-text) !important;
+  }
+
+  :root[data-waarwi-neomorphism] :where(button, a):is(.bg-neutral-900, .bg-slate-900, .bg-black).text-white:enabled:hover:not(:where(.print-preview *, [data-print] *)) {
+    background: var(--w-accent-hover) !important;
+  }
+
+  :root[data-waarwi-neomorphism][data-theme] :where(.bg-red-50, .bg-red-100, .bg-red-50\/20, .bg-red-50\/30, .bg-red-50\/50, .bg-red-50\/60, .bg-rose-50, .bg-rose-100, .hover\:bg-red-50:hover, .hover\:bg-red-100:hover, .hover\:bg-red-50\/40:hover):not(.print-preview, .print-preview *, [data-print], [data-print] *) {
+    background-color: color-mix(in srgb, var(--w-surface) 88%, var(--w-error)) !important;
+  }
+
+  :root[data-waarwi-neomorphism][data-theme] :where(.bg-amber-50, .bg-amber-100, .bg-amber-50\/30, .bg-amber-50\/50, .bg-orange-50, .bg-orange-100, .bg-orange-50\/50, .bg-yellow-50, .bg-yellow-100, .hover\:bg-amber-50:hover, .hover\:bg-amber-100:hover):not(.print-preview, .print-preview *, [data-print], [data-print] *) {
+    background-color: color-mix(in srgb, var(--w-surface) 88%, var(--w-warning)) !important;
+  }
+
+  :root[data-waarwi-neomorphism][data-theme] :where(.bg-emerald-50, .bg-emerald-100, .bg-emerald-50\/50, .bg-green-50, .bg-green-100, .hover\:bg-emerald-50:hover):not(.print-preview, .print-preview *, [data-print], [data-print] *) {
+    background-color: color-mix(in srgb, var(--w-surface) 88%, var(--w-success)) !important;
+  }
+
+  :root[data-waarwi-neomorphism][data-theme] :where(.bg-brand-50, .bg-brand-100, .bg-brand-50\/30, .bg-brand-50\/50, .bg-brand-50\/60, .bg-teal-50, .bg-teal-100, .bg-teal-50\/50, .bg-sky-50, .hover\:bg-brand-50:hover, .hover\:bg-brand-50\/40:hover, .hover\:bg-brand-100:hover, .hover\:bg-teal-50:hover, .hover\:bg-teal-100:hover):not(.print-preview, .print-preview *, [data-print], [data-print] *) {
+    background-color: color-mix(in srgb, var(--w-surface) 88%, var(--w-text-muted)) !important;
+  }
+
+  :root[data-waarwi-neomorphism] :where(.border-brand-100, .border-brand-200, .border-sky-100, .border-blue-100, .border-teal-100, .border-teal-200):not(.print-preview, .print-preview *, [data-print], [data-print] *) {
+    border-color: var(--w-separator);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.text-neutral-400, .text-neutral-500, .text-slate-400, .text-slate-500):not(.print-preview, .print-preview *, [data-print], [data-print] *),
+  :root[data-waarwi-neomorphism] :is(.placeholder\:text-neutral-400, .placeholder\:text-slate-400)::placeholder {
+    color: var(--w-text-muted) !important;
+  }
+
+  :root[data-waarwi-neomorphism][data-theme="dark"] :where(
+    .bg-gray-50, .bg-zinc-50, .bg-zinc-100, .bg-stone-50, .bg-neutral-100\/60, .bg-neutral-100\/80, .bg-slate-100\/70,
+    .bg-white\/60, .bg-white\/70, .bg-white\/80, .bg-white\/90,
+    .hover\:bg-white\/80:hover, .active\:bg-white:active, .active\:bg-neutral-50:active
+  ):not(.print-preview, .print-preview *, [data-print], [data-print] *) {
+    background-color: var(--w-surface-el) !important;
+  }
+
+  :root[data-waarwi-neomorphism][data-theme="dark"] :where(.bg-neutral-300, .bg-slate-200, .bg-slate-300):not(.print-preview, .print-preview *, [data-print], [data-print] *) {
+    background-color: var(--w-active);
+  }
+
+  :root[data-waarwi-neomorphism][data-theme="dark"] :where(
+    .text-red-400, .text-red-500, .text-red-600, .text-red-700, .text-red-800, .text-red-900, .text-rose-600, .text-rose-700,
+    .hover\:text-red-600:hover, .hover\:text-red-700:hover
+  ):not(.print-preview, .print-preview *, [data-print], [data-print] *) { color: var(--w-error); }
+
+  :root[data-waarwi-neomorphism][data-theme="dark"] :where(
+    .text-amber-400, .text-amber-500, .text-amber-600, .text-amber-700, .text-amber-800, .text-amber-900,
+    .text-orange-500, .text-orange-600, .text-orange-700, .text-orange-800, .text-yellow-700, .text-yellow-800
+  ):not(.print-preview, .print-preview *, [data-print], [data-print] *) { color: var(--w-warning); }
+
+  :root[data-waarwi-neomorphism][data-theme="dark"] :where(
+    .text-emerald-400, .text-emerald-500, .text-emerald-600, .text-emerald-700, .text-emerald-800, .text-emerald-900,
+    .text-green-500, .text-green-600, .text-green-700, .text-green-800
+  ):not(.print-preview, .print-preview *, [data-print], [data-print] *) { color: var(--w-success); }
+
+  :root[data-waarwi-neomorphism] :where(
+    .text-brand-400, .text-brand-500, .text-brand-600, .text-brand-700, .text-brand-800, .text-brand-900,
+    .hover\:text-brand-600:hover, .hover\:text-brand-700:hover, .hover\:text-brand-800:hover
+  ):not(.print-preview, .print-preview *, [data-print], [data-print] *) { color: var(--w-text-sec); }
+
+  :root[data-waarwi-neomorphism] :is(.neo-quick-panel, .float-sidebar-panel, .sheet):not(.print-preview *) {
+    background: var(--w-surface);
+    color: var(--w-text);
+    box-shadow: var(--neo-shadow-panel);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-quick-action, .neo-menu-action) {
+    min-block-size: var(--neo-button-height);
+    padding-inline: var(--neo-pad-x);
+    border-radius: var(--neo-radius);
+    gap: var(--neo-icon-gap);
+    overflow-wrap: anywhere;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-quick-action:is(:hover, :active) { background: var(--w-hover) !important; }
+
+  .neo-result-icon {
+    color: var(--w-error);
+    background: color-mix(in srgb, var(--w-surface) 88%, currentColor);
+  }
+
+  .neo-result-icon[data-tone="success"] { color: var(--w-success); }
+  .neo-result-icon[data-tone="warning"] { color: var(--w-warning); }
+
+  :root[data-waarwi-neomorphism] select:is(.input, .w-select-ul, .pa-field) option {
+    background: var(--w-surface);
+    color: var(--w-text);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.pa-search, .pa-field) {
+    min-height: var(--neo-field-height);
+    padding-inline: var(--neo-pad-x);
+    border: 1px solid var(--w-separator-l);
+    border-radius: var(--neo-radius);
+    background: var(--w-field-bg);
+    box-shadow: var(--neo-shadow-inset);
+  }
+
+  :root[data-waarwi-neomorphism] .pa-search input { min-height: 0; }
+
+  :root[data-waarwi-neomorphism] :is(.pa-search:focus-within, .pa-field:focus-visible) {
+    outline: var(--neo-focus-size) solid var(--neo-accent);
+    outline-offset: var(--neo-focus-offset);
+  }
+
+  :root[data-waarwi-neomorphism] .pa-nav-item {
+    min-height: var(--neo-button-height);
+    padding-inline: var(--neo-pad-x);
+    border-radius: var(--neo-radius);
+    overflow-wrap: anywhere;
+  }
+
+  :root[data-waarwi-neomorphism] .pa-nav-item[aria-current="page"] { box-shadow: var(--neo-shadow-inset); }
+  :root[data-waarwi-neomorphism] .pa-nav-item[aria-current="page"]::before { content: none; }
+  :root[data-waarwi-neomorphism] .platform-console[data-collapsed] .pa-nav-item { padding-inline: 0; }
+  :root[data-waarwi-neomorphism] :is(.pa-danger, .pa-notice[data-kind="error"]) { color: var(--w-error); }
+
+  :root[data-waarwi-neomorphism] .pa-button[data-variant="primary"] {
+    min-height: var(--neo-button-height);
+    max-inline-size: 100%;
+    padding-inline: var(--neo-pad-x);
+    border: 1px solid var(--neo-action-border);
+    border-radius: var(--neo-radius);
+    background: var(--neo-action-bg);
+    color: var(--neo-action-text);
+  }
+
+  :root[data-waarwi-neomorphism] .pa-icon-button {
+    min-inline-size: var(--neo-icon-height);
+    min-block-size: var(--neo-icon-height);
+    border-radius: var(--neo-radius);
+  }
+
+  :root[data-waarwi-neomorphism] .pa-icon-button:hover { background: var(--w-hover); }
+}

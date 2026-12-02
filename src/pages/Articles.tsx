@@ -10,9 +10,10 @@ import { consumeNavContext } from '../lib/navHighlight';
 import { ConfirmDialog, Modal } from '../components/Modal';
 import { EmptyState } from '../components/EmptyState';
 import { PageSearch } from '../components/PageSearch';
+import { SearchableSelect } from '../components/SearchableSelect';
 import type { Article, Category, VehicleBrand } from '../lib/types';
 import { isAutoParts } from '../lib/types';
-import { Field, PremiumSelect, ArticleCard, CategoryPickerModal, MasterCatalogGuide, DesktopListView, FullScreenArticleEdit, MobileArticleEdit } from './ArticlesComponents';
+import { ArticleCard, CategoryPickerModal, MasterCatalogGuide, DesktopListView, FullScreenArticleEdit, MobileArticleEdit } from './ArticlesComponents';
 
 type Form = Partial<Article> & { stock_init?: number };
 type Compat = { id?: string; brand_id: string; model_id: string; year_start: number; year_end: number; notes: string };
@@ -23,6 +24,15 @@ type FormMode = 'create' | 'edit';
 type EditorSurface = 'mobile' | 'desktop';
 type SaveState = 'idle' | 'dirty' | 'saving' | 'saved' | 'error';
 type SaveIntent = 'stay' | 'new' | 'close';
+
+const bulkActions = [
+  { value: 'category', label: 'Changer la catégorie' },
+  { value: 'supplier', label: 'Changer le fournisseur' },
+  { value: 'unit', label: 'Modifier l’unité' },
+  { value: 'track_stock_on', label: 'Activer le suivi de stock' },
+  { value: 'track_stock_off', label: 'Désactiver le suivi de stock (services)' },
+  { value: 'deactivate', label: 'Mettre en sommeil' },
+];
 
 export function Articles({ onNavigate }: { onNavigate?: (route: string) => void } = {}) {
   const { tenant, currentSite, sites, depots, refData } = useApp();
@@ -1063,47 +1073,44 @@ export function Articles({ onNavigate }: { onNavigate?: (route: string) => void 
       <ConfirmDialog open={bulkConfirmOpen} onClose={() => { if (!bulkDeleting) setBulkConfirmOpen(false); }} onConfirm={bulkDelete} title={`Supprimer ${selectedIds.size} article${selectedIds.size > 1 ? 's' : ''} ?`} message="Les articles sélectionnés seront supprimés ou désactivés. Cette action ne peut pas être annulée." confirmLabel={bulkDeleting ? 'Suppression…' : 'Supprimer la sélection'} danger />
 
       {/* ── Bulk action modal ────── */}
-      <Modal open={bulkActionOpen} onClose={() => !bulkDeleting && setBulkActionOpen(false)} title={`Modifier ${selectedIds.size} article${selectedIds.size === 1 ? '' : 's'}`} size="sm" variant="flat" focusOnOpen
+      <Modal open={bulkActionOpen} onClose={() => !bulkDeleting && setBulkActionOpen(false)} title={`Modifier ${selectedIds.size} article${selectedIds.size === 1 ? '' : 's'}`} size="md" variant="flat" panelClassName="article-bulk-dialog" focusOnOpen
         footer={<>
           <button type="button" onClick={() => setBulkActionOpen(false)} disabled={bulkDeleting} className="btn-secondary article-button"><X size={15} aria-hidden="true" />Annuler</button>
           <button type="button" onClick={applyBulkAction} disabled={!bulkAction || bulkDeleting} className="btn-primary article-button">
             {bulkDeleting ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <Check size={15} aria-hidden="true" />}Appliquer
           </button>
         </>}>
-        <div className="space-y-3">
-          <Field label="Action">
-            <PremiumSelect value={bulkAction} onChange={v => { setBulkAction(v); setBulkActionValue(''); }}
-              options={[
-                { value: '', label: '— Choisir une action —' },
-                { value: 'category', label: 'Changer la catégorie' },
-                { value: 'supplier', label: 'Changer le fournisseur' },
-                { value: 'unit', label: 'Modifier l\'unité' },
-                { value: 'track_stock_on', label: 'Activer le suivi de stock' },
-                { value: 'track_stock_off', label: 'Désactiver le suivi de stock (services)' },
-                { value: 'deactivate', label: 'Mettre en sommeil' },
-              ]} />
-          </Field>
+        <div className="article-bulk-body">
+          <fieldset disabled={bulkDeleting}>
+            <legend className="article-bulk-legend label">Action</legend>
+            <div className="article-bulk-actions">
+              {bulkActions.map(action => (
+                <label key={action.value} className="article-bulk-action">
+                  <input
+                    type="radio" name="article-bulk-action" value={action.value}
+                    checked={bulkAction === action.value}
+                    onChange={() => { setBulkAction(action.value); setBulkActionValue(''); }}
+                  />
+                  <span>{action.label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
           {bulkAction === 'category' && (
-            <Field label="Nouvelle catégorie">
-              <PremiumSelect value={bulkActionValue} onChange={setBulkActionValue} placeholder="Choisir"
-                options={[{ value: '', label: 'Sans catégorie' }, ...categories.filter(c => !c.parent_id).flatMap(c => [{ value: c.id, label: c.name, bold: true }, ...categories.filter(s => s.parent_id === c.id).map(s => ({ value: s.id, label: `  ↳ ${s.name}` }))])]} />
-            </Field>
+            <SearchableSelect label="Nouvelle catégorie" value={bulkActionValue} onChange={setBulkActionValue} clearable={false} disabled={bulkDeleting} wrapLabels
+              options={[{ value: '', label: 'Sans catégorie' }, ...categories.filter(c => !c.parent_id).flatMap(c => [{ value: c.id, label: c.name }, ...categories.filter(s => s.parent_id === c.id).map(s => ({ value: s.id, label: `↳ ${s.name}` }))])]} />
           )}
           {bulkAction === 'supplier' && (
-            <Field label="Nouveau fournisseur">
-              <PremiumSelect value={bulkActionValue} onChange={setBulkActionValue} placeholder="Choisir"
-                options={[{ value: '', label: 'Aucun' }, ...suppliers.map(s => ({ value: s.id, label: s.name }))]} />
-            </Field>
+            <SearchableSelect label="Nouveau fournisseur" value={bulkActionValue} onChange={setBulkActionValue} clearable={false} disabled={bulkDeleting} wrapLabels
+              options={[{ value: '', label: 'Aucun' }, ...suppliers.map(s => ({ value: s.id, label: s.name }))]} />
           )}
           {bulkAction === 'unit' && (
-            <Field label="Nouvelle unité">
-              <PremiumSelect value={bulkActionValue} onChange={setBulkActionValue}
-                options={[{ value: 'unité', label: 'Unité' }, { value: 'pièce', label: 'Pièce' }, { value: 'paire', label: 'Paire' }, { value: 'lot', label: 'Lot' }, { value: 'kg', label: 'Kilogramme' }, { value: 'litre', label: 'Litre' }]} />
-            </Field>
+            <SearchableSelect label="Nouvelle unité" value={bulkActionValue} onChange={setBulkActionValue} clearable={false} disabled={bulkDeleting} searchable={false}
+              options={[{ value: 'unité', label: 'Unité' }, { value: 'pièce', label: 'Pièce' }, { value: 'paire', label: 'Paire' }, { value: 'lot', label: 'Lot' }, { value: 'kg', label: 'Kilogramme' }, { value: 'litre', label: 'Litre' }]} />
           )}
-          {bulkAction === 'deactivate' && <p className="text-xs text-slate-500">Les {selectedIds.size} articles sélectionnés seront désactivés (mis en sommeil). Ils ne seront plus visibles dans le catalogue.</p>}
-          {bulkAction === 'track_stock_on' && <p className="text-xs text-slate-500">Le suivi de stock sera <strong>activé</strong> pour les {selectedIds.size} articles sélectionnés.</p>}
-          {bulkAction === 'track_stock_off' && <p className="text-xs text-amber-700 py-2 border-b border-amber-100">Le suivi de stock sera <strong>désactivé</strong> pour les {selectedIds.size} articles sélectionnés. Ils pourront être vendus sans contrainte de quantité (services, prestations).</p>}
+          {bulkAction === 'deactivate' && <p className="text-sm text-[var(--w-text-sec)]">Les {selectedIds.size} articles sélectionnés seront désactivés (mis en sommeil). Ils ne seront plus visibles dans le catalogue.</p>}
+          {bulkAction === 'track_stock_on' && <p className="text-sm text-[var(--w-text-sec)]">Le suivi de stock sera <strong>activé</strong> pour les {selectedIds.size} articles sélectionnés.</p>}
+          {bulkAction === 'track_stock_off' && <p className="text-sm text-[var(--w-warning)]">Le suivi de stock sera <strong>désactivé</strong> pour les {selectedIds.size} articles sélectionnés. Ils pourront être vendus sans contrainte de quantité (services, prestations).</p>}
         </div>
       </Modal>
 

@@ -1,0 +1,529 @@
+@media screen {
+  :root[data-waarwi-neomorphism] {
+    --neo-shell-touch: var(--neo-icon-height);
+    --neo-shell-compact-padding: 8px;
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-shell, .neo-shell-header, .sidebar-aside, .float-sidebar-content, .neo-bottom-nav) {
+    background: var(--w-bg) !important;
+    border-color: var(--w-separator);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-shell-popover, .float-sidebar-content) {
+    border-color: var(--w-separator);
+    background: var(--w-bg);
+    box-shadow: var(--neo-shadow-panel);
+  }
+
+  @media (min-width: 1024px) {
+    /* Open header menus must receive pointer events above the desktop work windows. */
+    :root[data-waarwi-neomorphism] .neo-shell-header:has(.neo-shell-popover) {
+      z-index: var(--neo-shell-menu-layer);
+    }
+  }
+
+  :root[data-waarwi-neomorphism] .neo-shell-popover {
+    max-inline-size: min(24rem, calc(100vw - 2 * var(--neo-gap)));
+    border-radius: var(--neo-radius);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-shell-popover > button {
+    min-block-size: var(--neo-shell-touch);
+    padding-inline: var(--neo-pad-x);
+    gap: var(--neo-icon-gap);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.sidebar-aside, .float-sidebar-content) button:is(.nav-item, .float-nav-item-compact) {
+    min-block-size: var(--neo-shell-touch);
+    gap: var(--neo-icon-gap);
+    padding-block: var(--neo-shell-compact-padding);
+    padding-inline: var(--neo-pad-x);
+    border-radius: var(--neo-radius);
+    background: var(--w-bg);
+    color: var(--w-text-sec);
+    box-shadow: none;
+    transform: none;
+    text-align: start;
+  }
+
+  :root[data-waarwi-neomorphism] .sidebar-aside[data-collapsed] button.nav-item {
+    padding-inline: 0;
+  }
+
+  :root[data-waarwi-neomorphism] :is(.sidebar-aside, .float-sidebar-content) button:is(.nav-item, .float-nav-item-compact) > span:first-of-type {
+    min-inline-size: 0;
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
+  }
+
+  :root[data-waarwi-neomorphism] :is(.sidebar-aside, .float-sidebar-content) button:is(.nav-item, .float-nav-item-compact):hover {
+    background: var(--w-hover);
+    color: var(--w-text);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.sidebar-aside, .float-sidebar-content) button:is(.nav-item-active, .float-nav-item-active) {
+    background: var(--w-bg);
+    color: var(--w-text);
+    box-shadow: var(--neo-shadow-inset);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.nav-item-active, .float-nav-item-active)::before {
+    content: none;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-sidebar-footer {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--neo-gap);
+    padding: var(--neo-gap);
+    max-block-size: 45dvh;
+    overflow-y: auto;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-sidebar-footer > * {
+    margin-block: 0;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-sidebar-footer .neo-sidebar-footer-action {
+    inline-size: 100%;
+    min-block-size: var(--neo-shell-touch);
+    padding-inline: var(--neo-pad-x);
+  }
+
+  :root[data-waarwi-neomorphism] .sidebar-aside[data-collapsed] .neo-sidebar-footer-action {
+    padding-inline: 0;
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-shell-search-input, .neo-pos-mobile-search, .pos-search) {
+    min-block-size: var(--neo-shell-touch);
+    border: 1px solid var(--w-separator);
+    border-radius: var(--neo-radius);
+    background: var(--w-bg);
+    color: var(--w-text);
+    box-shadow: var(--neo-shadow-inset);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-shell-search-input, .neo-pos-mobile-search) {
+    min-block-size: var(--neo-field-height);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-shell-search-input {
+    padding-inline: calc(var(--neo-pad-x) + 1rem + var(--neo-icon-gap));
+  }
+
+  :root[data-waarwi-neomorphism] .neo-shell-search > svg {
+    inset-inline-start: var(--neo-pad-x);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-shell-search > button {
+    inset-inline-end: var(--neo-pad-x);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-pos-mobile-search, .pos-search) {
+    gap: var(--neo-icon-gap);
+    padding-inline: var(--neo-pad-x);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-pos-mobile-search, .pos-search):focus-within {
+    outline: 2px solid var(--w-text);
+    outline-offset: 2px;
+    border-color: var(--w-separator);
+    box-shadow: var(--neo-shadow-inset);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-theme-toggle {
+    flex-wrap: wrap;
+    gap: var(--neo-gap);
+    padding: var(--neo-gap);
+    background: var(--w-bg);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-theme-toggle > button, .neo-theme-compact) {
+    min-block-size: var(--neo-shell-touch);
+    gap: var(--neo-icon-gap);
+    padding-inline: var(--neo-pad-x);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-shell-header-action {
+    min-block-size: var(--neo-shell-touch);
+    padding-inline: var(--neo-pad-x);
+    gap: var(--neo-icon-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-shell-profile {
+    min-block-size: var(--neo-shell-touch);
+    padding-inline-start: var(--neo-shell-compact-padding);
+    padding-inline-end: var(--neo-pad-x);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-shell-profile > div:nth-child(2) > div:first-child {
+    max-inline-size: 14rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-shell-icon, .neo-shell-avatar) {
+    inline-size: var(--neo-shell-touch);
+    block-size: var(--neo-shell-touch);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-shell-header-action, .neo-shell-icon, .neo-shell-profile, .neo-sidebar-footer-action, .neo-theme-toggle > button, .neo-keypad-field, .neo-keypad-digits > button, .neo-pos-cart-tools-row > button, .neo-pos-cart-title > button, .pos-toolbar-desktop .chip, .pos-touch-control) {
+    border: 1px solid var(--w-separator);
+    border-radius: var(--neo-radius);
+    background: var(--w-bg);
+    color: var(--w-text);
+    box-shadow: var(--neo-shadow-raised);
+    transition: box-shadow var(--neo-duration), background-color var(--neo-duration), color var(--neo-duration);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-shell-header-action, .neo-shell-icon, .neo-shell-profile, .neo-sidebar-footer-action, .neo-theme-toggle > button, .neo-keypad-field, .neo-keypad-digits > button, .neo-pos-cart-tools-row > button, .neo-pos-cart-title > button, .pos-toolbar-desktop .chip, .pos-touch-control):is(:active, [aria-pressed="true"], [aria-expanded="true"], .clay-selected, [data-clay-pressed]) {
+    background: var(--w-bg);
+    box-shadow: var(--neo-shadow-inset);
+    transform: none;
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-shell-header-action, .neo-shell-icon, .neo-shell-profile, .neo-shell-mobile-menu, .neo-sidebar-footer-action, .neo-theme-toggle > button, .neo-keypad-field, .neo-keypad-digits > button, .neo-bottom-nav-item, .neo-cart-fab, .neo-quick-fab, .neo-pos-cart-tools-row > button, .neo-pos-cart-title > button, .pos-toolbar-desktop .chip, .pos-touch-control):focus-visible {
+    outline: 2px solid var(--w-text);
+    outline-offset: 2px;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-shell-avatar {
+    background: var(--w-accent) !important;
+    color: var(--w-accent-text);
+    box-shadow: var(--neo-shadow-raised);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-shell-mobile-menu {
+    border-radius: var(--neo-radius) !important;
+    background: var(--w-bg) !important;
+    box-shadow: var(--neo-shadow-raised) !important;
+    padding-inline: var(--neo-shell-compact-padding) !important;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-bottom-nav {
+    padding-inline: max(var(--neo-shell-compact-padding), env(safe-area-inset-left))
+      max(var(--neo-shell-compact-padding), env(safe-area-inset-right));
+  }
+
+  :root[data-waarwi-neomorphism] .neo-bottom-nav-item {
+    max-block-size: var(--neo-shell-touch);
+    padding: 4px;
+    border-radius: var(--neo-radius);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-bottom-nav-item > span:not(.neo-bottom-nav-marker) {
+    max-inline-size: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.15;
+    text-align: center;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-bottom-nav-item[aria-current="page"] {
+    background: var(--w-bg);
+    box-shadow: var(--neo-shadow-inset);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-bottom-nav-item[aria-current="page"] > span {
+    font-weight: 700;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-bottom-nav-marker {
+    display: none;
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-cart-fab, .neo-quick-fab) {
+    box-shadow: var(--neo-shadow-raised) !important;
+    animation: none;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-cart-fab {
+    border-color: var(--w-separator) !important;
+    background: var(--w-bg) !important;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-cart-fab > svg {
+    color: var(--w-text) !important;
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-pos-cart, .neo-pos-cart-overlay, .neo-pos-cart-summary, .neo-pos-cart-tools, .pos-command-bar, .neo-billing-keypad) {
+    background: var(--w-bg) !important;
+    color: var(--w-text);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-cart {
+    flex: 1;
+    min-block-size: 0;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-cart-lines {
+    min-block-size: 2rem;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-catalogue {
+    padding: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-catalogue-grid {
+    gap: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-catalogue-grid .product-card {
+    border-radius: var(--neo-radius);
+    transition: box-shadow var(--neo-duration), border-color var(--neo-duration);
+    transform: none;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-catalogue-grid .product-card:enabled {
+    box-shadow: var(--neo-shadow-raised);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-catalogue-grid .product-card:enabled:active {
+    box-shadow: var(--neo-shadow-inset);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-catalogue-grid .pos-card-noimg {
+    background: var(--w-surface-el);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-product-text {
+    padding: var(--neo-shell-compact-padding) var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-pos-cart-tools, .neo-pos-cart-title, .neo-pos-cart-summary, .pos-toolbar-desktop, .neo-pos-mobile-toolbar, .neo-pos-mobile-filters) {
+    padding-inline: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-pos-cart-tools, .neo-pos-cart-title, .neo-pos-mobile-toolbar, .neo-pos-mobile-filters) {
+    padding-block: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-cart-title {
+    height: auto;
+    min-block-size: var(--neo-field-height);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-pos-cart-tools-row, .neo-pos-cart-title, .pos-toolbar-desktop, .pos-toolbar-desktop > [role="group"], .neo-pos-mobile-toolbar, .neo-pos-mobile-filters) {
+    gap: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-pos-cart-tools-row, .neo-pos-cart-title) > button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--neo-shell-touch);
+    min-block-size: var(--neo-shell-touch);
+    margin-inline: 0;
+    padding: var(--neo-shell-compact-padding);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-cart-tools-row button:is([title="Vider"], [title="Tickets en attente"]),
+  :root[data-waarwi-neomorphism] .neo-pos-cart-title > button[title="Vider"] {
+    color: var(--w-error);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-cart-tools-row button[title="Tickets en attente"] {
+    color: var(--w-warning);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-cart-tools-row > div > div > button {
+    height: auto;
+    min-block-size: var(--neo-shell-touch);
+    padding-inline: var(--neo-pad-x);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-cart-summary {
+    flex-shrink: 0;
+    padding-block: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-pay {
+    min-block-size: var(--neo-field-height);
+    padding-inline: var(--neo-pad-x);
+    border-radius: var(--neo-radius);
+    box-shadow: var(--neo-shadow-raised);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-pay:disabled {
+    box-shadow: none;
+  }
+
+  :root[data-waarwi-neomorphism] .pos-toolbar-desktop {
+    --neo-pos-toolbar-control-height: 2.5rem;
+    padding-block: var(--neo-shell-compact-padding);
+  }
+
+  @media (pointer: coarse) {
+    :root[data-waarwi-neomorphism] .pos-toolbar-desktop {
+      --neo-pos-toolbar-control-height: var(--neo-shell-touch);
+    }
+  }
+
+  :root[data-waarwi-neomorphism] .pos-toolbar-desktop .pos-search {
+    block-size: var(--neo-pos-toolbar-control-height);
+    min-block-size: var(--neo-pos-toolbar-control-height);
+  }
+
+  :root[data-waarwi-neomorphism] .pos-toolbar-desktop .pos-search > input {
+    align-self: stretch;
+  }
+
+  :root[data-waarwi-neomorphism] .pos-toolbar-desktop .chip {
+    height: auto;
+    min-block-size: var(--neo-pos-toolbar-control-height);
+    gap: var(--neo-icon-gap);
+    padding-inline: var(--neo-pad-x);
+  }
+
+  :root[data-waarwi-neomorphism] .pos-toolbar-desktop .chip.pr-7 {
+    padding-inline-end: calc(var(--neo-pad-x) + 1.25rem);
+  }
+
+  :root[data-waarwi-neomorphism] .pos-toolbar-desktop > [role="group"]:last-child {
+    flex-wrap: wrap;
+    max-inline-size: 100%;
+    padding-inline-start: var(--neo-pad-x);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-mobile-filters .pos-touch-control {
+    gap: var(--neo-icon-gap);
+    padding-inline: var(--neo-shell-compact-padding);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.pos-pop-item, .pos-sheet-item) {
+    min-block-size: var(--neo-shell-touch);
+    padding-inline: var(--neo-pad-x);
+    gap: var(--neo-icon-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .pos-sheet-item + .pos-sheet-item {
+    margin-block-start: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] :is(.neo-pos-keypad, .neo-billing-keypad) {
+    --neo-keypad-row-gap: clamp(6px, 1.4vh, var(--neo-gap));
+    min-inline-size: 0;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-billing-keypad {
+    max-block-size: 100dvh;
+    overflow-y: auto;
+    box-shadow: var(--neo-shadow-panel);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-keypad-fields {
+    align-items: stretch;
+    gap: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-pos-keypad .neo-keypad-fields {
+    padding: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-keypad-field {
+    min-inline-size: 0;
+    min-block-size: var(--neo-shell-touch);
+    padding: 2px var(--neo-shell-compact-padding);
+    line-height: 1.25;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-keypad-field > span {
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-keypad-digits {
+    gap: var(--neo-keypad-row-gap) var(--neo-gap);
+    padding: var(--neo-gap);
+    border-color: var(--w-separator);
+    background: var(--w-bg) !important;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-keypad-digits > button {
+    min-inline-size: 0;
+    padding-inline: var(--neo-shell-compact-padding);
+    background: var(--w-bg) !important;
+    color: var(--w-text) !important;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-keypad-digits > button:disabled {
+    opacity: .55;
+    box-shadow: none;
+  }
+
+  :root[data-waarwi-neomorphism] .acc-navigation :is(.acc-nav-desktop, .acc-nav-groups) {
+    flex-wrap: wrap;
+    gap: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .acc-navigation .acc-nav-desktop {
+    padding: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .acc-navigation .acc-nav-group {
+    max-inline-size: 100%;
+  }
+
+  :root[data-waarwi-neomorphism] .acc-navigation :is(.acc-nav-home, .acc-nav-trigger, .acc-nav-exit) {
+    min-block-size: var(--neo-shell-touch);
+    max-inline-size: 100%;
+    gap: var(--neo-icon-gap);
+    padding-inline: var(--neo-pad-x);
+    border: 1px solid var(--w-separator);
+    border-radius: var(--neo-radius);
+    color: var(--w-text);
+    box-shadow: var(--neo-shadow-raised);
+  }
+
+  :root[data-waarwi-neomorphism] .acc-navigation .acc-nav-trigger:is([aria-expanded="true"], [data-current="true"]) {
+    background: var(--w-bg);
+    font-weight: 650;
+    box-shadow: var(--neo-shadow-inset);
+  }
+
+  :root[data-waarwi-neomorphism] .acc-navigation :is(.acc-nav-dropdown, .acc-nav-flyout, .acc-nav-mobile-panel) {
+    border-radius: var(--neo-radius);
+    background: var(--w-bg);
+    box-shadow: var(--neo-shadow-panel);
+  }
+
+  :root[data-waarwi-neomorphism] .acc-navigation .acc-nav-leaf {
+    min-block-size: var(--neo-tab-height);
+    padding-inline: var(--neo-pad-x);
+    line-height: 1.35;
+  }
+
+  :root[data-waarwi-neomorphism] .acc-navigation .acc-nav-mobile {
+    min-block-size: calc(var(--neo-shell-touch) + var(--neo-gap));
+  }
+
+  :root[data-waarwi-neomorphism] .acc-navigation .acc-nav-mobile .acc-nav-exit {
+    min-inline-size: var(--neo-shell-touch);
+    padding-inline: var(--neo-shell-compact-padding);
+    justify-content: center;
+  }
+
+  @media (max-height: 640px) {
+    :root[data-waarwi-neomorphism] .neo-pos-keypad {
+      --neo-keypad-row-gap: 6px;
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-keypad .neo-keypad-field {
+      min-block-size: 38px;
+    }
+  }
+
+  @media (max-width: 359px) {
+    :root[data-waarwi-neomorphism] :is(.neo-pos-mobile-toolbar, .neo-pos-cart-tools-row, .neo-keypad-fields) {
+      gap: var(--neo-shell-compact-padding);
+    }
+
+    :root[data-waarwi-neomorphism] .neo-pos-mobile-search {
+      padding-inline: var(--neo-shell-compact-padding);
+    }
+  }
+}

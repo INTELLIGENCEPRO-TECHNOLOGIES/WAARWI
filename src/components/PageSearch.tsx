@@ -11,7 +11,7 @@ interface PageSearchProps {
 
 export function PageSearch({ value, onChange, placeholder = 'Rechercher…', onFocus, onBlur, rightSlot }: PageSearchProps) {
   return (
-    <div className="flex min-w-0 items-center gap-2 border-b border-[var(--w-separator)] pb-1.5 focus-within:border-[var(--w-text-sec)]">
+    <div className="w-page-search flex min-w-0 items-center gap-2 border-b border-[var(--w-separator)] pb-1.5 focus-within:border-[var(--w-text-sec)]">
       <Search aria-hidden="true" className="h-4 w-4 shrink-0 text-[var(--w-text-muted)]" />
       <input
         aria-label={placeholder}
