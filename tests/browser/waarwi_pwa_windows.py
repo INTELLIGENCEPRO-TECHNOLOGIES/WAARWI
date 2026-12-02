@@ -231,6 +231,7 @@ def main():
         profile_dir = Path(directory)
         process = subprocess.Popen([str(chrome), '--user-data-dir=' + str(profile_dir),
                                     '--remote-debugging-port=0', '--remote-debugging-address=127.0.0.1',
+                                    '--enable-devtools-pwa-handler',
                                     '--no-first-run', '--no-default-browser-check', '--disable-background-networking',
                                     '--lang=fr-FR', 'about:blank'])
         try:
