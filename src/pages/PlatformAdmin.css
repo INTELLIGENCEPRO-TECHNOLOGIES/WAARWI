@@ -438,3 +438,137 @@ details[open] > .pa-expander::before { transform: rotate(45deg); }
 .pa-markdown { min-height: 18rem; line-height: 1.5; padding: .5rem 0; resize: vertical; }
 .pa-markdown-preview { max-width: 80ch; overflow-wrap: anywhere; }
 .platform-console input[type="range"] { width: 100%; accent-color: var(--w-text); }
+
+.pa-reminder-page {
+  max-inline-size: 52rem;
+  gap: var(--neo-gap);
+}
+
+.pa-reminder-header {
+  display: grid;
+  gap: var(--neo-icon-gap);
+}
+
+.pa-reminder-header h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--neo-icon-gap);
+}
+
+.pa-reminder-header svg { flex: none; }
+
+.pa-reminder-status {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: var(--neo-gap);
+  margin: 0;
+  padding-block: var(--neo-gap);
+  border-block: 1px solid var(--w-separator);
+}
+
+.pa-reminder-status dt {
+  color: var(--w-text-sec);
+  font-size: .75rem;
+}
+
+.pa-reminder-status dd {
+  font-size: .875rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.pa-reminder-status dd[data-active] { color: var(--w-success); }
+.pa-reminder-status small { display: block; color: var(--w-text-sec); font-weight: 500; }
+
+.pa-reminder-fields {
+  display: grid;
+  gap: var(--neo-gap);
+  min-inline-size: 0;
+}
+
+.pa-reminder-toggle {
+  position: relative;
+  justify-content: space-between;
+  min-block-size: var(--neo-field-height);
+}
+
+.pa-reminder-toggle strong { color: var(--w-text); }
+
+.pa-reminder-track {
+  display: flex;
+  align-items: center;
+  flex: none;
+  inline-size: 2.5rem;
+  block-size: 1.5rem;
+  padding: 0 .1875rem;
+  border-radius: 1rem;
+  border: 1px solid var(--w-separator);
+  background: var(--w-active);
+  box-shadow: var(--neo-shadow-inset);
+}
+
+.pa-reminder-track::before {
+  content: '';
+  inline-size: 1rem;
+  block-size: 1rem;
+  border-radius: 50%;
+  background: var(--w-text-sec);
+}
+
+.pa-reminder-toggle input:checked + .pa-reminder-track {
+  justify-content: flex-end;
+  background: var(--neo-accent);
+  box-shadow: none;
+}
+
+.pa-reminder-toggle input:checked + .pa-reminder-track::before { background: var(--neo-on-accent); }
+
+.pa-reminder-toggle input:focus-visible + .pa-reminder-track {
+  outline: var(--neo-focus-size) solid var(--neo-accent);
+  outline-offset: var(--neo-focus-offset);
+}
+
+.pa-reminder-toggle:has(input:disabled) { cursor: not-allowed; }
+
+.pa-reminder-interval {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: var(--neo-gap);
+  max-inline-size: 29rem;
+  padding-block: var(--neo-icon-gap);
+}
+
+.pa-reminder-interval input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  color: var(--w-text);
+}
+
+.pa-reminder-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--neo-gap);
+}
+
+.pa-reminder-actions > button svg { flex: none; }
+
+.pa-reminder-load-error {
+  display: grid;
+  justify-items: start;
+  gap: var(--neo-gap);
+  font-size: .875rem;
+}
+
+.pa-reminder-load-error > p,
+.pa-reminder-error { color: color-mix(in srgb, var(--w-error) 84%, var(--w-text)); }
+
+@container (width < 32rem) {
+  .pa-subscription-tabs,
+  .pa-reminder-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pa-subscription-tabs > button { justify-content: center; text-align: center; }
+  .pa-reminder-actions > button { min-inline-size: 0; inline-size: 100%; }
+}

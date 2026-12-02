@@ -15,7 +15,28 @@ const icons = {
   upcoming: Calendar,
 } as const;
 
-function messageTone(message: { severity: string; title: string; target: string }): keyof typeof icons {
+type TenantMessage = {
+  id: string;
+  title: string;
+  body: string;
+  severity: string;
+  target: string;
+  tenant_id: string | null;
+  plan_code: string | null;
+  requires_ack: boolean;
+  cta_url: string | null;
+  cta_label: string | null;
+  expires_at: string | null;
+  subscription_reminder_due_at?: string | null;
+};
+
+function isCurrentReminder(message: TenantMessage, expiry: string | null | undefined, now: number) {
+  if (!message.subscription_reminder_due_at) return true;
+  return !!expiry && Date.parse(message.subscription_reminder_due_at) === Date.parse(expiry)
+    && (!message.expires_at || Date.parse(message.expires_at) > now);
+}
+
+function messageTone(message: TenantMessage): keyof typeof icons {
   const { severity, title, target } = message;
   if (severity === 'warning' && target === 'tenant') {
     // Lifecycle and manual reminders are stored as warnings alongside ordinary platform messages.
@@ -28,12 +49,14 @@ function messageTone(message: { severity: string; title: string; target: string 
 
 export function TenantMessagePopup() {
   const { user, tenant, profile } = useApp();
-  const [queue, setQueue] = useState<any[]>([]);
+  const [queue, setQueue] = useState<TenantMessage[]>([]);
   const [idx, setIdx] = useState(0);
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const bodyId = useId();
-  const m = queue[idx];
+  const expiry = tenant?.plan_expires_at;
+  const next = queue[idx];
+  const m = next && isCurrentReminder(next, expiry, Date.now()) ? next : undefined;
   const open = !!m;
   const messageId = m?.id;
 
@@ -57,14 +80,15 @@ export function TenantMessagePopup() {
 
   const loadMessages = useCallback(async () => {
     if (!user || profile?.role === 'super_admin') return;
-    const now = new Date().toISOString();
+    const now = new Date();
     const { data: msgs } = await supabase
       .from('tenant_messages')
       .select('*')
-      .or(`expires_at.is.null,expires_at.gt.${now}`)
+      .or(`expires_at.is.null,expires_at.gt.${now.toISOString()}`)
       .order('created_at', { ascending: false });
     if (!msgs || msgs.length === 0) { setQueue([]); return; }
-    const eligible = msgs.filter((m: any) => {
+    const eligible = (msgs as TenantMessage[]).filter(m => {
+      if (!isCurrentReminder(m, expiry, now.getTime())) return false;
       if (m.target === 'all') return true;
       if (m.target === 'tenant') return m.tenant_id === tenant?.id;
       if (m.target === 'plan') return m.plan_code === tenant?.plan;
@@ -75,13 +99,11 @@ export function TenantMessagePopup() {
       .from('tenant_message_reads')
       .select('message_id')
       .eq('user_id', user.id);
-    const readIds = new Set((reads || []).map((r: any) => r.message_id));
-    const unread = eligible.filter((m: any) => !readIds.has(m.id));
-    if (unread.length) {
-      setQueue(unread);
-      setIdx(0);
-    }
-  }, [user?.id, tenant?.id, tenant?.plan, profile?.role]);
+    const readIds = new Set((reads || []).map(read => read.message_id));
+    const unread = eligible.filter(m => !readIds.has(m.id));
+    setQueue(unread);
+    setIdx(0);
+  }, [user?.id, tenant?.id, tenant?.plan, profile?.role, expiry]);
 
   useEffect(() => {
     loadMessages();
@@ -91,7 +113,6 @@ export function TenantMessagePopup() {
 
   if (!m) return null;
   const initialTone = messageTone(m);
-  const expiry = tenant?.plan_expires_at;
   // A delivered reminder can remain unread when its subscription reaches the due date.
   const overdue = initialTone === 'upcoming' && expiry && Date.parse(expiry) <= Date.now();
   const tone = overdue ? 'critical' : initialTone;

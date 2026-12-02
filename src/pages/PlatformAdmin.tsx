@@ -20,6 +20,7 @@ import { formatCompactFCFA, formatDate, formatDateTime, formatFCFA } from '../li
 import { formatSubscriptionDiscount } from '../lib/subscriptionPayments';
 import { MasterCatalogAdmin } from '../components/MasterCatalogAdmin';
 import { AdminSubscriptionPayments } from '../components/AdminSubscriptionPayments';
+import { AdminSubscriptionReminders } from '../components/AdminSubscriptionReminders';
 import { CentralizedBackups } from '../components/CentralizedBackups';
 import { LandingConfigSection } from '../components/LandingConfigSection';
 import { LOGIN_ICON_MAP, DEFAULT_LOGIN_CONFIG, DEFAULT_LOGIN_MODULES, type LoginConfig, type LoginModule, type TextAccent } from '../lib/loginConfig';
@@ -91,7 +92,7 @@ const navigation = [
 type NavigationItem = typeof navigation[number]['items'][number];
 type Section = NavigationItem['key'];
 const navigationItems = navigation.flatMap<NavigationItem>(group => group.items);
-type SubscriptionTab = 'followup' | 'payments' | 'plans';
+type SubscriptionTab = 'followup' | 'payments' | 'plans' | 'reminders';
 type SubscriptionFilter = 'all' | 'pending' | 'due' | 'expired' | 'active' | 'trial' | 'suspended' | 'rejected' | 'cancelled' | 'completed' | 'none';
 type SubscriptionSelection = { tab: SubscriptionTab; filter: SubscriptionFilter; tenantId?: string };
 
@@ -99,6 +100,7 @@ const subscriptionTabs: { key: SubscriptionTab; label: string }[] = [
   { key: 'followup', label: 'Suivi' },
   { key: 'payments', label: 'Encaissements' },
   { key: 'plans', label: 'Offres et tarifs' },
+  { key: 'reminders', label: 'Rappels' },
 ];
 
 function PlatformLoading() {
@@ -206,7 +208,7 @@ export function PlatformAdmin() {
             {section === 'tenants' && <TenantsSection onOpenSubscription={id => openSubscriptions('all', id)} />}
             {section === 'subscriptions' && (
               <>
-                <nav className="pa-tabs" aria-label="Gestion des abonnements">
+                <nav className="pa-tabs pa-subscription-tabs" aria-label="Gestion des abonnements">
                   {subscriptionTabs.map(item => (
                     <button key={item.key} type="button"
                       aria-current={subscription.tab === item.key ? 'page' : undefined}
@@ -224,6 +226,7 @@ export function PlatformAdmin() {
                 )}
                 {subscription.tab === 'payments' && <AdminSubscriptionPayments />}
                 {subscription.tab === 'plans' && <PlansSection />}
+                {subscription.tab === 'reminders' && <AdminSubscriptionReminders />}
               </>
             )}
             {section === 'messages' && <MessagesSection />}

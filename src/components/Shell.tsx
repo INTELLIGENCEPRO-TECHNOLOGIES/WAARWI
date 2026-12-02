@@ -1,7 +1,7 @@
 import { clayTouchHandlers } from '../lib/clayTouch';
 import { useRealtimeTick } from '../lib/useRealtimeData';
 import { type CSSProperties, ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { LayoutDashboard, ShoppingCart, Package, Boxes, Users, BookOpen, Settings, LogOut, Menu, ChevronDown, Calculator, History, FileText, TrendingUp, Globe, Bell, Crown, Library, Truck, Plus, ChevronRight, BarChart3, ClipboardList, Star, PanelLeftClose, PanelLeftOpen, Search, Lock, HeartPulse, ShieldCheck, ArrowRightLeft, UserCheck, X, Monitor, Check, Activity, Store } from 'lucide-react';
+import { LayoutDashboard, ShoppingCart, Package, Boxes, Users, BookOpen, Settings, LogOut, Menu, ChevronDown, Calculator, History, FileText, TrendingUp, Globe, Bell, Crown, Library, Truck, Plus, ChevronRight, BarChart3, ClipboardList, PanelLeftClose, PanelLeftOpen, Search, Lock, HeartPulse, ShieldCheck, ArrowRightLeft, UserCheck, X, Monitor, Check, Activity } from 'lucide-react';
 import { AddressBook, CashRegister } from './Icons';
 import { AccountingNavigation } from './AccountingNavigation';
 import { useApp } from '../context/AppContext';
@@ -15,7 +15,8 @@ import SubscriptionStatus from './SubscriptionStatus';
 import { SubscriptionPaymentButton } from './SubscriptionPaymentPanel';
 import { WindowTaskbar } from './DesktopWindow';
 import { useWindowManager } from '../context/WindowManagerContext';
-import './SitePicker.css';
+import { DesktopSitePicker, SiteOptions } from './SitePicker';
+import type { Site } from '../lib/types';
 
 
 export type Route =
@@ -239,7 +240,7 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
   const { tenant, profile, signOut, sites, currentSite, setCurrentSite, setDefaultSite, localDefaultSiteId, posCartCount, posCartOpen, setPosCart } = useApp();
   const brandLogo = currentSite?.logo_url || tenant?.logo_url;
   const brandName = currentSite?.logo_url ? currentSite.name : tenant?.name;
-  const effectiveDefaultSiteId = localDefaultSiteId ?? (profile as any)?.default_site_id ?? null;
+  const effectiveDefaultSiteId = localDefaultSiteId ?? profile?.default_site_id ?? null;
   const { can, loading: permsLoading } = usePermissions();
   const isSuperAdmin = profile?.role === 'super_admin';
   const isPharmacy = (tenant?.business_activity_type_name || '').toLowerCase() === 'pharmacie';
@@ -416,7 +417,6 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
     return 0;
   };
   const [closing, setClosing] = useState(false);
-  const [siteOpen, setSiteOpen] = useState(false);
   const [userOpen, setUserOpen] = useState(false);
   const [shellSubInfo, setShellSubInfo] = useState<{ planName: string; status: string; expiresAt: string | null; billingCycle: string } | null>(null);
 
@@ -443,9 +443,17 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
       setShellSubInfo({ planName: 'Standard', status, expiresAt, billingCycle });
     }
   }, [tenant]);
-  const [siteConfirmPending, setSiteConfirmPending] = useState<{ site: typeof sites[0]; makeDefault?: boolean } | null>(null);
+  const [siteConfirmPending, setSiteConfirmPending] = useState<{ site: Site; makeDefault?: boolean } | null>(null);
 
   const isPOS = route === 'pos';
+  const chooseDefaultSite = (site: Site) => {
+    if (site.id !== currentSite?.id && isPOS && posCartCount > 0) {
+      setSiteConfirmPending({ site, makeDefault: true });
+      return true;
+    }
+    void setDefaultSite(site);
+    return false;
+  };
   const isTiers = route === 'tiers';
   const isDashboard = route === 'dashboard';
   const isPlatformAdmin = route === 'platform_admin';
@@ -759,51 +767,13 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
           {shellSubInfo && sites.length > 1 && !isDashboard && <div className="w-px h-5 bg-neutral-200 shrink-0" />}
           {/* Desktop site selector dropdown — hidden on dashboard (has its own) */}
           {sites.length > 1 && !isDashboard && (
-            <div className="relative">
-              <button
-                onClick={() => setSiteOpen(!siteOpen)}
-                aria-expanded={siteOpen}
-                className="neo-shell-header-action flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-neutral-50 transition-colors"
-              >
-                <span className="text-[12px] text-neutral-500 whitespace-nowrap">Magasin actif:</span>
-                <span className="text-[12px] font-semibold text-neutral-900 whitespace-nowrap">{currentSite?.name || 'Site'}</span>
-                <ChevronDown className={`w-3.5 h-3.5 text-neutral-400 transition-transform ${siteOpen ? 'rotate-180' : ''}`} />
-              </button>
-              {siteOpen && (
-                <>
-                  <div className="fixed inset-0 z-40" onClick={() => setSiteOpen(false)} />
-                  <div className="neo-shell-popover absolute right-0 top-full mt-1.5 w-60 bg-white rounded-xl shadow-elevated border border-neutral-200 py-1 z-50 max-h-80 overflow-y-auto">
-                    <div className="px-3 py-1.5 text-[10px] font-semibold text-neutral-400 uppercase tracking-wider">Magasins</div>
-                    {sites.map(s => {
-                      const isActive = currentSite?.id === s.id;
-                      const isDefault = effectiveDefaultSiteId === s.id;
-                      return (
-                        <div
-                          key={s.id}
-                          className={`flex items-center gap-2 px-2.5 py-2 mx-1 rounded-lg cursor-pointer transition-colors ${isActive ? 'bg-neutral-100' : 'hover:bg-neutral-50'}`}
-                          onClick={() => { if (isActive) { setSiteOpen(false); return; } setSiteConfirmPending({ site: s }); setSiteOpen(false); }}
-                        >
-                          <div className={`w-4.5 h-4.5 w-[18px] h-[18px] rounded border-2 flex items-center justify-center shrink-0 ${isActive ? 'border-neutral-900 bg-neutral-900' : 'border-neutral-300'}`}>
-                            {isActive && <Check className="w-2.5 h-2.5 text-white" />}
-                          </div>
-                          <span className={`flex-1 text-sm truncate ${isActive ? 'font-semibold text-neutral-900' : 'text-neutral-600'}`}>{s.name}</span>
-                          {isDefault && <Star className="w-3.5 h-3.5 text-neutral-900 shrink-0" fill="currentColor" />}
-                          {!isDefault && (
-                            <button
-                              onClick={(e) => { e.stopPropagation(); setDefaultSite(s); }}
-                              className="shrink-0 p-0.5 rounded text-neutral-300 hover:text-neutral-700 transition-colors"
-                              title="Definir comme defaut"
-                            >
-                              <Star className="w-3.5 h-3.5" />
-                            </button>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </>
-              )}
-            </div>
+            <DesktopSitePicker
+              sites={sites}
+              activeSite={currentSite}
+              defaultSiteId={effectiveDefaultSiteId}
+              onSelect={site => setSiteConfirmPending({ site })}
+              onSetDefault={chooseDefaultSite}
+            />
           )}
           <div className={`flex items-center gap-2 shrink-0 ${isDashboard ? 'hidden' : ''}`}>
             <button
@@ -1051,53 +1021,18 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
 
               <div className={`px-3 pt-2 pb-2.5 border-t space-y-1.5 border-[var(--w-separator-l)]`} style={{ paddingBottom: 'max(0.625rem, env(safe-area-inset-bottom))' }}>
                 {sites.length > 0 && (
-                  <section className="neo-mobile-site-picker" aria-labelledby="mobile-site-picker-title">
-                    <div className="neo-mobile-site-picker-heading">
-                      <h2 id="mobile-site-picker-title">Point de vente</h2>
-                      <span>Par défaut</span>
-                    </div>
-                    <ul className="neo-mobile-site-options">
-                      {sites.map(s => {
-                        const isActive = currentSite?.id === s.id;
-                        const isDefault = effectiveDefaultSiteId === s.id;
-                        return (
-                          <li key={s.id} className="neo-mobile-site-option" data-active={isActive}>
-                            <button
-                              type="button"
-                              onClick={() => { if (!isActive) setSiteConfirmPending({ site: s }); closeDrawer(); }}
-                              className="neo-mobile-site-select"
-                              aria-current={isActive ? 'true' : undefined}
-                            >
-                              <Store aria-hidden="true" className="neo-mobile-site-icon" />
-                              <span className="neo-mobile-site-name">
-                                {s.name}
-                                {isActive && <span className="neo-mobile-site-active">Actif</span>}
-                              </span>
-                            </button>
-                            <button
-                              type="button"
-                              role="switch"
-                              aria-label={`Point de vente par défaut : ${s.name}`}
-                              aria-checked={isDefault}
-                              aria-disabled={isDefault || undefined}
-                              className="neo-mobile-site-default"
-                              onClick={() => {
-                                if (isDefault) return;
-                                if (!isActive && route === 'pos' && posCartCount > 0) {
-                                  setSiteConfirmPending({ site: s, makeDefault: true });
-                                  closeDrawer();
-                                  return;
-                                }
-                                void setDefaultSite(s);
-                              }}
-                            >
-                              <span className="neo-mobile-site-switch-track" aria-hidden="true"><span /></span>
-                            </button>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </section>
+                  <div className="neo-mobile-site-picker">
+                    <SiteOptions
+                      sites={sites}
+                      activeSiteId={currentSite?.id}
+                      defaultSiteId={effectiveDefaultSiteId}
+                      onSelect={site => {
+                        if (site.id !== currentSite?.id) setSiteConfirmPending({ site });
+                        closeDrawer();
+                      }}
+                      onSetDefault={site => { if (chooseDefaultSite(site)) closeDrawer(); }}
+                    />
+                  </div>
                 )}
                 <button onClick={signOut} className="w-full flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors text-red-600 hover:bg-red-50">
                   <LogOut className="w-4 h-4" />
@@ -1371,7 +1306,7 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
           <div className="neo-site-confirm relative" role="dialog" aria-modal="true" aria-labelledby="site-confirm-title" onKeyDown={(e) => { if (e.key === 'Escape') setSiteConfirmPending(null); }}>
             <div className="neo-site-confirm-body">
               <h3 id="site-confirm-title" className="neo-site-confirm-title">
-                <Monitor aria-hidden="true" className="neo-mobile-site-icon" />
+                <Monitor aria-hidden="true" className="neo-site-icon" />
                 Changer de magasin
               </h3>
               <div className="neo-site-confirm-stores">

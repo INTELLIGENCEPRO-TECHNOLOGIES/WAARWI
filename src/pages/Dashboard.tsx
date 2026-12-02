@@ -8,6 +8,7 @@ import { isSaleSettlementIncome } from '../lib/cashMovements';
 import { getOperationalCashContext } from '../lib/cashSession';
 import SubscriptionStatus from '../components/SubscriptionStatus';
 import { Modal } from '../components/Modal';
+import { DesktopSitePicker } from '../components/SitePicker';
 import { SubscriptionPaymentButton } from '../components/SubscriptionPaymentPanel';
 import { TrendingUp, AlertTriangle, Package, Loader2, Users, FileText, ExternalLink, Globe, ShoppingCart, ChevronRight, Calendar, CheckCircle, Clock, Receipt, Wallet, ArrowUpRight, ArrowUpLeft, CreditCard, Truck, Activity, Eye, EyeOff, X, Share2, Copy, Check as CheckIcon, MessageCircle, ClipboardList, Coins, ArrowDownCircle, ArrowUpCircle, ArrowRightLeft, BarChart3, Store, Network, Award, ChevronDown, Monitor, LogOut } from 'lucide-react';
 
@@ -1436,7 +1437,7 @@ function KpiItem({ label, value, sub, negative, accent }: {
 
 
 function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, showPeriodMenu, setShowPeriodMenu, periodOptions, periodLabel, canViewMargin, viewMode, toggleViewMode }: any) {
-  const { tenant, currentSite, sites, setCurrentSite, profile, signOut } = useApp();
+  const { tenant, currentSite, sites, setCurrentSite, setDefaultSite, localDefaultSiteId, profile, signOut } = useApp();
 
   // ── Subscription info ─────────────────────────────────────────────────
   const [subInfo, setSubInfo] = useState<{ planName: string; status: string; startsAt: string | null; expiresAt: string | null; price: number; billingCycle: string } | null>(null);
@@ -1641,7 +1642,6 @@ function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, s
 
   // ── Quick-action FAB overlay ──────────────────────────────────────────
   const [fabOpen, setFabOpen] = useState(false);
-  const [siteOpen, setSiteOpen] = useState(false);
   const [userOpen, setUserOpen] = useState(false);
   const userName = profile?.full_name || profile?.email || '?';
 
@@ -1730,43 +1730,18 @@ function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, s
               </div>
             )}
 
-            {/* Site selector — inline, no card */}
             {hasMultiSites && (
-              <div className="relative">
-                <button
-                  onClick={() => setSiteOpen(!siteOpen)}
-                  title={currentSite?.name}
-                  aria-expanded={siteOpen}
-                  className="flex min-h-9 items-center gap-1.5 text-xs text-[var(--w-text-sec)] hover:text-[var(--w-text)] transition-colors"
-                >
-                  <Network className="w-3.5 h-3.5 text-[var(--w-text-muted)]" />
-                  <span className="dashboard-toolbar-site-name truncate text-left font-semibold">{currentSite?.name}</span>
-                  <ChevronDown className={`w-3.5 h-3.5 text-[var(--w-text-muted)] transition-transform ${siteOpen ? 'rotate-180' : ''}`} />
-                </button>
-                {siteOpen && (
-                  <>
-                    <div className="fixed inset-0 z-40" onClick={() => setSiteOpen(false)} />
-                    <div className="neo-dashboard-popover absolute right-0 top-full mt-2 w-60 rounded-xl border py-1 z-50 max-h-80 overflow-y-auto">
-                      <div className="px-3 py-1.5 text-[10px] font-semibold text-[var(--w-text-muted)] uppercase tracking-wider">Magasins</div>
-                      {sites.map((s: any) => {
-                        const isActive = currentSite?.id === s.id;
-                        return (
-                          <div
-                            key={s.id}
-                            className={`flex items-center gap-2 px-2.5 py-2 mx-1 rounded-lg cursor-pointer transition-colors ${isActive ? 'bg-[var(--w-hover)]' : 'hover:bg-[var(--w-hover)]'}`}
-                            onClick={() => { if (isActive) { setSiteOpen(false); return; } setCurrentSite(s); setSiteOpen(false); }}
-                          >
-                            <div className={`w-[18px] h-[18px] rounded border-2 flex items-center justify-center shrink-0 ${isActive ? 'border-[var(--w-accent)] bg-[var(--w-accent)]' : 'border-[var(--w-separator)]'}`}>
-                              {isActive && <CheckIcon className="w-2.5 h-2.5 text-[var(--w-accent-text)]" />}
-                            </div>
-                            <span className={`flex-1 text-sm truncate ${isActive ? 'font-semibold text-[var(--w-text)]' : 'text-[var(--w-text-sec)]'}`}>{s.name}</span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </>
-                )}
-              </div>
+              <DesktopSitePicker
+                dashboard
+                sites={sites}
+                activeSite={currentSite}
+                defaultSiteId={localDefaultSiteId ?? profile?.default_site_id ?? null}
+                onSelect={setCurrentSite}
+                onSetDefault={site => {
+                  void setDefaultSite(site);
+                  return true;
+                }}
+              />
             )}
           </div>
         </div>
