@@ -180,6 +180,46 @@ def check_installed_app(page):
     print(f'Tablette à 820 px vérifiée dans la PWA installée. {size}', flush=True)
 
 
+def find_app_page(context, first_page, target_id):
+    for _ in range(36):
+        for page in context.pages:
+            if page is first_page or page.is_closed():
+                continue
+            if target_id:
+                session = context.new_cdp_session(page)
+                try:
+                    if session.send('Target.getTargetInfo')['targetInfo']['targetId'] == target_id:
+                        return page
+                finally:
+                    session.detach()
+            elif urlsplit(page.url).hostname == HOST:
+                return page
+        first_page.wait_for_timeout(250)
+    raise AssertionError('La fenêtre de la PWA installée n’a pas été détectée')
+
+
+def check_layout_widths(page):
+    for theme in ('light', 'dark'):
+        page.evaluate("(theme) => localStorage.setItem('waarwi:theme', theme)", theme)
+        page.reload(wait_until='domcontentloaded')
+        page.locator('.neo-shell main').wait_for()
+        page.wait_for_function("(theme) => document.documentElement.dataset.theme === theme", arg=theme)
+        for width in (390, 768, 820, 1024, 1280, 1536, 1920, 2560):
+            page.set_viewport_size({'width': width, 'height': 950})
+            page.wait_for_function(
+                """width => {
+                   const wrap = document.querySelector('.waarwi-sidebar-layout');
+                   if (!wrap || innerWidth !== width) return false;
+                   const rail = wrap.getBoundingClientRect().width;
+                   return width < 640 ? rail === 0 : width < 1024 ? rail === 72 : rail === 260;
+                }""", arg=width
+            )
+            assert page.evaluate(
+                "() => document.body.scrollWidth <= innerWidth && document.documentElement.scrollWidth <= innerWidth"
+            ), (width, theme, 'défilement horizontal du document')
+        print(f'PWA installée en mode {theme}. Huit largeurs vérifiées', flush=True)
+
+
 def main():
     assert os.name == 'nt', 'Ce test exige une installation Windows'
     refs = detect_project()
@@ -210,18 +250,20 @@ def main():
                 f"""if (location.hostname === {json.dumps(HOST)}) {{
                     for (const ref of {json.dumps(refs)})
                         localStorage.setItem('sb-' + ref + '-auth-token', {json.dumps(json.dumps(auth))});
-                    localStorage.setItem('waarwi:theme', 'light');
+                    if (!localStorage.getItem('waarwi:theme')) localStorage.setItem('waarwi:theme', 'light');
                 }}"""
             )
             first_page = context.pages[0]
             first_page.goto(PREVIEW, wait_until='load')
             first_page.locator('.neo-shell').wait_for()
             first_page.wait_for_function("""async () => !!(await navigator.serviceWorker.ready).active""")
-            control = browser.new_browser_cdp_session()
+            control = context.new_cdp_session(first_page)
+            print(control.send('Browser.getVersion')['product'], flush=True)
             control.send('PWA.install', {'manifestId': PREVIEW, 'installUrlOrBundleUrl': PREVIEW})
-            with context.expect_page(timeout=20000) as launched:
-                control.send('PWA.launch', {'manifestId': PREVIEW})
-            check_installed_app(launched.value)
+            launched = control.send('PWA.launch', {'manifestId': PREVIEW})
+            app_page = find_app_page(context, first_page, launched.get('targetId'))
+            check_installed_app(app_page)
+            check_layout_widths(app_page)
             browser.close()
         finally:
             if process.poll() is None:
