@@ -66,6 +66,9 @@ function ManagementPageWindow({ page, desktop, active, children, onActivate, onC
   const edited = useRef(new Map<Editable, string>());
   const editedDialogs = useRef(new Set<HTMLElement>());
   const content = useRef<HTMLDivElement>(null);
+  const hasBeenWindowed = useRef(desktop);
+  if (desktop) hasBeenWindowed.current = true;
+  const protectEdits = hasBeenWindowed.current;
 
   const remember = (event: FocusEvent) => {
     const field = editableField(event.target);
@@ -95,6 +98,7 @@ function ManagementPageWindow({ page, desktop, active, children, onActivate, onC
   };
 
   useEffect(() => {
+    if (!protectEdits) return;
     function beforeUnload(event: BeforeUnloadEvent) {
       if (!hasChanges()) return;
       event.preventDefault();
@@ -102,7 +106,7 @@ function ManagementPageWindow({ page, desktop, active, children, onActivate, onC
     }
     window.addEventListener('beforeunload', beforeUnload);
     return () => window.removeEventListener('beforeunload', beforeUnload);
-  }, []);
+  }, [protectEdits]);
 
   const id = windowId(page);
   return (
@@ -110,12 +114,12 @@ function ManagementPageWindow({ page, desktop, active, children, onActivate, onC
       minW={320} minH={280} groupId={group} startMaximized
       onActivate={onActivate} onClose={() => hasChanges() ? setConfirmOpen(true) : onClose()}>
       <div ref={content} className={desktop ? 'management-window-content' : 'contents'}
-        onFocusCapture={remember} onChangeCapture={trackChange}
-        onClickCapture={event => {
+        onFocusCapture={protectEdits ? remember : undefined} onChangeCapture={protectEdits ? trackChange : undefined}
+        onClickCapture={protectEdits ? event => {
           if (!(event.target instanceof Element) || !event.target.closest('[role="option"]')) return;
           const dialog = event.target.closest<HTMLElement>('[role="dialog"]');
           if (dialog) editedDialogs.current.add(dialog);
-        }}>
+        } : undefined}>
         <PageContainer className={desktop ? 'management-window-page' : 'contents'}>
           {children}
         </PageContainer>
