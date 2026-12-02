@@ -11,7 +11,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urljoin, urlsplit
 from urllib.request import urlopen
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import Error as PlaywrightError, sync_playwright
 
 PROFILE = 'ffffffff-0000-4000-8000-000000000001'
 TENANT = 'ffffffff-0000-4000-8000-000000000002'
@@ -106,7 +106,9 @@ def intercept(route):
         if req.method == 'HEAD':
             return route.fulfill(status=200, headers=headers)
         return route.fulfill(json=rows, headers=headers)
-    if url.hostname in {HOST, 'fonts.googleapis.com', 'fonts.gstatic.com'} and req.method in {'GET', 'HEAD'}:
+    if url.scheme == 'chrome' or (
+        url.hostname in {HOST, 'fonts.googleapis.com', 'fonts.gstatic.com'} and req.method in {'GET', 'HEAD'}
+    ):
         return route.continue_()
     return route.abort()
 
@@ -299,50 +301,55 @@ def main():
                          for var in ('ProgramFiles', 'ProgramFiles(x86)')]
     chrome = next((candidate for candidate in chrome_candidates if candidate.is_file()), None)
     assert chrome, 'Chrome complet introuvable sur le poste Windows'
-    with temporary_install_policy(), tempfile.TemporaryDirectory(prefix='waarwi-pwa-win-',
-            ignore_cleanup_errors=True) as directory, sync_playwright() as playwright:
+    with tempfile.TemporaryDirectory(prefix='waarwi-pwa-win-', ignore_cleanup_errors=True) as directory, sync_playwright() as playwright:
         profile_dir = Path(directory)
-        process = subprocess.Popen([str(chrome), '--user-data-dir=' + str(profile_dir),
-                                    '--remote-debugging-port=0', '--remote-debugging-address=127.0.0.1',
-                                    '--no-first-run', '--no-default-browser-check', '--disable-background-networking',
-                                    '--lang=fr-FR', 'about:blank'])
+        context = playwright.chromium.launch_persistent_context(
+            str(profile_dir), executable_path=str(chrome), headless=False, timeout=45000,
+            args=['--enable-devtools-pwa-handler', '--lang=en-US'], locale='fr-FR',
+            reduced_motion='reduce',
+        )
+        context.set_default_timeout(12000)
+        context.route('**/*', intercept)
+        context.route_web_socket('**/*', lambda websocket: websocket.close())
+        context.add_init_script(
+            f"""if (location.hostname === {json.dumps(HOST)}) {{
+                 for (const ref of {json.dumps(refs)})
+                     localStorage.setItem('sb-' + ref + '-auth-token', {json.dumps(json.dumps(auth))});
+                 if (!localStorage.getItem('waarwi:theme')) localStorage.setItem('waarwi:theme', 'light');
+             }}"""
+        )
+        first_page = context.pages[0]
+        first_page.goto(PREVIEW, wait_until='load')
+        first_page.locator('.neo-shell').wait_for()
+        first_page.wait_for_function("""async () => !!(await navigator.serviceWorker.ready).active""")
+        control = context.new_cdp_session(first_page)
+        print(control.send('Browser.getVersion')['product'], flush=True)
+
         try:
-            port_file = profile_dir / 'DevToolsActivePort'
-            for _ in range(100):
-                if port_file.is_file():
-                    break
-                time.sleep(.2)
-            assert port_file.is_file(), 'Chrome n’a pas démarré'
-            port = port_file.read_text().splitlines()[0]
-            browser = playwright.chromium.connect_over_cdp('http://127.0.0.1:' + port)
-            context = browser.contexts[0]
-            context.set_default_timeout(12000)
-            context.route('**/*', intercept)
-            context.route_web_socket('**/*', lambda websocket: websocket.close())
-            context.add_init_script(
-                f"""if (location.hostname === {json.dumps(HOST)}) {{
-                    for (const ref of {json.dumps(refs)})
-                        localStorage.setItem('sb-' + ref + '-auth-token', {json.dumps(json.dumps(auth))});
-                    if (!localStorage.getItem('waarwi:theme')) localStorage.setItem('waarwi:theme', 'light');
-                }}"""
-            )
-            first_page = context.pages[0]
-            first_page.goto(PREVIEW, wait_until='load')
-            first_page.locator('.neo-shell').wait_for()
-            first_page.wait_for_function("""async () => !!(await navigator.serviceWorker.ready).active""")
-            print(f'Chrome {browser.version} sous Windows. Recherche de la PWA installée', flush=True)
-            app_id = installed_shortcut_id()
-            print('Raccourci de la PWA confirmé sous Windows', flush=True)
-            subprocess.Popen([str(chrome), '--user-data-dir=' + str(profile_dir),
-                              '--profile-directory=Default', '--app-id=' + app_id])
-            app_page = find_app_page(context, first_page)
-            check_installed_app(app_page)
-            check_layout_widths(app_page)
-            browser.close()
-        finally:
-            if process.poll() is None:
-                process.terminate()
-                process.wait(timeout=10)
+            control.send('PWA.install', {'manifestId': PREVIEW, 'installUrlOrBundleUrl': PREVIEW})
+        except PlaywrightError as error:
+            print(f'Installation par le protocole Chrome indisponible. {error}', flush=True)
+            with temporary_install_policy():
+                policy_page = context.new_page()
+                policy_page.goto('chrome://policy/')
+                policy_page.get_by_role('button', name='Reload policies', exact=True).click()
+                app_id = installed_shortcut_id()
+                policy_page.close()
+                print('Raccourci de la PWA confirmé sous Windows', flush=True)
+                subprocess.Popen([str(chrome), '--user-data-dir=' + str(profile_dir),
+                                  '--profile-directory=Default', '--app-id=' + app_id])
+                app_page = find_app_page(context, first_page)
+                check_installed_app(app_page)
+                check_layout_widths(app_page)
+        else:
+            try:
+                control.send('PWA.launch', {'manifestId': PREVIEW})
+                app_page = find_app_page(context, first_page)
+                check_installed_app(app_page)
+                check_layout_widths(app_page)
+            finally:
+                control.send('PWA.uninstall', {'manifestId': PREVIEW})
+        context.close()
 
 
 if __name__ == '__main__':
