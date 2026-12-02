@@ -646,10 +646,6 @@ p { line-height: 1.6; }
     .dashboard-toolbar-user-name { max-width: 7rem; }
   }
 
-  @container dashboard-layout (min-width: 76rem) {
-    .dashboard-summary-body { grid-template-columns: minmax(max-content, 1.35fr) minmax(0, 4fr); }
-  }
-
   /* ── POS command bar ─────────────────────────────────── */
   .pos-header-sep { border-bottom-color: var(--w-separator); }
   .pos-command-bar {

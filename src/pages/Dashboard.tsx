@@ -1155,7 +1155,7 @@ function MobileDashboard({
             <span className="text-[0.5625rem] font-semibold text-[var(--w-text-muted)] num">Total: {formatCompactFCFA(multiSiteStats.reduce((s, x) => s + (viewMode === 'session' && !x.sessionOpen ? 0 : x.todayCollected), 0))}</span>
           </div>
           <div className="border-t border-[var(--w-separator-l)]" />
-          <div className="divide-y divide-[var(--w-separator-l)]">
+          <div className="dashboard-compact-stores divide-y divide-[var(--w-separator-l)]">
             {multiSiteStats.map(site => {
               const isCurrent = site.id === currentSite?.id;
               return (
@@ -1210,7 +1210,7 @@ function MobileDashboard({
 
       {/* ── ALERTES ── */}
       {(stats.lowStockCount > 0 || stats.outOfStockCount > 0 || stats.pendingQuotes > 0) && (
-        <div className="dashboard-compact-panel pt-4">
+        <div className="dashboard-compact-panel dashboard-compact-alerts pt-4">
           <div className="flex items-center justify-between px-1 mb-2">
             <span className="text-[0.625rem] font-bold text-[var(--w-text)] uppercase tracking-wider">Alertes</span>
             <button onClick={() => nav('stock')} className="text-[0.5625rem] font-semibold text-[var(--w-text-muted)] flex items-center gap-0.5">
@@ -1255,7 +1255,7 @@ function MobileDashboard({
 
 
       {/* ── SANTÉ BUSINESS ── */}
-      <div className="dashboard-compact-panel pt-4">
+      <div className="dashboard-compact-panel dashboard-compact-health pt-4">
         <div className="flex items-center justify-between px-1 mb-2">
           <span className="text-[0.625rem] font-bold text-[var(--w-text)] uppercase tracking-wider">Santé business</span>
           <button onClick={() => nav('sales')} className="text-[0.5625rem] font-semibold text-[var(--w-text-muted)] flex items-center gap-0.5">
@@ -1492,6 +1492,8 @@ function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, s
   type SiteStat = { id: string; name: string; todaySales: number; todayCollected: number; todayDirectCash: number; salesCount: number; cashBalance: number; openingAmount: number; sessionOpen: boolean; expenses: number };
   const [multiSiteStats, setMultiSiteStats] = useState<SiteStat[]>([]);
   const hasMultiSites = sites.length > 1;
+  const showProfitability = canViewMargin && (viewMode !== 'session' || stats.sessionReady);
+  const showStoreOverview = hasMultiSites && multiSiteStats.length > 0;
 
   useEffect(() => {
     if (!hasMultiSites || !tenant) return;
@@ -1808,11 +1810,10 @@ function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, s
       </Modal>
       </div>{/* closes sticky top bar wrapper */}
 
-      {/* ── Hero + Rentabilité (left column) + Situation actuelle (right column) ── */}
-      <div className="dashboard-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4 py-4">
+      <div className="dashboard-grid grid gap-3 py-3" data-multiple-stores={hasMultiSites || undefined}>
           {/* Situation du jour */}
           <div
-            className="neo-dashboard-panel col-span-full relative flex flex-col min-w-0 rounded-xl p-5"
+            className="neo-dashboard-panel dashboard-summary relative flex min-w-0 flex-col rounded-xl p-4"
           >
 
             <div className="relative flex flex-col h-full">
@@ -1835,7 +1836,7 @@ function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, s
 
               {/* Indicateurs */}
               {viewMode === 'session' ? (
-                <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(6rem,1fr))] gap-3">
+                <div className="dashboard-summary-kpis flex min-w-0 flex-wrap gap-2">
                   <KpiItem label="Nb ventes" value={String(stats.sessionNbVentes)} />
                   <KpiItem label="Encaissements" value={formatCompactFCFA(stats.sessionEncaissements)} />
                   {canViewMargin && (
@@ -1846,7 +1847,7 @@ function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, s
                   <KpiItem label="Caisse théorique" value={formatCompactFCFA((stats.sessionInfo?.openingAmount || 0) + stats.sessionEncaissements + stats.sessionEntreesDirectes - stats.sessionDepenses - stats.sessionRemboursements - stats.sessionRetraits - stats.sessionPretsClients)} />
                 </div>
               ) : (
-                <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(6rem,1fr))] gap-3">
+                <div className="dashboard-summary-kpis flex min-w-0 flex-wrap gap-2">
                   <KpiItem label="CA net" value={formatCompactFCFA(stats.todaySales)} />
                   <KpiItem label="Encaiss. directs" value={formatCompactFCFA(stats.todayDirectCash)} />
                   <KpiItem label="Ventes" value={String(stats.todayCount)} />
@@ -1872,154 +1873,165 @@ function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, s
           </div>
           </div>
 
-          {/* ── RENTABILITÉ — single analytical band (permission-gated) ── */}
-          {canViewMargin && (viewMode !== 'session' || stats.sessionReady) && (
-            <div className="dashboard-profit flex min-w-0 flex-col rounded-xl border border-[var(--w-separator)] bg-[var(--w-bg)] px-5 py-3 lg:col-span-2">
-              <div className="flex items-center gap-2 mb-2">
-                <TrendingUp className="w-4 h-4 text-[var(--w-text-sec)]" />
-                <h2 className="text-sm font-bold text-[var(--w-text)]">{viewMode === 'session' ? 'Rentabilité │ Session' : 'Rentabilité'}</h2>
-                <span className="text-[0.625rem] text-[var(--w-text-muted)] font-medium ml-1">{viewMode === 'session' ? 'Session en cours' : periodLabel}</span>
-              </div>
-              <div className="grid grid-cols-[repeat(auto-fit,minmax(6rem,1fr))] gap-3">
-                <div className="flex flex-col">
-                  <p className="text-[0.625rem] font-medium text-[var(--w-text-muted)] uppercase tracking-wide mb-0.5">Marge brute</p>
-                  <p className="text-lg font-bold text-[var(--w-text)] num leading-tight">{formatCompactFCFA(viewMode === 'session' ? stats.sessionMargeBrute : stats.periodMargeBrute)}</p>
-                  {(viewMode === 'session' ? stats.sessionTauxMarge : stats.periodTauxMarge) > 0 && <p className="text-[0.625rem] text-[var(--w-text-muted)] mt-0.5 num">{Math.round(viewMode === 'session' ? stats.sessionTauxMarge : stats.periodTauxMarge)}% de marge</p>}
-                </div>
-                <div className="flex flex-col border-l border-[var(--w-separator)] pl-3">
-                  <p className="text-[0.625rem] font-medium text-[var(--w-text-muted)] uppercase tracking-wide mb-0.5">{viewMode === 'session' ? 'Dépenses session' : 'Charges exploit.'}</p>
-                  <p className={`text-lg font-bold num leading-tight ${(viewMode === 'session' ? stats.sessionDepenses : stats.periodCharges) > 0 ? 'text-[var(--w-error)]' : 'text-[var(--w-text)]'}`}>{formatCompactFCFA(viewMode === 'session' ? stats.sessionDepenses : stats.periodCharges)}</p>
-                </div>
-                <div className="flex flex-col border-l border-[var(--w-separator)] pl-3">
-                  <p className="text-[0.625rem] font-medium text-[var(--w-text-muted)] uppercase tracking-wide mb-0.5">{viewMode === 'session' ? 'Résultat session' : 'Résultat exploit.'}</p>
-                  <p className={`text-lg font-bold num leading-tight ${(viewMode === 'session' ? stats.sessionResultat : stats.periodResultat) < 0 ? 'text-[var(--w-error)]' : 'text-[var(--w-text)]'}`}>{(viewMode === 'session' ? stats.sessionResultat : stats.periodResultat) < 0 ? '-' : ''}{formatCompactFCFA(Math.abs(viewMode === 'session' ? stats.sessionResultat : stats.periodResultat))}</p>
-                </div>
-                <div className="flex flex-col border-l border-[var(--w-separator)] pl-3">
-                  <p className="text-[0.625rem] font-medium text-[var(--w-text-muted)] uppercase tracking-wide mb-0.5">Ticket moyen</p>
-                  <p className="text-lg font-bold text-[var(--w-text)] num leading-tight">{(viewMode === 'session' ? stats.sessionNbVentes : stats.todayCount) > 0 ? formatCompactFCFA(Math.round((viewMode === 'session' ? stats.sessionCaNet : stats.todaySales) / (viewMode === 'session' ? stats.sessionNbVentes : stats.todayCount))) : '--'}</p>
-                </div>
-              </div>
-            </div>
-          )}
           {/* Situation actuelle */}
-          <div className="dashboard-position flex min-w-0 flex-col 2xl:col-span-2 rounded-xl border border-[var(--w-separator)] bg-[var(--w-bg)] px-5 py-4">
+          <div className="dashboard-position flex min-w-0 flex-col rounded-xl border border-[var(--w-separator)] bg-[var(--w-bg)] px-4 py-3">
             <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
               <h2 className="text-sm font-bold text-[var(--w-text)]">Situation actuelle</h2>
               <span className="text-[0.5rem] font-bold text-[var(--w-text-muted)] uppercase tracking-wider">État de l'entreprise</span>
             </div>
 
             {/* Créances clients */}
-            <button onClick={() => nav('tiers')} className="flex items-center justify-between gap-2 py-3 border-b border-[var(--w-separator-l)] text-left group">
+            <button onClick={() => nav('tiers')} className="flex items-center justify-between gap-2 py-2 border-b border-[var(--w-separator-l)] text-left group">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <Users className="w-3.5 h-3.5 text-[var(--w-text-muted)] shrink-0" />
                   <span className="text-xs font-semibold text-[var(--w-text-sec)]">Créances clients</span>
                 </div>
-                <div className="ml-[22px] mt-1 text-lg font-bold text-[var(--w-text)] num tracking-tight leading-tight whitespace-nowrap">{stats.balancesReady ? formatFCFA(stats.receivables) : '—'}</div>
-                <p className="ml-[22px] mt-0.5 text-[0.6875rem] text-[var(--w-text-muted)]">{stats.balancesReady ? stats.customersToChase : '—'} client{stats.customersToChase > 1 ? 's' : ''} à relancer</p>
+                <div className="ms-5 mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                  <span className="text-sm font-bold text-[var(--w-text)] num leading-tight whitespace-nowrap">{stats.balancesReady ? formatFCFA(stats.receivables) : '—'}</span>
+                  <span className="text-[0.6875rem] text-[var(--w-text-muted)]">{stats.balancesReady ? stats.customersToChase : '—'} client{stats.customersToChase > 1 ? 's' : ''} à relancer</span>
+                </div>
               </div>
               <ChevronRight className="w-3.5 h-3.5 shrink-0 text-[var(--w-text-muted)] group-hover:text-[var(--w-text-muted)] transition-colors" />
             </button>
 
             {/* Dettes fournisseurs */}
-            <button onClick={() => nav('supplier_orders')} className="flex items-center justify-between gap-2 py-3 border-b border-[var(--w-separator-l)] text-left group">
+            <button onClick={() => nav('supplier_orders')} className="flex items-center justify-between gap-2 py-2 border-b border-[var(--w-separator-l)] text-left group">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <Truck className="w-3.5 h-3.5 text-[var(--w-text-muted)] shrink-0" />
                   <span className="text-xs font-semibold text-[var(--w-text-sec)]">Dettes fournisseurs</span>
                 </div>
-                <div className="ml-[22px] mt-1 text-lg font-bold text-[var(--w-text)] num tracking-tight leading-tight whitespace-nowrap">{stats.balancesReady ? formatFCFA(stats.payables) : '—'}</div>
-                <p className="ml-[22px] mt-0.5 text-[0.6875rem] text-[var(--w-text-muted)]">{stats.balancesReady ? stats.suppliersToChase : '—'} fournisseur{stats.suppliersToChase > 1 ? 's' : ''} à payer</p>
+                <div className="ms-5 mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                  <span className="text-sm font-bold text-[var(--w-text)] num leading-tight whitespace-nowrap">{stats.balancesReady ? formatFCFA(stats.payables) : '—'}</span>
+                  <span className="text-[0.6875rem] text-[var(--w-text-muted)]">{stats.balancesReady ? stats.suppliersToChase : '—'} fournisseur{stats.suppliersToChase > 1 ? 's' : ''} à payer</span>
+                </div>
               </div>
               <ChevronRight className="w-3.5 h-3.5 shrink-0 text-[var(--w-text-muted)] group-hover:text-[var(--w-text-muted)] transition-colors" />
             </button>
 
             {/* Stock à surveiller */}
-            <button onClick={() => nav('stock')} className="flex-1 flex flex-col justify-center py-3 text-left group min-h-0">
+            <button onClick={() => nav('stock')} className="flex flex-col py-2 text-left group min-h-0">
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
                   <Package className="w-3.5 h-3.5 text-[var(--w-text-muted)] shrink-0" />
-                  <span className="text-xs font-semibold text-[var(--w-text-sec)]">Stock a surveiller</span>
+                  <span className="text-xs font-semibold text-[var(--w-text-sec)]">Stock à surveiller</span>
                 </div>
                 <ChevronRight className="w-3.5 h-3.5 text-[var(--w-text-muted)] group-hover:text-[var(--w-text-muted)] transition-colors" />
               </div>
-              <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 ml-5.5">
+              <div className="ms-5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
                 <div className="flex items-baseline gap-1">
                   <span className="text-sm font-bold text-[var(--w-error)] num">{stats.stockReady ? stats.outOfStockCount : '—'}</span>
                   <span className="text-[0.5625rem] text-[var(--w-text-muted)]">Ruptures</span>
                 </div>
-                <div className="w-px h-3 bg-[var(--w-separator)]" />
-                <div className="flex items-baseline gap-1">
+                <div className="flex items-baseline gap-1 border-s border-[var(--w-separator)] ps-2">
                   <span className="text-sm font-bold text-[var(--w-text-sec)] num">{stats.stockReady ? stats.lowStockCount : '—'}</span>
                   <span className="text-[0.5625rem] text-[var(--w-text-muted)]">Stock bas</span>
                 </div>
-                <div className="w-px h-3 bg-[var(--w-separator)]" />
-                <div className="flex items-baseline gap-1">
+                <div className="flex items-baseline gap-1 border-s border-[var(--w-separator)] ps-2">
                   <span className="text-sm font-bold text-[var(--w-text)] num">{stats.stockReady ? stats.outOfStockCount + stats.lowStockCount : '—'}</span>
-                  <span className="text-[0.5625rem] text-[var(--w-text-muted)]">A commander</span>
+                  <span className="text-[0.5625rem] text-[var(--w-text-muted)]">À commander</span>
                 </div>
               </div>
             </button>
           </div>
 
 
-        {/* ── ROW 2: Vue multi-magasins (2+ sites) ou Top articles du jour (1 site) ── */}
-        {hasMultiSites ? (multiSiteStats.length > 0 && (
-          <div className="col-span-full min-w-0 bg-[var(--w-bg)] rounded-xl border border-[var(--w-separator)] p-4">
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2.5">
-                <Network className="w-4.5 h-4.5 text-[var(--w-text-sec)]" />
-                <h2 className="text-sm font-bold text-[var(--w-text)]">Vue multi-magasins</h2>
-                <span className="text-[0.625rem] text-[var(--w-text-muted)] font-semibold">{sites.length} magasins</span>
+        {(showProfitability || showStoreOverview) && (
+          <div className="dashboard-finance min-w-0 rounded-xl border border-[var(--w-separator)] bg-[var(--w-bg)]">
+            {showProfitability && (
+              <div className="min-w-0 px-4 py-3">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-2">
+                  <TrendingUp className="w-4 h-4 text-[var(--w-text-sec)]" />
+                  <h2 className="text-sm font-bold text-[var(--w-text)]">{viewMode === 'session' ? 'Rentabilité │ Session' : 'Rentabilité'}</h2>
+                  <span className="text-[0.625rem] text-[var(--w-text-muted)] font-medium ml-1">{viewMode === 'session' ? 'Session en cours' : periodLabel}</span>
+                </div>
+                <div className="grid grid-cols-[repeat(auto-fit,minmax(6rem,1fr))] gap-3">
+                  <div className="flex flex-col">
+                    <p className="text-[0.625rem] font-medium text-[var(--w-text-muted)] uppercase tracking-wide mb-0.5">Marge brute</p>
+                    <p className="text-lg font-bold text-[var(--w-text)] num leading-tight">{formatCompactFCFA(viewMode === 'session' ? stats.sessionMargeBrute : stats.periodMargeBrute)}</p>
+                    {(viewMode === 'session' ? stats.sessionTauxMarge : stats.periodTauxMarge) > 0 && <p className="text-[0.625rem] text-[var(--w-text-muted)] mt-0.5 num">{Math.round(viewMode === 'session' ? stats.sessionTauxMarge : stats.periodTauxMarge)}% de marge</p>}
+                  </div>
+                  <div className="flex flex-col border-l border-[var(--w-separator)] pl-3">
+                    <p className="text-[0.625rem] font-medium text-[var(--w-text-muted)] uppercase tracking-wide mb-0.5">{viewMode === 'session' ? 'Dépenses session' : 'Charges exploit.'}</p>
+                    <p className={`text-lg font-bold num leading-tight ${(viewMode === 'session' ? stats.sessionDepenses : stats.periodCharges) > 0 ? 'text-[var(--w-error)]' : 'text-[var(--w-text)]'}`}>{formatCompactFCFA(viewMode === 'session' ? stats.sessionDepenses : stats.periodCharges)}</p>
+                  </div>
+                  <div className="flex flex-col border-l border-[var(--w-separator)] pl-3">
+                    <p className="text-[0.625rem] font-medium text-[var(--w-text-muted)] uppercase tracking-wide mb-0.5">{viewMode === 'session' ? 'Résultat session' : 'Résultat exploit.'}</p>
+                    <p className={`text-lg font-bold num leading-tight ${(viewMode === 'session' ? stats.sessionResultat : stats.periodResultat) < 0 ? 'text-[var(--w-error)]' : 'text-[var(--w-text)]'}`}>{(viewMode === 'session' ? stats.sessionResultat : stats.periodResultat) < 0 ? '-' : ''}{formatCompactFCFA(Math.abs(viewMode === 'session' ? stats.sessionResultat : stats.periodResultat))}</p>
+                  </div>
+                  <div className="flex flex-col border-l border-[var(--w-separator)] pl-3">
+                    <p className="text-[0.625rem] font-medium text-[var(--w-text-muted)] uppercase tracking-wide mb-0.5">Ticket moyen</p>
+                    <p className="text-lg font-bold text-[var(--w-text)] num leading-tight">{(viewMode === 'session' ? stats.sessionNbVentes : stats.todayCount) > 0 ? formatCompactFCFA(Math.round((viewMode === 'session' ? stats.sessionCaNet : stats.todaySales) / (viewMode === 'session' ? stats.sessionNbVentes : stats.todayCount))) : '--'}</p>
+                  </div>
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <span className="text-[0.6875rem] text-[var(--w-text-muted)]">Total encaissé :</span>
-                <span className="text-xs font-bold text-[var(--w-text)] num">{formatFCFA(multiSiteStats.reduce((s: number, x: any) => s + (viewMode === 'session' && !x.sessionOpen ? 0 : x.todayCollected), 0))}</span>
-              </div>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead>
-                  <tr className="text-[0.625rem] font-bold text-[var(--w-text-muted)] uppercase tracking-wider border-b border-[var(--w-separator-l)]">
-                    <th className="text-left py-2.5 pl-2 pr-4">Magasin</th>
-                    <th className="text-right py-2.5 px-3">Facturé</th>
-                    <th className="text-right py-2.5 px-3">Encaissé</th>
-                    <th className="text-right py-2.5 px-3">Dépenses</th>
-                    <th className="text-right py-2.5 px-3">Solde caisse</th>
-                    <th className="text-right py-2.5 pl-3 pr-2">État</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--w-separator-l)]">
-                  {multiSiteStats.map((site: any) => {
-                    const isCurrent = site.id === currentSite?.id;
-                    return (
-                      <tr
-                        key={site.id}
-                        onClick={() => { const s = sites.find((x: any) => x.id === site.id); if (s) setCurrentSite(s); }}
-                        className={`cursor-pointer transition-colors ${isCurrent ? 'bg-[var(--w-hover)]' : 'hover:bg-[var(--w-hover)]'}`}
-                      >
-                        <td className="py-3 pl-2 pr-4">
-                          <div className="flex items-center gap-2">
-                            <div className={`w-1.5 h-1.5 rounded-full shrink-0 ${site.sessionOpen ? 'bg-[var(--w-accent)]' : 'bg-[var(--w-text-muted)]'}`} />
-                            <span className={`text-sm truncate ${isCurrent ? 'font-bold text-[var(--w-text)]' : 'font-semibold text-[var(--w-text-sec)]'}`}>{site.name}</span>
-                            {isCurrent && <span className="text-[0.5rem] font-bold text-[var(--w-text-muted)] shrink-0 uppercase tracking-wider">Actif</span>}
-                          </div>
-                        </td>
-                        <td className="py-3 px-3 text-right text-sm font-bold text-[var(--w-text)] num">{viewMode === 'session' && !site.sessionOpen ? '—' : formatCompactFCFA(site.todaySales)}</td>
-                        <td className="py-3 px-3 text-right text-sm font-bold text-[var(--w-text)] num">{viewMode === 'session' && !site.sessionOpen ? '—' : formatCompactFCFA(site.todayCollected)}</td>
-                        <td className="py-3 px-3 text-right text-sm font-bold text-[var(--w-error)] num">{viewMode === 'session' && !site.sessionOpen ? '—' : (site.expenses > 0 ? `-${formatCompactFCFA(site.expenses)}` : '0')}</td>
-                        <td className={`py-3 px-3 text-right text-sm font-black num ${site.sessionOpen ? 'text-[var(--w-text)]' : 'text-[var(--w-text-muted)]'}`}>{site.sessionOpen ? formatCompactFCFA(site.cashBalance) : '—'}</td>
-                        <td className="py-3 pl-3 pr-2 text-right">
-                          <span className={`text-[0.625rem] font-bold ${site.sessionOpen ? 'text-[var(--w-text-sec)]' : 'text-[var(--w-text-muted)]'}`}>{site.sessionOpen ? 'Ouverte' : 'Fermée'}</span>
-                        </td>
+            )}
+            {showStoreOverview && (
+              <section className="dashboard-stores min-w-0 px-4 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mb-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Network className="w-4.5 h-4.5 text-[var(--w-text-sec)]" />
+                    <h2 id="dashboard-stores-heading" className="text-sm font-bold text-[var(--w-text)]">Vue multi-magasins</h2>
+                    <span className="text-[0.625rem] text-[var(--w-text-muted)] font-semibold">{sites.length} magasins</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[0.6875rem] text-[var(--w-text-muted)]">Total encaissé :</span>
+                    <span className="text-xs font-bold text-[var(--w-text)] num">{formatFCFA(multiSiteStats.reduce((s, x) => s + (viewMode === 'session' && !x.sessionOpen ? 0 : x.todayCollected), 0))}</span>
+                  </div>
+                </div>
+                <div
+                  className="dashboard-store-scroll overflow-auto"
+                  role="region"
+                  aria-labelledby="dashboard-stores-heading"
+                  tabIndex={0}
+                >
+                  <table className="w-full whitespace-nowrap">
+                    <thead className="sticky top-0 z-10 bg-[var(--w-bg)]">
+                      <tr className="text-[0.625rem] font-bold text-[var(--w-text-muted)] uppercase tracking-wider border-b border-[var(--w-separator-l)]">
+                        <th className="text-left py-2 pl-2 pr-4">Magasin</th>
+                        <th className="text-right py-2 px-3">Facturé</th>
+                        <th className="text-right py-2 px-3">Encaissé</th>
+                        <th className="text-right py-2 px-3">Dépenses</th>
+                        <th className="text-right py-2 px-3">Solde caisse</th>
+                        <th className="text-right py-2 pl-3 pr-2">État</th>
                       </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                    </thead>
+                    <tbody className="divide-y divide-[var(--w-separator-l)]">
+                      {multiSiteStats.map(site => {
+                        const isCurrent = site.id === currentSite?.id;
+                        return (
+                          <tr
+                            key={site.id}
+                            onClick={() => { const s = sites.find((x: any) => x.id === site.id); if (s) setCurrentSite(s); }}
+                            className={`cursor-pointer transition-colors ${isCurrent ? 'bg-[var(--w-hover)]' : 'hover:bg-[var(--w-hover)]'}`}
+                          >
+                            <td className="py-2 pl-2 pr-4">
+                              <button type="button" className="flex items-center gap-2 text-start" aria-current={isCurrent || undefined}>
+                                <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${site.sessionOpen ? 'bg-[var(--w-accent)]' : 'bg-[var(--w-text-muted)]'}`} />
+                                <span className={`text-sm truncate ${isCurrent ? 'font-bold text-[var(--w-text)]' : 'font-semibold text-[var(--w-text-sec)]'}`}>{site.name}</span>
+                                {isCurrent && <span className="text-[0.5rem] font-bold text-[var(--w-text-muted)] shrink-0 uppercase tracking-wider">Actif</span>}
+                              </button>
+                            </td>
+                            <td className="py-2 px-3 text-right text-sm font-bold text-[var(--w-text)] num">{viewMode === 'session' && !site.sessionOpen ? '—' : formatCompactFCFA(site.todaySales)}</td>
+                            <td className="py-2 px-3 text-right text-sm font-bold text-[var(--w-text)] num">{viewMode === 'session' && !site.sessionOpen ? '—' : formatCompactFCFA(site.todayCollected)}</td>
+                            <td className="py-2 px-3 text-right text-sm font-bold text-[var(--w-error)] num">{viewMode === 'session' && !site.sessionOpen ? '—' : (site.expenses > 0 ? `-${formatCompactFCFA(site.expenses)}` : '0')}</td>
+                            <td className={`py-2 px-3 text-right text-sm font-black num ${site.sessionOpen ? 'text-[var(--w-text)]' : 'text-[var(--w-text-muted)]'}`}>{site.sessionOpen ? formatCompactFCFA(site.cashBalance) : '—'}</td>
+                            <td className="py-2 pl-3 pr-2 text-right">
+                              <span className={`text-[0.625rem] font-bold ${site.sessionOpen ? 'text-[var(--w-text-sec)]' : 'text-[var(--w-text-muted)]'}`}>{site.sessionOpen ? 'Ouverte' : 'Fermée'}</span>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            )}
           </div>
-        )) : (
+        )}
+
+        {!hasMultiSites && (
           <div className="col-span-full min-w-0 bg-[var(--w-bg)] rounded-xl border border-[var(--w-separator)] p-5">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
@@ -2096,7 +2108,7 @@ function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, s
 
         {/* ── ROW 3: Activité récente + Priorités du jour + Mouvements de caisse ── */}
           {/* Activité récente */}
-          <div className="col-span-full 2xl:col-span-2 min-w-0 bg-[var(--w-bg)] rounded-xl border border-[var(--w-separator)] p-3 flex flex-col min-h-64">
+          <div className="dashboard-activity min-w-0 self-start bg-[var(--w-bg)] rounded-xl border border-[var(--w-separator)] p-3 flex flex-col">
             <div className="flex items-center justify-between mb-2 shrink-0">
               <div className="flex items-center gap-2 min-w-0">
                 <Clock className="w-4 h-4 text-[var(--w-text-muted)]" />
@@ -2108,7 +2120,7 @@ function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, s
                 </button>
               )}
             </div>
-            <div className="flex-1 overflow-y-auto overflow-x-hidden min-h-0 pr-1.5 -mr-1.5" style={{ scrollbarGutter: 'stable' } as React.CSSProperties}>
+            <div className="flex-1 overflow-auto max-h-72" style={{ scrollbarGutter: 'stable' }}>
               <table className="w-full">
                 <thead className="sticky top-0 bg-[var(--w-surface)] z-10">
                   <tr className="text-[0.625rem] font-bold text-[var(--w-text-muted)] uppercase tracking-wider border-b border-[var(--w-separator-l)]">
@@ -2181,14 +2193,14 @@ function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, s
           </div>
 
           {/* Mouvements de caisse + Priorités du jour — carte fusionnée */}
-          <div className="col-span-full 2xl:col-span-2 min-w-0 bg-[var(--w-bg)] rounded-xl border border-[var(--w-separator)] p-3 flex flex-col">
+          <div className="dashboard-cash min-w-0 self-start bg-[var(--w-bg)] rounded-xl border border-[var(--w-separator)] p-3 flex flex-col">
             {/* Section haute: Mouvements de caisse */}
-            <div className="flex items-center justify-between mb-2">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
               <div className="flex items-center gap-2 min-w-0">
                 <Coins className="w-4 h-4 text-[var(--w-text-sec)] shrink-0" />
-                <h2 className="text-sm font-bold text-[var(--w-text)] truncate">Mouvements de caisse</h2>
+                <h2 className="text-sm font-bold text-[var(--w-text)]">Mouvements de caisse</h2>
               </div>
-              <span className="text-[0.625rem] font-medium text-[var(--w-text-muted)] shrink-0 ml-2">{viewMode === 'session' ? 'Session' : periodLabel}</span>
+              <span className="text-[0.625rem] font-medium text-[var(--w-text-muted)]">{viewMode === 'session' ? 'Session' : periodLabel}</span>
             </div>
             <div className="space-y-1">
               {viewMode === 'session' && !stats.sessionReady ? (
@@ -2229,11 +2241,11 @@ function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, s
                       <span className="text-xs font-bold text-[var(--w-error)] num text-right shrink-0">-{formatCompactFCFA(stats.sessionPretsClients)}</span>
                     </div>
                   )}
-                  <div className="flex items-center justify-between gap-2 pt-1.5 mt-1 border-t border-[var(--w-separator)]">
+                  <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-1.5 mt-1 border-t border-[var(--w-separator)]">
                     <button onClick={() => nav('cash_history')} className="flex items-center gap-1 text-xs font-bold text-[var(--w-text)] hover:text-[var(--w-text-sec)] transition-colors">
                       Voir le détail <ArrowUpRight className="w-3.5 h-3.5" />
                     </button>
-                    <div className="flex items-baseline gap-2 shrink-0">
+                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                       <span className="text-xs font-bold text-[var(--w-text)] leading-tight">Solde actuel</span>
                       <span className="text-sm font-black text-[var(--w-text)] num text-right">{formatCompactFCFA(stats.cashBalance)}</span>
                     </div>
@@ -2267,11 +2279,11 @@ function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, s
                       <span className="text-xs font-bold text-[var(--w-error)] num text-right shrink-0">-{formatCompactFCFA(stats.periodCustomerLoans)}</span>
                     </div>
                   )}
-                  <div className="flex items-center justify-between gap-2 pt-1.5 mt-1 border-t border-[var(--w-separator)]">
+                  <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-1.5 mt-1 border-t border-[var(--w-separator)]">
                     <button onClick={() => nav('cash_history')} className="flex items-center gap-1 text-xs font-bold text-[var(--w-text)] hover:text-[var(--w-text-sec)] transition-colors">
                       Voir le détail <ArrowUpRight className="w-3.5 h-3.5" />
                     </button>
-                    <div className="flex items-baseline gap-2 shrink-0">
+                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                       <span className="text-xs font-bold text-[var(--w-text)] leading-tight">Solde période</span>
                       <span className="text-sm font-black text-[var(--w-text)] num text-right">{formatCompactFCFA(stats.periodCashBalance)}</span>
                     </div>
@@ -2317,7 +2329,7 @@ function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, s
                 <button onClick={() => nav('pos')} className="w-full flex items-center gap-2 py-2 px-1.5 rounded-xl hover:bg-[var(--w-hover)] active:scale-[0.98] transition-all text-left group">
                   <div className="w-2 h-2 rounded-full bg-[var(--w-text-muted)] shrink-0" />
                   <span className="flex-1 text-xs text-[var(--w-text-sec)] group-hover:text-[var(--w-text)] transition-colors leading-tight">Clôturer caisse</span>
-                  <span className="text-[0.625rem] font-bold text-[var(--w-text-muted)] shrink-0">{periodLabel}</span>
+                  <span className="min-w-0 text-right text-[0.625rem] font-bold text-[var(--w-text-muted)]">{periodLabel}</span>
                   <ChevronRight className="w-3.5 h-3.5 text-[var(--w-text-muted)] shrink-0" />
                 </button>
               )}

@@ -699,7 +699,7 @@ export function Shell({ route, onRoute, children, onOpenSubscription, viewport }
                   {sectionOpen
                     ? <ChevronDown className="w-4 h-4 flex-shrink-0" />
                     : <ChevronRight className="w-4 h-4 flex-shrink-0" />}
-                  <span>{t(group.titleKey)}</span>
+                  <span className="whitespace-nowrap text-start">{t(group.titleKey)}</span>
                 </>
               )}
             </button>
@@ -997,7 +997,7 @@ export function Shell({ route, onRoute, children, onOpenSubscription, viewport }
                       {sectionOpen
                         ? <ChevronDown className="w-3.5 h-3.5 flex-shrink-0" />
                         : <ChevronRight className="w-3.5 h-3.5 flex-shrink-0" />}
-                      <span>{t(group.titleKey)}</span>
+                      <span className="whitespace-nowrap text-start">{t(group.titleKey)}</span>
                     </button>
                     <div id={sectionId} style={{ display: sectionOpen ? undefined : 'none' }}>
                       {group.items.map(item => {
