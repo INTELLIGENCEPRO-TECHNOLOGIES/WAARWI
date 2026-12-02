@@ -141,7 +141,7 @@ def check_installed_app(page):
     page.bring_to_front()
     page.wait_for_function(
         """() => navigator.platform.startsWith('Win') &&
-           ['standalone', 'fullscreen', 'minimal-ui'].some(mode => matchMedia('(display-mode:' + mode + ')').matches)"""
+           ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay'].some(mode => matchMedia('(display-mode:' + mode + ')').matches)"""
     )
     print('Chrome a lancé une PWA installée sur Windows', flush=True)
     page.set_viewport_size({'width': 1536, 'height': 960})
@@ -259,23 +259,29 @@ def installed_shortcut_id():
     raise AssertionError('Aucun raccourci Waarwi créé par Chrome sous Windows')
 
 
-def find_app_page(context, first_page, target_id=None):
-    for _ in range(72):
+def find_app_page(context, attempts=36):
+    observed = []
+    for _ in range(attempts):
+        observed = []
         for page in context.pages:
-            if page is first_page or page.is_closed():
+            if page.is_closed() or urlsplit(page.url).hostname != HOST:
                 continue
-            if urlsplit(page.url).hostname != HOST:
+            try:
+                state = page.evaluate("""() => ({
+                    platform: navigator.platform,
+                    modes: ['browser', 'standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay']
+                      .filter(mode => matchMedia('(display-mode:' + mode + ')').matches)
+                })""")
+            except PlaywrightError:
                 continue
-            if target_id:
-                cdp = context.new_cdp_session(page)
-                try:
-                    if cdp.send('Target.getTargetInfo')['targetInfo']['targetId'] != target_id:
-                        continue
-                finally:
-                    cdp.detach()
-            return page
-        first_page.wait_for_timeout(250)
-    raise AssertionError('La fenêtre de la PWA installée n’a pas été détectée')
+            if state['platform'].startswith('Win') and any(mode != 'browser' for mode in state['modes']):
+                print(f'Fenêtre applicative Windows reconnue. {state}', flush=True)
+                return page
+            observed.append(state)
+        if context.pages:
+            context.pages[0].wait_for_timeout(250)
+    print(f'Fenêtres observées par Chrome. {observed}', flush=True)
+    return None
 
 
 def check_layout_widths(page):
@@ -346,18 +352,20 @@ def main():
                 print('Raccourci de la PWA confirmé sous Windows', flush=True)
                 subprocess.Popen([str(chrome), '--user-data-dir=' + str(profile_dir),
                                   '--profile-directory=Default', '--app-id=' + app_id])
-                app_page = find_app_page(context, first_page)
+                app_page = find_app_page(context)
+                assert app_page, 'La fenêtre installée par stratégie Windows est introuvable'
                 check_installed_app(app_page)
                 check_layout_widths(app_page)
         else:
             try:
                 print('Installation de la PWA enregistrée par Chrome', flush=True)
                 control.send('PWA.changeAppUserSettings', {'manifestId': PREVIEW, 'displayMode': 'standalone'})
-                launched = control.send('PWA.launch', {'manifestId': PREVIEW})
-                app_page = find_app_page(context, first_page, launched.get('targetId'))
-                print(app_page.evaluate("""() => ({platform:navigator.platform,
-                      modes:['browser','standalone','fullscreen','minimal-ui','window-controls-overlay']
-                          .filter(mode => matchMedia('(display-mode:' + mode + ')').matches)})"""), flush=True)
+                control.send('PWA.launch', {'manifestId': PREVIEW})
+                app_page = find_app_page(context)
+                if not app_page:
+                    control.send('PWA.openCurrentPageInApp', {'manifestId': PREVIEW})
+                    app_page = find_app_page(context, attempts=60)
+                assert app_page, 'La fenêtre installée par Chrome est introuvable'
                 check_installed_app(app_page)
                 check_layout_widths(app_page)
             finally:
