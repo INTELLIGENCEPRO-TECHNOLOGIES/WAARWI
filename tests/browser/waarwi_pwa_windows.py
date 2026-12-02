@@ -259,13 +259,21 @@ def installed_shortcut_id():
     raise AssertionError('Aucun raccourci Waarwi créé par Chrome sous Windows')
 
 
-def find_app_page(context, first_page):
+def find_app_page(context, first_page, target_id=None):
     for _ in range(72):
         for page in context.pages:
             if page is first_page or page.is_closed():
                 continue
-            if urlsplit(page.url).hostname == HOST:
-                return page
+            if urlsplit(page.url).hostname != HOST:
+                continue
+            if target_id:
+                cdp = context.new_cdp_session(page)
+                try:
+                    if cdp.send('Target.getTargetInfo')['targetInfo']['targetId'] != target_id:
+                        continue
+                finally:
+                    cdp.detach()
+            return page
         first_page.wait_for_timeout(250)
     raise AssertionError('La fenêtre de la PWA installée n’a pas été détectée')
 
@@ -343,8 +351,13 @@ def main():
                 check_layout_widths(app_page)
         else:
             try:
-                control.send('PWA.launch', {'manifestId': PREVIEW})
-                app_page = find_app_page(context, first_page)
+                print('Installation de la PWA enregistrée par Chrome', flush=True)
+                control.send('PWA.changeAppUserSettings', {'manifestId': PREVIEW, 'displayMode': 'standalone'})
+                launched = control.send('PWA.launch', {'manifestId': PREVIEW})
+                app_page = find_app_page(context, first_page, launched.get('targetId'))
+                print(app_page.evaluate("""() => ({platform:navigator.platform,
+                      modes:['browser','standalone','fullscreen','minimal-ui','window-controls-overlay']
+                          .filter(mode => matchMedia('(display-mode:' + mode + ')').matches)})"""), flush=True)
                 check_installed_app(app_page)
                 check_layout_widths(app_page)
             finally:
