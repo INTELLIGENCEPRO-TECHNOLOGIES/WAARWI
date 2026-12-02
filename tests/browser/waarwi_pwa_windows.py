@@ -34,13 +34,13 @@ articles = [dict(id=f'ffffffff-0000-4000-8000-{n:012}', tenant_id=TENANT, name=f
                  stock_levels=[{'qty': 27, 'quantity': 27, 'site_id': STORE}])
             for n, name in enumerate(['Filtre à huile','Kit frein avant','Courroie','Filtre à air','Plaquettes','Bougie','Ampoule','Pompe'], 101)]
 sales = [dict(id='ffffffff-0000-4000-8000-000000000200', site_id=STORE, user_id=PROFILE, tenant_id=TENANT,
-              status='paid', sale_number='V-000200', total=1275580, amount_paid=1250000, paid_amount=1250000,
+              status='paid', sale_number='V-000200', total=1250000, amount_paid=1250000, paid_amount=1250000,
               created_at=NOW, accounting_status='accounted', customers={'name':'Client de recette'}, sale_payments=[])]
 session = dict(id='ffffffff-0000-4000-8000-000000000300', site_id=STORE, tenant_id=TENANT, user_id=PROFILE,
                status='open', opened_at=NOW, opening_amount=45000, cashier_id=PROFILE, opened_by=PROFILE, profiles={'full_name':'Équipe de recette'})
 data = {
     'profiles':[profile], 'tenants':[tenant], 'sites':sites, 'articles':articles,
-    'sales':sales, 'sale_payments':[dict(amount=1250000, method_name='Espèces', created_at=NOW, sales=sales[0])],
+    'sales':sales, 'sale_payments':[dict(id='receipt-pwa', amount=1250000, method_name='Espèces', created_at=NOW, sales=sales[0])],
     'cash_sessions':[session], 'cash_movements':[], 'customers':[dict(id=PROFILE, name='Client de recette', balance=52500)],
     'suppliers':[dict(id=PROFILE, name='Fournisseur de recette', balance=48500)],
     'payment_methods':[dict(id=PROFILE, name='Espèces', is_active=True, payment_type='cash')],
@@ -52,6 +52,8 @@ rpc = {
     'dashboard_stock_counts':dict(out_of_stock_count=3,low_stock_count=8,articles_count=130),
     'search_articles_paginated':articles,
     'rpc_paginated_articles':dict(rows=articles,total_count=len(articles),totals=dict(in_stock=len(articles),out_stock=0,low_stock=0)),
+    'rpc_paginated_invoices':dict(rows=[dict(sales[0], customer_name='Client de recette avec un libellé long')],
+                                 total_count=1, totals=dict(sum_total=1250000,sum_paid=1250000)),
 }
 user = dict(id=PROFILE, email=profile['email'], aud='authenticated', role='authenticated', app_metadata={}, user_metadata={})
 enc = lambda obj: base64.urlsafe_b64encode(json.dumps(obj).encode()).decode().rstrip('=')
@@ -161,6 +163,33 @@ def check_installed_app(page):
         return valid;
     }"""), 'Les magasins doivent défiler sous leur en-tête dans la carte Rentabilité'
     print(f'Carte Rentabilité et liste défilante de {len(sites)} magasins vérifiées', flush=True)
+    activity = dashboard.locator('.dashboard-activity tbody')
+    activity.get_by_text('V-000200', exact=True).wait_for()
+    assert 'REG' not in activity.inner_text()
+    assert dashboard.evaluate("""el => {
+        const activity = el.querySelector('.dashboard-activity').getBoundingClientRect();
+        const cash = el.querySelector('.dashboard-cash').getBoundingClientRect();
+        return Math.abs(cash.height - activity.height) < 1;
+    }"""), 'Cartes Activités et Mouvements de caisse de hauteurs différentes'
+
+    open_section(page, 'Journal des ventes')
+    sales_window = page.get_by_role('region', name='Journal des ventes', exact=True)
+    sales_window.locator('.waarwi-sales-table tbody tr').wait_for()
+    sales_window.get_by_role('button', name='Répartir les fenêtres', exact=True).click()
+    sales_window.locator('.waarwi-sales-list button').wait_for()
+    actual_width = sales_window.bounding_box()['width']
+    handle = sales_window.locator('.cursor-e-resize').bounding_box()
+    x, y = handle['x'] + handle['width'] / 2, handle['y'] + 80
+    page.mouse.move(x, y)
+    page.mouse.down()
+    page.mouse.move(x + 420 - actual_width, y, steps=4)
+    page.mouse.up()
+    assert abs(sales_window.bounding_box()['width'] - 420) <= 5
+    assert sales_window.locator('.management-window-content').evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+    sales_window.get_by_role('button', name='Fermer', exact=True).click()
+    sales_window.wait_for(state='detached')
+    print('Journal des ventes et tableau de bord contrôlés en mode multi-fenêtre avec redimensionnement', flush=True)
+
     dashboard.get_by_role('button', name='Réduire', exact=True).click()
 
     open_section(page, 'Articles')
