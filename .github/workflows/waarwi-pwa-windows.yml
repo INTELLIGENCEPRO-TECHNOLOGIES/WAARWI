@@ -10,7 +10,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 8
     env:
-      WAARWI_PREVIEW_URL: https://6b10ac744eecd69f8f7d618e--waarwi.netlify.app/
+      WAARWI_PREVIEW_URL: https://app.waarwi.com/
       WAARWI_EXPECTED_ASSET: /assets/index-jKKpgb19.js
       PYTHONUTF8: '1'
     steps:
