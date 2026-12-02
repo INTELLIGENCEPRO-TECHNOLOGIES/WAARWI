@@ -62,9 +62,9 @@ export function IPM() {
       <h1 className="mb-3 text-lg font-bold tracking-tight text-[var(--w-text)]">IPM / Tiers payant</h1>
       <nav aria-label="Sections IPM" className="mb-4">
         <SearchableSelect ariaLabel="Section IPM" value={section} onChange={value => setSection(value as Section)}
-          className="min-w-0 lg:hidden" options={SECTIONS.map(({ key, label }) => ({ value: key, label }))}
+          className="waarwi-ipm-select min-w-0 lg:hidden" options={SECTIONS.map(({ key, label }) => ({ value: key, label }))}
           searchable={false} clearable={false} />
-        <div className="neo-tab-strip hidden flex-wrap gap-x-1 border-b border-[var(--w-separator)] lg:flex">
+        <div className="waarwi-ipm-tabs neo-tab-strip hidden flex-wrap gap-x-1 border-b border-[var(--w-separator)] lg:flex">
           {SECTIONS.map(({ key, label, icon: Icon }) => (
             <button key={key} type="button" aria-current={section === key ? 'page' : undefined} onClick={() => setSection(key)}
               className="inline-flex min-h-11 items-center gap-1.5 border-b-2 border-transparent px-2 py-2 text-xs font-medium text-[var(--w-text-sec)] transition-colors hover:text-[var(--w-text)] aria-[current=page]:border-[var(--w-text)] aria-[current=page]:font-semibold aria-[current=page]:text-[var(--w-text)]">
@@ -172,7 +172,7 @@ function IpmDashboard({ tenantId }: { tenantId: string }) {
     <div className="space-y-5">
       <section aria-labelledby="ipm-receivables">
         <h2 id="ipm-receivables" className="border-b border-[var(--w-separator)] pb-2 text-sm font-semibold text-[var(--w-text)]">Créances IPM</h2>
-        <dl className="grid grid-cols-2 gap-x-2 sm:gap-x-4 lg:grid-cols-4">
+        <dl className="waarwi-ipm-metrics grid grid-cols-2 gap-x-2 sm:gap-x-4 lg:grid-cols-4">
           {metrics.map(({ label, value }) => (
             <div key={label} className="min-w-0 border-b border-[var(--w-separator)] py-2.5">
               <dt className="text-xs text-[var(--w-text-sec)]">{label}</dt>

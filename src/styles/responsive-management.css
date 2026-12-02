@@ -91,16 +91,51 @@
   }
 }
 
-@container management-window (max-width: 43rem) {
+@container dashboard-layout (max-width: 66rem) {
   .management-window-content .dashboard-toolbar {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas: "title profile" "controls controls";
     padding-inline: 0;
   }
 
-  .management-window-content .dashboard-toolbar-controls {
+}
+
+@container management-window (width < 55rem) {
+  .management-window-content .waarwi-sales-table-view { display: none; }
+  .management-window-content .waarwi-sales-list { display: block; }
+}
+
+@container management-window (width < 44rem) {
+  [data-management-window][data-maximized="false"] .management-window-page { --w-page-gutter: 16px; }
+
+  .waarwi-stock-heading { flex: 1 1 0; min-inline-size: 0; overflow-wrap: anywhere; }
+  .waarwi-stock-wide-total { display: none; }
+  .waarwi-stock-compact-total { display: block; }
+
+  .waarwi-order-states {
     flex-wrap: wrap;
+    justify-content: flex-start;
+    row-gap: .5rem;
   }
+
+  .waarwi-order-states > button { flex: none; padding-inline: .5rem; }
+  .waarwi-order-states button { min-block-size: 2rem; }
+  .waarwi-order-row { display: grid; }
+  :is(.waarwi-order-columns, .waarwi-order-status) { display: none; }
+  :is(.waarwi-order-number, .waarwi-order-amount) { inline-size: auto; }
+  .waarwi-order-client { flex-wrap: wrap; overflow-wrap: anywhere; }
+  .waarwi-order-meta { display: flex; }
+
+  .waarwi-settings-groups { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+  .waarwi-ipm-tabs { display: none; }
+  .waarwi-ipm-select { display: block; }
+  .waarwi-ipm-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@container management-window (width < 28rem) {
+  .management-window-content .dashboard-toolbar-context { margin-inline-start: 0; }
+  .management-window-content .waarwi-sale-summary { flex-wrap: wrap; }
+  .management-window-content .waarwi-sale-amount { margin-inline-start: auto; }
 }
 
 [data-responsive-management] {
@@ -168,14 +203,11 @@
     overflow-wrap: anywhere;
   }
 
-  .waarwi-sales-table {
-    table-layout: fixed;
-    min-inline-size: 45rem;
+  .waarwi-sales-table thead th:not(.waarwi-table-main) {
+    inline-size: 1%;
   }
 
-  .waarwi-sales-table thead th:not(.waarwi-table-main) {
-    inline-size: 7rem;
-  }
+  .waarwi-sales-table .waarwi-table-main { min-inline-size: 11rem; }
 
   .dashboard-compact {
     display: grid;

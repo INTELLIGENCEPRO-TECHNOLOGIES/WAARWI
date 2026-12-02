@@ -1024,7 +1024,7 @@ export function Tiers({ visible = true, onNavigate }: { visible?: boolean; onNav
       </div>
 
       {/* ── Desktop action bar (always visible) ── */}
-      <div className="hidden sm:flex shrink-0 border-t border-[var(--w-separator)] bg-[var(--w-surface)] px-4 py-2 items-center gap-2">
+      <div className="hidden sm:flex shrink-0 flex-wrap border-t border-[var(--w-separator)] bg-[var(--w-surface)] px-4 py-2 items-center gap-2">
         {selectedRow ? (
           <>
             <span className="text-xs font-bold text-[var(--w-text)] truncate max-w-[200px]">
@@ -1036,7 +1036,7 @@ export function Tiers({ visible = true, onNavigate }: { visible?: boolean; onNav
           <span className="text-[0.6875rem] text-[var(--w-text-disabled)]">Sélectionnez un tiers pour agir</span>
         )}
         <div className="flex-1" />
-        <div className="flex items-center gap-1">
+        <div className="flex min-w-0 flex-wrap items-center gap-1">
           <button onClick={handleActionInterroger} disabled={!selectedRow} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold bg-transparent text-black hover:bg-neutral-100 disabled:opacity-30 disabled:cursor-not-allowed transition-colors" title="Interroger le compte">
             <Info className="w-3.5 h-3.5" /> Interroger
           </button>

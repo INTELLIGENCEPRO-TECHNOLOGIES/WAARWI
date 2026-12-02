@@ -648,7 +648,7 @@ export function Sales({ onNavigate }: { onNavigate?: (route: string) => void }) 
       ) : (
         <>
           {/* ── MOBILE: list ──────────────────────────────── */}
-          <ul aria-label="Ventes du journal" className="divide-y divide-[var(--w-separator)] lg:hidden">
+          <ul aria-label="Ventes du journal" className="waarwi-sales-list divide-y divide-[var(--w-separator)] lg:hidden">
             {sales.map(s => {
               const st = statusStyles(s.status, s);
               const payMethods = (s.sale_payments || []).map(p => p.method_name).join(', ');
@@ -660,7 +660,7 @@ export function Sales({ onNavigate }: { onNavigate?: (route: string) => void }) 
                     onClick={() => openDetail(s)}
                     className="w-tr-hover block w-full px-2 py-3 text-left transition-colors"
                   >
-                    <div className="flex items-start justify-between gap-2">
+                    <div className="waarwi-sale-summary flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <div className="break-words text-sm font-semibold text-[var(--w-text)]">{s.customers?.name || 'Client comptoir'}</div>
                         <div className="mt-0.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs text-[var(--w-text-sec)]">
@@ -668,7 +668,7 @@ export function Sales({ onNavigate }: { onNavigate?: (route: string) => void }) 
                           <span className="num">{formatDateTime(s.created_at)}</span>
                         </div>
                       </div>
-                      <span className="num shrink-0 whitespace-nowrap text-sm font-semibold text-[var(--w-text)]">{formatFCFA(s.total)}</span>
+                      <span className="waarwi-sale-amount num shrink-0 whitespace-nowrap text-sm font-semibold text-[var(--w-text)]">{formatFCFA(s.total)}</span>
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
                       <span className={st.textColor}>{st.label}</span>
@@ -682,7 +682,7 @@ export function Sales({ onNavigate }: { onNavigate?: (route: string) => void }) 
           </ul>
 
           {/* ── DESKTOP: table ─────────────────────────────────── */}
-          <div className="hidden lg:block waarwi-table-scroll">
+          <div className="waarwi-sales-table-view hidden lg:block waarwi-table-scroll">
             <table className="waarwi-sales-table w-full text-sm">
               <thead className="w-thead border-b border-[var(--w-separator)] text-xs font-semibold">
                 <tr>

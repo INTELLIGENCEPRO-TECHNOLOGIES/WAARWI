@@ -906,7 +906,7 @@ export function Stock() {
               <Boxes className="w-5 h-5" />
             </button>
           )}
-          <div className="shrink-0">
+          <div className="waarwi-stock-heading shrink-0">
             <h1 className="text-lg font-bold text-neutral-900 leading-tight">Stock</h1>
             <p className="text-[0.625rem] font-semibold uppercase tracking-widest text-neutral-400 mt-0.5">
               {tab === 'movements' ? 'Mouvements' : tab === 'lots' ? 'Lots' : (currentSite?.name || 'Inventaire')}
@@ -914,8 +914,8 @@ export function Stock() {
           </div>
           {tab === 'stocks' && (
             <>
-              <div className="hidden sm:block w-px h-8 bg-neutral-200 shrink-0" />
-              <div className="hidden sm:block flex-1 min-w-0">
+              <div className="waarwi-stock-wide-total hidden sm:block w-px h-8 bg-neutral-200 shrink-0" />
+              <div className="waarwi-stock-wide-total hidden sm:block flex-1 min-w-0">
                 {can('view_purchase_prices') ? (
                   <>
                     <div className="text-xl font-extrabold text-neutral-900 num tracking-tight leading-none truncate">{formatFCFA(totalValue)}</div>
@@ -971,7 +971,7 @@ export function Stock() {
 
         {/* Mobile-only: Stock value on its own line */}
         {tab === 'stocks' && (
-          <div className="sm:hidden">
+          <div className="waarwi-stock-compact-total sm:hidden">
             {can('view_purchase_prices') ? (
               <>
                 <div className="text-xl font-extrabold text-neutral-900 num tracking-tight leading-none">{formatFCFA(totalValue)}</div>

@@ -83,7 +83,7 @@ export function Settings({ initialTab }: { initialTab?: TabKey } = {}) {
           <h1 className="text-lg font-bold tracking-tight text-[var(--w-text)]">Paramètres</h1>
         </header>
 
-        <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+        <div className="waarwi-settings-groups grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {groups.map(group => (
             <section key={group.title} aria-label={group.title} className="min-w-0">
               <h2 className="border-b border-[var(--w-separator)] pb-2 text-xs font-semibold text-[var(--w-text-sec)]">{group.title}</h2>

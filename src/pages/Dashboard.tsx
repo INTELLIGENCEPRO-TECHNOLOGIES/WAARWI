@@ -421,14 +421,25 @@ export function Dashboard({ onNavigate, onOpenSubscription }: {
           const failed = entries.find(entry => entry.error);
           if (failed) throw failed.error;
           const [actSales, actQuotes, actSupOrders, actOnline, actReturns, actPayments, actMovements] = entries;
+          const recentSales = (actSales.data || []) as any[];
+          const recentPayments = (actPayments.data || []) as any[];
+          const salesByNumber = new Map(recentSales.map(sale => [sale.sale_number, sale]));
+          const paidAtIssue = new Map<string, number>();
+          // Initial payments share the sale timestamp when recorded in the same transaction.
+          for (const payment of recentPayments) {
+            const sale = salesByNumber.get(payment.sales?.sale_number);
+            if (sale?.status !== 'paid' || !sale.created_at || payment.created_at !== sale.created_at) continue;
+            const amount = Math.round(Number(payment.amount) * 100);
+            paidAtIssue.set(sale.id, (paidAtIssue.get(sale.id) ?? 0) + amount);
+          }
 
           // Batch-fetch profile names for all user_ids referenced in activities
           const activityUserIds = new Set<string>();
-          for (const s of (actSales.data || []) as any[]) if (s.user_id) activityUserIds.add(s.user_id);
+          for (const s of recentSales) if (s.user_id) activityUserIds.add(s.user_id);
           for (const q of (actQuotes.data || []) as any[]) if (q.user_id) activityUserIds.add(q.user_id);
           for (const o of (actSupOrders.data || []) as any[]) if (o.user_id) activityUserIds.add(o.user_id);
           for (const r of (actReturns.data || []) as any[]) if (r.user_id) activityUserIds.add(r.user_id);
-          for (const p of (actPayments.data || []) as any[]) if (p.sales?.user_id) activityUserIds.add(p.sales.user_id);
+          for (const p of recentPayments) if (p.sales?.user_id) activityUserIds.add(p.sales.user_id);
           for (const m of (actMovements.data || []) as any[]) if (m.user_id) activityUserIds.add(m.user_id);
           let activityProfileMap: Record<string, string> = {};
           if (activityUserIds.size > 0) {
@@ -442,7 +453,7 @@ export function Dashboard({ onNavigate, onOpenSubscription }: {
 
           const activities: ActivityItem[] = [];
 
-          for (const s of (actSales.data || []) as any[]) {
+          for (const s of recentSales) {
             const client = s.customers?.name || 'Client comptoir';
             const method = s.sale_payments?.[0]?.method_name || '';
             const statusLabel = s.status === 'paid' ? 'Payée' : s.status === 'partial' ? 'Partielle' : s.status === 'cancelled' ? 'Annulée' : 'Créée';
@@ -530,8 +541,11 @@ export function Dashboard({ onNavigate, onOpenSubscription }: {
             });
           }
 
-          for (const p of (actPayments.data || []) as any[]) {
+          for (const p of recentPayments) {
             const saleRef = p.sales?.sale_number || '';
+            const sale = salesByNumber.get(saleRef);
+            const total = sale ? Math.round(Number(sale.total) * 100) : 0;
+            if (total > 0 && sale?.created_at && sale.created_at === p.created_at && (paidAtIssue.get(sale.id) ?? 0) >= total) continue;
             const client = p.sales?.customers?.name || 'Client';
             activities.push({
               id: `payment-${p.id}`,
@@ -1655,8 +1669,8 @@ function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, s
         {/* LEFT: title */}
         <h1 className="dashboard-toolbar-title text-[0.9375rem] font-bold text-[var(--w-text)] tracking-tight">Tableau de bord</h1>
 
-        <div className="dashboard-toolbar-controls flex min-w-0 items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2">
+        <div className="dashboard-toolbar-controls flex min-w-0 flex-wrap items-center justify-between gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
             {/* Période / Session — underline tabs, no card */}
             <div className="flex shrink-0 items-center gap-3">
               <button
@@ -1724,9 +1738,9 @@ function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, s
           </div>
 
           {/* RIGHT group */}
-          <div className="ml-auto flex shrink-0 items-center gap-3">
+          <div className="dashboard-toolbar-context ms-auto flex min-w-0 flex-wrap items-center gap-3">
             {(subInfo || onOpenSubscription) && (
-              <div className="dashboard-toolbar-subscription flex items-center gap-2">
+              <div className="dashboard-toolbar-subscription flex min-w-0 flex-wrap items-center gap-2">
                 {subInfo && <SubscriptionStatus info={subInfo} compact onClick={() => nav('settings', { target: 'subscription' })} />}
                 {onOpenSubscription && <SubscriptionPaymentButton onClick={onOpenSubscription} />}
               </div>
@@ -2108,7 +2122,7 @@ function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, s
 
         {/* ── ROW 3: Activité récente + Priorités du jour + Mouvements de caisse ── */}
           {/* Activité récente */}
-          <div className="dashboard-activity min-w-0 self-start bg-[var(--w-bg)] rounded-xl border border-[var(--w-separator)] p-3 flex flex-col">
+          <div className="dashboard-activity min-w-0 bg-[var(--w-bg)] rounded-xl border border-[var(--w-separator)] p-3 flex flex-col">
             <div className="flex items-center justify-between mb-2 shrink-0">
               <div className="flex items-center gap-2 min-w-0">
                 <Clock className="w-4 h-4 text-[var(--w-text-muted)]" />
@@ -2193,7 +2207,7 @@ function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, s
           </div>
 
           {/* Mouvements de caisse + Priorités du jour — carte fusionnée */}
-          <div className="dashboard-cash min-w-0 self-start bg-[var(--w-bg)] rounded-xl border border-[var(--w-separator)] p-3 flex flex-col">
+          <div className="dashboard-cash min-w-0 bg-[var(--w-bg)] rounded-xl border border-[var(--w-separator)] p-3 flex flex-col">
             {/* Section haute: Mouvements de caisse */}
             <div className="mb-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
               <div className="flex items-center gap-2 min-w-0">

@@ -303,7 +303,7 @@ export function OnlineOrders() {
   return (
     <div className="space-y-3 pb-6">
       {/* ── Header unifié : titre intégré + recherche + filtre + refresh ─── */}
-      <div className="sticky top-0 z-10 -mx-3 sm:-mx-5 lg:-mx-8 px-3 sm:px-5 lg:px-8 pb-3 pt-4 -mt-3 sm:-mt-4 lg:-mt-6 bg-[var(--w-surface)] space-y-3 border-b border-[var(--w-separator)]">
+      <div className="waarwi-page-header-bleed sticky top-0 z-10 -mx-3 sm:-mx-5 lg:-mx-8 px-3 sm:px-5 lg:px-8 pb-3 pt-4 -mt-3 sm:-mt-4 lg:-mt-6 bg-[var(--w-surface)] space-y-3 border-b border-[var(--w-separator)]">
         <h1 className="text-lg font-bold text-neutral-900 leading-tight">Commandes en ligne</h1>
         <div className="flex items-center gap-2">
           <div className="flex-1 min-w-0">
@@ -336,7 +336,7 @@ export function OnlineOrders() {
       )}
 
       {/* ── KPI bar — minimalist divided stats ────────────────────────── */}
-      <div className="flex items-stretch border-b border-neutral-200 pb-3">
+      <div className="waarwi-order-states flex items-stretch border-b border-neutral-200 pb-3">
         <button
           onClick={() => setStatusFilter('all')}
           className={`flex-1 flex items-center justify-center gap-1.5 text-[11px] font-semibold transition-colors ${statusFilter === 'all' ? 'text-brand-700' : 'text-slate-500 hover:text-slate-700'}`}
@@ -380,7 +380,7 @@ export function OnlineOrders() {
       ) : (
         <div className={`divide-y divide-neutral-100 ${flashList ? 'waarwi-flash waarwi-flash-scroll' : ''}`}>
           {/* Thin header row */}
-          <div className="hidden items-center gap-2 pb-1.5 text-xs font-medium text-neutral-500 sm:flex">
+          <div className="waarwi-order-columns hidden items-center gap-2 pb-1.5 text-xs font-medium text-neutral-500 sm:flex">
             <span className="w-20 shrink-0">N°</span>
             <span className="flex-1 min-w-0">Client</span>
             <span className="hidden sm:block w-20 shrink-0 text-right">Statut</span>
@@ -398,9 +398,9 @@ export function OnlineOrders() {
                 className="w-full py-2.5 px-0.5 text-left transition-colors hover:bg-neutral-50/60 active:bg-neutral-100/60"
               >
                 {/* Line 1: number + status + amount */}
-                <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2 gap-y-0.5 sm:flex sm:gap-2">
-                  <span className="order-first min-w-0 break-all text-sm font-semibold text-[var(--w-text)] sm:w-20 sm:shrink-0">{o.order_number}</span>
-                  <div className="col-span-full row-start-2 min-w-0 flex flex-1 items-center gap-1.5">
+                <div className="waarwi-order-row grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2 gap-y-0.5 sm:flex sm:gap-2">
+                  <span className="waarwi-order-number order-first min-w-0 break-all text-sm font-semibold text-[var(--w-text)] sm:w-20 sm:shrink-0">{o.order_number}</span>
+                  <div className="waarwi-order-client col-span-full row-start-2 min-w-0 flex flex-1 items-center gap-1.5">
                     <span className="font-medium text-neutral-800 text-xs break-words">{o.customer_name || '—'}</span>
                     {o.customer_phone && (
                       <span className="hidden sm:inline-flex items-center gap-0.5 text-[10px] font-medium text-neutral-400 shrink-0">
@@ -409,15 +409,15 @@ export function OnlineOrders() {
                       </span>
                     )}
                   </div>
-                  <span className={`hidden sm:inline-flex items-center gap-1 text-[10px] font-bold ${meta.cls} shrink-0 w-20 justify-center`}>
+                  <span className={`waarwi-order-status hidden sm:inline-flex items-center gap-1 text-[10px] font-bold ${meta.cls} shrink-0 w-20 justify-center`}>
                     <span className={`w-1.5 h-1.5 rounded-full ${meta.dot}`} />
                     {meta.short}
                   </span>
-                  <span className="text-sm font-semibold text-[var(--w-text)] num whitespace-nowrap shrink-0 text-right sm:w-32">{formatFCFA(o.total)}</span>
+                  <span className="waarwi-order-amount text-sm font-semibold text-[var(--w-text)] num whitespace-nowrap shrink-0 text-right sm:w-32">{formatFCFA(o.total)}</span>
                   <ChevronRight className="w-3.5 h-3.5 text-slate-300 shrink-0" />
                 </div>
                 {/* Line 2: date + payment + delivery (mobile-only compact) */}
-                <div className="flex items-center gap-1.5 mt-1 flex-wrap sm:hidden">
+                <div className="waarwi-order-meta flex items-center gap-1.5 mt-1 flex-wrap sm:hidden">
                   <span className={`inline-flex items-center gap-1 text-[10px] font-bold ${meta.cls}`}>
                     <span className={`w-1.5 h-1.5 rounded-full ${meta.dot}`} />
                     {meta.label}

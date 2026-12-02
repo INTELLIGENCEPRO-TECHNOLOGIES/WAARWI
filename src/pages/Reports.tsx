@@ -278,7 +278,7 @@ export function Reports() {
     <div className="neo-reports flex min-w-0 flex-col" style={{ minHeight: 'calc(100vh - 160px)' }}>
 
       {/* ── Header : title + context + actions ── */}
-      <div className="sm:sticky sm:top-0 z-10 -mx-3 sm:-mx-5 lg:-mx-8 px-3 sm:px-5 lg:px-8 -mt-3 sm:-mt-4 lg:-mt-6 pt-3 sm:pt-4 lg:pt-6 bg-[var(--w-surface)] border-b border-[var(--w-separator)]">
+      <div className="waarwi-page-header-bleed sm:sticky sm:top-0 z-10 -mx-3 sm:-mx-5 lg:-mx-8 px-3 sm:px-5 lg:px-8 -mt-3 sm:-mt-4 lg:-mt-6 pt-3 sm:pt-4 lg:pt-6 bg-[var(--w-surface)] border-b border-[var(--w-separator)]">
         <div className="neo-report-header flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-[var(--w-separator)] pb-3">
           <div className="min-w-0 flex-1 basis-48">
             <h1 className="text-lg font-bold leading-tight text-[var(--w-text)]">Rapports</h1>
