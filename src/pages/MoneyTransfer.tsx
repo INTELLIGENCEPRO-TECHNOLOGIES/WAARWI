@@ -98,7 +98,7 @@ export function MoneyTransfer() {
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-col">
       <header className="shrink-0 border-b border-[var(--w-separator)] bg-[var(--w-surface)]">
-        <div className="mx-auto max-w-[1400px] px-1 py-2.5 lg:px-4">
+        <div className="w-full min-w-0 px-1 py-2.5 lg:px-4">
           <h1 className="text-base font-bold text-[var(--w-text)]">Transfert d’argent</h1>
           <SearchableSelect ariaLabel="Rubrique de transfert d’argent" value={sub} onChange={value => setSub(value as SubPage)}
             className="mt-2 min-w-0 lg:hidden" searchable={false} clearable={false}
@@ -295,7 +295,7 @@ function MTDashboard({ isInitialized, onGoInit }: { isInitialized: boolean; onGo
   ];
 
   return (
-    <div className="mx-auto max-w-[1400px] space-y-4">
+    <div className="w-full min-w-0 space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h2 className="text-base font-bold text-[var(--w-text)]">Situation du jour</h2>
@@ -585,7 +585,7 @@ function MTInitialisation({ onValidated }: { onValidated: () => void }) {
   if (loading) return <div className="flex items-center justify-center py-20"><Loader2 className="w-5 h-5 animate-spin text-neutral-400" /></div>;
 
   return (
-    <div className="lg:max-w-[1100px] mx-auto min-w-0 space-y-4">
+    <div className="w-full min-w-0 min-w-0 space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
           <h2 className="text-base font-bold text-[var(--w-text)]">Initialisation des soldes</h2>
@@ -670,7 +670,7 @@ function MTInitialisation({ onValidated }: { onValidated: () => void }) {
                   </div>
                   <div>
                     <h4 className="text-sm font-semibold text-neutral-900">{pt.name}</h4>
-                    <p className="text-[11px] text-neutral-400">{pt.code || pt.address || ''}{isValidated ? ' — Nouveau point' : ''}</p>
+                    <p className="text-[0.6875rem] text-neutral-400">{pt.code || pt.address || ''}{isValidated ? ' — Nouveau point' : ''}</p>
                   </div>
                 </div>
                 <div className="p-5">
@@ -826,7 +826,7 @@ function MTServicePoints() {
   if (loading) return <div className="flex items-center justify-center py-20"><Loader2 className="w-5 h-5 animate-spin text-neutral-400" /></div>;
 
   return (
-    <div className="lg:max-w-[1000px] mx-auto min-w-0 space-y-4">
+    <div className="w-full min-w-0 min-w-0 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-base font-bold text-[var(--w-text)]">Points de service</h2>
         <button onClick={() => { setShowForm(true); setEditId(null); setForm({ name: '', code: '', address: '', manager_name: '', phone: '', description: '', serviceIds: [] }); }}
@@ -863,7 +863,7 @@ function MTServicePoints() {
                 ))}
               </div>
               {form.serviceIds.length === 0 && (
-                <p className="text-[11px] text-amber-600 mt-1.5">Sélectionnez au moins un service pour pouvoir initialiser les soldes de ce point.</p>
+                <p className="text-[0.6875rem] text-amber-600 mt-1.5">Sélectionnez au moins un service pour pouvoir initialiser les soldes de ce point.</p>
               )}
             </div>
           )}
@@ -886,12 +886,12 @@ function MTServicePoints() {
                   <div className="flex flex-wrap gap-1 mt-1">
                     {(pointServices[p.id] || []).map(sid => {
                       const svc = services.find(s => s.id === sid);
-                      return svc ? <span key={sid} className="text-[10px] px-1.5 py-0.5 rounded w-badge-muted">{svc.name}</span> : null;
+                      return svc ? <span key={sid} className="text-[0.625rem] px-1.5 py-0.5 rounded w-badge-muted">{svc.name}</span> : null;
                     })}
                   </div>
                 )}
               </div>
-              <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${p.status === 'active' ? 'bg-emerald-50 text-emerald-700' : 'bg-neutral-100 text-neutral-500'}`}>{p.status === 'active' ? 'Actif' : 'Inactif'}</span>
+              <span className={`text-[0.625rem] font-medium px-2 py-0.5 rounded-full ${p.status === 'active' ? 'bg-emerald-50 text-emerald-700' : 'bg-neutral-100 text-neutral-500'}`}>{p.status === 'active' ? 'Actif' : 'Inactif'}</span>
               <button onClick={() => edit(p)} className="btn-icon shrink-0"><Edit2 className="w-3.5 h-3.5 text-neutral-400" /></button>
               <button onClick={() => toggleStatus(p)} className="btn-icon shrink-0">{p.status === 'active' ? <XCircle className="w-3.5 h-3.5 text-neutral-400" /> : <CheckCircle2 className="w-3.5 h-3.5 text-neutral-400" />}</button>
             </div>
@@ -1012,7 +1012,7 @@ function MTServices() {
   if (loading) return <div className="flex items-center justify-center py-20"><Loader2 className="w-5 h-5 animate-spin text-neutral-400" /></div>;
 
   return (
-    <div className="lg:max-w-[1000px] mx-auto min-w-0 space-y-4">
+    <div className="w-full min-w-0 min-w-0 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-base font-bold text-[var(--w-text)]">Services de transfert</h2>
         <button onClick={() => { setShowForm(true); setEditId(null); setLogoFile(null); setLogoPreview(''); setForm({ name: '', type: 'national', family: 'transfert', currency: 'XOF', alert_min_balance: '0', description: '' }); }}
@@ -1074,7 +1074,7 @@ function MTServices() {
                 <p className="text-sm font-medium text-neutral-900">{s.name}</p>
                 <p className="text-xs text-neutral-400">{s.family === 'credit_telephone' ? 'Crédit téléphonique' : 'Transfert'} │ {s.type === 'national' ? 'National' : s.type === 'international' ? 'International' : 'Mixte'} │ {s.currency}{Number(s.alert_min_balance) > 0 ? ` │ Alerte si < ${fmt(s.alert_min_balance)}` : ''}</p>
               </div>
-              <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${s.status === 'active' ? 'bg-emerald-50 text-emerald-700' : 'bg-neutral-100 text-neutral-500'}`}>{s.status === 'active' ? 'Actif' : 'Inactif'}</span>
+              <span className={`text-[0.625rem] font-medium px-2 py-0.5 rounded-full ${s.status === 'active' ? 'bg-emerald-50 text-emerald-700' : 'bg-neutral-100 text-neutral-500'}`}>{s.status === 'active' ? 'Actif' : 'Inactif'}</span>
               {s.logo_url && (
                 <button onClick={() => removeLogo(s)} className="p-1.5 rounded-lg hover:bg-red-50 text-neutral-300 hover:text-red-500 transition-colors" title="Supprimer le logo">
                   <Trash2 className="w-3.5 h-3.5" />
@@ -1283,7 +1283,7 @@ function MTOperations() {
   };
 
   return (
-    <div className="mx-auto max-w-[1050px] space-y-4">
+    <div className="w-full min-w-0 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-base font-bold">Opérations clients</h2>
         <div className="flex flex-wrap items-center gap-2">
@@ -1533,7 +1533,7 @@ function MTWholesalers() {
   if (loading) return <div className="flex items-center justify-center py-20"><Loader2 className="w-5 h-5 animate-spin text-neutral-400" /></div>;
 
   return (
-    <div className="lg:max-w-[1000px] mx-auto min-w-0 space-y-4">
+    <div className="w-full min-w-0 min-w-0 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-base font-bold text-[var(--w-text)]">Grossistes</h2>
@@ -1589,12 +1589,12 @@ function MTWholesalers() {
                 {w.services?.length > 0 && (
                   <div className="flex flex-wrap gap-1 mt-1">
                     {w.services.map((sid: string) => (
-                      <span key={sid} className="text-[10px] px-1.5 py-0.5 rounded w-badge-muted">{getServiceName(sid)}</span>
+                      <span key={sid} className="text-[0.625rem] px-1.5 py-0.5 rounded w-badge-muted">{getServiceName(sid)}</span>
                     ))}
                   </div>
                 )}
               </div>
-              <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${w.status === 'active' ? 'bg-emerald-50 text-emerald-700' : 'bg-neutral-100 text-neutral-500'}`}>
+              <span className={`text-[0.625rem] font-medium px-2 py-0.5 rounded-full ${w.status === 'active' ? 'bg-emerald-50 text-emerald-700' : 'bg-neutral-100 text-neutral-500'}`}>
                 {w.status === 'active' ? 'Actif' : 'Inactif'}
               </span>
               {can('mt_wholesaler_manage') && (
@@ -1854,7 +1854,7 @@ function MTWholesalerOperations() {
   const canValidate = !saving && !validationError;
 
   return (
-    <div className="lg:max-w-[1200px] mx-auto min-w-0 space-y-4">
+    <div className="w-full min-w-0 min-w-0 space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
           <h2 className="text-base font-bold text-[var(--w-text)]">Opérations grossiste</h2>
@@ -1961,9 +1961,9 @@ function MTWholesalerOperations() {
                   <div className="flex items-baseline gap-2 mt-1">
                     <p className="text-sm text-neutral-400 line-through">{fmt(r.before)}</p>
                     <p className="text-base font-bold text-neutral-900">{fmt(r.after)}</p>
-                    <span className="text-[10px] text-neutral-400">FCFA</span>
+                    <span className="text-[0.625rem] text-neutral-400">FCFA</span>
                   </div>
-                  <p className={`text-[11px] font-medium mt-0.5 ${r.delta >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>{r.delta >= 0 ? '+' : ''}{fmt(r.delta)} FCFA</p>
+                  <p className={`text-[0.6875rem] font-medium mt-0.5 ${r.delta >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>{r.delta >= 0 ? '+' : ''}{fmt(r.delta)} FCFA</p>
                 </div>
               )) : (
                 <div className="col-span-full rounded-lg border border-dashed border-neutral-200 p-4 text-center">
@@ -2002,7 +2002,7 @@ function MTWholesalerOperations() {
         <div className="rounded-md border border-[var(--w-separator)] bg-[var(--w-surface)] overflow-hidden">
           <div className="px-4 py-3 border-b border-neutral-100 flex items-center justify-between">
             <h3 className="text-sm font-semibold text-neutral-900">Historique récent</h3>
-            <span className="text-[11px] text-neutral-400">{ops.length} opération{ops.length > 1 ? 's' : ''}</span>
+            <span className="text-[0.6875rem] text-neutral-400">{ops.length} opération{ops.length > 1 ? 's' : ''}</span>
           </div>
           <div className="divide-y divide-neutral-100 max-h-[600px] overflow-y-auto">
             {ops.map(op => {
@@ -2018,18 +2018,18 @@ function MTWholesalerOperations() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <p className="text-sm font-medium text-neutral-900">{badge}</p>
-                      {op.service_id && <span className="text-[10px] font-medium text-neutral-500 bg-neutral-100 px-1.5 py-0.5 rounded">{getServiceName(op.service_id)}</span>}
+                      {op.service_id && <span className="text-[0.625rem] font-medium text-neutral-500 bg-neutral-100 px-1.5 py-0.5 rounded">{getServiceName(op.service_id)}</span>}
                     </div>
                     <p className="text-xs text-neutral-500 mt-0.5 break-words">
                       {isTr
                         ? `${getPointName(op.service_point_id)} → ${getPointName(op.dest_service_point_id)}`
                         : `${getWholesalerName(op.wholesaler_id)} │ ${getPointName(op.service_point_id)}`}
                     </p>
-                    <p className="text-[11px] text-neutral-400 mt-0.5">{new Date(op.operated_at).toLocaleDateString('fr-FR')} {new Date(op.operated_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</p>
+                    <p className="text-[0.6875rem] text-neutral-400 mt-0.5">{new Date(op.operated_at).toLocaleDateString('fr-FR')} {new Date(op.operated_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</p>
                   </div>
                   <div className="text-right shrink-0">
-                    <p className="text-sm font-bold text-neutral-900">{fmt(op.amount)} <span className="text-[10px] font-normal text-neutral-400">FCFA</span></p>
-                    <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded ${STATUS_COLORS[op.status] || ''}`}>{STATUS_LABELS[op.status] || op.status}</span>
+                    <p className="text-sm font-bold text-neutral-900">{fmt(op.amount)} <span className="text-[0.625rem] font-normal text-neutral-400">FCFA</span></p>
+                    <span className={`text-[0.625rem] font-medium px-1.5 py-0.5 rounded ${STATUS_COLORS[op.status] || ''}`}>{STATUS_LABELS[op.status] || op.status}</span>
                   </div>
                   {op.status === 'validee' && can('mt_wholesaler_operation_cancel') && (
                     <button onClick={() => cancelOp(op)} className="p-1.5 rounded-lg hover:bg-red-50 text-neutral-300 hover:text-red-500 transition-colors shrink-0" title="Annuler">
@@ -2217,13 +2217,13 @@ function MTBalances() {
       ecart: { label: 'Écart détecté', cls: 'bg-red-50 text-red-700 border-red-200' },
       uninit: { label: 'Non initialisé', cls: 'bg-neutral-100 text-neutral-500 border-neutral-200' },
     };
-    return <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${map[status].cls}`}>{map[status].label}</span>;
+    return <span className={`text-[0.625rem] font-semibold px-2 py-0.5 rounded-full border ${map[status].cls}`}>{map[status].label}</span>;
   };
 
   if (aggAccounts.length === 0) return <MTEmpty>Aucun solde initialisé</MTEmpty>;
 
   return (
-    <div className="mx-auto max-w-[1100px] space-y-4">
+    <div className="w-full min-w-0 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-base font-bold">Soldes</h2>
         <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -2250,7 +2250,7 @@ function MTBalances() {
           <div className="rounded-md border border-[var(--w-separator)] bg-[var(--w-surface)] p-4 sm:p-5">
             <div className="flex items-start justify-between mb-4">
               <div className="min-w-0">
-                <p className="text-[11px] font-medium text-neutral-400 uppercase tracking-wider mb-1">Solde total disponible</p>
+                <p className="text-[0.6875rem] font-medium text-neutral-400 uppercase tracking-wider mb-1">Solde total disponible</p>
                 {hasAnyInit ? (
                   <MTMoney value={totals.cash + totals.uv + totals.credit} className="text-[clamp(1.05rem,6vw,1.875rem)] font-bold" />
                 ) : (
@@ -2285,7 +2285,7 @@ function MTBalances() {
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-4 mt-3 border-t border-neutral-100">
               <div className="min-w-0">
                 <p className="text-xs font-medium text-[var(--w-text-muted)]">Commissions {periodLabel}</p>
-                <p className="text-sm font-bold text-emerald-700 num mt-0.5">{fmt(commissionsToday)} <span className="text-[10px] font-normal text-neutral-400">FCFA</span></p>
+                <p className="text-sm font-bold text-emerald-700 num mt-0.5">{fmt(commissionsToday)} <span className="text-[0.625rem] font-normal text-neutral-400">FCFA</span></p>
               </div>
               <div className="min-w-0">
                 <p className="text-xs font-medium text-[var(--w-text-muted)]">Écarts non résolus</p>
@@ -2317,19 +2317,19 @@ function MTBalances() {
                   </div>
                   <div className="grid grid-cols-2 gap-2.5">
                     <div>
-                      <p className="text-[10px] text-neutral-400 uppercase font-medium">Cash</p>
+                      <p className="text-[0.625rem] text-neutral-400 uppercase font-medium">Cash</p>
                       <p className="text-sm font-bold text-neutral-900 mt-0.5">{fmtBalance(cash, initialized)}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] text-neutral-400 uppercase font-medium">UV transfert</p>
+                      <p className="text-[0.625rem] text-neutral-400 uppercase font-medium">UV transfert</p>
                       <p className="text-sm font-bold text-[var(--w-text)] mt-0.5">{fmtBalance(uv, initialized)}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] text-neutral-400 uppercase font-medium">Stock crédit</p>
+                      <p className="text-[0.625rem] text-neutral-400 uppercase font-medium">Stock crédit</p>
                       <p className="text-sm font-bold text-[var(--w-text)] mt-0.5">{fmtBalance(credit, initialized)}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] text-neutral-400 uppercase font-medium">Opérations</p>
+                      <p className="text-[0.625rem] text-neutral-400 uppercase font-medium">Opérations</p>
                       <p className="text-sm font-bold text-neutral-900 num mt-0.5">{opsCount}</p>
                     </div>
                   </div>
@@ -2356,19 +2356,19 @@ function MTBalances() {
                       <div className="min-w-0">
                         <p className="text-sm font-semibold text-neutral-900 break-words">{svc.name}</p>
                         {!selectedPointId && perPoint.length > 0 && (
-                          <p className="text-[10px] text-neutral-400">{perPoint.length} point{perPoint.length > 1 ? 's' : ''}</p>
+                          <p className="text-[0.625rem] text-neutral-400">{perPoint.length} point{perPoint.length > 1 ? 's' : ''}</p>
                         )}
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       <p className={`text-sm font-bold ${isLow ? 'text-amber-700' : 'text-sky-700'}`}>{fmtBalance(total, initialized)}</p>
-                      {isLow && <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700">Bas</span>}
+                      {isLow && <span className="text-[0.5625rem] font-semibold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700">Bas</span>}
                     </div>
                   </div>
                   {!selectedPointId && perPoint.length > 1 && (
                     <div className="mt-2 pl-10 space-y-0.5">
                       {perPoint.map((pp, idx) => (
-                        <div key={idx} className="flex items-center justify-between text-[11px]">
+                        <div key={idx} className="flex items-center justify-between text-[0.6875rem]">
                           <span className="text-neutral-500">{pp.pt.name}</span>
                           <span className="text-neutral-700 font-medium">{fmtBalance(pp.balance, pp.initialized)}</span>
                         </div>
@@ -2398,19 +2398,19 @@ function MTBalances() {
                       <div className="min-w-0">
                         <p className="text-sm font-semibold text-neutral-900 break-words">{svc.name}</p>
                         {!selectedPointId && perPoint.length > 0 && (
-                          <p className="text-[10px] text-neutral-400">{perPoint.length} point{perPoint.length > 1 ? 's' : ''}</p>
+                          <p className="text-[0.625rem] text-neutral-400">{perPoint.length} point{perPoint.length > 1 ? 's' : ''}</p>
                         )}
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       <p className={`text-sm font-bold ${isLow ? 'text-amber-700' : 'text-amber-800'}`}>{fmtBalance(total, initialized)}</p>
-                      {isLow && <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700">Bas</span>}
+                      {isLow && <span className="text-[0.5625rem] font-semibold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700">Bas</span>}
                     </div>
                   </div>
                   {!selectedPointId && perPoint.length > 1 && (
                     <div className="mt-2 pl-10 space-y-0.5">
                       {perPoint.map((pp, idx) => (
-                        <div key={idx} className="flex items-center justify-between text-[11px]">
+                        <div key={idx} className="flex items-center justify-between text-[0.6875rem]">
                           <span className="text-neutral-500">{pp.pt.name}</span>
                           <span className="text-neutral-700 font-medium">{fmtBalance(pp.balance, pp.initialized)}</span>
                         </div>
@@ -2443,7 +2443,7 @@ function MTBalances() {
                             {x.svc.logo_url ? <img src={x.svc.logo_url} className="w-5 h-5 object-contain" /> : <Smartphone className="w-4 h-4 text-amber-600" />}
                             <div className="min-w-0">
                               <p className="text-xs font-semibold text-amber-900 break-words">{x.svc.name}</p>
-                              <p className="text-[10px] text-amber-600 break-words">{ptName ? `${ptName} │ ` : ''}Seuil : {fmt(x.svc.alert_min_balance)} FCFA</p>
+                              <p className="text-[0.625rem] text-amber-600 break-words">{ptName ? `${ptName} │ ` : ''}Seuil : {fmt(x.svc.alert_min_balance)} FCFA</p>
                             </div>
                           </div>
                           <p className="text-sm font-bold text-amber-900 num shrink-0">{fmt(x.acc.balance)}</p>
@@ -2459,7 +2459,7 @@ function MTBalances() {
                     <AlertTriangle className="w-4 h-4 text-red-600" />
                     <h3 className="text-xs font-semibold text-red-800 uppercase tracking-wide">Écarts non résolus</h3>
                   </div>
-                  <p className="text-[11px] text-red-700">
+                  <p className="text-[0.6875rem] text-red-700">
                     {pendingEcarts.length} écart{pendingEcarts.length > 1 ? 's en attente de traitement' : ' en attente de traitement'} — consultez l'onglet Clôtures.
                   </p>
                 </div>
@@ -2713,7 +2713,7 @@ function MTClosures() {
   const lastClosureByPoint = (pointId: string) => closures.find(c => c.service_point_id === pointId);
 
   return (
-    <div className="lg:max-w-[1100px] mx-auto min-w-0 space-y-4">
+    <div className="w-full min-w-0 min-w-0 space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
           <h2 className="text-base font-bold text-[var(--w-text)]">Clôtures et ouvertures</h2>
@@ -2753,15 +2753,15 @@ function MTClosures() {
                       <span className="text-sm font-medium text-neutral-900">Cash</span>
                     </div>
                     <div className="text-left sm:text-center">
-                      <p className="text-[10px] text-neutral-400">Théorique</p>
+                      <p className="text-[0.625rem] text-neutral-400">Théorique</p>
                       <p className="text-sm font-semibold text-neutral-700">{fmt(theoretical.cash)}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] text-neutral-400 mb-0.5">Réel compté</p>
+                      <p className="text-[0.625rem] text-neutral-400 mb-0.5">Réel compté</p>
                       <input type="number" value={actualInputs.cash || ''} onChange={e => setActualInputs(prev => ({ ...prev, cash: e.target.value }))} className="input text-sm font-semibold py-1.5" />
                     </div>
                     <div className="text-center">
-                      <p className="text-[10px] text-neutral-400">Écart</p>
+                      <p className="text-[0.625rem] text-neutral-400">Écart</p>
                       <p className={`text-sm font-bold ${getEcart('cash', theoretical.cash) === 0 ? 'text-emerald-600' : 'text-red-600'}`}>
                         {getEcart('cash', theoretical.cash) >= 0 ? '+' : ''}{fmt(getEcart('cash', theoretical.cash))}
                       </p>
@@ -2773,7 +2773,7 @@ function MTClosures() {
               {/* Transfer services - UV */}
               {theoretical.uvByService.length > 0 && (
                 <div className="rounded-lg border border-sky-100 bg-sky-50/30 p-4">
-                  <p className="text-[11px] font-medium text-sky-700 uppercase tracking-wide mb-3 flex items-center gap-2">
+                  <p className="text-[0.6875rem] font-medium text-sky-700 uppercase tracking-wide mb-3 flex items-center gap-2">
                     <ArrowRightLeft className="w-3.5 h-3.5" />Transfert d'argent - Soldes UV
                   </p>
                   <div className="space-y-3">
@@ -2784,15 +2784,15 @@ function MTClosures() {
                           <span className="text-sm font-medium text-neutral-900">{uv.name}</span>
                         </div>
                         <div className="text-center">
-                          <p className="text-[10px] text-neutral-400">Théorique</p>
+                          <p className="text-[0.625rem] text-neutral-400">Théorique</p>
                           <p className="text-sm font-semibold text-neutral-700">{fmt(uv.amount)}</p>
                         </div>
                         <div>
-                          <p className="text-[10px] text-neutral-400 mb-0.5">Réel</p>
+                          <p className="text-[0.625rem] text-neutral-400 mb-0.5">Réel</p>
                           <input type="number" value={actualInputs[`uv_${uv.serviceId}`] || ''} onChange={e => setActualInputs(prev => ({ ...prev, [`uv_${uv.serviceId}`]: e.target.value }))} className="input text-sm font-semibold py-1.5" />
                         </div>
                         <div className="text-center">
-                          <p className="text-[10px] text-neutral-400">Écart</p>
+                          <p className="text-[0.625rem] text-neutral-400">Écart</p>
                           <p className={`text-sm font-bold ${getEcart(`uv_${uv.serviceId}`, uv.amount) === 0 ? 'text-emerald-600' : 'text-red-600'}`}>
                             {getEcart(`uv_${uv.serviceId}`, uv.amount) >= 0 ? '+' : ''}{fmt(getEcart(`uv_${uv.serviceId}`, uv.amount))}
                           </p>
@@ -2806,7 +2806,7 @@ function MTClosures() {
               {/* Credit services - Stock */}
               {theoretical.creditByService.length > 0 && (
                 <div className="rounded-lg border border-amber-100 bg-amber-50/30 p-4">
-                  <p className="text-[11px] font-medium text-amber-700 uppercase tracking-wide mb-3 flex items-center gap-2">
+                  <p className="text-[0.6875rem] font-medium text-amber-700 uppercase tracking-wide mb-3 flex items-center gap-2">
                     <Smartphone className="w-3.5 h-3.5" />Crédit téléphonique - Stock
                   </p>
                   <div className="space-y-3">
@@ -2817,15 +2817,15 @@ function MTClosures() {
                           <span className="text-sm font-medium text-neutral-900">{cr.name}</span>
                         </div>
                         <div className="text-center">
-                          <p className="text-[10px] text-neutral-400">Théorique</p>
+                          <p className="text-[0.625rem] text-neutral-400">Théorique</p>
                           <p className="text-sm font-semibold text-neutral-700">{fmt(cr.amount)}</p>
                         </div>
                         <div>
-                          <p className="text-[10px] text-neutral-400 mb-0.5">Réel</p>
+                          <p className="text-[0.625rem] text-neutral-400 mb-0.5">Réel</p>
                           <input type="number" value={actualInputs[`credit_${cr.serviceId}`] || ''} onChange={e => setActualInputs(prev => ({ ...prev, [`credit_${cr.serviceId}`]: e.target.value }))} className="input text-sm font-semibold py-1.5" />
                         </div>
                         <div className="text-center">
-                          <p className="text-[10px] text-neutral-400">Écart</p>
+                          <p className="text-[0.625rem] text-neutral-400">Écart</p>
                           <p className={`text-sm font-bold ${getEcart(`credit_${cr.serviceId}`, cr.amount) === 0 ? 'text-emerald-600' : 'text-red-600'}`}>
                             {getEcart(`credit_${cr.serviceId}`, cr.amount) >= 0 ? '+' : ''}{fmt(getEcart(`credit_${cr.serviceId}`, cr.amount))}
                           </p>
@@ -2877,7 +2877,7 @@ function MTClosures() {
                   {/* Transfer services section */}
                   {services.filter(s => s.family !== 'credit_telephone').length > 0 && (
                     <div className="pt-3 border-t border-neutral-200">
-                      <p className="text-[10px] font-semibold text-sky-700 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                      <p className="text-[0.625rem] font-semibold text-sky-700 uppercase tracking-wider mb-3 flex items-center gap-1.5">
                         <ArrowRightLeft className="w-3 h-3" />Transfert d'argent - UV
                       </p>
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -2897,7 +2897,7 @@ function MTClosures() {
                   {/* Credit services section */}
                   {services.filter(s => s.family === 'credit_telephone').length > 0 && (
                     <div className="pt-3 border-t border-neutral-200">
-                      <p className="text-[10px] font-semibold text-amber-700 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                      <p className="text-[0.625rem] font-semibold text-amber-700 uppercase tracking-wider mb-3 flex items-center gap-1.5">
                         <Smartphone className="w-3 h-3" />Crédit téléphonique - Stock
                       </p>
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -2951,7 +2951,7 @@ function MTClosures() {
                       )}
                     </p>
                   </div>
-                  <p className="text-sm font-semibold text-neutral-900">{fmt(ptCash)} <span className="text-[10px] font-normal text-neutral-400">FCFA</span></p>
+                  <p className="text-sm font-semibold text-neutral-900">{fmt(ptCash)} <span className="text-[0.625rem] font-normal text-neutral-400">FCFA</span></p>
                 </div>
               );
             })}
@@ -2986,37 +2986,37 @@ function MTClosures() {
                       </div>
                     </div>
                     {hasEcart && (
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-red-100 text-red-700 shrink-0">Écart</span>
+                      <span className="text-[0.625rem] font-semibold px-2 py-0.5 rounded-full bg-red-100 text-red-700 shrink-0">Écart</span>
                     )}
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mt-3 pt-3 border-t border-neutral-100">
                     <div>
-                      <p className="text-[10px] text-neutral-400 uppercase">Dépôts</p>
+                      <p className="text-[0.625rem] text-neutral-400 uppercase">Dépôts</p>
                       <p className="text-sm font-semibold text-emerald-700 mt-0.5">+{fmt(c.cash_in)}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] text-neutral-400 uppercase">Retraits</p>
+                      <p className="text-[0.625rem] text-neutral-400 uppercase">Retraits</p>
                       <p className="text-sm font-semibold text-red-600 mt-0.5">-{fmt(c.cash_out)}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] text-neutral-400 uppercase">Cash clôture</p>
+                      <p className="text-[0.625rem] text-neutral-400 uppercase">Cash clôture</p>
                       <p className="text-sm font-semibold text-neutral-900 mt-0.5">{fmt(c.cash_actual)}</p>
                       {Number(c.cash_difference) !== 0 && (
-                        <p className="text-[9px] text-red-500">Écart: {Number(c.cash_difference) > 0 ? '+' : ''}{fmt(c.cash_difference)}</p>
+                        <p className="text-[0.5625rem] text-red-500">Écart: {Number(c.cash_difference) > 0 ? '+' : ''}{fmt(c.cash_difference)}</p>
                       )}
                     </div>
                     <div>
-                      <p className="text-[10px] text-neutral-400 uppercase">UV clôture</p>
+                      <p className="text-[0.625rem] text-neutral-400 uppercase">UV clôture</p>
                       <p className="text-sm font-semibold text-sky-700 mt-0.5">{fmt(c.uv_actual)}</p>
                       {Number(c.uv_difference) !== 0 && (
-                        <p className="text-[9px] text-red-500">Écart: {Number(c.uv_difference) > 0 ? '+' : ''}{fmt(c.uv_difference)}</p>
+                        <p className="text-[0.5625rem] text-red-500">Écart: {Number(c.uv_difference) > 0 ? '+' : ''}{fmt(c.uv_difference)}</p>
                       )}
                     </div>
                     <div>
-                      <p className="text-[10px] text-neutral-400 uppercase">Ventes crédit</p>
+                      <p className="text-[0.625rem] text-neutral-400 uppercase">Ventes crédit</p>
                       <p className="text-sm font-semibold text-amber-700 mt-0.5">{fmt(c.commissions_generated)}</p>
                       {Number(c.bank_theoretical) > 0 && (
-                        <p className="text-[9px] text-neutral-400">Stock: {fmt(c.bank_theoretical)}</p>
+                        <p className="text-[0.5625rem] text-neutral-400">Stock: {fmt(c.bank_theoretical)}</p>
                       )}
                     </div>
                   </div>
@@ -3074,7 +3074,7 @@ function MTReports() {
   };
 
   return (
-    <div className="mx-auto max-w-[1200px] space-y-4">
+    <div className="w-full min-w-0 space-y-4">
       <h2 className="text-base font-bold">Rapports</h2>
       <form className="grid min-w-0 items-end gap-2 border-b border-[var(--w-separator)] pb-3 sm:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,1fr)_auto]"
         onSubmit={event => { event.preventDefault(); void generate(); }}>
@@ -3142,7 +3142,7 @@ function MTSettings({ onValidated }: { onValidated: () => void }) {
   const currentTab = tabs.some(tab => tab.key === activeTab) ? activeTab : tabs[0].key;
 
   return (
-    <div className="mx-auto max-w-[1100px] space-y-4">
+    <div className="w-full min-w-0 space-y-4">
       <h2 className="text-base font-bold">Paramètres</h2>
       <nav aria-label="Paramètres du transfert d’argent" className="neo-tab-strip flex flex-wrap gap-1 border-b border-[var(--w-separator)] pb-2">
         {tabs.map(tab => (
@@ -3292,7 +3292,7 @@ function MTExpenses() {
   if (loading) return <div className="flex items-center justify-center py-20"><Loader2 className="w-5 h-5 animate-spin text-neutral-400" /></div>;
 
   return (
-    <div className="lg:max-w-[1200px] mx-auto min-w-0 space-y-4">
+    <div className="w-full min-w-0 min-w-0 space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
           <h2 className="text-base font-bold text-[var(--w-text)]">Dépenses</h2>
@@ -3315,7 +3315,7 @@ function MTExpenses() {
         <div className="rounded-md border border-[var(--w-separator)] bg-[var(--w-surface)] p-3.5">
           <p className="text-xs font-medium text-[var(--w-text-sec)]">Total période</p>
           <p className="text-lg font-bold text-neutral-900 mt-1">{fmt(stats.total)} <span className="text-xs font-normal text-neutral-400">FCFA</span></p>
-          <p className="text-[10px] text-neutral-400 mt-0.5">{stats.count} dépense{stats.count > 1 ? 's' : ''}</p>
+          <p className="text-[0.625rem] text-neutral-400 mt-0.5">{stats.count} dépense{stats.count > 1 ? 's' : ''}</p>
         </div>
         <div className="rounded-md border border-[var(--w-separator)] bg-[var(--w-surface)] p-3.5">
           <p className="text-xs font-medium text-[var(--w-text-sec)]">Points concernés</p>
@@ -3400,11 +3400,11 @@ function MTExpenses() {
                     <p className="text-sm font-medium text-neutral-900">{getCatName(e.category_id)}</p>
                   </div>
                   <p className="text-xs text-neutral-500 mt-0.5 break-words">{getPointName(e.service_point_id)}{e.description ? ` │ ${e.description}` : ''}</p>
-                  <p className="text-[11px] text-neutral-400 mt-0.5">{new Date(e.expense_date).toLocaleDateString('fr-FR')} {new Date(e.expense_date).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</p>
+                  <p className="text-[0.6875rem] text-neutral-400 mt-0.5">{new Date(e.expense_date).toLocaleDateString('fr-FR')} {new Date(e.expense_date).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</p>
                 </div>
                 <div className="text-right shrink-0">
-                  <p className="text-sm font-bold text-red-600">-{fmt(e.amount)} <span className="text-[10px] font-normal text-neutral-400">FCFA</span></p>
-                  <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded ${e.status === 'validee' ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'}`}>{e.status === 'validee' ? 'Validée' : 'Annulée'}</span>
+                  <p className="text-sm font-bold text-red-600">-{fmt(e.amount)} <span className="text-[0.625rem] font-normal text-neutral-400">FCFA</span></p>
+                  <span className={`text-[0.625rem] font-medium px-1.5 py-0.5 rounded ${e.status === 'validee' ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'}`}>{e.status === 'validee' ? 'Validée' : 'Annulée'}</span>
                 </div>
                 {e.status === 'validee' && can('mt_expense_cancel') && (
                   <button onClick={() => setExpenseToCancel(e)} className="p-1.5 rounded-lg hover:bg-red-50 text-neutral-300 hover:text-red-500 shrink-0" title="Annuler">
@@ -3679,7 +3679,7 @@ function MTCustomers() {
   if (loading) return <div className="flex items-center justify-center py-20"><Loader2 className="w-5 h-5 animate-spin text-neutral-400" /></div>;
 
   return (
-    <div className="lg:max-w-[1200px] mx-auto min-w-0 space-y-4">
+    <div className="w-full min-w-0 min-w-0 space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
           <h2 className="text-base font-bold text-[var(--w-text)]">Clients et créances</h2>
@@ -3721,12 +3721,12 @@ function MTCustomers() {
                   className="w-full px-3 py-2.5 text-left hover:bg-[var(--w-hover)] aria-pressed:bg-[var(--w-active)]">
                   <div className="flex items-center gap-2">
                     <p className="text-sm font-medium text-neutral-900 break-words flex-1">{c.name}</p>
-                    {c.status === 'inactif' && <span className="text-[10px] text-neutral-400">inactif</span>}
+                    {c.status === 'inactif' && <span className="text-[0.625rem] text-neutral-400">inactif</span>}
                   </div>
-                  {c.phone && <p className="text-[11px] text-neutral-400 flex items-center gap-1 mt-0.5"><Phone className="w-3 h-3" />{c.phone}</p>}
+                  {c.phone && <p className="text-[0.6875rem] text-neutral-400 flex items-center gap-1 mt-0.5"><Phone className="w-3 h-3" />{c.phone}</p>}
                   <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <span className="text-[11px] text-neutral-500">Solde <span className="font-semibold text-neutral-900"><MTMoney value={agg.balance} /></span></span>
-                    {agg.creance > 0.01 && <span className="text-[11px] text-red-600 font-medium">Créance <MTMoney value={agg.creance} /></span>}
+                    <span className="text-[0.6875rem] text-neutral-500">Solde <span className="font-semibold text-neutral-900"><MTMoney value={agg.balance} /></span></span>
+                    {agg.creance > 0.01 && <span className="text-[0.6875rem] text-red-600 font-medium">Créance <MTMoney value={agg.creance} /></span>}
                   </div>
                 </button>
               );
@@ -3747,7 +3747,7 @@ function MTCustomers() {
                   <div className="min-w-0">
                     <h3 className="text-base font-bold text-neutral-900">{selected.name}</h3>
                     <p className="text-xs text-neutral-500">{selected.phone || '—'}{selected.address ? ` │ ${selected.address}` : ''}</p>
-                    {selected.code && <p className="text-[11px] text-neutral-400 mt-0.5">Code : {selected.code}</p>}
+                    {selected.code && <p className="text-[0.6875rem] text-neutral-400 mt-0.5">Code : {selected.code}</p>}
                   </div>
                   <div className="flex gap-1 shrink-0">
                     {can('mt_customer_manage') && (
@@ -3789,10 +3789,10 @@ function MTCustomers() {
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
                               <p className="text-sm font-medium text-neutral-900">{label}</p>
-                              {Number(e.creance_delta) > 0 && <span className="text-[10px] font-medium bg-red-50 text-red-600 px-1.5 py-0.5 rounded">+créance {fmt(Number(e.creance_delta))}</span>}
-                              {Number(e.balance_delta) < 0 && e.entry_type !== 'retrait' && <span className="text-[10px] font-medium bg-neutral-100 text-neutral-600 px-1.5 py-0.5 rounded">solde -{fmt(Math.abs(Number(e.balance_delta)))}</span>}
+                              {Number(e.creance_delta) > 0 && <span className="text-[0.625rem] font-medium bg-red-50 text-red-600 px-1.5 py-0.5 rounded">+créance {fmt(Number(e.creance_delta))}</span>}
+                              {Number(e.balance_delta) < 0 && e.entry_type !== 'retrait' && <span className="text-[0.625rem] font-medium bg-neutral-100 text-neutral-600 px-1.5 py-0.5 rounded">solde -{fmt(Math.abs(Number(e.balance_delta)))}</span>}
                             </div>
-                            <p className="text-[11px] text-neutral-400">{new Date(e.operated_at).toLocaleDateString('fr-FR')} {new Date(e.operated_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}{e.comment ? ` │ ${e.comment}` : ''}</p>
+                            <p className="text-[0.6875rem] text-neutral-400">{new Date(e.operated_at).toLocaleDateString('fr-FR')} {new Date(e.operated_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}{e.comment ? ` │ ${e.comment}` : ''}</p>
                           </div>
                           <MTMoney value={Math.abs(Number(e.amount)) * (isPositive ? 1 : -1)} className={`shrink-0 text-xs font-semibold ${isPositive ? 'text-[var(--w-success)]' : 'text-[var(--w-error)]'}`} />
                           {cancellable && (
@@ -3895,30 +3895,30 @@ function MTCustomers() {
 
             {opAmount > 0 && opForm.service_id && opForm.service_point_id && (
               <div className="rounded-md border border-[var(--w-separator)] bg-[var(--w-surface-el)] p-3 space-y-2">
-                <p className="text-[11px] font-semibold text-neutral-500 uppercase">Répartition du règlement</p>
+                <p className="text-[0.6875rem] font-semibold text-neutral-500 uppercase">Répartition du règlement</p>
                 <div className="grid grid-cols-2 gap-2">
                   <div className="rounded-lg bg-white border border-neutral-200 p-2.5">
-                    <p className="text-[10px] font-medium text-neutral-500 uppercase">Sur solde client</p>
-                    <p className="text-sm font-bold text-neutral-900 mt-0.5">{fmt(balancePart)} <span className="text-[10px] font-normal text-neutral-400">FCFA</span></p>
-                    <p className="text-[10px] text-neutral-400 mt-0.5">Solde disponible : {fmt(custBalance)}</p>
+                    <p className="text-[0.625rem] font-medium text-neutral-500 uppercase">Sur solde client</p>
+                    <p className="text-sm font-bold text-neutral-900 mt-0.5">{fmt(balancePart)} <span className="text-[0.625rem] font-normal text-neutral-400">FCFA</span></p>
+                    <p className="text-[0.625rem] text-neutral-400 mt-0.5">Solde disponible : {fmt(custBalance)}</p>
                   </div>
                   <div className={`rounded-lg border p-2.5 ${creancePart > 0 ? 'bg-red-50 border-red-100' : 'bg-white border-neutral-200'}`}>
-                    <p className="text-[10px] font-medium text-neutral-500 uppercase">Passe en créance</p>
-                    <p className={`text-sm font-bold mt-0.5 ${creancePart > 0 ? 'text-red-600' : 'text-neutral-900'}`}>{fmt(creancePart)} <span className="text-[10px] font-normal text-neutral-400">FCFA</span></p>
-                    {creancePart > 0 && <p className="text-[10px] text-red-500 mt-0.5">Créance actuelle : {fmt(selectedAgg?.creance || 0)}</p>}
+                    <p className="text-[0.625rem] font-medium text-neutral-500 uppercase">Passe en créance</p>
+                    <p className={`text-sm font-bold mt-0.5 ${creancePart > 0 ? 'text-red-600' : 'text-neutral-900'}`}>{fmt(creancePart)} <span className="text-[0.625rem] font-normal text-neutral-400">FCFA</span></p>
+                    {creancePart > 0 && <p className="text-[0.625rem] text-red-500 mt-0.5">Créance actuelle : {fmt(selectedAgg?.creance || 0)}</p>}
                   </div>
                 </div>
                 <div className="rounded-lg bg-white border border-neutral-200 p-2.5 flex items-center justify-between">
                   <div>
-                    <p className="text-[10px] font-medium text-neutral-500 uppercase">Solde {opTargetType === 'stock_credit' ? 'stock crédit' : 'UV'} du service</p>
-                    <p className="text-[10px] text-neutral-400 mt-0.5">{opService?.name} │ {getPointName(opForm.service_point_id)}</p>
+                    <p className="text-[0.625rem] font-medium text-neutral-500 uppercase">Solde {opTargetType === 'stock_credit' ? 'stock crédit' : 'UV'} du service</p>
+                    <p className="text-[0.625rem] text-neutral-400 mt-0.5">{opService?.name} │ {getPointName(opForm.service_point_id)}</p>
                   </div>
                   <div className="text-right">
                     <div className="flex items-baseline gap-1 justify-end">
                       <span className="text-xs text-neutral-400 line-through">{fmt(opServiceBalance)}</span>
                       <span className="text-sm font-bold text-neutral-900">{fmt(opServiceBalance - opAmount)}</span>
                     </div>
-                    <p className="text-[10px] text-red-500">-{fmt(opAmount)} FCFA</p>
+                    <p className="text-[0.625rem] text-red-500">-{fmt(opAmount)} FCFA</p>
                   </div>
                 </div>
               </div>

@@ -1,7 +1,7 @@
 /* Bureau comptable, confinement local au-dessous du menu en cascade. */
 .acc-mobile{display:flex;flex:1;flex-direction:column;min-width:0;min-height:0;color:var(--w-text);background:var(--w-bg)}
 .acc-mobile-header{display:flex;flex:none;align-items:center;gap:8px;min-height:46px;padding:0 12px;border-bottom:1px solid var(--w-separator)}
-.acc-mobile-header h1{font-size:16px;font-weight:700;line-height:1.2}
+.acc-mobile-header h1{font-size:1rem;font-weight:700;line-height:1.2}
 .acc-mobile-header button{width:44px;height:44px;display:grid;place-items:center;flex:none}
 .acc-mobile-page{container:acc-window / inline-size;flex:1;min-width:0;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;padding:10px 12px 16px}
 .acc-mobile-page[hidden]{display:none}
@@ -18,10 +18,10 @@
 .acc-mobile .accounting-workspace .acc-table-scroll tbody td{border-bottom:1px solid var(--w-separator)}
 .acc-mobile .accounting-workspace :is(.btn-primary,.btn-secondary){min-height:44px}
 .acc-mobile .accounting-workspace .acc-table-scroll :is(th,td).text-right{white-space:nowrap;font-variant-numeric:tabular-nums}
-.acc-mobile-menu h2{padding:12px 0 5px;font-size:13px;font-weight:700}
-.acc-mobile-menu button{display:block;width:100%;min-height:45px;text-align:left;border-bottom:1px solid var(--w-separator);font-size:14px}
+.acc-mobile-menu h2{padding:12px 0 5px;font-size:0.8125rem;font-weight:700}
+.acc-mobile-menu button{display:block;width:100%;min-height:45px;text-align:left;border-bottom:1px solid var(--w-separator);font-size:0.875rem}
 .acc-mobile-dock{display:flex;flex-shrink:0;padding-bottom:env(safe-area-inset-bottom);border-top:1px solid var(--w-separator);background:var(--w-bg)}
-.acc-mobile-dock button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;flex:1;min-height:48px;color:var(--w-text-sec);font-size:12px}
+.acc-mobile-dock button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;flex:1;min-height:48px;color:var(--w-text-sec);font-size:0.75rem}
 .acc-mobile-dock button[aria-current=page]{color:var(--w-text);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .acc-mobile button:focus-visible,.acc-mobile summary:focus-visible{outline:2px solid var(--w-text);outline-offset:-2px}
 .acc-mobile-only{display:none}
@@ -44,25 +44,25 @@
 .acc-mobile-balance-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
 .acc-mobile .accounting-workspace .acc-mobile-command-bar .acc-mobile-selection{width:100%;max-width:none}
 .acc-mobile .accounting-workspace .acc-mobile-command-bar .acc-mobile-selection button{min-height:44px}
-.acc-mobile .accounting-workspace .acc-mobile-command-caption{font-size:12px;color:var(--w-text-sec);margin:0 0 8px;overflow-wrap:anywhere}
+.acc-mobile .accounting-workspace .acc-mobile-command-caption{font-size:0.75rem;color:var(--w-text-sec);margin:0 0 8px;overflow-wrap:anywhere}
 .acc-mobile .accounting-workspace .acc-mobile-command-bar .acc-mobile-command-caption{margin:0}
 .acc-mobile .accounting-workspace .acc-mobile-field,
-.acc-mobile-sheet .acc-mobile-field{display:grid;gap:5px;font-size:13px;font-weight:600;min-width:0}
+.acc-mobile-sheet .acc-mobile-field{display:grid;gap:5px;font-size:0.8125rem;font-weight:600;min-width:0}
 .acc-mobile .accounting-workspace .acc-mobile-field .input,
 .acc-mobile-sheet .acc-mobile-field .input,
 .acc-mobile .accounting-workspace .acc-mobile-search-input,
 .acc-mobile .accounting-workspace .acc-catalog-editor .input{
-  min-height:44px;width:100%;font-size:16px
+  min-height:44px;width:100%;font-size:1rem
 }
 .acc-mobile .accounting-workspace .acc-catalog-editor :is(.acc-template-identity,.acc-fields-account,.acc-fields-with-action){
   grid-template-columns:minmax(0,1fr)
 }
 .acc-mobile .acc-catalog-editor [aria-haspopup=listbox]{min-height:44px}
 .acc-mobile .accounting-workspace .acc-mobile-command-bar.acc-revision-commands{align-items:end}
-.acc-mobile .accounting-workspace .acc-revision-commands .input[type=month]{font-size:14px}
+.acc-mobile .accounting-workspace .acc-revision-commands .input[type=month]{font-size:0.875rem}
 .acc-mobile-sheet .acc-mobile-filter-fields{display:grid;gap:12px}
 .acc-mobile-sheet .acc-mobile-date-fields{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
-.acc-mobile-sheet .acc-mobile-filter-fields [aria-haspopup="listbox"]{min-height:44px;font-size:14px}
+.acc-mobile-sheet .acc-mobile-filter-fields [aria-haspopup="listbox"]{min-height:44px;font-size:0.875rem}
 .acc-mobile-sheet.acc-mobile-filter-sheet .waarwi-window-footer{
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px
 }
@@ -71,7 +71,7 @@
 .acc-mobile-sheet.acc-mobile-export-sheet .waarwi-window-footer button{min-height:44px}
 .acc-mobile-action-list button{
   display:flex;align-items:center;gap:10px;width:100%;min-height:46px;text-align:left;
-  border-bottom:1px solid var(--w-separator);font-size:14px
+  border-bottom:1px solid var(--w-separator);font-size:0.875rem
 }
 .acc-mobile-action-list button:last-child{border-bottom:0}
 .acc-mobile-action-list button svg{flex:none}
@@ -84,7 +84,7 @@
   position:absolute;left:1px;top:calc(50% - 4px);transform:rotate(-45deg)
 }
 .acc-mobile :is(.acc-mobile-line,.acc-mobile-template-line)[open]>summary::before{transform:rotate(45deg)}
-.acc-mobile-line span{display:block;color:var(--w-text-sec);font-size:12px}
+.acc-mobile-line span{display:block;color:var(--w-text-sec);font-size:0.75rem}
 .acc-mobile-line button{display:block;min-height:42px;text-align:left;text-decoration:underline}
 .acc-mobile .acc-period-wide{display:none!important}
 .acc-mobile-ledger{width:100%}
@@ -118,10 +118,10 @@
 }
 .acc-mobile .accounting-workspace .acc-entry-header .input,
 .acc-mobile .accounting-workspace .acc-entry-descriptions .input,
-.acc-mobile .accounting-workspace .acc-entry-grid-row .input{min-height:44px;font-size:16px}
-.acc-mobile .accounting-workspace .acc-entry-header [aria-haspopup=listbox]{min-height:44px;font-size:13px}
+.acc-mobile .accounting-workspace .acc-entry-grid-row .input{min-height:44px;font-size:1rem}
+.acc-mobile .accounting-workspace .acc-entry-header [aria-haspopup=listbox]{min-height:44px;font-size:0.8125rem}
 .acc-mobile .acc-entry-body .waarwi-edit-bar{padding-inline:0}
-.acc-mobile .acc-entry-body .waarwi-edit-actions button{font-size:12px;min-height:40px}
+.acc-mobile .acc-entry-body .waarwi-edit-actions button{font-size:0.75rem;min-height:40px}
 .acc-mobile .accounting-workspace .acc-template-strip{padding:0 0 8px}
 .acc-mobile .acc-mobile-template-tools{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px}
 .acc-mobile .accounting-workspace .acc-entry-grid-row{
@@ -131,10 +131,10 @@
 .acc-mobile .acc-entry-grid-row .acc-line-number{grid-row:1;grid-column:1;align-self:center;padding:0;font-weight:650}
 .acc-mobile .accounting-workspace .acc-entry-grid-row :is(.acc-entry-account,[data-entry-col=label]){grid-column:1 / -1}
 .acc-mobile .acc-entry-grid-row .acc-entry-line-actions{grid-row:1;grid-column:2;gap:4px}
-.acc-mobile .accounting-workspace .acc-entry-line-actions .btn-secondary{padding-inline:7px;font-size:11px}
+.acc-mobile .accounting-workspace .acc-entry-line-actions .btn-secondary{padding-inline:7px;font-size:0.6875rem}
 .acc-mobile .accounting-workspace .acc-entry-amount-field[data-side=debit]{grid-column:1}
 .acc-mobile .accounting-workspace .acc-entry-amount-field[data-side=credit]{grid-column:2}
-.acc-mobile .accounting-workspace .acc-entry-amount-field .input{font-size:16px}
+.acc-mobile .accounting-workspace .acc-entry-amount-field .input{font-size:1rem}
 .acc-desktop{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0;width:100%;overflow:hidden;background:var(--w-bg)}
 .acc-desktop-area{position:relative;isolation:isolate;flex:1;min-height:0;min-width:0;overflow:hidden;background:var(--w-bg)}
 .acc-desktop-home{position:absolute;inset:0;overflow:auto;padding:10px 18px 16px}
@@ -151,7 +151,7 @@
 .acc-window-content .accounting-workspace{--acc-head:0px;min-width:0}
 .acc-window-content .accounting-workspace .acc-body{padding-top:4px}
 .acc-desktop-taskbar{display:flex;align-items:center;gap:4px;flex-shrink:0;min-height:35px;padding:2px 6px;border-top:1px solid var(--w-separator);background:var(--w-surface-el);color:var(--w-text)}
-.acc-desktop-taskbar button{background:transparent;border:0;display:flex;align-items:center;gap:6px;padding:5px 7px;font-size:12px;min-height:29px;color:inherit}
+.acc-desktop-taskbar button{background:transparent;border:0;display:flex;align-items:center;gap:6px;padding:5px 7px;font-size:0.75rem;min-height:29px;color:inherit}
 .acc-desktop-taskbar button:focus-visible{outline:2px solid var(--w-text);outline-offset:-2px}
 .acc-desktop-taskbar button:disabled{opacity:.4;cursor:not-allowed}
 .acc-desktop-taskbar button:hover:not(:disabled){background:var(--w-hover)}
@@ -264,4 +264,20 @@
  }
  .acc-window-content .accounting-workspace .acc-table-scroll,
  .acc-window-content .accounting-workspace .acc-form-scroll{contain:none;max-height:none;overflow:visible}
+}
+@media screen and (min-width: 640px) and (max-width: 1023.98px) {
+  [data-tablet-rail] .acc-mobile-header,
+  [data-tablet-rail] .acc-mobile-page { padding-inline: var(--w-page-gutter); }
+  [data-tablet-rail] .acc-mobile-menu {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: 16px;
+  }
+  [data-tablet-rail] .acc-mobile-menu button { font-size: var(--w-type-base); }
+  [data-tablet-rail] .acc-mobile-dock button { font-size: var(--w-type-xs); }
+  [data-tablet-rail] .acc-mobile .accounting-workspace .acc-table-scroll {
+    max-inline-size: 100%;
+    overflow-x: auto;
+  }
 }

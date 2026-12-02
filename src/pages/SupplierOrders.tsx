@@ -875,13 +875,14 @@ export function SupplierOrders({ visible = true, onNavigate }: { visible?: boole
             </div>
           </div>
           <div className="shrink-0 flex items-center gap-1">
-            <button onClick={acceptRecovery} className="px-2 py-1 rounded bg-neutral-900 text-white text-[11px] font-semibold hover:bg-neutral-800 transition">Restaurer</button>
-            <button onClick={dismissRecovery} className="px-2 py-1 rounded text-[11px] font-semibold text-amber-800 hover:bg-amber-100 transition">Ignorer</button>
+            <button onClick={acceptRecovery} className="px-2 py-1 rounded bg-neutral-900 text-white text-[0.6875rem] font-semibold hover:bg-neutral-800 transition">Restaurer</button>
+            <button onClick={dismissRecovery} className="px-2 py-1 rounded text-[0.6875rem] font-semibold text-amber-800 hover:bg-amber-100 transition">Ignorer</button>
           </div>
         </div>
       )}
       {/* ═══ Header ═══ */}
-      <div ref={stickyTopRef} className={`sticky top-0 z-10 pb-3 bg-white space-y-3 border-b border-neutral-100 ${isDesktop ? 'px-4 xl:px-8 pt-4' : '-mx-3 sm:-mx-5 lg:-mx-8 px-3 sm:px-5 lg:px-8 pt-4 -mt-3 sm:-mt-4 lg:-mt-6'}`}>
+      <div ref={stickyTopRef} className={`sticky top-0 z-10 pb-3 bg-white space-y-3 border-b border-neutral-100 ${isDesktop ? 'px-4 xl:px-8 pt-4' : 'waarwi-page-header-bleed -mx-3 px-3 pt-4 -mt-3 sm:-mt-4'}`}>
+        <h1 className="hidden text-lg font-semibold text-[var(--w-text)] md:block lg:hidden">Achats</h1>
         {/* Mobile: title + right-aligned action button (unchanged) */}
         <div className="md:hidden flex items-start justify-between">
           <h1 className="text-lg font-bold text-neutral-900 leading-tight">Achats</h1>
@@ -920,7 +921,7 @@ export function SupplierOrders({ visible = true, onNavigate }: { visible?: boole
             )}
           </div>
           {(serverPending.pending_count > 0 || totalPending > 0) && (
-            <div className="shrink-0 hidden lg:inline-flex items-center gap-3 pb-1.5 text-[11px] font-semibold">
+            <div className="shrink-0 hidden lg:inline-flex items-center gap-3 pb-1.5 text-[0.6875rem] font-semibold">
               {serverPending.pending_count > 0 && (
                 <span className="text-amber-600 num">{serverPending.pending_count} en attente</span>
               )}
@@ -945,7 +946,7 @@ export function SupplierOrders({ visible = true, onNavigate }: { visible?: boole
         </div>
 
         <div className="flex items-baseline gap-4 overflow-x-auto no-scrollbar whitespace-nowrap text-xs" role="group" aria-label="Filtre de règlement">
-          <span className="shrink-0 text-[10px] uppercase font-semibold tracking-wide text-neutral-400">Règlement</span>
+          <span className="shrink-0 text-[0.625rem] uppercase font-semibold tracking-wide text-neutral-400">Règlement</span>
           {PAYMENT_FILTERS.map(f => {
             const active = paymentFilter === f.key;
             const count = f.key ? Number(serverPaymentCounts[f.key]) || 0 : null;
@@ -963,7 +964,7 @@ export function SupplierOrders({ visible = true, onNavigate }: { visible?: boole
         </div>
 
         {/* Mobile: centered tabs with dividers, no counts/badges */}
-        <div className="md:hidden flex items-stretch text-[13px] font-bold overflow-x-auto no-scrollbar">
+        <div className="md:hidden flex items-stretch text-[0.8125rem] font-bold overflow-x-auto no-scrollbar">
           {FILTERS.map((f, i) => {
             const active = statusFilter === f.key;
             return (
@@ -1000,7 +1001,7 @@ export function SupplierOrders({ visible = true, onNavigate }: { visible?: boole
                 }`}
               >
                 <span>{f.label}</span>
-                <span className={`num text-[11px] px-1.5 py-0.5 rounded-full min-w-[22px] text-center ${active ? 'bg-neutral-900 text-white' : 'bg-neutral-100 text-neutral-500 group-hover:bg-neutral-200'}`}>{count}</span>
+                <span className={`num text-[0.6875rem] px-1.5 py-0.5 rounded-full min-w-[22px] text-center ${active ? 'bg-neutral-900 text-white' : 'bg-neutral-100 text-neutral-500 group-hover:bg-neutral-200'}`}>{count}</span>
               </button>
             );
           })}
@@ -1029,7 +1030,7 @@ export function SupplierOrders({ visible = true, onNavigate }: { visible?: boole
       ) : (
         <div className={flashList ? 'waarwi-flash waarwi-flash-scroll' : ''}>
           {/* Desktop table header */}
-          <div style={{ top: stickyTop }} className={`${ROW_GRID} sticky z-[5] mt-5 h-10 border-y border-neutral-200 bg-neutral-50 text-[10px] font-bold text-neutral-500 uppercase tracking-wider whitespace-nowrap`}>
+          <div style={{ top: stickyTop }} className={`${ROW_GRID} sticky z-[5] mt-5 h-10 border-y border-neutral-200 bg-neutral-50 text-[0.625rem] font-bold text-neutral-500 uppercase tracking-wider whitespace-nowrap`}>
             <div>N° Cde</div>
             <div>Fournisseur</div>
             <div>Statut</div>
@@ -1058,15 +1059,15 @@ export function SupplierOrders({ visible = true, onNavigate }: { visible?: boole
                 >
                   {/* Desktop: single row */}
                   <div className={`${ROW_GRID} min-h-[52px] py-2`}>
-                    <div className="text-[13px] font-semibold text-neutral-800 truncate">{o.order_number}</div>
-                    <div className="min-w-0 text-[13px] text-neutral-700 truncate" title={o.suppliers?.name || undefined}>{o.suppliers?.name || '—'}</div>
-                    <div className="truncate"><span className={`text-[11px] font-semibold whitespace-nowrap ${stColor}`}>{stLabel}</span></div>
+                    <div className="text-[0.8125rem] font-semibold text-neutral-800 truncate">{o.order_number}</div>
+                    <div className="min-w-0 text-[0.8125rem] text-neutral-700 truncate" title={o.suppliers?.name || undefined}>{o.suppliers?.name || '—'}</div>
+                    <div className="truncate"><span className={`text-[0.6875rem] font-semibold whitespace-nowrap ${stColor}`}>{stLabel}</span></div>
                     <div className={`${WIDE_ONLY} text-right text-xs text-neutral-500 num whitespace-nowrap`}>{formatDate(o.created_at)}</div>
                     <div className="text-right text-sm font-extrabold text-neutral-900 num whitespace-nowrap">{formatFCFA(o.total)}</div>
                     <div className={`${WIDE_ONLY} text-right text-xs text-neutral-600 num whitespace-nowrap`}>{formatFCFA(o.paid)}</div>
                     <div className="text-right leading-tight">
-                      <div className="text-[13px] font-semibold text-neutral-900 num whitespace-nowrap">{o.status === 'cancelled' ? '—' : formatFCFA(remaining)}</div>
-                      <div className={`mt-0.5 text-[10px] font-semibold whitespace-nowrap ${payColor}`}>{payLabel}</div>
+                      <div className="text-[0.8125rem] font-semibold text-neutral-900 num whitespace-nowrap">{o.status === 'cancelled' ? '—' : formatFCFA(remaining)}</div>
+                      <div className={`mt-0.5 text-[0.625rem] font-semibold whitespace-nowrap ${payColor}`}>{payLabel}</div>
                     </div>
                     <div className="flex items-center justify-end gap-0.5">
                       <div className="hidden 2xl:flex items-center gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
@@ -1089,8 +1090,8 @@ export function SupplierOrders({ visible = true, onNavigate }: { visible?: boole
                     <div className="text-xs font-medium text-neutral-700 truncate">{o.suppliers?.name || '—'}</div>
                     {/* Line 2: order#, date, status */}
                     <div className="flex items-center gap-2 mt-0.5">
-                      <span className="text-[13px] font-semibold text-neutral-900 shrink-0">{o.order_number}</span>
-                      <span className={`text-[10px] font-semibold ${stColor} shrink-0`}>{stLabel}</span>
+                      <span className="text-[0.8125rem] font-semibold text-neutral-900 shrink-0">{o.order_number}</span>
+                      <span className={`text-[0.625rem] font-semibold ${stColor} shrink-0`}>{stLabel}</span>
                       <span className="text-xs text-neutral-400 shrink-0">{formatDate(o.created_at)}</span>
                     </div>
                     {/* Line 3: icon buttons + amount */}
@@ -1110,7 +1111,7 @@ export function SupplierOrders({ visible = true, onNavigate }: { visible?: boole
                       <span className="text-sm font-extrabold text-neutral-900 num whitespace-nowrap shrink-0">{formatFCFA(o.total)}</span>
                     </div>
                     {/* Line 4: settlement next to the total */}
-                    <div className="flex items-baseline justify-end gap-2 mt-0.5 text-[11px] flex-wrap">
+                    <div className="flex items-baseline justify-end gap-2 mt-0.5 text-[0.6875rem] flex-wrap">
                       <span className={`font-semibold ${payColor}`}>{payLabel}</span>
                       {o.status !== 'cancelled' && (
                         <span className="text-neutral-500 num whitespace-nowrap">Payé {formatFCFA(o.paid)} │ Reste <span className="font-semibold text-neutral-900">{formatFCFA(remaining)}</span></span>
@@ -1131,7 +1132,7 @@ export function SupplierOrders({ visible = true, onNavigate }: { visible?: boole
               >
                 <ChevronLeft className="w-4 h-4" /> Précédent
               </button>
-              <span className="text-[11px] text-neutral-500 num">{page} / {totalPages}</span>
+              <span className="text-[0.6875rem] text-neutral-500 num">{page} / {totalPages}</span>
               <button
                 disabled={page >= totalPages}
                 onClick={() => setPage(p => Math.min(totalPages, p + 1))}
@@ -1288,6 +1289,7 @@ export function SupplierOrders({ visible = true, onNavigate }: { visible?: boole
           minH={320}
           background
           groupId={SUPPLIER_ORDERS_GROUP}
+          startMaximized
         >
           <div className="flex flex-col h-full min-h-0">
             <div className="flex-1 min-h-0 overflow-auto">{pageContent}</div>

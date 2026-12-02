@@ -1,3 +1,4 @@
+import { useManagementNavigation } from '../context/ManagementNavigationContext';
 import { useRealtimeTick } from '../lib/useRealtimeData';
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { Boxes, Plus, Minus, Loader2, AlertTriangle, ArrowRightLeft, ClipboardList, ArrowDownCircle, ArrowUpCircle, X, TrendingDown, History, Calendar, BookOpen, PackageOpen, Clock, LayoutGrid, List, Check, Save, Printer, Info, Scroll, ChevronUp, ChevronDown, Trash2, MapPin, Filter, ChevronLeft, ChevronRight, RefreshCw, ArrowRight, Lightbulb } from 'lucide-react';
@@ -48,6 +49,7 @@ type LotRow = {
 };
 
 export function Stock() {
+  const navigation = useManagementNavigation();
   const { tenant, currentSite, sites, depots, profile, refData } = useApp();
   const dataTick = useRealtimeTick(['articles', 'stock_levels', 'stock_movements', 'stock_lots', 'stock_documents', 'sites', 'part_categories']);
   const { can } = usePermissions();
@@ -471,7 +473,7 @@ export function Stock() {
   useEffect(() => {
     const ctx = consumeNavContext();
     if (ctx?.target) handleNavTarget(ctx.target);
-  }, [handleNavTarget]);
+  }, [handleNavTarget, navigation]);
   useEffect(() => {
     const handler = (e: Event) => {
       const target = (e as CustomEvent).detail?.target;
@@ -895,7 +897,7 @@ export function Stock() {
   return (
     <div className="space-y-3 pb-6">
       {/* ── Page Header ────────────────────────────────────────────── */}
-      <div className="sticky top-0 z-10 -mx-3 sm:-mx-5 lg:-mx-8 px-3 sm:px-5 lg:px-8 pb-2 pt-3 -mt-3 sm:-mt-4 lg:-mt-6 bg-[var(--w-surface)] space-y-1.5 border-b border-neutral-100">
+      <div className="sticky top-0 z-10 waarwi-page-header-bleed -mx-3 px-3 pb-2 pt-3 -mt-3 sm:-mt-4 lg:-mt-6 bg-[var(--w-surface)] space-y-1.5 border-b border-neutral-100">
 
         {/* Row 1: Title + stock value + view toggle + More menu */}
         <div className="flex items-center gap-2">
@@ -904,25 +906,25 @@ export function Stock() {
               <Boxes className="w-5 h-5" />
             </button>
           )}
-          <div className="shrink-0">
+          <div className="waarwi-stock-heading shrink-0">
             <h1 className="text-lg font-bold text-neutral-900 leading-tight">Stock</h1>
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-neutral-400 mt-0.5">
+            <p className="text-[0.625rem] font-semibold uppercase tracking-widest text-neutral-400 mt-0.5">
               {tab === 'movements' ? 'Mouvements' : tab === 'lots' ? 'Lots' : (currentSite?.name || 'Inventaire')}
             </p>
           </div>
           {tab === 'stocks' && (
             <>
-              <div className="hidden sm:block w-px h-8 bg-neutral-200 shrink-0" />
-              <div className="hidden sm:block flex-1 min-w-0">
+              <div className="waarwi-stock-wide-total hidden sm:block w-px h-8 bg-neutral-200 shrink-0" />
+              <div className="waarwi-stock-wide-total hidden sm:block flex-1 min-w-0">
                 {can('view_purchase_prices') ? (
                   <>
                     <div className="text-xl font-extrabold text-neutral-900 num tracking-tight leading-none truncate">{formatFCFA(totalValue)}</div>
-                    <p className="text-[10px] text-neutral-500 mt-0.5">Valeur du stock</p>
+                    <p className="text-[0.625rem] text-neutral-500 mt-0.5">Valeur du stock</p>
                   </>
                 ) : (
                   <>
                     <div className="text-xl font-extrabold text-neutral-900 num tracking-tight leading-none">{inStockCount}</div>
-                    <p className="text-[10px] text-neutral-500 mt-0.5">Articles en stock</p>
+                    <p className="text-[0.625rem] text-neutral-500 mt-0.5">Articles en stock</p>
                   </>
                 )}
               </div>
@@ -969,23 +971,23 @@ export function Stock() {
 
         {/* Mobile-only: Stock value on its own line */}
         {tab === 'stocks' && (
-          <div className="sm:hidden">
+          <div className="waarwi-stock-compact-total sm:hidden">
             {can('view_purchase_prices') ? (
               <>
                 <div className="text-xl font-extrabold text-neutral-900 num tracking-tight leading-none">{formatFCFA(totalValue)}</div>
-                <p className="text-[10px] text-neutral-500 mt-0.5">Valeur du stock</p>
+                <p className="text-[0.625rem] text-neutral-500 mt-0.5">Valeur du stock</p>
               </>
             ) : (
               <>
                 <div className="text-xl font-extrabold text-neutral-900 num tracking-tight leading-none">{inStockCount}</div>
-                <p className="text-[10px] text-neutral-500 mt-0.5">Articles en stock</p>
+                <p className="text-[0.625rem] text-neutral-500 mt-0.5">Articles en stock</p>
               </>
             )}
           </div>
         )}
 
         {/* Row 2: Stats badges */}
-        <div className="flex items-center gap-2 text-[11px] font-semibold overflow-x-auto no-scrollbar whitespace-nowrap">
+        <div className="flex items-center gap-2 text-[0.6875rem] font-semibold overflow-x-auto no-scrollbar whitespace-nowrap">
           <span className="shrink-0 text-neutral-500 num">{totalCount} article{totalCount > 1 ? 's' : ''}</span>
           {refreshing && <RefreshCw className="w-3 h-3 animate-spin text-neutral-400 shrink-0" />}
           <button
@@ -1049,7 +1051,7 @@ export function Stock() {
             <div className="flex items-center gap-1.5 shrink-0">
               <button
                 onClick={() => setCatPickerOpen(true)}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[12px] font-semibold transition-colors ${categoryFilter ? 'bg-[var(--w-active)] text-[var(--w-text)]' : 'text-neutral-500 hover:text-neutral-800 hover:bg-neutral-100'}`}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[0.75rem] font-semibold transition-colors ${categoryFilter ? 'bg-[var(--w-active)] text-[var(--w-text)]' : 'text-neutral-500 hover:text-neutral-800 hover:bg-neutral-100'}`}
               >
                 <Filter className="w-3.5 h-3.5" />
                 {categoryFilter ? (categories.find(c => c.id === categoryFilter)?.name || 'Catégorie') : 'Catégorie'}
@@ -1068,40 +1070,40 @@ export function Stock() {
           <div className="flex items-center gap-3 overflow-x-auto no-scrollbar whitespace-nowrap">
             <button
               onClick={() => { if (viewMode === 'list') { saveBulkRef.current?.(); setListEditMode('in'); setListEdits(new Map()); } else openAdjNew('in'); }}
-              className={`shrink-0 inline-flex items-center gap-1.5 text-[12px] font-semibold transition-all active:scale-95 ${viewMode === 'list' && listEditMode === 'in' ? 'text-emerald-700' : 'text-neutral-700 hover:text-emerald-700'}`}
+              className={`shrink-0 inline-flex items-center gap-1.5 text-[0.75rem] font-semibold transition-all active:scale-95 ${viewMode === 'list' && listEditMode === 'in' ? 'text-emerald-700' : 'text-neutral-700 hover:text-emerald-700'}`}
             >
               <ArrowDownCircle className="w-4 h-4" />Entrée
             </button>
             <button
               onClick={() => { if (viewMode === 'list') { saveBulkRef.current?.(); setListEditMode('out'); setListEdits(new Map()); } else openAdjNew('out'); }}
-              className={`shrink-0 inline-flex items-center gap-1.5 text-[12px] font-semibold transition-all active:scale-95 ${viewMode === 'list' && listEditMode === 'out' ? 'text-red-700' : 'text-neutral-700 hover:text-red-700'}`}
+              className={`shrink-0 inline-flex items-center gap-1.5 text-[0.75rem] font-semibold transition-all active:scale-95 ${viewMode === 'list' && listEditMode === 'out' ? 'text-red-700' : 'text-neutral-700 hover:text-red-700'}`}
             >
               <ArrowUpCircle className="w-4 h-4" />Sortie
             </button>
             {canTransfer && (
               <button
                 onClick={() => { if (viewMode === 'list') { saveBulkRef.current?.(); setListEditMode('transfer'); setListEdits(new Map()); } else openAdjNew('transfer'); }}
-                className={`shrink-0 inline-flex items-center gap-1.5 text-[12px] font-semibold transition-all active:scale-95 ${viewMode === 'list' && listEditMode === 'transfer' ? 'text-amber-700' : 'text-neutral-700 hover:text-amber-700'}`}
+                className={`shrink-0 inline-flex items-center gap-1.5 text-[0.75rem] font-semibold transition-all active:scale-95 ${viewMode === 'list' && listEditMode === 'transfer' ? 'text-amber-700' : 'text-neutral-700 hover:text-amber-700'}`}
               >
                 <ArrowRightLeft className="w-4 h-4" />Transfert
               </button>
             )}
             <button
               onClick={() => { if (viewMode === 'list') { saveBulkRef.current?.(); setListEditMode('inventory'); setListEdits(new Map()); } else openAdjNew('inventory'); }}
-              className={`shrink-0 inline-flex items-center gap-1.5 text-[12px] font-semibold transition-all active:scale-95 ${viewMode === 'list' && listEditMode === 'inventory' ? 'text-neutral-900' : 'text-neutral-700 hover:text-neutral-900'}`}
+              className={`shrink-0 inline-flex items-center gap-1.5 text-[0.75rem] font-semibold transition-all active:scale-95 ${viewMode === 'list' && listEditMode === 'inventory' ? 'text-neutral-900' : 'text-neutral-700 hover:text-neutral-900'}`}
             >
               <ClipboardList className="w-4 h-4" />Inventaire
             </button>
             <div className="hidden lg:flex items-center gap-3 ml-auto">
               <button
                 onClick={() => { if (viewMode === 'list') saveBulkRef.current?.(); setTab('movements'); }}
-                className="shrink-0 inline-flex items-center gap-1.5 text-[12px] font-semibold text-neutral-500 hover:text-teal-700 transition-all active:scale-95"
+                className="shrink-0 inline-flex items-center gap-1.5 text-[0.75rem] font-semibold text-neutral-500 hover:text-teal-700 transition-all active:scale-95"
               >
                 <History className="w-4 h-4" />Historique des mouvements
               </button>
               <button
                 onClick={() => { if (viewMode === 'list') saveBulkRef.current?.(); printInventoryBook(); }}
-                className="shrink-0 inline-flex items-center gap-1.5 text-[12px] font-semibold text-neutral-500 hover:text-neutral-900 transition-all active:scale-95"
+                className="shrink-0 inline-flex items-center gap-1.5 text-[0.75rem] font-semibold text-neutral-500 hover:text-neutral-900 transition-all active:scale-95"
               >
                 <BookOpen className="w-4 h-4" />Livre d'inventaire
               </button>
@@ -1111,7 +1113,7 @@ export function Stock() {
 
         {/* Sort controls — cards view only (desktop shows inline) */}
         {tab === 'stocks' && viewMode === 'cards' && (
-          <div className="flex items-center gap-2.5 text-[10px] font-bold">
+          <div className="flex items-center gap-2.5 text-[0.625rem] font-bold">
             <span className="text-neutral-400">Trier:</span>
             {([['name', 'Nom'], ['stock', 'Qté'], ['min', 'Min'], ['price', 'P.Achat']] as const).map(([col, label]) => (
               <button key={col} onClick={() => { setStkSortCol(col); setStkSortDir(d => stkSortCol === col ? (d === 'asc' ? 'desc' : 'asc') : 'asc'); }}
@@ -1130,7 +1132,7 @@ export function Stock() {
         <StockGuide step={guideStep} onStep={setGuideStep} onDismiss={dismissGuide} />
       )}
       {tab === 'stocks' && guideDismissed && (
-        <button onClick={reopenGuide} className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 hover:text-brand-700 transition-colors px-1 mt-1">
+        <button onClick={reopenGuide} className="inline-flex items-center gap-1.5 text-[0.6875rem] font-semibold text-slate-500 hover:text-brand-700 transition-colors px-1 mt-1">
           <Lightbulb className="w-3.5 h-3.5" />Revoir le guide de gestion du stock
         </button>
       )}
@@ -1194,15 +1196,15 @@ export function Stock() {
           {/* Pagination (list mode) */}
           {totalCount > PAGE_SIZE && (
             <div className="flex items-center justify-between px-2 py-3 border-t border-[var(--w-separator)]">
-              <span className="text-[11px] text-slate-500">
+              <span className="text-[0.6875rem] text-slate-500">
                 {stkPage * PAGE_SIZE + 1}–{Math.min((stkPage + 1) * PAGE_SIZE, totalCount)} sur {totalCount} articles
               </span>
               <div className="flex items-center gap-1">
-                <button onClick={() => setStkPage(0)} disabled={stkPage === 0} className="px-2 py-1 text-[11px] rounded hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed">{'<<'}</button>
-                <button onClick={() => setStkPage(p => Math.max(0, p - 1))} disabled={stkPage === 0} className="px-2 py-1 text-[11px] rounded hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed"><ChevronLeft className="w-3 h-3" /></button>
-                <span className="text-[11px] font-medium text-slate-700 px-2">{stkPage + 1} / {totalPages}</span>
-                <button onClick={() => setStkPage(p => p + 1)} disabled={!hasMore} className="px-2 py-1 text-[11px] rounded hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed"><ChevronRight className="w-3 h-3" /></button>
-                <button onClick={() => setStkPage(totalPages - 1)} disabled={!hasMore} className="px-2 py-1 text-[11px] rounded hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed">{'>>'}</button>
+                <button onClick={() => setStkPage(0)} disabled={stkPage === 0} className="px-2 py-1 text-[0.6875rem] rounded hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed">{'<<'}</button>
+                <button onClick={() => setStkPage(p => Math.max(0, p - 1))} disabled={stkPage === 0} className="px-2 py-1 text-[0.6875rem] rounded hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed"><ChevronLeft className="w-3 h-3" /></button>
+                <span className="text-[0.6875rem] font-medium text-slate-700 px-2">{stkPage + 1} / {totalPages}</span>
+                <button onClick={() => setStkPage(p => p + 1)} disabled={!hasMore} className="px-2 py-1 text-[0.6875rem] rounded hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed"><ChevronRight className="w-3 h-3" /></button>
+                <button onClick={() => setStkPage(totalPages - 1)} disabled={!hasMore} className="px-2 py-1 text-[0.6875rem] rounded hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed">{'>>'}</button>
               </div>
             </div>
           )}
@@ -1218,17 +1220,17 @@ export function Stock() {
                 <div key={r.article_id} className="py-2.5 px-3 transition-colors hover:bg-neutral-50 group">
                   {/* Top row: article name only — full width, no truncation on mobile */}
                   <div className="min-w-0">
-                    <div className="text-[12px] font-semibold text-neutral-900 leading-tight">{r.name}</div>
+                    <div className="text-[0.75rem] font-semibold text-neutral-900 leading-tight">{r.name}</div>
                     {r.location && (
-                      <div className="flex items-center gap-0.5 mt-0.5 text-[10px] text-neutral-400">
+                      <div className="flex items-center gap-0.5 mt-0.5 text-[0.625rem] text-neutral-400">
                         <MapPin className="w-2.5 h-2.5" />{r.location}
                       </div>
                     )}
                   </div>
                   {/* Bottom row: quantity + action buttons */}
                   <div className="flex items-center gap-2 mt-1.5">
-                    <span className={`text-[14px] font-bold num ${out ? 'text-red-600' : low ? 'text-amber-700' : 'text-neutral-900'}`}>{r.quantity}</span>
-                    {can('view_purchase_prices') && <span className="text-[10px] text-neutral-500 num hidden sm:inline">{formatFCFA(value)}</span>}
+                    <span className={`text-[0.875rem] font-bold num ${out ? 'text-red-600' : low ? 'text-amber-700' : 'text-neutral-900'}`}>{r.quantity}</span>
+                    {can('view_purchase_prices') && <span className="text-[0.625rem] text-neutral-500 num hidden sm:inline">{formatFCFA(value)}</span>}
                     <div className="flex-1" />
                     {can('manage_stock') && (
                     <div className="flex items-center gap-1 shrink-0 opacity-60 group-hover:opacity-100 transition-opacity">
@@ -1246,15 +1248,15 @@ export function Stock() {
           {/* Pagination */}
           {totalCount > PAGE_SIZE && (
             <div className="flex items-center justify-between px-2 py-3 border-t border-[var(--w-separator)]">
-              <span className="text-[11px] text-slate-500">
+              <span className="text-[0.6875rem] text-slate-500">
                 {stkPage * PAGE_SIZE + 1}–{Math.min((stkPage + 1) * PAGE_SIZE, totalCount)} sur {totalCount} articles
               </span>
               <div className="flex items-center gap-1">
-                <button onClick={() => setStkPage(0)} disabled={stkPage === 0} className="px-2 py-1 text-[11px] rounded hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed">{'<<'}</button>
-                <button onClick={() => setStkPage(p => Math.max(0, p - 1))} disabled={stkPage === 0} className="px-2 py-1 text-[11px] rounded hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed"><ChevronLeft className="w-3 h-3" /></button>
-                <span className="text-[11px] font-medium text-slate-700 px-2">{stkPage + 1} / {totalPages}</span>
-                <button onClick={() => setStkPage(p => p + 1)} disabled={!hasMore} className="px-2 py-1 text-[11px] rounded hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed"><ChevronRight className="w-3 h-3" /></button>
-                <button onClick={() => setStkPage(totalPages - 1)} disabled={!hasMore} className="px-2 py-1 text-[11px] rounded hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed">{'>>'}</button>
+                <button onClick={() => setStkPage(0)} disabled={stkPage === 0} className="px-2 py-1 text-[0.6875rem] rounded hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed">{'<<'}</button>
+                <button onClick={() => setStkPage(p => Math.max(0, p - 1))} disabled={stkPage === 0} className="px-2 py-1 text-[0.6875rem] rounded hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed"><ChevronLeft className="w-3 h-3" /></button>
+                <span className="text-[0.6875rem] font-medium text-slate-700 px-2">{stkPage + 1} / {totalPages}</span>
+                <button onClick={() => setStkPage(p => p + 1)} disabled={!hasMore} className="px-2 py-1 text-[0.6875rem] rounded hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed"><ChevronRight className="w-3 h-3" /></button>
+                <button onClick={() => setStkPage(totalPages - 1)} disabled={!hasMore} className="px-2 py-1 text-[0.6875rem] rounded hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed">{'>>'}</button>
               </div>
             </div>
           )}
@@ -1267,21 +1269,21 @@ export function Stock() {
             <button
               onClick={() => setMvSubTab('movements')}
               aria-pressed={mvSubTab === 'movements'}
-              className={`neo-tab-button text-[11px] font-bold inline-flex items-center gap-1.5 transition-colors ${mvSubTab === 'movements' ? 'text-emerald-700' : 'text-neutral-500 hover:text-neutral-700'}`}
+              className={`neo-tab-button text-[0.6875rem] font-bold inline-flex items-center gap-1.5 transition-colors ${mvSubTab === 'movements' ? 'text-emerald-700' : 'text-neutral-500 hover:text-neutral-700'}`}
             >
               <History className="w-3.5 h-3.5" />Mouvements
             </button>
             <button
               onClick={() => setMvSubTab('documents')}
               aria-pressed={mvSubTab === 'documents'}
-              className={`neo-tab-button text-[11px] font-bold inline-flex items-center gap-1.5 transition-colors ${mvSubTab === 'documents' ? 'text-emerald-700' : 'text-neutral-500 hover:text-neutral-700'}`}
+              className={`neo-tab-button text-[0.6875rem] font-bold inline-flex items-center gap-1.5 transition-colors ${mvSubTab === 'documents' ? 'text-emerald-700' : 'text-neutral-500 hover:text-neutral-700'}`}
             >
               <ClipboardList className="w-3.5 h-3.5" />Documents
             </button>
             <div className="flex-1" />
             <button
               onClick={() => setMvPickerOpen(true)}
-              className={`shrink-0 inline-flex items-center gap-1.5 text-[11px] font-semibold transition-colors ${
+              className={`shrink-0 inline-flex items-center gap-1.5 text-[0.6875rem] font-semibold transition-colors ${
                 (mvDateFrom || mvDateTo) ? 'text-brand-700' : 'text-neutral-500 hover:text-neutral-700'
               }`}
               title="Filtrer par période"
@@ -1328,15 +1330,15 @@ export function Stock() {
 
           {mvSubTab === 'movements' ? (
           <>
-          <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider">
+          <div className="flex items-center gap-1.5 text-[0.625rem] font-bold uppercase tracking-wider">
             <span className="shrink-0 text-neutral-500 num">{mvTotalCount} mouvement{mvTotalCount > 1 ? 's' : ''}</span>
             {movementSearch && (
-              <span className="shrink-0 text-[var(--w-text-sec)] inline-flex items-center gap-1 normal-case tracking-normal text-[10px]">
+              <span className="shrink-0 text-[var(--w-text-sec)] inline-flex items-center gap-1 normal-case tracking-normal text-[0.625rem]">
                 Filtre: "{movementSearch}"
               </span>
             )}
             {(mvDateFrom || mvDateTo) && (
-              <span className="shrink-0 text-brand-700 inline-flex items-center gap-1 normal-case tracking-normal num text-[10px]">
+              <span className="shrink-0 text-brand-700 inline-flex items-center gap-1 normal-case tracking-normal num text-[0.625rem]">
                 <Calendar className="w-3 h-3" />
                 {mvDateFrom ? new Date(mvDateFrom).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' }) : '…'}
                 {' → '}
@@ -1378,36 +1380,36 @@ export function Stock() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start gap-1.5 flex-wrap">
-                      <span className="text-[12px] font-semibold text-neutral-900 break-words min-w-0">{(m.articles as any)?.name}</span>
-                      <span className={`shrink-0 text-[9px] font-bold uppercase tracking-wider ${mvTypeColor[m.movement_type] || 'text-neutral-600'}`}>
+                      <span className="text-[0.75rem] font-semibold text-neutral-900 break-words min-w-0">{(m.articles as any)?.name}</span>
+                      <span className={`shrink-0 text-[0.5625rem] font-bold uppercase tracking-wider ${mvTypeColor[m.movement_type] || 'text-neutral-600'}`}>
                         {isTransfer
                           ? (m.movement_type === 'transfer_out' ? 'Transfert sortant' : 'Transfert entrant')
                           : (mvTypeLabel[m.movement_type] || m.movement_type)}
                       </span>
                     </div>
-                    <div className="flex items-center gap-1.5 mt-0.5 text-[10px] text-neutral-500">
+                    <div className="flex items-center gap-1.5 mt-0.5 text-[0.625rem] text-neutral-500">
                       <span className="font-mono truncate">{(m.articles as any)?.internal_ref}</span>
                       <span aria-hidden="true" className="w-inline-divider mx-1" />
                       <span className="shrink-0 num">{formatDateTime(m.created_at)}</span>
                     </div>
                     {isTransfer ? (
-                      <div className="text-[10px] text-neutral-500 mt-0.5 break-words">
+                      <div className="text-[0.625rem] text-neutral-500 mt-0.5 break-words">
                         <span className="truncate">{transferFrom}</span>
                         <span className="shrink-0"> → </span>
                         <span className="truncate">{transferTo}</span>
                         {doc?.doc_number && <span className="shrink-0 font-mono ml-1">{doc.doc_number}</span>}
                       </div>
                     ) : mvSiteName ? (
-                      <div className="text-[10px] text-neutral-500 mt-0.5 break-words">{mvSiteName}</div>
+                      <div className="text-[0.625rem] text-neutral-500 mt-0.5 break-words">{mvSiteName}</div>
                     ) : null}
-                    {m.note && <div className="text-[10px] text-neutral-400 break-words mt-0.5">{m.note}</div>}
+                    {m.note && <div className="text-[0.625rem] text-neutral-400 break-words mt-0.5">{m.note}</div>}
                   </div>
                   <div className="text-right shrink-0 flex items-center gap-2">
                     <div>
-                      <div className={`text-[13px] font-bold num ${positive ? 'text-emerald-700' : 'text-red-600'}`}>
+                      <div className={`text-[0.8125rem] font-bold num ${positive ? 'text-emerald-700' : 'text-red-600'}`}>
                         {positive ? '+' : ''}{qty}
                       </div>
-                      <div className="text-[9px] text-neutral-400 num mt-0.5">{m.previous_qty} → {m.new_qty}</div>
+                      <div className="text-[0.5625rem] text-neutral-400 num mt-0.5">{m.previous_qty} → {m.new_qty}</div>
                     </div>
                     <div className="flex flex-col gap-0.5">
                       <button onClick={() => printMovement(m, 'a4')} className="w-6 h-6 flex items-center justify-center text-neutral-400 hover:text-neutral-700 transition-colors" title="Imprimer A4">
@@ -1425,15 +1427,15 @@ export function Stock() {
           {/* Movements pagination */}
           {mvTotalPages > 1 && (
             <div className="flex items-center justify-between py-3 border-t border-neutral-100">
-              <span className="text-[11px] text-neutral-500">
+              <span className="text-[0.6875rem] text-neutral-500">
                 {((mvPage - 1) * MV_PAGE_SIZE) + 1}–{Math.min(mvPage * MV_PAGE_SIZE, mvTotalCount)} sur {mvTotalCount}
               </span>
               <div className="flex items-center gap-1">
-                <button onClick={() => setMvPage(1)} disabled={mvPage === 1} className="px-2 py-1 text-[11px] rounded hover:bg-neutral-100 disabled:opacity-30 disabled:cursor-not-allowed">{'<<'}</button>
-                <button onClick={() => setMvPage(p => Math.max(1, p - 1))} disabled={mvPage === 1} className="px-2 py-1 text-[11px] rounded hover:bg-neutral-100 disabled:opacity-30 disabled:cursor-not-allowed">{'<'}</button>
-                <span className="text-[11px] font-medium text-neutral-700 px-2">{mvPage} / {mvTotalPages}</span>
-                <button onClick={() => setMvPage(p => Math.min(mvTotalPages, p + 1))} disabled={mvPage === mvTotalPages} className="px-2 py-1 text-[11px] rounded hover:bg-neutral-100 disabled:opacity-30 disabled:cursor-not-allowed">{'>'}</button>
-                <button onClick={() => setMvPage(mvTotalPages)} disabled={mvPage === mvTotalPages} className="px-2 py-1 text-[11px] rounded hover:bg-neutral-100 disabled:opacity-30 disabled:cursor-not-allowed">{'>>'}</button>
+                <button onClick={() => setMvPage(1)} disabled={mvPage === 1} className="px-2 py-1 text-[0.6875rem] rounded hover:bg-neutral-100 disabled:opacity-30 disabled:cursor-not-allowed">{'<<'}</button>
+                <button onClick={() => setMvPage(p => Math.max(1, p - 1))} disabled={mvPage === 1} className="px-2 py-1 text-[0.6875rem] rounded hover:bg-neutral-100 disabled:opacity-30 disabled:cursor-not-allowed">{'<'}</button>
+                <span className="text-[0.6875rem] font-medium text-neutral-700 px-2">{mvPage} / {mvTotalPages}</span>
+                <button onClick={() => setMvPage(p => Math.min(mvTotalPages, p + 1))} disabled={mvPage === mvTotalPages} className="px-2 py-1 text-[0.6875rem] rounded hover:bg-neutral-100 disabled:opacity-30 disabled:cursor-not-allowed">{'>'}</button>
+                <button onClick={() => setMvPage(mvTotalPages)} disabled={mvPage === mvTotalPages} className="px-2 py-1 text-[0.6875rem] rounded hover:bg-neutral-100 disabled:opacity-30 disabled:cursor-not-allowed">{'>>'}</button>
               </div>
             </div>
           )}
@@ -1443,7 +1445,7 @@ export function Stock() {
           ) : (
           /* ─────────── Documents sub-section ─────────── */
           <>
-          <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider overflow-x-auto no-scrollbar whitespace-nowrap">
+          <div className="flex items-center gap-1.5 text-[0.625rem] font-bold uppercase tracking-wider overflow-x-auto no-scrollbar whitespace-nowrap">
             <span className="shrink-0 text-neutral-500 num">
               {(() => { const sq = documentSearch.toLowerCase().trim(); return stockDocs.filter(d => { if (docsTypeFilter !== 'all' && d.doc_type !== docsTypeFilter) return false; if (sq) return d.doc_number.toLowerCase().includes(sq) || (d.note || '').toLowerCase().includes(sq); return true; }).length; })() } / {stockDocs.length}
             </span>
@@ -1487,15 +1489,15 @@ export function Stock() {
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start gap-1.5 flex-wrap">
-                          <span className="text-[12px] font-semibold text-neutral-900 break-words min-w-0 num">{d.doc_number}</span>
-                          <span className={`shrink-0 text-[9px] font-bold uppercase tracking-wider ${meta.color}`}>
+                          <span className="text-[0.75rem] font-semibold text-neutral-900 break-words min-w-0 num">{d.doc_number}</span>
+                          <span className={`shrink-0 text-[0.5625rem] font-bold uppercase tracking-wider ${meta.color}`}>
                             {meta.label}
                           </span>
                           {cancelled && (
-                            <span className="shrink-0 text-[9px] font-bold uppercase tracking-wider text-red-600">Annulé</span>
+                            <span className="shrink-0 text-[0.5625rem] font-bold uppercase tracking-wider text-red-600">Annulé</span>
                           )}
                         </div>
-                        <div className="flex items-center gap-1.5 mt-0.5 text-[10px] text-neutral-500 flex-wrap">
+                        <div className="flex items-center gap-1.5 mt-0.5 text-[0.625rem] text-neutral-500 flex-wrap">
                           <span className="num">{d.line_count} ligne{d.line_count > 1 ? 's' : ''}</span>
                           <span aria-hidden="true" className="w-inline-divider mx-1" />
                           <span className="num">Total: {Number(d.total_qty).toLocaleString('fr-FR')}</span>
@@ -1503,7 +1505,7 @@ export function Stock() {
                           <span className="num">{formatDateTime(d.created_at)}</span>
                           {d.dest_site_id && (<><span aria-hidden="true" className="w-inline-divider mx-1" /><span className="truncate">{findSiteName(d.site_id)} → {findSiteName(d.dest_site_id)}</span></>)}
                         </div>
-                        {d.note && <div className="text-[10px] text-neutral-400 break-words mt-0.5">{d.note}</div>}
+                        {d.note && <div className="text-[0.625rem] text-neutral-400 break-words mt-0.5">{d.note}</div>}
                       </div>
                       <div className="shrink-0 flex items-center gap-1">
                         <button onClick={() => openDocDetail(d)} className="w-7 h-7 flex items-center justify-center text-neutral-500 hover:text-neutral-800 transition-colors" title="Détails">
@@ -1608,8 +1610,8 @@ export function Stock() {
           <div className="space-y-4">
             <div>
               <div className="text-sm font-bold text-slate-900">{adjRow.name}</div>
-              <div className="text-[11px] text-slate-400 font-mono mt-0.5">{adjRow.internal_ref}</div>
-              <div className="text-[11px] text-slate-500 mt-1">Stock actuel : <span className="font-bold num text-slate-700">{adjRow.quantity}</span></div>
+              <div className="text-[0.6875rem] text-slate-400 font-mono mt-0.5">{adjRow.internal_ref}</div>
+              <div className="text-[0.6875rem] text-slate-500 mt-1">Stock actuel : <span className="font-bold num text-slate-700">{adjRow.quantity}</span></div>
             </div>
 
             {adjMode !== 'transfer' && depots.filter(d => d.parent_site_id === currentSite?.id).length > 0 && (
@@ -1710,7 +1712,7 @@ export function Stock() {
                   <div>
                     <label className="label">Prix d'achat (cette entrée)</label>
                     <input type="number" min={0} value={adjPurchasePrice} onChange={e => setAdjPurchasePrice(e.target.value === '' ? '' : Number(e.target.value))} className="w-input-ul text-sm py-2" placeholder="FCFA" />
-                    <p className="text-[10px] text-slate-500 mt-1">Le CMUP sera recalculé automatiquement</p>
+                    <p className="text-[0.625rem] text-slate-500 mt-1">Le CMUP sera recalculé automatiquement</p>
                   </div>
                 )}
               </>
@@ -1816,7 +1818,7 @@ export function Stock() {
         }
       >
         <div>
-          <p className="text-[11px] text-neutral-500 px-1 pb-3">Choisissez l'emplacement à imprimer. « Tous les emplacements » génère une page par dépôt.</p>
+          <p className="text-[0.6875rem] text-neutral-500 px-1 pb-3">Choisissez l'emplacement à imprimer. « Tous les emplacements » génère une page par dépôt.</p>
           <div className="divide-y divide-neutral-100">
             <button
               onClick={() => setInvBookScope('all')}
@@ -1824,7 +1826,7 @@ export function Stock() {
             >
               <div className="min-w-0">
                 <div className={`text-xs ${invBookScope === 'all' ? 'font-bold text-neutral-900' : 'font-medium text-neutral-700'}`}>Tous les emplacements</div>
-                <div className="text-[10px] text-neutral-400">{1 + depots.filter(d => d.parent_site_id === currentSite?.id).length} livre(s) — un par emplacement</div>
+                <div className="text-[0.625rem] text-neutral-400">{1 + depots.filter(d => d.parent_site_id === currentSite?.id).length} livre(s) — un par emplacement</div>
               </div>
               {invBookScope === 'all' && <Check className="w-4 h-4 text-neutral-900 shrink-0" />}
             </button>
@@ -1835,7 +1837,7 @@ export function Stock() {
               >
                 <div className="min-w-0">
                   <div className={`text-xs ${invBookScope === currentSite.id ? 'font-bold text-neutral-900' : 'font-medium text-neutral-700'}`}>{currentSite.name}</div>
-                  <div className="text-[10px] text-neutral-400">Magasin principal</div>
+                  <div className="text-[0.625rem] text-neutral-400">Magasin principal</div>
                 </div>
                 {invBookScope === currentSite.id && <Check className="w-4 h-4 text-neutral-900 shrink-0" />}
               </button>
@@ -1848,7 +1850,7 @@ export function Stock() {
               >
                 <div className="min-w-0">
                   <div className={`text-xs ${invBookScope === d.id ? 'font-bold text-neutral-900' : 'font-medium text-neutral-700'}`}>{d.name}</div>
-                  <div className="text-[10px] text-neutral-400">Dépôt</div>
+                  <div className="text-[0.625rem] text-neutral-400">Dépôt</div>
                 </div>
                 {invBookScope === d.id && <Check className="w-4 h-4 text-neutral-900 shrink-0" />}
               </button>
@@ -1878,7 +1880,7 @@ export function Stock() {
       >
         {docDetailDoc && (
           <div className="space-y-3">
-            <div className="flex items-center gap-3 text-[11px] py-2 border-b border-neutral-100">
+            <div className="flex items-center gap-3 text-[0.6875rem] py-2 border-b border-neutral-100">
               <span className="font-bold text-neutral-900">{docTypeMeta[docDetailDoc.doc_type]?.label || docDetailDoc.doc_type}</span>
               <span aria-hidden="true" className="w-inline-divider mx-1" />
               <span className="font-semibold text-neutral-700 num">{formatDateTime(docDetailDoc.created_at)}</span>
@@ -1886,7 +1888,7 @@ export function Stock() {
               <span className="font-semibold text-neutral-700">{findSiteName(docDetailDoc.site_id)}{docDetailDoc.dest_site_id ? ` → ${findSiteName(docDetailDoc.dest_site_id)}` : ''}</span>
             </div>
             {docDetailDoc.note && (
-              <div className="text-[11px] text-neutral-500 py-1">{docDetailDoc.note}</div>
+              <div className="text-[0.6875rem] text-neutral-500 py-1">{docDetailDoc.note}</div>
             )}
             {docDetailLoading ? (
               <div className="py-8 flex justify-center"><Loader2 className="w-5 h-5 animate-spin text-brand-700" /></div>
@@ -1895,15 +1897,15 @@ export function Stock() {
                 {docDetailLines
                   .filter(l => docDetailDoc.doc_type !== 'transfer' || l.movement_type === 'transfer_out')
                   .map((l, i) => (
-                  <div key={l.id} className="flex items-center gap-2 py-2.5 text-[11px]">
-                    <div className="w-5 h-5 flex items-center justify-center text-[9px] font-bold text-neutral-400 num shrink-0">{i + 1}</div>
+                  <div key={l.id} className="flex items-center gap-2 py-2.5 text-[0.6875rem]">
+                    <div className="w-5 h-5 flex items-center justify-center text-[0.5625rem] font-bold text-neutral-400 num shrink-0">{i + 1}</div>
                     <div className="min-w-0 flex-1">
                       <div className="font-semibold text-neutral-900 truncate">{(l.articles as any)?.name}</div>
-                      <div className="text-[10px] text-neutral-500 font-mono truncate">{(l.articles as any)?.internal_ref}</div>
+                      <div className="text-[0.625rem] text-neutral-500 font-mono truncate">{(l.articles as any)?.internal_ref}</div>
                     </div>
                     <div className="text-right shrink-0">
                       <div className="font-bold text-neutral-900 num">{Math.abs(Number(l.quantity))}</div>
-                      <div className="text-[9px] text-neutral-400 num">{l.previous_qty} → {l.new_qty}</div>
+                      <div className="text-[0.5625rem] text-neutral-400 num">{l.previous_qty} → {l.new_qty}</div>
                     </div>
                   </div>
                 ))}
@@ -1931,7 +1933,7 @@ export function Stock() {
       >
         {docEditDoc && (
           <div className="space-y-3">
-            <div className="rounded-xl bg-amber-50 border border-amber-200 p-2.5 text-[11px] text-amber-900 flex items-start gap-2">
+            <div className="rounded-xl bg-amber-50 border border-amber-200 p-2.5 text-[0.6875rem] text-amber-900 flex items-start gap-2">
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
               <div>
                 Modifier ce document <strong>annule</strong> les mouvements existants et <strong>régénère</strong> le stock avec les nouvelles quantités. L'historique reste lié au document.
@@ -1943,10 +1945,10 @@ export function Stock() {
             </div>
             <div className="divide-y divide-neutral-100">
               {docEditEntries.map((entry, idx) => (
-                <div key={entry.article_id} className="flex items-center gap-2 py-2.5 text-[11px]">
+                <div key={entry.article_id} className="flex items-center gap-2 py-2.5 text-[0.6875rem]">
                   <div className="min-w-0 flex-1">
                     <div className="font-semibold text-neutral-900 truncate">{entry.article_name}</div>
-                    <div className="text-[10px] text-neutral-500 font-mono truncate">{entry.article_ref}</div>
+                    <div className="text-[0.625rem] text-neutral-500 font-mono truncate">{entry.article_ref}</div>
                   </div>
                   <input
                     type="number" step="any" inputMode="decimal"
@@ -1967,7 +1969,7 @@ export function Stock() {
                 </div>
               ))}
               {docEditEntries.length === 0 && (
-                <div className="py-3 text-[11px] text-neutral-500 text-center">Aucune ligne -- ajoutez au moins une quantite.</div>
+                <div className="py-3 text-[0.6875rem] text-neutral-500 text-center">Aucune ligne -- ajoutez au moins une quantite.</div>
               )}
             </div>
           </div>
@@ -1995,10 +1997,10 @@ export function Stock() {
         }
       >
         {docDeleteConfirm && (
-          <div className="space-y-2 text-[12px] text-slate-700">
+          <div className="space-y-2 text-[0.75rem] text-slate-700">
             <p>Le document <strong className="num">{docDeleteConfirm.doc_number}</strong> ({docTypeMeta[docDeleteConfirm.doc_type]?.label}) sera marqué comme annulé.</p>
             <p>Les <strong>{docDeleteConfirm.line_count}</strong> mouvements liés seront supprimés et le stock <strong>régénéré</strong> à l'état antérieur.</p>
-            <div className="rounded-xl bg-red-50 border border-red-200 p-2.5 text-[11px] text-red-900 flex items-start gap-2">
+            <div className="rounded-xl bg-red-50 border border-red-200 p-2.5 text-[0.6875rem] text-red-900 flex items-start gap-2">
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>Cette action est irréversible. Les niveaux de stock seront recalculés immédiatement.</span>
             </div>
@@ -2081,13 +2083,13 @@ export function Stock() {
             <div className="text-center">
               <p className="text-base font-bold text-neutral-900">{pendingSiteChange.newSiteName}</p>
               {pendingSiteChange.isDepot && currentSite && (
-                <p className="text-[11px] text-neutral-500 mt-1">
+                <p className="text-[0.6875rem] text-neutral-500 mt-1">
                   et non dans le magasin principal : <span className="font-semibold">{currentSite.name}</span>
                 </p>
               )}
             </div>
             <div className="h-px bg-[var(--w-separator)] my-3" />
-            <p className="text-[11px] text-neutral-500 text-center">
+            <p className="text-[0.6875rem] text-neutral-500 text-center">
               Les saisies en cours seront réinitialisées.
             </p>
           </div>
@@ -2141,13 +2143,13 @@ function LotsView({ lots, stockMethod }: { lots: LotRow[]; stockMethod: StockMet
           </div>
           <div className="space-y-1">
             {expired.slice(0, 5).map(l => (
-              <div key={l.id} className="text-[11px] text-red-600 flex items-center gap-2">
+              <div key={l.id} className="text-[0.6875rem] text-red-600 flex items-center gap-2">
                 <span className="font-semibold">{l.batch_number}</span>
                 <span className="text-red-500">{l.article_name}</span>
                 <span className="ml-auto font-mono">{formatDate(l.expiry_date)}</span>
               </div>
             ))}
-            {expired.length > 5 && <div className="text-[10px] text-red-500">+{expired.length - 5} autres...</div>}
+            {expired.length > 5 && <div className="text-[0.625rem] text-red-500">+{expired.length - 5} autres...</div>}
           </div>
         </div>
       )}
@@ -2159,13 +2161,13 @@ function LotsView({ lots, stockMethod }: { lots: LotRow[]; stockMethod: StockMet
           </div>
           <div className="space-y-1">
             {expiringSoon.slice(0, 5).map(l => (
-              <div key={l.id} className="text-[11px] text-amber-700 flex items-center gap-2">
+              <div key={l.id} className="text-[0.6875rem] text-amber-700 flex items-center gap-2">
                 <span className="font-semibold">{l.batch_number}</span>
                 <span className="text-amber-600">{l.article_name}</span>
                 <span className="ml-auto font-mono">{daysUntil(l.expiry_date)}j</span>
               </div>
             ))}
-            {expiringSoon.length > 5 && <div className="text-[10px] text-amber-500">+{expiringSoon.length - 5} autres...</div>}
+            {expiringSoon.length > 5 && <div className="text-[0.625rem] text-amber-500">+{expiringSoon.length - 5} autres...</div>}
           </div>
         </div>
       )}
@@ -2178,7 +2180,7 @@ function LotsView({ lots, stockMethod }: { lots: LotRow[]; stockMethod: StockMet
           placeholder="Rechercher lot, article..."
           className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[var(--w-surface)] border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-400"
         />
-        <span className="text-[10px] font-bold text-slate-500 whitespace-nowrap">{filtered.length} lot{filtered.length > 1 ? 's' : ''}</span>
+        <span className="text-[0.625rem] font-bold text-slate-500 whitespace-nowrap">{filtered.length} lot{filtered.length > 1 ? 's' : ''}</span>
       </div>
 
       {/* Lots list */}
@@ -2200,9 +2202,9 @@ function LotsView({ lots, stockMethod }: { lots: LotRow[]; stockMethod: StockMet
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-bold text-slate-900 truncate">{l.article_name}</span>
-                      <span className="text-[10px] font-mono text-slate-400">{l.article_ref}</span>
+                      <span className="text-[0.625rem] font-mono text-slate-400">{l.article_ref}</span>
                     </div>
-                    <div className="flex items-center gap-3 mt-1 text-[11px]">
+                    <div className="flex items-center gap-3 mt-1 text-[0.6875rem]">
                       <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 font-semibold">
                         <PackageOpen className="w-3 h-3" />{l.batch_number}
                       </span>
@@ -2216,7 +2218,7 @@ function LotsView({ lots, stockMethod }: { lots: LotRow[]; stockMethod: StockMet
                   </div>
                   <div className="text-right shrink-0">
                     <div className="text-sm font-bold text-slate-900 num">{l.remaining_quantity}</div>
-                    <div className="text-[9px] text-slate-400">/ {l.initial_quantity}</div>
+                    <div className="text-[0.5625rem] text-slate-400">/ {l.initial_quantity}</div>
                   </div>
                 </div>
               </div>
@@ -2448,7 +2450,7 @@ function StockListEditView({ filtered, listEditMode, listEdits, setListEdits, li
         if (!showSourcePicker && !isTransfer) {
           return (
             <div className="shrink-0 mb-2 flex items-center justify-end">
-              <button onClick={saveBulk} disabled={editCount === 0 || listSaving} className="shrink-0 inline-flex items-center gap-1.5 text-[12px] font-semibold text-neutral-700 hover:text-brand-700 hover:bg-neutral-100 rounded-lg px-2 py-1.5 transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed" title={`Enregistrer${editCount > 0 ? ` (${editCount})` : ''}`}>
+              <button onClick={saveBulk} disabled={editCount === 0 || listSaving} className="shrink-0 inline-flex items-center gap-1.5 text-[0.75rem] font-semibold text-neutral-700 hover:text-brand-700 hover:bg-neutral-100 rounded-lg px-2 py-1.5 transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed" title={`Enregistrer${editCount > 0 ? ` (${editCount})` : ''}`}>
                 {listSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}Enregistrer{editCount > 0 ? ` (${editCount})` : ''}
               </button>
             </div>
@@ -2458,7 +2460,7 @@ function StockListEditView({ filtered, listEditMode, listEdits, setListEdits, li
           <div className="shrink-0 mb-2 flex items-center gap-2">
             {showSourcePicker && (
               <div className="flex items-center gap-1.5 flex-1 min-w-0">
-                <span className="text-[11px] font-semibold text-slate-700 shrink-0">{isTransfer ? 'Source' : 'Empl.'}</span>
+                <span className="text-[0.6875rem] font-semibold text-slate-700 shrink-0">{isTransfer ? 'Source' : 'Empl.'}</span>
                 <div className="relative flex-1 min-w-0">
                   <select
                     value={listSourceSite || currentSite?.id || ''}
@@ -2477,7 +2479,7 @@ function StockListEditView({ filtered, listEditMode, listEdits, setListEdits, li
             )}
             {isTransfer && (
               <div className="flex items-center gap-1.5 flex-1 min-w-0">
-                <span className="text-[11px] font-semibold text-slate-700 shrink-0">Dest.</span>
+                <span className="text-[0.6875rem] font-semibold text-slate-700 shrink-0">Dest.</span>
                 <div className="relative flex-1 min-w-0">
                   <select
                     value={listTransferTarget}
@@ -2509,7 +2511,7 @@ function StockListEditView({ filtered, listEditMode, listEdits, setListEdits, li
                 <div className="h-px bg-[var(--w-separator)] flex-1" />
               </div>
             )}
-            <button onClick={saveBulk} disabled={editCount === 0 || listSaving} className="shrink-0 inline-flex items-center gap-1.5 text-[12px] font-semibold text-neutral-700 hover:text-brand-700 hover:bg-neutral-100 rounded-lg px-2 py-1.5 transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed" title={`Enregistrer${editCount > 0 ? ` (${editCount})` : ''}`}>
+            <button onClick={saveBulk} disabled={editCount === 0 || listSaving} className="shrink-0 inline-flex items-center gap-1.5 text-[0.75rem] font-semibold text-neutral-700 hover:text-brand-700 hover:bg-neutral-100 rounded-lg px-2 py-1.5 transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed" title={`Enregistrer${editCount > 0 ? ` (${editCount})` : ''}`}>
               {listSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}Enregistrer{editCount > 0 ? ` (${editCount})` : ''}
             </button>
           </div>
@@ -2521,19 +2523,19 @@ function StockListEditView({ filtered, listEditMode, listEdits, setListEdits, li
         <table className="w-full text-left">
           <thead className="sticky top-0 z-[5]">
             <tr className="border-b border-[var(--w-separator)] bg-[var(--w-surface-el)]">
-              <th className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-500 w-[30%] cursor-pointer select-none hover:text-brand-700" onClick={() => onSort('name')}>
+              <th className="px-3 py-2 text-[0.625rem] font-bold uppercase tracking-wider text-slate-500 w-[30%] cursor-pointer select-none hover:text-brand-700" onClick={() => onSort('name')}>
                 <span className="inline-flex items-center gap-0.5">Article {sortCol === 'name' && (sortDir === 'asc' ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />)}</span>
               </th>
-              <th className="px-2 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-500 text-center w-[80px] cursor-pointer select-none hover:text-brand-700" onClick={() => onSort('stock')}>
+              <th className="px-2 py-2 text-[0.625rem] font-bold uppercase tracking-wider text-slate-500 text-center w-[80px] cursor-pointer select-none hover:text-brand-700" onClick={() => onSort('stock')}>
                 <span className="inline-flex items-center gap-0.5 justify-center">Stock {sortCol === 'stock' && (sortDir === 'asc' ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />)}</span>
               </th>
-              <th className="px-2 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-500 text-center w-[100px]">
+              <th className="px-2 py-2 text-[0.625rem] font-bold uppercase tracking-wider text-slate-500 text-center w-[100px]">
                 {listEditMode === 'in' ? 'Qté entrée' : listEditMode === 'out' ? 'Qté sortie' : listEditMode === 'transfer' ? 'Qté transf.' : 'Nvelle qté'}
               </th>
               {lotMode && listEditMode === 'in' && (
-                <th className="px-2 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-500 w-[110px]">N° Lot *</th>
+                <th className="px-2 py-2 text-[0.625rem] font-bold uppercase tracking-wider text-slate-500 w-[110px]">N° Lot *</th>
               )}
-              <th className="px-2 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-500 w-[120px] hidden md:table-cell">Note</th>
+              <th className="px-2 py-2 text-[0.625rem] font-bold uppercase tracking-wider text-slate-500 w-[120px] hidden md:table-cell">Note</th>
               <th className="px-2 py-2 w-[30px]"></th>
             </tr>
           </thead>
@@ -2547,7 +2549,7 @@ function StockListEditView({ filtered, listEditMode, listEdits, setListEdits, li
                 return (
                   <tr key={r.article_id} className={`border-b border-[var(--w-separator-l)] transition-colors ${hasValue ? 'bg-brand-50/30' : 'hover:bg-[var(--w-surface-el)]/50'}`}>
                     <td className="px-3 py-1.5 w-[30%]">
-                      <div className="text-[11px] font-semibold text-neutral-900 leading-tight">{r.name}</div>
+                      <div className="text-[0.6875rem] font-semibold text-neutral-900 leading-tight">{r.name}</div>
                     </td>
                     <td className="px-2 py-1.5 text-center w-[80px]">
                       <span className={`inline-block text-xs font-bold num ${out ? 'text-red-600' : low ? 'text-amber-700' : 'text-slate-800'}`}>
@@ -2573,7 +2575,7 @@ function StockListEditView({ filtered, listEditMode, listEdits, setListEdits, li
                           placeholder="LOT-…"
                           value={edit?.lot_number ?? ''}
                           onChange={e => updateEdit(r.article_id, edit?.qty ?? '', edit?.note, e.target.value)}
-                          className={`w-input-ul text-[10px] pb-1 pt-1 ${
+                          className={`w-input-ul text-[0.625rem] pb-1 pt-1 ${
                             hasValue && !edit?.lot_number?.trim()
                               ? '!border-b-red-400 focus:!border-b-red-500'
                               : ''
@@ -2587,7 +2589,7 @@ function StockListEditView({ filtered, listEditMode, listEdits, setListEdits, li
                         placeholder="..."
                         value={edit?.note ?? ''}
                         onChange={e => updateEdit(r.article_id, edit?.qty ?? '', e.target.value, edit?.lot_number)}
-                        className="w-input-ul text-[10px] pb-1 pt-1"
+                        className="w-input-ul text-[0.625rem] pb-1 pt-1"
                       />
                     </td>
                     <td className="px-2 py-1.5 w-[30px]">
@@ -2600,15 +2602,15 @@ function StockListEditView({ filtered, listEditMode, listEdits, setListEdits, li
           </table>
           {tableTotalPages > 1 && (
             <div className="flex items-center justify-between px-3 py-2 border-t border-[var(--w-separator)]">
-              <span className="text-[10px] text-slate-500">
+              <span className="text-[0.625rem] text-slate-500">
                 {((tablePage - 1) * TABLE_PAGE) + 1}–{Math.min(tablePage * TABLE_PAGE, filtered.length)} / {filtered.length}
               </span>
               <div className="flex items-center gap-1">
-                <button onClick={() => { saveBulk(); setTablePage(1); }} disabled={tablePage === 1} className="px-1.5 py-0.5 text-[10px] rounded hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed">{'<<'}</button>
-                <button onClick={() => { saveBulk(); setTablePage(p => Math.max(1, p - 1)); }} disabled={tablePage === 1} className="px-1.5 py-0.5 text-[10px] rounded hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed">{'<'}</button>
-                <span className="text-[10px] font-medium text-slate-700 px-1">{tablePage}/{tableTotalPages}</span>
-                <button onClick={() => { saveBulk(); setTablePage(p => Math.min(tableTotalPages, p + 1)); }} disabled={tablePage === tableTotalPages} className="px-1.5 py-0.5 text-[10px] rounded hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed">{'>'}</button>
-                <button onClick={() => { saveBulk(); setTablePage(tableTotalPages); }} disabled={tablePage === tableTotalPages} className="px-1.5 py-0.5 text-[10px] rounded hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed">{'>>'}</button>
+                <button onClick={() => { saveBulk(); setTablePage(1); }} disabled={tablePage === 1} className="px-1.5 py-0.5 text-[0.625rem] rounded hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed">{'<<'}</button>
+                <button onClick={() => { saveBulk(); setTablePage(p => Math.max(1, p - 1)); }} disabled={tablePage === 1} className="px-1.5 py-0.5 text-[0.625rem] rounded hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed">{'<'}</button>
+                <span className="text-[0.625rem] font-medium text-slate-700 px-1">{tablePage}/{tableTotalPages}</span>
+                <button onClick={() => { saveBulk(); setTablePage(p => Math.min(tableTotalPages, p + 1)); }} disabled={tablePage === tableTotalPages} className="px-1.5 py-0.5 text-[0.625rem] rounded hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed">{'>'}</button>
+                <button onClick={() => { saveBulk(); setTablePage(tableTotalPages); }} disabled={tablePage === tableTotalPages} className="px-1.5 py-0.5 text-[0.625rem] rounded hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed">{'>>'}</button>
               </div>
             </div>
           )}
@@ -2647,11 +2649,11 @@ function StockGuide({ step, onStep, onDismiss }: { step: number; onStep: (s: num
             {steps.map((_, i) => <span key={i} className={`w-1.5 h-1.5 rounded-full transition-all ${i === step ? 'bg-brand-600 w-4' : 'bg-neutral-200'}`} />)}
             <div className="flex-1" />
             {step < steps.length - 1 ? (
-              <button onClick={() => onStep(step + 1)} className="inline-flex items-center gap-1 text-[11px] font-bold text-brand-700 hover:text-brand-800 transition-colors">
+              <button onClick={() => onStep(step + 1)} className="inline-flex items-center gap-1 text-[0.6875rem] font-bold text-brand-700 hover:text-brand-800 transition-colors">
                 Suivant <ArrowRight className="w-3 h-3" />
               </button>
             ) : (
-              <button onClick={onDismiss} className="inline-flex items-center gap-1 text-[11px] font-bold text-brand-700 hover:text-brand-800 transition-colors">
+              <button onClick={onDismiss} className="inline-flex items-center gap-1 text-[0.6875rem] font-bold text-brand-700 hover:text-brand-800 transition-colors">
                 Compris <Check className="w-3 h-3" />
               </button>
             )}

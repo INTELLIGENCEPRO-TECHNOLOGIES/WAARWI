@@ -1,3 +1,4 @@
+import { useManagementNavigation } from '../context/ManagementNavigationContext';
 import type { VatAmounts } from '../lib/salesVat';
 import { useRealtimeTick } from '../lib/useRealtimeData';
 import { useEffect, useRef, useState, useCallback } from 'react';
@@ -95,6 +96,7 @@ function computeDateRange(dateRange: DateRange, customFrom: string, customTo: st
 }
 
 export function Sales({ onNavigate }: { onNavigate?: (route: string) => void }) {
+  const navigation = useManagementNavigation();
   const { tenant, currentSite, user, profile } = useApp();
   const dataTick = useRealtimeTick(['sales', 'sale_items', 'sale_payments', 'sale_returns', 'sale_return_items', 'customers']);
   const { success: toastSuccess, error: toastError } = useToast();
@@ -147,7 +149,7 @@ export function Sales({ onNavigate }: { onNavigate?: (route: string) => void }) 
       highlightTimerRef.current = setTimeout(() => setHighlightId(null), 6800);
     }
     return () => { if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current); };
-  }, []);
+  }, [navigation]);
 
   useEffect(() => {
     if (!highlightId || loading) return;
@@ -590,7 +592,7 @@ export function Sales({ onNavigate }: { onNavigate?: (route: string) => void }) 
   return (
     <div className="space-y-3 pb-6">
       {/* ── Page Header ───────────────────────────────────────────── */}
-      <div className="sticky top-0 z-10 -mx-3 sm:-mx-5 lg:-mx-8 px-3 sm:px-5 lg:px-8 pb-3 pt-4 -mt-3 sm:-mt-4 lg:-mt-6 bg-[var(--w-surface)] space-y-3 border-b border-[var(--w-separator)]">
+      <div className="sticky top-0 z-10 waarwi-page-header-bleed -mx-3 px-3 pb-3 pt-4 -mt-3 sm:-mt-4 lg:-mt-6 bg-[var(--w-surface)] space-y-3 border-b border-[var(--w-separator)]">
 
         {/* Row 1: Title */}
         <h1 className="text-lg font-bold text-neutral-900 leading-tight">Journal des ventes</h1>
@@ -623,7 +625,7 @@ export function Sales({ onNavigate }: { onNavigate?: (route: string) => void }) 
           rightSlot={
             <button
               onClick={() => setFiltersOpen(true)}
-              className={`shrink-0 inline-flex items-center gap-1.5 pl-2 text-[12px] font-semibold transition-colors ${
+              className={`shrink-0 inline-flex items-center gap-1.5 pl-2 text-[0.75rem] font-semibold transition-colors ${
                 activeFilterCount > 0 ? 'text-[var(--w-text)]' : 'text-[var(--w-text-sec)] hover:text-[var(--w-text)]'
               }`}
               title="Filtres"
@@ -646,7 +648,7 @@ export function Sales({ onNavigate }: { onNavigate?: (route: string) => void }) 
       ) : (
         <>
           {/* ── MOBILE: list ──────────────────────────────── */}
-          <ul aria-label="Ventes du journal" className="divide-y divide-[var(--w-separator)] lg:hidden">
+          <ul aria-label="Ventes du journal" className="waarwi-sales-list divide-y divide-[var(--w-separator)] lg:hidden">
             {sales.map(s => {
               const st = statusStyles(s.status, s);
               const payMethods = (s.sale_payments || []).map(p => p.method_name).join(', ');
@@ -658,7 +660,7 @@ export function Sales({ onNavigate }: { onNavigate?: (route: string) => void }) 
                     onClick={() => openDetail(s)}
                     className="w-tr-hover block w-full px-2 py-3 text-left transition-colors"
                   >
-                    <div className="flex items-start justify-between gap-2">
+                    <div className="waarwi-sale-summary flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <div className="break-words text-sm font-semibold text-[var(--w-text)]">{s.customers?.name || 'Client comptoir'}</div>
                         <div className="mt-0.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs text-[var(--w-text-sec)]">
@@ -666,7 +668,7 @@ export function Sales({ onNavigate }: { onNavigate?: (route: string) => void }) 
                           <span className="num">{formatDateTime(s.created_at)}</span>
                         </div>
                       </div>
-                      <span className="num shrink-0 whitespace-nowrap text-sm font-semibold text-[var(--w-text)]">{formatFCFA(s.total)}</span>
+                      <span className="waarwi-sale-amount num shrink-0 whitespace-nowrap text-sm font-semibold text-[var(--w-text)]">{formatFCFA(s.total)}</span>
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
                       <span className={st.textColor}>{st.label}</span>
@@ -680,13 +682,13 @@ export function Sales({ onNavigate }: { onNavigate?: (route: string) => void }) 
           </ul>
 
           {/* ── DESKTOP: table ─────────────────────────────────── */}
-          <div className="hidden lg:block">
-            <table className="w-full text-sm">
+          <div className="waarwi-sales-table-view hidden lg:block waarwi-table-scroll">
+            <table className="waarwi-sales-table w-full text-sm">
               <thead className="w-thead border-b border-[var(--w-separator)] text-xs font-semibold">
                 <tr>
                   <th className="px-4 py-2.5 text-left whitespace-nowrap">N° Vente</th>
                   <th className="px-4 py-2.5 text-left whitespace-nowrap">Date</th>
-                  <th className="px-4 py-2.5 text-left whitespace-nowrap">Client</th>
+                  <th className="px-4 py-2.5 text-left whitespace-nowrap waarwi-table-main">Client</th>
                   <th className="px-4 py-2.5 text-center whitespace-nowrap">Statut</th>
                   <th className="px-4 py-2.5 text-center hidden lg:table-cell whitespace-nowrap">Compta</th>
                   <th className="px-4 py-2.5 text-right whitespace-nowrap">Total</th>
@@ -698,9 +700,9 @@ export function Sales({ onNavigate }: { onNavigate?: (route: string) => void }) 
                   const st = statusStyles(s.status, s);
                   return (
                     <tr key={s.id} data-row-id={s.id} className={`w-tr-hover border-b border-[var(--w-separator-l)] transition-colors cursor-pointer ${highlightId === s.id ? 'waarwi-flash' : ''}`} onClick={() => openDetail(s)}>
-                      <td className="px-4 py-1.5 doc-number text-[12px] font-bold text-neutral-700 whitespace-nowrap">{s.sale_number}</td>
-                      <td className="px-4 py-1.5 text-[11px] whitespace-nowrap text-neutral-500 num">{formatDateTime(s.created_at)}</td>
-                      <td className="px-4 py-1.5 text-[12px] text-neutral-700 [overflow-wrap:anywhere]">{s.customers?.name || <span className="text-neutral-400">Client comptoir</span>}</td>
+                      <td className="px-4 py-1.5 doc-number text-[0.75rem] font-bold text-neutral-700 whitespace-nowrap">{s.sale_number}</td>
+                      <td className="px-4 py-1.5 text-[0.6875rem] whitespace-nowrap text-neutral-500 num">{formatDateTime(s.created_at)}</td>
+                      <td className="px-4 py-1.5 text-[0.75rem] text-neutral-700 [overflow-wrap:anywhere]">{s.customers?.name || <span className="text-neutral-400">Client comptoir</span>}</td>
                       <td className="px-4 py-1.5 text-center">
                         <span className={`text-xs font-medium whitespace-nowrap ${st.textColor}`}>{st.label}</span>
                       </td>
@@ -708,10 +710,10 @@ export function Sales({ onNavigate }: { onNavigate?: (route: string) => void }) 
                         {s.accounting_status === 'accounted' ? (
                           <span className="text-xs text-[var(--w-text-sec)]">Comptabilisée</span>
                         ) : (
-                          <span className="text-[9px] text-neutral-300">—</span>
+                          <span className="text-[0.5625rem] text-neutral-300">—</span>
                         )}
                       </td>
-                      <td className="px-4 py-1.5 text-right text-[12px] font-bold text-neutral-900 num whitespace-nowrap">{formatFCFA(s.total)}</td>
+                      <td className="px-4 py-1.5 text-right text-[0.75rem] font-bold text-neutral-900 num whitespace-nowrap">{formatFCFA(s.total)}</td>
                       <td className="px-4 py-1.5 text-right">
                         <button
                           onClick={(e) => { e.stopPropagation(); openDetail(s); }}
@@ -777,7 +779,7 @@ export function Sales({ onNavigate }: { onNavigate?: (route: string) => void }) 
             {dateRange === 'custom' && (customFrom || customTo) && (
               <div className="mt-4 flex items-end gap-3">
                 <div className="flex-1">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 mb-1">Du</div>
+                  <div className="text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400 mb-1">Du</div>
                   <div className="relative">
                     <span className="block text-sm font-semibold text-neutral-900 pb-1.5">
                       {customFrom ? new Date(customFrom).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}
@@ -787,7 +789,7 @@ export function Sales({ onNavigate }: { onNavigate?: (route: string) => void }) 
                 </div>
                 <span className="text-neutral-300 text-sm pb-1.5">—</span>
                 <div className="flex-1">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 mb-1">Au</div>
+                  <div className="text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400 mb-1">Au</div>
                   <div className="relative">
                     <span className="block text-sm font-semibold text-neutral-900 pb-1.5">
                       {customTo ? new Date(customTo).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}
@@ -985,7 +987,7 @@ export function Sales({ onNavigate }: { onNavigate?: (route: string) => void }) 
             La facture reste conservée dans l'historique et le compte client avec son numéro, mais est marquée comme supprimée. Le stock sera restauré et la dette retirée du solde client. Une facture avec règlement, retour, avoir ou IPM ne peut pas être supprimée — utilisez l'annulation.
           </p>
           <div className="w-full text-left">
-            <label className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 mb-1.5 block">Motif de suppression *</label>
+            <label className="text-[0.6875rem] font-bold uppercase tracking-wider text-neutral-400 mb-1.5 block">Motif de suppression *</label>
             <textarea
               value={deleteReason}
               onChange={(e) => setDeleteReason(e.target.value)}

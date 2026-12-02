@@ -1,3 +1,4 @@
+import { useManagementNavigation } from '../context/ManagementNavigationContext';
 import { useRealtimeTick } from '../lib/useRealtimeData';
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { Clock, Loader2, X, Printer, Check, Wallet, ArrowDownRight, ArrowUpRight, Calendar, ChevronRight, ChevronLeft, CreditCard, Package, HandCoins, RotateCcw, AlertTriangle, RefreshCw } from 'lucide-react';
@@ -66,6 +67,7 @@ type SessionDetail = {
 const PAGE_SIZE = 50;
 
 export function CashHistory() {
+  const navigation = useManagementNavigation();
   const { tenant, currentSite, profile } = useApp();
   const dataTick = useRealtimeTick(['cash_sessions', 'cash_movements', 'cash_registers', 'cash_control_lines', 'cash_regularizations', 'sales', 'sale_payments']);
   const [sessions, setSessions] = useState<SessionRow[]>([]);
@@ -102,7 +104,7 @@ export function CashHistory() {
       }
     })();
     return () => { if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current); };
-  }, []);
+  }, [navigation]);
 
   useEffect(() => {
     if (!highlightSessionId || loading) return;
@@ -305,7 +307,7 @@ export function CashHistory() {
   return (
     <div className="space-y-3">
       {/* Search and date range */}
-      <div className="sticky top-0 z-10 -mx-3 sm:-mx-5 lg:-mx-8 px-3 sm:px-5 lg:px-8 pb-3 pt-4 -mt-3 sm:-mt-4 lg:-mt-6 bg-[var(--w-surface)] space-y-3 border-b border-[var(--w-separator)]">
+      <div className="sticky top-0 z-10 waarwi-page-header-bleed -mx-3 px-3 pb-3 pt-4 -mt-3 sm:-mt-4 lg:-mt-6 bg-[var(--w-surface)] space-y-3 border-b border-[var(--w-separator)]">
         <h1 className="text-lg font-bold text-neutral-900 leading-tight">Caisse</h1>
         <div className="neo-cash-history-query">
           <PageSearch value={search} onChange={setSearch} placeholder="Rechercher une session…"
@@ -364,13 +366,13 @@ export function CashHistory() {
                         <span className="doc-number text-sm font-semibold">#{s.id.slice(0, 8).toUpperCase()}</span>
                         <span className={`text-xs font-medium ${isOpen ? 'text-[var(--w-text)]' : 'text-[var(--w-text-sec)]'}`}>{isOpen ? 'Ouverte' : 'Clôturée'}</span>
                       </div>
-                      <div className="text-[10px] text-neutral-500 num leading-tight mt-0.5">
+                      <div className="text-[0.625rem] text-neutral-500 num leading-tight mt-0.5">
                         {opened.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' })} │ {opened.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
                         {closed && <>→{closed.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</>}
                         {duration != null && <span className="text-neutral-400"> │ {duration > 60 ? `${Math.floor(duration / 60)}h${duration % 60}` : `${duration}m`}</span>}
                       </div>
                       {showRegister && (
-                        <div className="text-[11px] text-neutral-700 leading-snug mt-0.5 break-words">
+                        <div className="text-[0.6875rem] text-neutral-700 leading-snug mt-0.5 break-words">
                           <span className="font-semibold">{sessionRegister(s)}</span>
                           {s.cashier_name && <span className="text-neutral-500"> │ {s.cashier_name}</span>}
                         </div>
@@ -380,20 +382,20 @@ export function CashHistory() {
                   </div>
                   <div className="flex flex-wrap items-start gap-x-4 gap-y-1 pt-1">
                     <div className="flex flex-col items-start">
-                      <span className="text-[9px] text-neutral-400">Fond</span>
+                      <span className="text-[0.5625rem] text-neutral-400">Fond</span>
                       <span className="text-xs font-semibold text-neutral-800 num whitespace-nowrap">{formatFCFA(s.opening_amount)}</span>
                     </div>
                     <div className="flex flex-col items-start">
-                      <span className="text-[9px] text-neutral-400">Compté</span>
+                      <span className="text-[0.5625rem] text-neutral-400">Compté</span>
                       <span className="text-xs font-semibold text-neutral-800 num whitespace-nowrap">{s.counted_cash != null ? formatFCFA(s.counted_cash) : '—'}</span>
                     </div>
                     <div className="flex flex-col items-start">
-                      <span className="text-[9px] text-neutral-400">Écart</span>
+                      <span className="text-[0.5625rem] text-neutral-400">Écart</span>
                       {variance != null ? (
                         <span className={`text-xs font-semibold num whitespace-nowrap ${balanced ? 'text-neutral-600' : variance < 0 ? 'text-red-600' : 'text-amber-600'}`}>
                           {balanced ? 'OK' : `${variance > 0 ? '+' : ''}${formatFCFA(Math.abs(variance))}`}
                         </span>
-                      ) : <span className="text-[11px] text-neutral-400">—</span>}
+                      ) : <span className="text-[0.6875rem] text-neutral-400">—</span>}
                     </div>
                   </div>
                 </button>
@@ -402,7 +404,7 @@ export function CashHistory() {
           </div>
 
           {/* DESKTOP: list */}
-          <div className="hidden xl:block">
+          <div className="hidden xl:block waarwi-table-scroll">
             <table className="w-full text-sm">
               <thead className="w-thead border-b border-[var(--w-separator)] text-xs font-semibold">
                 <tr>
@@ -429,23 +431,23 @@ export function CashHistory() {
                   const duration = closed ? Math.round((closed.getTime() - opened.getTime()) / 60000) : null;
                   return (
                     <tr key={s.id} data-row-id={s.id} className="w-tr-hover border-b border-[var(--w-separator-l)] transition-colors cursor-pointer" onClick={() => openDetail(s)}>
-                      <td className="px-2 py-1.5 doc-number text-[12px] font-bold text-neutral-700 whitespace-nowrap">#{s.id.slice(0, 8).toUpperCase()}</td>
-                      {showRegister && <td className="px-2 py-1.5 text-[11px] font-semibold text-neutral-800 break-words min-w-[8rem]">{sessionRegister(s)}</td>}
-                      {showRegister && <td className="px-2 py-1.5 text-[11px] text-neutral-600 break-words">{s.cashier_name || '—'}</td>}
-                      <td className="px-2 py-1.5 text-[11px] whitespace-nowrap text-neutral-500 num">{opened.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' })} │ {opened.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</td>
-                      <td className="px-2 py-1.5 text-[11px] whitespace-nowrap text-neutral-500 num">{closed ? closed.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '—'}</td>
-                      <td className="px-2 py-1.5 text-[11px] whitespace-nowrap text-neutral-500 num">{duration != null ? (duration > 60 ? `${Math.floor(duration / 60)}h${duration % 60}` : `${duration}m`) : '—'}</td>
+                      <td className="px-2 py-1.5 doc-number text-[0.75rem] font-bold text-neutral-700 whitespace-nowrap">#{s.id.slice(0, 8).toUpperCase()}</td>
+                      {showRegister && <td className="px-2 py-1.5 text-[0.6875rem] font-semibold text-neutral-800 break-words min-w-[8rem]">{sessionRegister(s)}</td>}
+                      {showRegister && <td className="px-2 py-1.5 text-[0.6875rem] text-neutral-600 break-words">{s.cashier_name || '—'}</td>}
+                      <td className="px-2 py-1.5 text-[0.6875rem] whitespace-nowrap text-neutral-500 num">{opened.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' })} │ {opened.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</td>
+                      <td className="px-2 py-1.5 text-[0.6875rem] whitespace-nowrap text-neutral-500 num">{closed ? closed.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '—'}</td>
+                      <td className="px-2 py-1.5 text-[0.6875rem] whitespace-nowrap text-neutral-500 num">{duration != null ? (duration > 60 ? `${Math.floor(duration / 60)}h${duration % 60}` : `${duration}m`) : '—'}</td>
                       <td className="px-2 py-1.5 text-center">
-                        <span className={`text-[9px] font-bold uppercase tracking-wider whitespace-nowrap ${isOpen ? 'text-neutral-700' : 'text-neutral-500'}`}>{isOpen ? 'Ouverte' : 'Clôturée'}</span>
+                        <span className={`text-[0.5625rem] font-bold uppercase tracking-wider whitespace-nowrap ${isOpen ? 'text-neutral-700' : 'text-neutral-500'}`}>{isOpen ? 'Ouverte' : 'Clôturée'}</span>
                       </td>
-                      <td className="px-2 py-1.5 text-right text-[11px] font-semibold text-neutral-700 num whitespace-nowrap">{formatFCFA(s.opening_amount)}</td>
-                      <td className="px-2 py-1.5 text-right text-[11px] font-semibold text-neutral-700 num whitespace-nowrap">{s.counted_cash != null ? formatFCFA(s.counted_cash) : '—'}</td>
+                      <td className="px-2 py-1.5 text-right text-[0.6875rem] font-semibold text-neutral-700 num whitespace-nowrap">{formatFCFA(s.opening_amount)}</td>
+                      <td className="px-2 py-1.5 text-right text-[0.6875rem] font-semibold text-neutral-700 num whitespace-nowrap">{s.counted_cash != null ? formatFCFA(s.counted_cash) : '—'}</td>
                       <td className="px-2 py-1.5 text-right">
                         {variance != null ? (
-                          <span className={`inline-flex items-center gap-0.5 text-[11px] font-bold num whitespace-nowrap ${balanced ? 'text-neutral-700' : variance < 0 ? 'text-red-600' : 'text-amber-600'}`}>
+                          <span className={`inline-flex items-center gap-0.5 text-[0.6875rem] font-bold num whitespace-nowrap ${balanced ? 'text-neutral-700' : variance < 0 ? 'text-red-600' : 'text-amber-600'}`}>
                             {balanced ? 'OK' : <>{variance > 0 ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}{formatFCFA(Math.abs(variance))}</>}
                           </span>
-                        ) : <span className="text-[11px] text-neutral-400">—</span>}
+                        ) : <span className="text-[0.6875rem] text-neutral-400">—</span>}
                       </td>
                       <td className="px-2 py-1.5 text-right">
                         <button onClick={(e) => { e.stopPropagation(); openDetail(s); }} className="btn-ghost text-xs">
@@ -468,7 +470,7 @@ export function CashHistory() {
               >
                 <ChevronLeft className="w-4 h-4" /> Précédent
               </button>
-              <span className="text-[11px] text-neutral-500 num">{page} / {totalPages}</span>
+              <span className="text-[0.6875rem] text-neutral-500 num">{page} / {totalPages}</span>
               <button
                 disabled={page >= totalPages}
                 onClick={() => setPage(p => Math.min(totalPages, p + 1))}
@@ -502,7 +504,7 @@ export function CashHistory() {
               const fmtDay = (d: string) => new Date(d).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
               return (
                 <div className="flex items-center justify-between py-2 border-b border-neutral-100">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-black">Session</span>
+                  <span className="text-[0.625rem] font-bold uppercase tracking-wider text-black">Session</span>
                   <div className="flex items-center gap-1.5 text-xs text-neutral-700 num">
                     <span>{fmtDay(detail.session.opened_at)}</span>
                     <span className="font-semibold">{fmtTime(detail.session.opened_at)}</span>
@@ -510,7 +512,7 @@ export function CashHistory() {
                     {detail.session.closed_at ? (
                       <span className="font-semibold">{fmtTime(detail.session.closed_at)}</span>
                     ) : (
-                      <span className="text-neutral-400 italic text-[11px]">En cours</span>
+                      <span className="text-neutral-400 italic text-[0.6875rem]">En cours</span>
                     )}
                   </div>
                 </div>
@@ -518,7 +520,7 @@ export function CashHistory() {
             })()}
             {showRegister && (
               <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-6 py-2 border-b border-neutral-100">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-black">Caisse</span>
+                <span className="text-[0.625rem] font-bold uppercase tracking-wider text-black">Caisse</span>
                 <span className="text-xs text-right text-neutral-800 break-words">
                   <span className="font-semibold">{sessionRegister(detail.session)}</span>
                   {detail.session.cashier_name && <span className="text-neutral-500"> │ {detail.session.cashier_name}</span>}
@@ -546,50 +548,50 @@ export function CashHistory() {
               return (
                 <div className="divide-y divide-neutral-100">
                   <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 py-2">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-black">Ventes validées</span>
+                    <span className="text-[0.625rem] font-bold uppercase tracking-wider text-black">Ventes validées</span>
                     <div className="text-right shrink-0">
                       <span className="text-sm font-bold text-neutral-900 num">{detail.sales.length}</span>
                       {detail.cancelledSales.length > 0 && (
-                        <span className="text-[9px] text-red-500 num ml-2">{detail.cancelledSales.length} ann. ({formatFCFA(cancelledTotal)})</span>
+                        <span className="text-[0.5625rem] text-red-500 num ml-2">{detail.cancelledSales.length} ann. ({formatFCFA(cancelledTotal)})</span>
                       )}
                     </div>
                   </div>
                   <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 py-2">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-black">Facturé</span>
+                    <span className="text-[0.625rem] font-bold uppercase tracking-wider text-black">Facturé</span>
                     <span className="text-sm font-bold text-neutral-900 num shrink-0">{formatFCFA(salesTotal)}</span>
                   </div>
                   <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 py-2">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-black">Fond initial</span>
+                    <span className="text-[0.625rem] font-bold uppercase tracking-wider text-black">Fond initial</span>
                     <span className="text-sm font-bold text-neutral-900 num shrink-0">{formatFCFA(openingAmount)}</span>
                   </div>
                   <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 py-2">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-black">Encaissé</span>
+                    <span className="text-[0.625rem] font-bold uppercase tracking-wider text-black">Encaissé</span>
                     <span className="text-sm font-bold text-emerald-700 num shrink-0">+{formatFCFA(totalEncaisse)}</span>
                   </div>
                   {mvVaultIn > 0 && (
                     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 py-2">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-black">Transfert reçu du coffre</span>
+                      <span className="text-[0.625rem] font-bold uppercase tracking-wider text-black">Transfert reçu du coffre</span>
                       <span className="text-sm font-bold text-emerald-700 num shrink-0">+{formatFCFA(mvVaultIn)}</span>
                     </div>
                   )}
                   {mvVaultOut > 0 && (
                     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 py-2">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-black">Versement au coffre</span>
+                      <span className="text-[0.625rem] font-bold uppercase tracking-wider text-black">Versement au coffre</span>
                       <span className="text-sm font-bold text-red-600 num shrink-0">-{formatFCFA(mvVaultOut)}</span>
                     </div>
                   )}
                   {totalSorties > 0 && (
                     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 py-2">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-black">Sorties</span>
+                      <span className="text-[0.625rem] font-bold uppercase tracking-wider text-black">Sorties</span>
                       <span className="text-sm font-bold text-red-600 num shrink-0">-{formatFCFA(totalSorties)}</span>
                     </div>
                   )}
                   <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 py-2">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-black">Caisse théorique</span>
+                    <span className="text-[0.625rem] font-bold uppercase tracking-wider text-black">Caisse théorique</span>
                     <span className="text-sm font-bold text-neutral-900 num shrink-0">{formatFCFA(net)}</span>
                   </div>
                   <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 py-2">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-black">Écart</span>
+                    <span className="text-[0.625rem] font-bold uppercase tracking-wider text-black">Écart</span>
                     <span className={`text-sm font-bold num shrink-0 ${(variance || 0) === 0 ? 'text-neutral-700' : (variance || 0) < 0 ? 'text-red-600' : 'text-amber-600'}`}>
                       {variance != null ? (variance === 0 ? 'OK' : `${variance > 0 ? '+' : ''}${formatFCFA(variance)}`) : '--'}
                     </span>
@@ -605,7 +607,7 @@ export function CashHistory() {
                 <button onClick={() => { tap(); setDetailExpanded(detailExpanded === 'modes' ? null : 'modes'); }} className="w-full grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 py-2.5 px-1 rounded-md text-left w-tr-hover transition-colors">
                   <div className="flex items-center gap-2 min-w-0">
                     <CreditCard className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
-                    <span className="text-[10px] text-neutral-400 shrink-0 num">{detail.byMethod.length}</span>
+                    <span className="text-[0.625rem] text-neutral-400 shrink-0 num">{detail.byMethod.length}</span>
                     <span className="text-xs font-semibold text-neutral-800">Encaissements par mode</span>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
@@ -622,7 +624,7 @@ export function CashHistory() {
                         <div key={m.method_name} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 py-1.5 pl-6 text-xs">
                           <span className="text-neutral-600">{m.method_name}</span>
                           <div className="flex items-center gap-2 shrink-0">
-                            <span className="text-[10px] text-neutral-400 num">{pct.toFixed(0)}%</span>
+                            <span className="text-[0.625rem] text-neutral-400 num">{pct.toFixed(0)}%</span>
                             <span className="font-semibold text-neutral-800 num">{formatFCFA(m.amount)}</span>
                           </div>
                         </div>
@@ -637,7 +639,7 @@ export function CashHistory() {
                 <button onClick={() => { tap(); setDetailExpanded(detailExpanded === 'reglements' ? null : 'reglements'); }} className="w-full grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 py-2.5 px-1 rounded-md text-left w-tr-hover transition-colors">
                   <div className="flex items-center gap-2 min-w-0">
                     <Wallet className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
-                    <span className="text-[10px] text-neutral-400 shrink-0 num">{detail.invoicePayments.length}</span>
+                    <span className="text-[0.625rem] text-neutral-400 shrink-0 num">{detail.invoicePayments.length}</span>
                     <span className="text-xs font-semibold text-neutral-800">Règlements factures</span>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
@@ -651,7 +653,7 @@ export function CashHistory() {
                       <div key={p.id} className="flex items-center justify-between py-1.5 pl-6 gap-2">
                         <div className="min-w-0 flex-1">
                           <div className="text-xs font-medium text-neutral-800 truncate">{p.customer_name || 'Client'}</div>
-                          <div className="flex items-center gap-1.5 text-[10px] text-neutral-400 num">
+                          <div className="flex items-center gap-1.5 text-[0.625rem] text-neutral-400 num">
                             <span className="doc-number font-semibold">{p.sale_number}</span>
                             <span>{p.method_name}</span>
                           </div>
@@ -681,7 +683,7 @@ export function CashHistory() {
                   <button onClick={() => { tap(); setDetailExpanded(detailExpanded === id ? null : id); }} className="w-full grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 py-2.5 px-1 rounded-md text-left w-tr-hover transition-colors">
                     <div className="flex items-center gap-2 min-w-0">
                       <Icon className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
-                      <span className="text-[10px] text-neutral-400 shrink-0 num">{items.length}</span>
+                      <span className="text-[0.625rem] text-neutral-400 shrink-0 num">{items.length}</span>
                       <span className="text-xs font-semibold text-neutral-800">{label}</span>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
@@ -695,7 +697,7 @@ export function CashHistory() {
                         <div key={m.id} className="flex items-center justify-between py-1.5 pl-6 gap-2">
                           <div className="min-w-0 flex-1">
                             <div className="text-xs font-medium text-neutral-800 truncate">{m.customer_name || m.reason || label}</div>
-                            <div className="flex items-center gap-1.5 text-[10px] text-neutral-400 num">
+                            <div className="flex items-center gap-1.5 text-[0.625rem] text-neutral-400 num">
                               {m.method_name && <span>{m.method_name}</span>}
                               <span>{new Date(m.created_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</span>
                             </div>
@@ -723,7 +725,7 @@ export function CashHistory() {
               <button onClick={() => { tap(); setDetailExpanded(detailExpanded === 'ventes' ? null : 'ventes'); }} className="w-full grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 py-2.5 px-1 rounded-md text-left w-tr-hover transition-colors">
                 <div className="flex items-center gap-2 min-w-0">
                   <Package className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
-                  <span className="text-[10px] text-neutral-400 shrink-0 num">{detail.sales.length}</span>
+                  <span className="text-[0.625rem] text-neutral-400 shrink-0 num">{detail.sales.length}</span>
                   <span className="text-xs font-semibold text-neutral-800">Ventes de la session</span>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
@@ -739,7 +741,7 @@ export function CashHistory() {
                     <div key={s.id} className="flex items-center justify-between py-1.5 pl-6 gap-2">
                       <div className="min-w-0 flex-1">
                         <div className="text-xs font-medium text-neutral-800 truncate">{s.customer_name || 'Comptoir'}</div>
-                        <div className="flex items-center gap-1.5 text-[10px] text-neutral-400 num">
+                        <div className="flex items-center gap-1.5 text-[0.625rem] text-neutral-400 num">
                           <span className="doc-number font-semibold text-neutral-500">{s.sale_number}</span>
                           <span>{new Date(s.created_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</span>
                         </div>
@@ -755,7 +757,7 @@ export function CashHistory() {
                 <button onClick={() => { tap(); setDetailExpanded(detailExpanded === 'controle' ? null : 'controle'); }} className="w-full grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 py-2.5 px-1 rounded-md text-left w-tr-hover transition-colors">
                   <div className="flex items-center gap-2 min-w-0">
                     <Check className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
-                    <span className="text-[10px] text-neutral-400 shrink-0 num">{detail.controls.length}</span>
+                    <span className="text-[0.625rem] text-neutral-400 shrink-0 num">{detail.controls.length}</span>
                     <span className="text-xs font-semibold text-neutral-800">Contrôle de caisse</span>
                   </div>
                   <ChevronRight className={`w-3.5 h-3.5 text-neutral-300 transition-transform duration-200 shrink-0 ${detailExpanded === 'controle' ? 'rotate-90' : ''}`} />
@@ -779,7 +781,7 @@ export function CashHistory() {
                               {balanced ? 'OK' : `${diff > 0 ? '+' : ''}${formatFCFA(diff)}`}
                             </span>
                           </div>
-                          <div className="flex items-center gap-3 mt-0.5 text-[10px] text-neutral-400 num">
+                          <div className="flex items-center gap-3 mt-0.5 text-[0.625rem] text-neutral-400 num">
                             <span>Th. {formatFCFA(c.theoretical_amount)}</span>
                             <span>Cpt. {formatFCFA(c.counted_amount)}</span>
                           </div>
@@ -794,7 +796,7 @@ export function CashHistory() {
             {/* Regularizations — flat hairline rows */}
             {detail.regularizations.length > 0 && (
               <div className="mt-2 border-t border-neutral-100 pt-2">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-black mb-1">Régularisations ({detail.regularizations.length})</div>
+                <div className="text-[0.625rem] font-bold uppercase tracking-wider text-black mb-1">Régularisations ({detail.regularizations.length})</div>
                 <div className="divide-y divide-neutral-100">
                   {detail.regularizations.map((r, i) => (
                     <div key={i} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 py-1.5 text-xs">
@@ -813,14 +815,14 @@ export function CashHistory() {
             {(detail.session.opening_note || detail.session.closing_note) && (
               <div className="mt-2 border-t border-neutral-100 pt-2 divide-y divide-neutral-100">
                 {detail.session.opening_note && (
-                  <div className="flex items-start justify-between py-1.5 gap-3 text-[11px]">
-                    <span className="text-[9px] font-bold uppercase tracking-wider text-black shrink-0 pt-px">Ouverture</span>
+                  <div className="flex items-start justify-between py-1.5 gap-3 text-[0.6875rem]">
+                    <span className="text-[0.5625rem] font-bold uppercase tracking-wider text-black shrink-0 pt-px">Ouverture</span>
                     <span className="text-neutral-700 text-right">{detail.session.opening_note}</span>
                   </div>
                 )}
                 {detail.session.closing_note && (
-                  <div className="flex items-start justify-between py-1.5 gap-3 text-[11px]">
-                    <span className="text-[9px] font-bold uppercase tracking-wider text-black shrink-0 pt-px">Clôture</span>
+                  <div className="flex items-start justify-between py-1.5 gap-3 text-[0.6875rem]">
+                    <span className="text-[0.5625rem] font-bold uppercase tracking-wider text-black shrink-0 pt-px">Clôture</span>
                     <span className="text-neutral-700 text-right">{detail.session.closing_note}</span>
                   </div>
                 )}

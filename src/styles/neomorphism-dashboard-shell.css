@@ -1,31 +1,5 @@
 @media screen {
   @media (min-width: 1024px) {
-    .neo-shell-dashboard {
-      --dashboard-menu-size: var(--neo-icon-height, 2.25rem);
-      --dashboard-menu-edge: max(var(--neo-pad-x, 1rem), env(safe-area-inset-left));
-      --dashboard-menu-gap: var(--neo-gap, .75rem);
-      --dashboard-toolbar-height: 72px;
-    }
-
-    .neo-shell-dashboard .neo-dashboard-menu {
-      inset-block-start: calc((var(--dashboard-toolbar-height) - var(--dashboard-menu-size)) / 2);
-      inset-inline-start: var(--dashboard-menu-edge);
-      inline-size: var(--dashboard-menu-size);
-      block-size: var(--dashboard-menu-size);
-    }
-
-    .neo-dashboard-landing {
-      --dashboard-toolbar-start: calc(var(--dashboard-menu-edge) + var(--dashboard-menu-size) + var(--dashboard-menu-gap));
-    }
-
-    .neo-dashboard-landing .dashboard-toolbar {
-      min-block-size: var(--dashboard-toolbar-height);
-    }
-
-    .neo-dashboard-landing :is(.neo-dashboard-placeholder, .neo-dashboard-feedback) {
-      padding-inline-start: var(--dashboard-toolbar-start);
-    }
-
     .neo-dashboard-sidebar .sidebar-aside {
       transition: box-shadow var(--neo-duration, 150ms);
     }

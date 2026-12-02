@@ -1,3 +1,4 @@
+import { useManagementNavigation } from '../context/ManagementNavigationContext';
 import { useRealtimeTick } from '../lib/useRealtimeData';
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { Package, Trash2, Loader2, X, Car, DollarSign, Boxes, Info, Pencil, Filter, ChevronDown, ChevronUp, Upload, Camera, CheckSquare, Square, Lightbulb, Download, AlertTriangle, List, LayoutGrid, Save, MoreHorizontal, Check, ChevronLeft, ChevronRight, RefreshCw, PackagePlus } from 'lucide-react';
@@ -36,6 +37,7 @@ const bulkActions = [
 ];
 
 export function Articles({ onNavigate }: { onNavigate?: (route: string) => void } = {}) {
+  const navigation = useManagementNavigation();
   const { tenant, currentSite, sites, depots, refData } = useApp();
   const dataTick = useRealtimeTick(['articles', 'part_categories', 'stock_levels', 'stock_lots', 'article_pricing_tiers', 'vehicle_brands', 'vehicle_models', 'article_compatibilities']);
   const { can } = usePermissions();
@@ -223,7 +225,7 @@ export function Articles({ onNavigate }: { onNavigate?: (route: string) => void 
   useEffect(() => {
     const ctx = consumeNavContext();
     if (ctx?.target === 'newArticle') openCreate();
-  }, []);
+  }, [navigation]);
 
   // Articles are already filtered/sorted/paginated server-side
   const paginated = articles;
@@ -836,7 +838,7 @@ export function Articles({ onNavigate }: { onNavigate?: (route: string) => void 
   }, []);
 
   return (
-    <div className="article-page space-y-3">
+    <div className="article-page space-y-3" data-unsaved-changes={listEditCount > 0 || undefined}>
       <header className="article-page-header">
         <div className="article-page-title">
           <h1>Articles</h1>
@@ -946,9 +948,9 @@ export function Articles({ onNavigate }: { onNavigate?: (route: string) => void 
               />
             ) : (
               <div className="overflow-hidden">
-                <div className="overflow-y-auto" style={{ maxHeight: 'calc(100vh - 300px)' }}>
-                <table className="w-full text-sm">
-                  <thead className="text-[11px] text-[var(--w-text-sec)] border-b border-[var(--w-separator)] sticky top-0 z-10 bg-[var(--w-surface-el)]">
+                <div className="waarwi-table-scroll overflow-y-auto" style={{ maxHeight: 'calc(100vh - 300px)' }}>
+                <table className="waarwi-article-table w-full text-sm">
+                  <thead className="text-[0.6875rem] text-[var(--w-text-sec)] border-b border-[var(--w-separator)] sticky top-0 z-10 bg-[var(--w-surface-el)]">
                     <tr>
                       {selectionMode && <th className="px-3 py-3 w-10"><button onClick={allFilteredSelected ? clearSelection : selectAllFiltered} className="text-brand-700">{allFilteredSelected ? <CheckSquare className="w-4 h-4" /> : <Square className="w-4 h-4" />}</button></th>}
                       <th className="px-4 py-3 text-left font-semibold cursor-pointer select-none hover:text-brand-700 transition-colors min-w-0" onClick={() => { setSortCol('name'); setSortDir(d => sortCol === 'name' ? (d === 'asc' ? 'desc' : 'asc') : 'asc'); }}>
@@ -973,10 +975,16 @@ export function Articles({ onNavigate }: { onNavigate?: (route: string) => void 
                       return (
                         <tr key={a.id} className={`group transition-colors ${isSel ? 'bg-[var(--w-active)]' : 'hover:bg-[var(--w-hover)]'} ${selectionMode ? 'cursor-pointer' : ''}`} onClick={selectionMode ? () => toggleSelected(a.id) : undefined}>
                           {selectionMode && <td className="px-3 py-3 w-10"><span className="text-brand-700">{isSel ? <CheckSquare className="w-4 h-4" /> : <Square className="w-4 h-4 text-slate-400" />}</span></td>}
-                          <td className="px-4 py-3"><div className="min-w-0"><div className="font-semibold text-[var(--w-text)] break-words">{a.name}</div>{a.oem_ref && <div className="text-[11px] text-slate-400 font-mono truncate">OEM: {a.oem_ref}</div>}</div></td>
+                          <td className="px-4 py-3"><div className="min-w-0"><div className="font-semibold text-[var(--w-text)] break-words">{a.name}</div>{a.oem_ref && <>
+                              <div className="article-oem-inline text-[0.6875rem] text-slate-400 font-mono truncate">OEM: {a.oem_ref}</div>
+                              <details className="article-table-detail" onClick={event => event.stopPropagation()}>
+                                <summary aria-label="Afficher la référence OEM"><ChevronDown size={16} aria-hidden="true" /></summary>
+                                <span className="block break-all text-xs text-[var(--w-text-sec)]">Réf. OEM {a.oem_ref}</span>
+                              </details>
+                            </>}</div></td>
                           <td className="px-4 py-3 text-slate-600 text-xs truncate max-w-[160px]">{cat?.name || '—'}</td>
                           <td className="px-4 py-3 text-right font-bold text-slate-900 num">{formatFCFA(a.sale_price)}</td>
-                          {can('view_margins') && <td className="px-4 py-3 text-right"><span className={`text-[10px] font-bold num ${mgTone}`}>{mg.toFixed(0)}%</span></td>}
+                          {can('view_margins') && <td className="px-4 py-3 text-right"><span className={`text-[0.625rem] font-bold num ${mgTone}`}>{mg.toFixed(0)}%</span></td>}
                           <td className="px-4 py-3 text-right"><div className="inline-flex gap-1 opacity-60 group-hover:opacity-100"><button onClick={(e) => { e.stopPropagation(); openFullScreen(a); }} className="p-1.5 rounded-lg hover:bg-brand-100 text-slate-600 hover:text-brand-700"><Pencil className="w-4 h-4" /></button><button onClick={(e) => { e.stopPropagation(); setToDelete(a); }} className="p-1.5 rounded-lg hover:bg-red-50 text-slate-400 hover:text-red-600"><Trash2 className="w-4 h-4" /></button></div></td>
                         </tr>
                       );
@@ -1006,11 +1014,11 @@ export function Articles({ onNavigate }: { onNavigate?: (route: string) => void 
             <div className="article-pagination">
               <div className="text-xs text-slate-500">{page * PAGE_SIZE + 1}–{Math.min((page + 1) * PAGE_SIZE, totalCount)} sur {totalCount} articles</div>
               <div className="flex items-center gap-1">
-                <button onClick={() => setPage(0)} disabled={page === 0} className="px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed">&laquo;&laquo;</button>
-                <button onClick={() => setPage(p => Math.max(0, p - 1))} disabled={page === 0} className="px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed"><ChevronLeft className="w-3.5 h-3.5" /></button>
+                <button onClick={() => setPage(0)} disabled={page === 0} className="px-2 py-1 rounded-lg text-[0.6875rem] font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed">&laquo;&laquo;</button>
+                <button onClick={() => setPage(p => Math.max(0, p - 1))} disabled={page === 0} className="px-2 py-1 rounded-lg text-[0.6875rem] font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed"><ChevronLeft className="w-3.5 h-3.5" /></button>
                 <span className="article-page-number num">{page + 1} / {totalPages}</span>
-                <button onClick={() => setPage(p => p + 1)} disabled={!hasMore} className="px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed"><ChevronRight className="w-3.5 h-3.5" /></button>
-                <button onClick={() => setPage(totalPages - 1)} disabled={!hasMore} className="px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed">&raquo;&raquo;</button>
+                <button onClick={() => setPage(p => p + 1)} disabled={!hasMore} className="px-2 py-1 rounded-lg text-[0.6875rem] font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed"><ChevronRight className="w-3.5 h-3.5" /></button>
+                <button onClick={() => setPage(totalPages - 1)} disabled={!hasMore} className="px-2 py-1 rounded-lg text-[0.6875rem] font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed">&raquo;&raquo;</button>
               </div>
             </div>
           )}

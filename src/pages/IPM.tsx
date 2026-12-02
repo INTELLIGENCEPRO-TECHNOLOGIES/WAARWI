@@ -62,9 +62,9 @@ export function IPM() {
       <h1 className="mb-3 text-lg font-bold tracking-tight text-[var(--w-text)]">IPM / Tiers payant</h1>
       <nav aria-label="Sections IPM" className="mb-4">
         <SearchableSelect ariaLabel="Section IPM" value={section} onChange={value => setSection(value as Section)}
-          className="min-w-0 lg:hidden" options={SECTIONS.map(({ key, label }) => ({ value: key, label }))}
+          className="waarwi-ipm-select min-w-0 lg:hidden" options={SECTIONS.map(({ key, label }) => ({ value: key, label }))}
           searchable={false} clearable={false} />
-        <div className="neo-tab-strip hidden flex-wrap gap-x-1 border-b border-[var(--w-separator)] lg:flex">
+        <div className="waarwi-ipm-tabs neo-tab-strip hidden flex-wrap gap-x-1 border-b border-[var(--w-separator)] lg:flex">
           {SECTIONS.map(({ key, label, icon: Icon }) => (
             <button key={key} type="button" aria-current={section === key ? 'page' : undefined} onClick={() => setSection(key)}
               className="inline-flex min-h-11 items-center gap-1.5 border-b-2 border-transparent px-2 py-2 text-xs font-medium text-[var(--w-text-sec)] transition-colors hover:text-[var(--w-text)] aria-[current=page]:border-[var(--w-text)] aria-[current=page]:font-semibold aria-[current=page]:text-[var(--w-text)]">
@@ -172,7 +172,7 @@ function IpmDashboard({ tenantId }: { tenantId: string }) {
     <div className="space-y-5">
       <section aria-labelledby="ipm-receivables">
         <h2 id="ipm-receivables" className="border-b border-[var(--w-separator)] pb-2 text-sm font-semibold text-[var(--w-text)]">Créances IPM</h2>
-        <dl className="grid grid-cols-2 gap-x-2 sm:gap-x-4 lg:grid-cols-4">
+        <dl className="waarwi-ipm-metrics grid grid-cols-2 gap-x-2 sm:gap-x-4 lg:grid-cols-4">
           {metrics.map(({ label, value }) => (
             <div key={label} className="min-w-0 border-b border-[var(--w-separator)] py-2.5">
               <dt className="text-xs text-[var(--w-text-sec)]">{label}</dt>
@@ -294,11 +294,11 @@ function IpmOrganismes({ tenantId }: { tenantId: string }) {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       <p className="min-w-0 break-words text-sm font-semibold text-[var(--w-text)]">{o.nom}</p>
-                      <span className={`shrink-0 text-[8px] font-bold px-1.5 py-0.5 rounded-full uppercase ${o.is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-neutral-100 text-neutral-500'}`}>
+                      <span className={`shrink-0 text-[0.5rem] font-bold px-1.5 py-0.5 rounded-full uppercase ${o.is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-neutral-100 text-neutral-500'}`}>
                         {o.is_active ? 'Actif' : 'Inactif'}
                       </span>
                     </div>
-                    <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1 text-[11px] text-neutral-500">
+                    <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1 text-[0.6875rem] text-neutral-500">
                       {o.code && <span>Code : {o.code}</span>}
                       {o.telephone && <span>{o.telephone}</span>}
                       <span>Délai : {o.delai_paiement_jours}j</span>
@@ -318,12 +318,12 @@ function IpmOrganismes({ tenantId }: { tenantId: string }) {
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-neutral-100">
-                    <th className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-neutral-400">Organisme</th>
-                    <th className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-neutral-400">Code</th>
-                    <th className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-neutral-400">Contact</th>
-                    <th className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-neutral-400">Délai</th>
-                    <th className="text-center px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-neutral-400">Statut</th>
-                    <th className="text-right px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-neutral-400">Actions</th>
+                    <th className="text-left px-4 py-3 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400">Organisme</th>
+                    <th className="text-left px-4 py-3 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400">Code</th>
+                    <th className="text-left px-4 py-3 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400">Contact</th>
+                    <th className="text-left px-4 py-3 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400">Délai</th>
+                    <th className="text-center px-4 py-3 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400">Statut</th>
+                    <th className="text-right px-4 py-3 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-neutral-100">
@@ -336,7 +336,7 @@ function IpmOrganismes({ tenantId }: { tenantId: string }) {
                       <td className="px-4 py-3 text-xs text-neutral-600">{o.telephone || o.email || '-'}</td>
                       <td className="px-4 py-3 text-xs text-neutral-600">{o.delai_paiement_jours}j</td>
                       <td className="px-4 py-3 text-center">
-                        <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-bold uppercase ${o.is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-neutral-100 text-neutral-500'}`}>
+                        <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[0.5625rem] font-bold uppercase ${o.is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-neutral-100 text-neutral-500'}`}>
                           {o.is_active ? 'Actif' : 'Inactif'}
                         </span>
                       </td>
@@ -502,18 +502,18 @@ function IpmConventions({ tenantId }: { tenantId: string }) {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
                       <h4 className="min-w-0 break-words text-sm font-semibold text-[var(--w-text)]">{c.nom}</h4>
-                      {expired && <span className="shrink-0 text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 uppercase">Expirée</span>}
-                      {!c.is_active && <span className="shrink-0 text-[9px] font-bold px-1.5 py-0.5 rounded bg-neutral-100 text-neutral-500 uppercase">Inactive</span>}
+                      {expired && <span className="shrink-0 text-[0.5625rem] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 uppercase">Expirée</span>}
+                      {!c.is_active && <span className="shrink-0 text-[0.5625rem] font-bold px-1.5 py-0.5 rounded bg-neutral-100 text-neutral-500 uppercase">Inactive</span>}
                     </div>
                     <p className="text-xs text-neutral-500">{c.ipm_organismes?.nom || '-'} {c.code ? `│ ${c.code}` : ''}</p>
-                    <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-[11px] text-neutral-600">
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-[0.6875rem] text-neutral-600">
                       <span>Taux : <b>{c.taux_defaut}%</b></span>
                       {c.plafond_facture && <span>Plafond/fact. : <b>{formatFCFA(c.plafond_facture)}</b></span>}
                       {c.plafond_mois && <span>Plafond/mois : <b>{formatFCFA(c.plafond_mois)}</b></span>}
                       <span>Calcul : <b>{c.mode_calcul === 'ligne_par_ligne' ? 'Ligne par ligne' : c.mode_calcul === 'total_facture' ? 'Total facture' : 'Articles éligibles'}</b></span>
                     </div>
                     {c.date_debut && (
-                      <p className="text-[10px] text-neutral-400 mt-1">
+                      <p className="text-[0.625rem] text-neutral-400 mt-1">
                         Du {c.date_debut} {c.date_fin ? `au ${c.date_fin}` : '(sans fin)'}
                       </p>
                     )}
@@ -551,7 +551,7 @@ function IpmConventions({ tenantId }: { tenantId: string }) {
             </div>
 
             <fieldset className="border border-neutral-200 rounded-lg p-3">
-              <legend className="text-[10px] font-bold text-neutral-400 uppercase px-1">Plafonds</legend>
+              <legend className="text-[0.625rem] font-bold text-neutral-400 uppercase px-1">Plafonds</legend>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <FormField label="Par facture" value={form.plafond_facture} onChange={v => setForm({ ...form, plafond_facture: v })} type="number" placeholder="Illimité" />
                 <FormField label="Par jour" value={form.plafond_jour} onChange={v => setForm({ ...form, plafond_jour: v })} type="number" placeholder="Illimité" />
@@ -561,7 +561,7 @@ function IpmConventions({ tenantId }: { tenantId: string }) {
             </fieldset>
 
             <fieldset className="border border-neutral-200 rounded-lg p-3">
-              <legend className="text-[10px] font-bold text-neutral-400 uppercase px-1">Documents obligatoires</legend>
+              <legend className="text-[0.625rem] font-bold text-neutral-400 uppercase px-1">Documents obligatoires</legend>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 <CheckboxField label="Ordonnance" checked={form.ordonnance_obligatoire} onChange={v => setForm({ ...form, ordonnance_obligatoire: v })} />
                 <CheckboxField label="Bon de prise en charge" checked={form.bon_prise_en_charge_obligatoire} onChange={v => setForm({ ...form, bon_prise_en_charge_obligatoire: v })} />
@@ -573,7 +573,7 @@ function IpmConventions({ tenantId }: { tenantId: string }) {
             </fieldset>
 
             <fieldset className="border border-neutral-200 rounded-lg p-3">
-              <legend className="text-[10px] font-bold text-neutral-400 uppercase px-1">Règles de calcul</legend>
+              <legend className="text-[0.625rem] font-bold text-neutral-400 uppercase px-1">Règles de calcul</legend>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <label className="block min-w-0">
                   <span className="label text-xs">Mode de calcul</span>
@@ -703,11 +703,11 @@ function IpmBeneficiaires({ tenantId }: { tenantId: string }) {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <p className="min-w-0 break-words text-sm font-semibold text-[var(--w-text)]">{b.customers?.name || '-'}</p>
-                      <span className={`shrink-0 text-[8px] font-bold px-1.5 py-0.5 rounded uppercase ${b.statut === 'actif' && !expired ? 'bg-emerald-100 text-emerald-700' : b.statut === 'suspendu' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700'}`}>
+                      <span className={`shrink-0 text-[0.5rem] font-bold px-1.5 py-0.5 rounded uppercase ${b.statut === 'actif' && !expired ? 'bg-emerald-100 text-emerald-700' : b.statut === 'suspendu' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700'}`}>
                         {expired ? 'Expiré' : b.statut}
                       </span>
                     </div>
-                    <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1 text-[11px] text-neutral-500">
+                    <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1 text-[0.6875rem] text-neutral-500">
                       <span>{b.ipm_organismes?.nom}</span>
                       {b.matricule && <span>Mat. {b.matricule}</span>}
                       {b.ipm_conventions?.nom && <span>Conv. {b.ipm_conventions.nom}</span>}
@@ -1074,13 +1074,13 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;font-size:10px;co
                 <div className="flex items-start justify-between gap-2 mb-2">
                   <div className="min-w-0">
                     <p className="min-w-0 break-words text-sm font-semibold text-[var(--w-text)]">{b.ipm_organismes?.nom || '-'}</p>
-                    <p className="text-[10px] text-neutral-400 mt-0.5">{b.numero}</p>
+                    <p className="text-[0.625rem] text-neutral-400 mt-0.5">{b.numero}</p>
                   </div>
-                  <span className={`shrink-0 inline-flex px-2 py-0.5 rounded-full text-[8px] font-bold uppercase ${statusColors[b.statut] || statusColors.brouillon}`}>
+                  <span className={`shrink-0 inline-flex px-2 py-0.5 rounded-full text-[0.5rem] font-bold uppercase ${statusColors[b.statut] || statusColors.brouillon}`}>
                     {b.statut}
                   </span>
                 </div>
-                <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[11px]">
+                <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[0.6875rem]">
                   <div><span className="text-neutral-400">Part IPM</span><p className="font-bold text-neutral-900 tabular-nums">{formatFCFA(b.total_part_ipm)}</p></div>
                   <div><span className="text-neutral-400">Ventes</span><p className="font-semibold text-neutral-700">{b.nombre_factures}</p></div>
                   {b.periode_debut && <div className="col-span-2"><span className="text-neutral-400">Période</span><p className="text-neutral-600">{b.periode_debut} → {b.periode_fin}</p></div>}
@@ -1106,16 +1106,16 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;font-size:10px;co
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-neutral-100">
-                    <th className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-neutral-400">N°</th>
-                    <th className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-neutral-400">Organisme</th>
-                    <th className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-neutral-400">Période</th>
-                    <th className="text-right px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-neutral-400">Part IPM</th>
-                    <th className="text-right px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-neutral-400">Accepté</th>
-                    <th className="text-right px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-neutral-400">Rejeté</th>
-                    <th className="text-right px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-neutral-400">Écart</th>
-                    <th className="text-center px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-neutral-400">Ventes</th>
-                    <th className="text-center px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-neutral-400">Statut</th>
-                    <th className="text-center px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-neutral-400 w-20">Actions</th>
+                    <th className="text-left px-4 py-3 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400">N°</th>
+                    <th className="text-left px-4 py-3 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400">Organisme</th>
+                    <th className="text-left px-4 py-3 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400">Période</th>
+                    <th className="text-right px-4 py-3 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400">Part IPM</th>
+                    <th className="text-right px-4 py-3 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400">Accepté</th>
+                    <th className="text-right px-4 py-3 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400">Rejeté</th>
+                    <th className="text-right px-4 py-3 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400">Écart</th>
+                    <th className="text-center px-4 py-3 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400">Ventes</th>
+                    <th className="text-center px-4 py-3 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400">Statut</th>
+                    <th className="text-center px-4 py-3 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400 w-20">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-neutral-100">
@@ -1130,7 +1130,7 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;font-size:10px;co
                       <td className="px-4 py-3 text-xs font-bold text-amber-600 text-right tabular-nums">{b.total_ecart != null && Number(b.total_ecart) !== 0 ? formatFCFA(b.total_ecart) : '—'}</td>
                       <td className="px-4 py-3 text-xs text-neutral-600 text-center">{b.nombre_factures}{b.nb_factures_rejetees > 0 && <span className="text-red-500 ml-1">({b.nb_factures_rejetees} rej.)</span>}</td>
                       <td className="px-4 py-3 text-center">
-                        <span className={`inline-flex px-2 py-0.5 rounded-full text-[9px] font-bold uppercase ${statusColors[b.statut] || statusColors.brouillon}`}>
+                        <span className={`inline-flex px-2 py-0.5 rounded-full text-[0.5625rem] font-bold uppercase ${statusColors[b.statut] || statusColors.brouillon}`}>
                           {b.statut}
                         </span>
                       </td>
@@ -1166,11 +1166,11 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;font-size:10px;co
               options={[{ value: '', label: 'Sélectionnez un organisme' }, ...organismes.map(organisme => ({ value: organisme.id, label: organisme.nom }))]} />
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-[11px] font-medium text-neutral-500 mb-1 block">Période du</label>
+                <label className="text-[0.6875rem] font-medium text-neutral-500 mb-1 block">Période du</label>
                 <input type="date" value={periodeDebut} onChange={e => setPeriodeDebut(e.target.value)} className="input min-h-10 py-2 text-sm" />
               </div>
               <div>
-                <label className="text-[11px] font-medium text-neutral-500 mb-1 block">au</label>
+                <label className="text-[0.6875rem] font-medium text-neutral-500 mb-1 block">au</label>
                 <input type="date" value={periodeFin} onChange={e => setPeriodeFin(e.target.value)} className="input min-h-10 py-2 text-sm" />
               </div>
             </div>
@@ -1537,11 +1537,11 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;font-size:10px;co
                 <div className="flex items-start justify-between gap-2 mb-2">
                   <div className="min-w-0">
                     <p className="min-w-0 break-words text-sm font-semibold text-[var(--w-text)]">{f.ipm_organismes?.nom || '-'}</p>
-                    <p className="text-[10px] text-neutral-400 mt-0.5">{f.numero} │ {f.date_facture}</p>
+                    <p className="text-[0.625rem] text-neutral-400 mt-0.5">{f.numero} │ {f.date_facture}</p>
                   </div>
-                  <span className={`shrink-0 inline-flex px-2 py-0.5 rounded-full text-[8px] font-bold uppercase ${statusColors[f.statut] || 'bg-neutral-100 text-neutral-600'}`}>{f.statut.replace(/_/g, ' ')}</span>
+                  <span className={`shrink-0 inline-flex px-2 py-0.5 rounded-full text-[0.5rem] font-bold uppercase ${statusColors[f.statut] || 'bg-neutral-100 text-neutral-600'}`}>{f.statut.replace(/_/g, ' ')}</span>
                 </div>
-                <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[11px]">
+                <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[0.6875rem]">
                   <div><span className="text-neutral-400">Part IPM</span><p className="font-bold text-neutral-900 tabular-nums">{formatFCFA(f.montant_total)}</p></div>
                   <div><span className="text-neutral-400">Net à payer</span><p className="font-bold text-amber-700 tabular-nums">{formatFCFA(f.reste_a_payer)}</p></div>
                   <div><span className="text-neutral-400">Réglé</span><p className="font-semibold text-emerald-600 tabular-nums">{formatFCFA(f.montant_regle)}</p></div>
@@ -1560,14 +1560,14 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;font-size:10px;co
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-neutral-100">
-                    <th className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-neutral-400">N°</th>
-                    <th className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-neutral-400">Organisme</th>
-                    <th className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-neutral-400">Date</th>
-                    <th className="text-right px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-neutral-400">Part IPM</th>
-                    <th className="text-right px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-neutral-400">Réglé</th>
-                    <th className="text-right px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-neutral-400">Net à payer</th>
-                    <th className="text-center px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-neutral-400">Statut</th>
-                    <th className="text-center px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-neutral-400 w-10"></th>
+                    <th className="text-left px-4 py-3 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400">N°</th>
+                    <th className="text-left px-4 py-3 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400">Organisme</th>
+                    <th className="text-left px-4 py-3 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400">Date</th>
+                    <th className="text-right px-4 py-3 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400">Part IPM</th>
+                    <th className="text-right px-4 py-3 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400">Réglé</th>
+                    <th className="text-right px-4 py-3 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400">Net à payer</th>
+                    <th className="text-center px-4 py-3 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400">Statut</th>
+                    <th className="text-center px-4 py-3 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400 w-10"></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-neutral-100">
@@ -1580,7 +1580,7 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;font-size:10px;co
                       <td className="px-4 py-3 text-xs text-emerald-600 text-right tabular-nums">{formatFCFA(f.montant_regle)}</td>
                       <td className="px-4 py-3 text-xs font-bold text-amber-700 text-right tabular-nums">{formatFCFA(f.reste_a_payer)}</td>
                       <td className="px-4 py-3 text-center">
-                        <span className={`inline-flex px-2 py-0.5 rounded-full text-[9px] font-bold uppercase ${statusColors[f.statut] || 'bg-neutral-100 text-neutral-600'}`}>{f.statut.replace(/_/g, ' ')}</span>
+                        <span className={`inline-flex px-2 py-0.5 rounded-full text-[0.5625rem] font-bold uppercase ${statusColors[f.statut] || 'bg-neutral-100 text-neutral-600'}`}>{f.statut.replace(/_/g, ' ')}</span>
                       </td>
                       <td className="px-4 py-3 text-center">
                         <button onClick={() => printFacture(f)} disabled={printing} className="p-1.5 rounded-lg hover:bg-neutral-100 text-neutral-500 hover:text-neutral-700 transition-colors disabled:opacity-40" title="Imprimer facture IPM payeur">
@@ -1620,7 +1620,7 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;font-size:10px;co
                           }} className="w-4 h-4 rounded border-neutral-300 text-neutral-700" />
                           <div className="flex-1">
                             <span className="text-xs font-semibold text-neutral-700">{b.numero}</span>
-                            <span className="text-[10px] text-neutral-500 ml-2">{b.nombre_factures} ventes │ {b.periode_debut} au {b.periode_fin}</span>
+                            <span className="text-[0.625rem] text-neutral-500 ml-2">{b.nombre_factures} ventes │ {b.periode_debut} au {b.periode_fin}</span>
                           </div>
                           <span className="text-xs font-bold text-neutral-800 tabular-nums">{formatFCFA(b.total_part_ipm)}</span>
                         </label>
@@ -1770,15 +1770,15 @@ function IpmReglements({ tenantId }: { tenantId: string }) {
                 <div className="flex items-start justify-between gap-2 mb-2">
                   <div className="min-w-0">
                     <p className="min-w-0 break-words text-sm font-semibold text-[var(--w-text)]">{r.ipm_organismes?.nom || '-'}</p>
-                    <p className="text-[10px] text-neutral-400 mt-0.5">{r.date_reglement} │ {r.mode_reglement}</p>
+                    <p className="text-[0.625rem] text-neutral-400 mt-0.5">{r.date_reglement} │ {r.mode_reglement}</p>
                   </div>
                   {r.ecart !== 0 && (
-                    <span className={`shrink-0 text-[9px] font-bold px-1.5 py-0.5 rounded ${r.ecart < 0 ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}`}>
+                    <span className={`shrink-0 text-[0.5625rem] font-bold px-1.5 py-0.5 rounded ${r.ecart < 0 ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}`}>
                       {r.ecart > 0 ? '+' : ''}{formatFCFA(r.ecart)}
                     </span>
                   )}
                 </div>
-                <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[11px]">
+                <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[0.6875rem]">
                   <div><span className="text-neutral-400">Attendu</span><p className="font-semibold text-neutral-700 tabular-nums">{formatFCFA(r.montant_attendu)}</p></div>
                   <div><span className="text-neutral-400">Reçu</span><p className="font-bold text-emerald-600 tabular-nums">{formatFCFA(r.montant_recu)}</p></div>
                 </div>
@@ -1791,12 +1791,12 @@ function IpmReglements({ tenantId }: { tenantId: string }) {
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-neutral-100">
-                    <th className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-neutral-400">Date</th>
-                    <th className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-neutral-400">Organisme</th>
-                    <th className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-neutral-400">Mode</th>
-                    <th className="text-right px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-neutral-400">Attendu</th>
-                    <th className="text-right px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-neutral-400">Reçu</th>
-                    <th className="text-right px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-neutral-400">Écart</th>
+                    <th className="text-left px-4 py-3 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400">Date</th>
+                    <th className="text-left px-4 py-3 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400">Organisme</th>
+                    <th className="text-left px-4 py-3 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400">Mode</th>
+                    <th className="text-right px-4 py-3 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400">Attendu</th>
+                    <th className="text-right px-4 py-3 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400">Reçu</th>
+                    <th className="text-right px-4 py-3 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400">Écart</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-neutral-100">
@@ -1834,7 +1834,7 @@ function IpmReglements({ tenantId }: { tenantId: string }) {
                 </select>
               </label>
               <div>
-                <label className="text-[11px] font-medium text-neutral-500 mb-1 block">Date du règlement</label>
+                <label className="text-[0.6875rem] font-medium text-neutral-500 mb-1 block">Date du règlement</label>
                 <input type="date" value={form.date_reglement} onChange={e => setForm(f => ({ ...f, date_reglement: e.target.value }))} className="input min-h-10 py-2 text-sm" />
               </div>
             </div>
@@ -1843,7 +1843,7 @@ function IpmReglements({ tenantId }: { tenantId: string }) {
               <>
                 <div className="border border-neutral-200 rounded-xl overflow-hidden">
                   <div className="px-4 py-2.5 bg-neutral-50 border-b border-neutral-200 flex items-center justify-between">
-                    <span className="text-[11px] font-bold text-neutral-600 uppercase tracking-wider">Factures en attente</span>
+                    <span className="text-[0.6875rem] font-bold text-neutral-600 uppercase tracking-wider">Factures en attente</span>
                     <span className="text-xs font-bold text-neutral-800">{formatFCFA(montantAttendu)}</span>
                   </div>
                   {loadingFactures ? (
@@ -1857,9 +1857,9 @@ function IpmReglements({ tenantId }: { tenantId: string }) {
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2">
                               <span className="text-xs font-semibold text-neutral-800">{f.numero}</span>
-                              <span className="text-[10px] text-neutral-400">{f.date_facture}</span>
+                              <span className="text-[0.625rem] text-neutral-400">{f.date_facture}</span>
                             </div>
-                            <div className="flex gap-3 mt-0.5 text-[10px] text-neutral-500">
+                            <div className="flex gap-3 mt-0.5 text-[0.625rem] text-neutral-500">
                               <span>Total : {formatFCFA(f.montant_total)}</span>
                               <span>Reste : {formatFCFA(f.reste_a_payer)}</span>
                             </div>
@@ -1869,13 +1869,13 @@ function IpmReglements({ tenantId }: { tenantId: string }) {
                               <div>
                                 <span className="text-xs font-bold text-emerald-600">{formatFCFA(f.allocated)}</span>
                                 {f.newReste <= 0 ? (
-                                  <span className="block text-[9px] font-bold text-emerald-500 uppercase">Soldée</span>
+                                  <span className="block text-[0.5625rem] font-bold text-emerald-500 uppercase">Soldée</span>
                                 ) : (
-                                  <span className="block text-[9px] text-neutral-400">Reste : {formatFCFA(f.newReste)}</span>
+                                  <span className="block text-[0.5625rem] text-neutral-400">Reste : {formatFCFA(f.newReste)}</span>
                                 )}
                               </div>
                             ) : (
-                              <span className="text-[10px] text-neutral-400">-</span>
+                              <span className="text-[0.625rem] text-neutral-400">-</span>
                             )}
                           </div>
                         </div>
@@ -1892,12 +1892,12 @@ function IpmReglements({ tenantId }: { tenantId: string }) {
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="text-[11px] font-medium text-neutral-800 mb-1 block">Montant reçu</label>
+                        <label className="text-[0.6875rem] font-medium text-neutral-800 mb-1 block">Montant reçu</label>
                         <input type="number" value={form.montant_recu} onChange={e => setForm(f => ({ ...f, montant_recu: e.target.value }))}
                           className="w-full h-9 px-3 rounded-lg border border-neutral-300 bg-white text-sm font-semibold" placeholder={String(montantAttendu)} />
                       </div>
                       <div>
-                        <label className="text-[11px] font-medium text-neutral-800 mb-1 block">Écart</label>
+                        <label className="text-[0.6875rem] font-medium text-neutral-800 mb-1 block">Écart</label>
                         <div className={`h-9 flex items-center px-3 rounded-lg border text-sm font-bold tabular-nums ${montantRecu - montantAttendu === 0 ? 'border-neutral-200 text-neutral-400 bg-neutral-50' : montantRecu - montantAttendu < 0 ? 'border-red-200 text-red-600 bg-red-50' : 'border-emerald-200 text-emerald-600 bg-emerald-50'}`}>
                           {montantRecu > 0 ? `${montantRecu - montantAttendu > 0 ? '+' : ''}${formatFCFA(montantRecu - montantAttendu)}` : '-'}
                         </div>
@@ -1916,7 +1916,7 @@ function IpmReglements({ tenantId }: { tenantId: string }) {
                     </select>
                   </label>
                   <div>
-                    <label className="text-[11px] font-medium text-neutral-500 mb-1 block">Référence</label>
+                    <label className="text-[0.6875rem] font-medium text-neutral-500 mb-1 block">Référence</label>
                     <input value={form.reference} onChange={e => setForm(f => ({ ...f, reference: e.target.value }))} className="input min-h-10 py-2 text-sm" placeholder="N° chèque, ref virement..." />
                   </div>
                 </div>
@@ -2116,19 +2116,19 @@ function IpmRejets({ tenantId }: { tenantId: string }) {
       {/* KPI compacts */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         <div className="bg-white rounded-lg border border-neutral-200 px-3 py-2">
-          <p className="text-[9px] font-bold uppercase tracking-wider text-neutral-400">En attente</p>
+          <p className="text-[0.5625rem] font-bold uppercase tracking-wider text-neutral-400">En attente</p>
           <p className="text-sm font-bold text-amber-600 mt-0.5 tabular-nums">{stats.enAttente}</p>
         </div>
         <div className="bg-white rounded-lg border border-neutral-200 px-3 py-2">
-          <p className="text-[9px] font-bold uppercase tracking-wider text-neutral-400">Rejets</p>
+          <p className="text-[0.5625rem] font-bold uppercase tracking-wider text-neutral-400">Rejets</p>
           <p className="text-sm font-bold text-red-600 mt-0.5 tabular-nums">{stats.rejets}</p>
         </div>
         <div className="bg-white rounded-lg border border-neutral-200 px-3 py-2">
-          <p className="text-[9px] font-bold uppercase tracking-wider text-neutral-400">Total écarts</p>
+          <p className="text-[0.5625rem] font-bold uppercase tracking-wider text-neutral-400">Total écarts</p>
           <p className="text-sm font-bold text-neutral-800 mt-0.5 tabular-nums">{formatFCFA(stats.totalEcart)}</p>
         </div>
         <div className="bg-white rounded-lg border border-neutral-200 px-3 py-2">
-          <p className="text-[9px] font-bold uppercase tracking-wider text-neutral-400">Total payé</p>
+          <p className="text-[0.5625rem] font-bold uppercase tracking-wider text-neutral-400">Total payé</p>
           <p className="text-sm font-bold text-emerald-600 mt-0.5 tabular-nums">{formatFCFA(stats.totalPaye)}</p>
         </div>
       </div>
@@ -2136,7 +2136,7 @@ function IpmRejets({ tenantId }: { tenantId: string }) {
       {/* Filtres compacts */}
       <div className="flex items-center gap-1.5 flex-wrap">
         {([['all', 'Toutes'], ['en_attente', 'En attente'], ['rejet_partiel', 'Partiel'], ['rejet_total', 'Total'], ['ecart_a_regulariser', 'À régulariser'], ['validee', 'Validées'], ['payee', 'Payées']] as [string, string][]).map(([key, label]) => (
-          <button key={key} onClick={() => setFilter(key as any)} className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${filter === key ? 'bg-neutral-900 text-white' : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'}`}>
+          <button key={key} onClick={() => setFilter(key as any)} className={`px-2.5 py-1 rounded-md text-[0.6875rem] font-semibold transition-colors ${filter === key ? 'bg-neutral-900 text-white' : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'}`}>
             {label}
           </button>
         ))}
@@ -2157,13 +2157,13 @@ function IpmRejets({ tenantId }: { tenantId: string }) {
                   <div className="flex items-start justify-between gap-2 mb-2">
                     <div className="min-w-0">
                       <p className="min-w-0 break-words text-sm font-semibold text-[var(--w-text)]">{v.ipm_beneficiaires?.customers?.name || '-'}</p>
-                      <p className="text-[10px] text-neutral-400 mt-0.5">{formatDate(v.date_vente)} │ {v.ipm_organismes?.nom || '-'}</p>
+                      <p className="text-[0.625rem] text-neutral-400 mt-0.5">{formatDate(v.date_vente)} │ {v.ipm_organismes?.nom || '-'}</p>
                     </div>
-                    <span className={`shrink-0 inline-flex px-2 py-0.5 rounded-full text-[8px] font-bold ${statutColor(v.statut)}`}>
+                    <span className={`shrink-0 inline-flex px-2 py-0.5 rounded-full text-[0.5rem] font-bold ${statutColor(v.statut)}`}>
                       {statutLabel(v.statut)}
                     </span>
                   </div>
-                  <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[11px]">
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[0.6875rem]">
                     <div><span className="text-neutral-400">Total facture</span><p className="font-semibold text-neutral-700 tabular-nums">{formatFCFA(v.montant_total)}</p></div>
                     <div><span className="text-neutral-400">Part IPM</span><p className="font-bold text-neutral-900 tabular-nums">{formatFCFA(v.part_ipm)}</p></div>
                     {v.montant_ipm_accepte != null && <div><span className="text-neutral-400">Accepté</span><p className="font-semibold text-neutral-700 tabular-nums">{formatFCFA(v.montant_ipm_accepte)}</p></div>}
@@ -2193,15 +2193,15 @@ function IpmRejets({ tenantId }: { tenantId: string }) {
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-neutral-100">
-                    <th className="text-left px-3 py-2.5 text-[9px] font-bold uppercase tracking-wider text-neutral-400">Date</th>
-                    <th className="text-left px-3 py-2.5 text-[9px] font-bold uppercase tracking-wider text-neutral-400">Bénéficiaire</th>
-                    <th className="text-left px-3 py-2.5 text-[9px] font-bold uppercase tracking-wider text-neutral-400">Organisme</th>
-                    <th className="text-right px-3 py-2.5 text-[9px] font-bold uppercase tracking-wider text-neutral-400">Total</th>
-                    <th className="text-right px-3 py-2.5 text-[9px] font-bold uppercase tracking-wider text-neutral-400">Part IPM</th>
-                    <th className="text-right px-3 py-2.5 text-[9px] font-bold uppercase tracking-wider text-neutral-400">Accepté</th>
-                    <th className="text-right px-3 py-2.5 text-[9px] font-bold uppercase tracking-wider text-neutral-400">Écart</th>
-                    <th className="text-center px-3 py-2.5 text-[9px] font-bold uppercase tracking-wider text-neutral-400">Statut</th>
-                    <th className="text-center px-3 py-2.5 text-[9px] font-bold uppercase tracking-wider text-neutral-400 w-24">Actions</th>
+                    <th className="text-left px-3 py-2.5 text-[0.5625rem] font-bold uppercase tracking-wider text-neutral-400">Date</th>
+                    <th className="text-left px-3 py-2.5 text-[0.5625rem] font-bold uppercase tracking-wider text-neutral-400">Bénéficiaire</th>
+                    <th className="text-left px-3 py-2.5 text-[0.5625rem] font-bold uppercase tracking-wider text-neutral-400">Organisme</th>
+                    <th className="text-right px-3 py-2.5 text-[0.5625rem] font-bold uppercase tracking-wider text-neutral-400">Total</th>
+                    <th className="text-right px-3 py-2.5 text-[0.5625rem] font-bold uppercase tracking-wider text-neutral-400">Part IPM</th>
+                    <th className="text-right px-3 py-2.5 text-[0.5625rem] font-bold uppercase tracking-wider text-neutral-400">Accepté</th>
+                    <th className="text-right px-3 py-2.5 text-[0.5625rem] font-bold uppercase tracking-wider text-neutral-400">Écart</th>
+                    <th className="text-center px-3 py-2.5 text-[0.5625rem] font-bold uppercase tracking-wider text-neutral-400">Statut</th>
+                    <th className="text-center px-3 py-2.5 text-[0.5625rem] font-bold uppercase tracking-wider text-neutral-400 w-24">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--w-separator-l)]">
@@ -2218,7 +2218,7 @@ function IpmRejets({ tenantId }: { tenantId: string }) {
                         <td className="px-3 py-2.5 text-xs text-right tabular-nums">{v.montant_ipm_accepte != null ? formatFCFA(v.montant_ipm_accepte) : <span className="text-neutral-300">—</span>}</td>
                         <td className="px-3 py-2.5 text-xs text-right tabular-nums">{hasEcart ? <span className={ecart < 0 ? 'text-red-600 font-bold' : 'text-emerald-600'}>{formatFCFA(Math.abs(ecart))}</span> : <span className="text-neutral-300">—</span>}</td>
                         <td className="px-3 py-2.5 text-center">
-                          <span className={`inline-flex px-2 py-0.5 rounded-full text-[8px] font-bold ${statutColor(v.statut)}`}>
+                          <span className={`inline-flex px-2 py-0.5 rounded-full text-[0.5rem] font-bold ${statutColor(v.statut)}`}>
                             {statutLabel(v.statut)}
                           </span>
                         </td>
@@ -2257,19 +2257,19 @@ function IpmRejets({ tenantId }: { tenantId: string }) {
             <div className="p-3 rounded-xl bg-neutral-50 border border-neutral-200">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
                 <div>
-                  <p className="text-[9px] font-bold uppercase text-neutral-400">Total facture</p>
+                  <p className="text-[0.5625rem] font-bold uppercase text-neutral-400">Total facture</p>
                   <p className="text-sm font-bold text-neutral-900 tabular-nums">{formatFCFA(selectedVente.montant_total)}</p>
                 </div>
                 <div>
-                  <p className="text-[9px] font-bold uppercase text-neutral-400">Part bénéficiaire</p>
+                  <p className="text-[0.5625rem] font-bold uppercase text-neutral-400">Part bénéficiaire</p>
                   <p className="text-sm font-bold text-neutral-700 tabular-nums">{formatFCFA(selectedVente.part_client)}</p>
                 </div>
                 <div>
-                  <p className="text-[9px] font-bold uppercase text-neutral-500">Part IPM attendue</p>
+                  <p className="text-[0.5625rem] font-bold uppercase text-neutral-500">Part IPM attendue</p>
                   <p className="text-sm font-bold text-neutral-800 tabular-nums">{formatFCFA(selectedVente.part_ipm)}</p>
                 </div>
                 <div>
-                  <p className="text-[9px] font-bold uppercase text-neutral-400">Bénéficiaire</p>
+                  <p className="text-[0.5625rem] font-bold uppercase text-neutral-400">Bénéficiaire</p>
                   <p className="text-xs font-medium text-neutral-700 truncate">{selectedVente.ipm_beneficiaires?.customers?.name || '-'}</p>
                 </div>
               </div>
@@ -2278,22 +2278,22 @@ function IpmRejets({ tenantId }: { tenantId: string }) {
             {/* Saisie */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-[11px] font-medium text-neutral-600 mb-1 block">Montant IPM accepté *</label>
+                <label className="text-[0.6875rem] font-medium text-neutral-600 mb-1 block">Montant IPM accepté *</label>
                 <input type="number" value={retourForm.montant_accepte} onChange={e => setRetourForm(f => ({ ...f, montant_accepte: e.target.value }))}
                   className="w-full h-9 px-3 rounded-lg border border-neutral-200 text-sm tabular-nums" placeholder="0" min="0" max={selectedVente.part_ipm} />
               </div>
               <div>
-                <label className="text-[11px] font-medium text-neutral-600 mb-1 block">Montant IPM payé</label>
+                <label className="text-[0.6875rem] font-medium text-neutral-600 mb-1 block">Montant IPM payé</label>
                 <input type="number" value={retourForm.montant_paye} onChange={e => setRetourForm(f => ({ ...f, montant_paye: e.target.value }))}
                   className="w-full h-9 px-3 rounded-lg border border-neutral-200 text-sm tabular-nums" placeholder="0 (si déjà payé)" min="0" max={retourForm.montant_accepte || '0'} />
               </div>
               <div>
-                <label className="text-[11px] font-medium text-neutral-600 mb-1 block">Date du retour IPM</label>
+                <label className="text-[0.6875rem] font-medium text-neutral-600 mb-1 block">Date du retour IPM</label>
                 <input type="date" value={retourForm.date_retour} onChange={e => setRetourForm(f => ({ ...f, date_retour: e.target.value }))}
                   className="input min-h-10 py-2 text-sm" />
               </div>
               <div>
-                <label className="text-[11px] font-medium text-neutral-600 mb-1 block">Référence règlement / bordereau</label>
+                <label className="text-[0.6875rem] font-medium text-neutral-600 mb-1 block">Référence règlement / bordereau</label>
                 <input type="text" value={retourForm.reference_reglement} onChange={e => setRetourForm(f => ({ ...f, reference_reglement: e.target.value }))}
                   className="input min-h-10 py-2 text-sm" placeholder="REF-..." />
               </div>
@@ -2302,7 +2302,7 @@ function IpmRejets({ tenantId }: { tenantId: string }) {
             {/* Motif rejet (si écart) */}
             {ecartCalc < 0 && (
               <div>
-                <label className="text-[11px] font-medium text-red-600 mb-1 block">Motif du rejet *</label>
+                <label className="text-[0.6875rem] font-medium text-red-600 mb-1 block">Motif du rejet *</label>
                 <select value={retourForm.motif_rejet} onChange={e => setRetourForm(f => ({ ...f, motif_rejet: e.target.value }))}
                   className="w-full h-9 px-3 rounded-lg border border-red-200 text-sm bg-red-50">
                   <option value="">— Sélectionnez un motif —</option>
@@ -2312,28 +2312,28 @@ function IpmRejets({ tenantId }: { tenantId: string }) {
             )}
 
             <div>
-              <label className="text-[11px] font-medium text-neutral-600 mb-1 block">Commentaire</label>
+              <label className="text-[0.6875rem] font-medium text-neutral-600 mb-1 block">Commentaire</label>
               <textarea value={retourForm.commentaire} onChange={e => setRetourForm(f => ({ ...f, commentaire: e.target.value }))}
                 className="w-full px-3 py-2 rounded-lg border border-neutral-200 text-sm h-16 resize-none" placeholder="Observations..." />
             </div>
 
             {/* Calcul automatique écart */}
             <div className="p-3 rounded-xl border border-neutral-200 bg-neutral-50">
-              <p className="text-[10px] font-bold uppercase text-neutral-400 mb-2">Calcul automatique</p>
+              <p className="text-[0.625rem] font-bold uppercase text-neutral-400 mb-2">Calcul automatique</p>
               <div className="grid grid-cols-3 gap-3 text-center">
                 <div>
-                  <p className="text-[9px] text-neutral-400">Écart IPM</p>
+                  <p className="text-[0.5625rem] text-neutral-400">Écart IPM</p>
                   <p className={`text-sm font-bold tabular-nums ${ecartCalc < 0 ? 'text-red-600' : ecartCalc === 0 ? 'text-emerald-600' : 'text-neutral-600'}`}>
                     {ecartCalc === 0 ? 'Aucun' : formatFCFA(Math.abs(ecartCalc))}
-                    {ecartCalc < 0 && <span className="text-[9px] ml-1">(rejeté)</span>}
+                    {ecartCalc < 0 && <span className="text-[0.5625rem] ml-1">(rejeté)</span>}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[9px] text-neutral-400">Montant rejeté</p>
+                  <p className="text-[0.5625rem] text-neutral-400">Montant rejeté</p>
                   <p className="text-sm font-bold text-red-600 tabular-nums">{formatFCFA(Math.max(0, -ecartCalc))}</p>
                 </div>
                 <div>
-                  <p className="text-[9px] text-neutral-400">Écart paiement</p>
+                  <p className="text-[0.5625rem] text-neutral-400">Écart paiement</p>
                   <p className={`text-sm font-bold tabular-nums ${ecartPaiement < 0 ? 'text-amber-600' : 'text-neutral-400'}`}>
                     {!retourForm.montant_paye ? '—' : ecartPaiement === 0 ? 'Aucun' : formatFCFA(Math.abs(ecartPaiement))}
                   </p>
@@ -2352,15 +2352,15 @@ function IpmRejets({ tenantId }: { tenantId: string }) {
             <div className="p-3 rounded-xl bg-red-50 border border-red-200">
               <div className="grid grid-cols-3 gap-3 text-center">
                 <div>
-                  <p className="text-[9px] font-bold uppercase text-red-400">Part IPM attendue</p>
+                  <p className="text-[0.5625rem] font-bold uppercase text-red-400">Part IPM attendue</p>
                   <p className="text-sm font-bold text-neutral-900 tabular-nums">{formatFCFA(regulVente.part_ipm)}</p>
                 </div>
                 <div>
-                  <p className="text-[9px] font-bold uppercase text-red-400">Montant accepté</p>
+                  <p className="text-[0.5625rem] font-bold uppercase text-red-400">Montant accepté</p>
                   <p className="text-sm font-bold text-neutral-800 tabular-nums">{formatFCFA(regulVente.montant_ipm_accepte || 0)}</p>
                 </div>
                 <div>
-                  <p className="text-[9px] font-bold uppercase text-red-400">Écart</p>
+                  <p className="text-[0.5625rem] font-bold uppercase text-red-400">Écart</p>
                   <p className="text-sm font-bold text-red-600 tabular-nums">{formatFCFA(Math.abs(Number(regulVente.ecart_ipm || 0)))}</p>
                 </div>
               </div>
@@ -2370,7 +2370,7 @@ function IpmRejets({ tenantId }: { tenantId: string }) {
             </div>
 
             <div>
-              <p className="text-[11px] font-bold text-neutral-700 mb-2">Choisissez une action de régularisation :</p>
+              <p className="text-[0.6875rem] font-bold text-neutral-700 mb-2">Choisissez une action de régularisation :</p>
               <div className="divide-y divide-[var(--w-separator)] border-y border-[var(--w-separator)]">
                 {ACTIONS_REGULARISATION.map(a => (
                   <button key={a.key} onClick={() => applyRegularisation(a.key)} disabled={saving}

@@ -1,3 +1,4 @@
+import { PageContainer } from '../components/PageContainer';
 import { useRealtimeTick } from '../lib/useRealtimeData';
 import { useRealtimeRefresh } from '../lib/useRealtimeData';
 import { useEffect, useRef, useState } from 'react';
@@ -78,11 +79,11 @@ export function Settings({ initialTab }: { initialTab?: TabKey } = {}) {
   if (tab === 'home') {
     return (
       <div className="space-y-5">
-        <header className="sticky -top-px z-10 -mx-3 sm:-mx-5 lg:-mx-8 px-3 sm:px-5 lg:px-8 py-3 sm:pt-4 lg:pt-6 -mt-3 sm:-mt-4 lg:-mt-6 border-b border-[var(--w-separator)] bg-[var(--w-bg)]">
+        <header className="sticky -top-px z-10 waarwi-page-header-bleed -mx-3 px-3 py-3 sm:pt-4 lg:pt-6 -mt-3 sm:-mt-4 lg:-mt-6 border-b border-[var(--w-separator)] bg-[var(--w-bg)]">
           <h1 className="text-lg font-bold tracking-tight text-[var(--w-text)]">Paramètres</h1>
         </header>
 
-        <div className="grid gap-x-8 gap-y-6 md:grid-cols-2 xl:grid-cols-3">
+        <div className="waarwi-settings-groups grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {groups.map(group => (
             <section key={group.title} aria-label={group.title} className="min-w-0">
               <h2 className="border-b border-[var(--w-separator)] pb-2 text-xs font-semibold text-[var(--w-text-sec)]">{group.title}</h2>
@@ -107,14 +108,17 @@ export function Settings({ initialTab }: { initialTab?: TabKey } = {}) {
 
   const currentLabel = groups.flatMap(group => group.links).find(t => t.k === tab)?.label || 'Paramètres';
 
+  const isForm = ['company', 'boutique', 'accounting', 'sales_vat', 'stock', 'tiers', 'ticket_header'].includes(tab);
+
   return (
     <div className="space-y-4">
-      <div className="sticky -top-px z-10 -mx-3 sm:-mx-5 lg:-mx-8 px-3 sm:px-5 lg:px-8 py-2 pt-3 sm:pt-4 lg:pt-6 -mt-3 sm:-mt-4 lg:-mt-6 bg-[var(--w-bg)] border-b border-transparent [&.scrolled]:border-[var(--w-separator)]" ref={(el) => { if (!el) return; const obs = new IntersectionObserver(([e]) => el.classList.toggle('scrolled', e.intersectionRatio < 1), { threshold: [1] }); obs.observe(el); }}>
+      <div className="sticky -top-px z-10 waarwi-page-header-bleed -mx-3 px-3 py-2 pt-3 sm:pt-4 lg:pt-6 -mt-3 sm:-mt-4 lg:-mt-6 bg-[var(--w-bg)] border-b border-transparent [&.scrolled]:border-[var(--w-separator)]" ref={(el) => { if (!el) return; const obs = new IntersectionObserver(([e]) => el.classList.toggle('scrolled', e.intersectionRatio < 1), { threshold: [1] }); obs.observe(el); }}>
       <button onClick={() => setTab('home')} className="neo-settings-back inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--w-text-sec)] hover:text-[var(--w-text)] transition-colors">
         <ArrowLeft className="w-3.5 h-3.5" />Paramètres / {currentLabel}
       </button>
       </div>
 
+      <PageContainer variant={isForm ? 'narrow' : 'fluid'} className="waarwi-page-container--nested space-y-4">
       {tab === 'company' && <CompanyTab onRefresh={refresh} />}
       {tab === 'boutique' && <BoutiqueTab />}
       {tab === 'users' && <UsersTab />}
@@ -135,6 +139,7 @@ export function Settings({ initialTab }: { initialTab?: TabKey } = {}) {
       {tab === 'expense_types' && <ExpenseCategoriesTab />}
       {tab === 'ticket_header' && <TicketHeaderConfigTab />}
       {tab === 'subscription' && <SubscriptionTab initialReceipts={initialTab === 'subscription'} />}
+      </PageContainer>
     </div>
   );
 }
@@ -206,7 +211,7 @@ function CompanyTab({ onRefresh }: { onRefresh: () => void }) {
             {form.logo_url ? <img src={form.logo_url} alt="Logo" className="w-full h-full object-contain" /> : <ImageIcon className="w-6 h-6 text-neutral-300" />}
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-[11px] text-neutral-500 mb-2">PNG, JPG, WebP ou SVG — max 2 Mo</p>
+            <p className="text-[0.6875rem] text-neutral-500 mb-2">PNG, JPG, WebP ou SVG — max 2 Mo</p>
             <div className="flex items-center gap-3">
               <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="hidden"
                 onChange={e => { const f = e.target.files?.[0]; if (f) uploadLogo(f); e.target.value = ''; }} />
@@ -443,7 +448,7 @@ function BoutiqueTab() {
         <div className="flex items-center gap-2.5">
           <div className={`w-2 h-2 rounded-full ${settings.is_active ? 'bg-emerald-500' : 'bg-neutral-300'}`} />
           <span className="text-sm font-medium text-neutral-900">Boutique {settings.is_active ? 'active' : 'inactive'}</span>
-          <span className="text-[11px] text-neutral-500">{settings.is_active ? 'Visible au public' : 'Non visible'}</span>
+          <span className="text-[0.6875rem] text-neutral-500">{settings.is_active ? 'Visible au public' : 'Non visible'}</span>
         </div>
         <button onClick={toggleActive} disabled={saving} className="shrink-0 relative">
           <div className={`w-9 h-5 rounded-full transition-colors relative ${settings.is_active ? 'bg-neutral-900' : 'bg-neutral-200'}`}>
@@ -456,7 +461,7 @@ function BoutiqueTab() {
       <div className="py-4 border-b border-neutral-200">
         <div className="flex items-center justify-between mb-2">
           <span className="text-xs font-bold text-neutral-400 uppercase tracking-wider">Adresse publique</span>
-          {!editingSlug && <button onClick={() => { setSlugInput(slug); setEditingSlug(true); }} className="text-[11px] font-medium text-neutral-500 hover:text-neutral-900 transition">Modifier</button>}
+          {!editingSlug && <button onClick={() => { setSlugInput(slug); setEditingSlug(true); }} className="text-[0.6875rem] font-medium text-neutral-500 hover:text-neutral-900 transition">Modifier</button>}
         </div>
         {editingSlug ? (
           <div className="flex items-center gap-2">
@@ -472,10 +477,10 @@ function BoutiqueTab() {
             <code className="text-sm font-mono text-neutral-800 flex-1 truncate">{slug ? shopUrl : 'Non défini'}</code>
             {slug && (
               <div className="flex items-center gap-2 shrink-0">
-                <button onClick={copyLink} className="text-[11px] font-medium text-neutral-500 hover:text-neutral-900 transition">
+                <button onClick={copyLink} className="text-[0.6875rem] font-medium text-neutral-500 hover:text-neutral-900 transition">
                   {copied ? 'Copié' : 'Copier'}
                 </button>
-                <button onClick={openShop} className="text-[11px] font-medium text-neutral-500 hover:text-neutral-900 transition">
+                <button onClick={openShop} className="text-[0.6875rem] font-medium text-neutral-500 hover:text-neutral-900 transition">
                   Ouvrir
                 </button>
               </div>
@@ -499,11 +504,11 @@ function BoutiqueTab() {
           )}
           {shopSites.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}
         </select>
-        <p className="text-[11px] text-neutral-500 mt-1.5">
+        <p className="text-[0.6875rem] text-neutral-500 mt-1.5">
           La boutique affiche uniquement les articles de ce magasin, avec son stock et celui des dépôts qui lui sont rattachés.
         </p>
         {!settings.site_id && (
-          <p className="text-[11px] text-amber-700 mt-1">Aucun magasin choisi : la boutique ne peut pas être activée.</p>
+          <p className="text-[0.6875rem] text-amber-700 mt-1">Aucun magasin choisi : la boutique ne peut pas être activée.</p>
         )}
       </div>
 
@@ -679,16 +684,16 @@ function SitesTab() {
           <>
             <div className="fixed inset-0 z-40" onClick={() => setActionMenuId(null)} />
             <div className="absolute right-0 top-full mt-1 z-50 w-48 rounded-md border border-neutral-200 bg-white shadow-md py-1 animate-fade-in">
-              <button onClick={() => openEdit(item)} className="w-full flex items-center gap-2.5 px-3 py-2 text-left text-[13px] text-neutral-700 hover:bg-neutral-50 transition-colors">
+              <button onClick={() => openEdit(item)} className="w-full flex items-center gap-2.5 px-3 py-2 text-left text-[0.8125rem] text-neutral-700 hover:bg-neutral-50 transition-colors">
                 <Edit2 className="w-3.5 h-3.5 text-neutral-400" />Modifier
               </button>
-              <button onClick={() => toggleActive(item)} className="w-full flex items-center gap-2.5 px-3 py-2 text-left text-[13px] text-neutral-700 hover:bg-neutral-50 transition-colors">
+              <button onClick={() => toggleActive(item)} className="w-full flex items-center gap-2.5 px-3 py-2 text-left text-[0.8125rem] text-neutral-700 hover:bg-neutral-50 transition-colors">
                 {item.is_active ? <ToggleLeft className="w-3.5 h-3.5 text-neutral-400" /> : <ToggleRight className="w-3.5 h-3.5 text-neutral-400" />}
                 {item.is_active ? 'Désactiver' : 'Activer'}
               </button>
               {type === 'store' && (
                 <button onClick={() => { setActionMenuId(null); setActiveTab('warehouses'); setDepotSearch(item.name); }}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 text-left text-[13px] text-neutral-700 hover:bg-neutral-50 transition-colors">
+                  className="w-full flex items-center gap-2.5 px-3 py-2 text-left text-[0.8125rem] text-neutral-700 hover:bg-neutral-50 transition-colors">
                   <Warehouse className="w-3.5 h-3.5 text-neutral-400" />Voir les dépôts
                 </button>
               )}
@@ -700,14 +705,14 @@ function SitesTab() {
   };
 
   const ShareDot = ({ active, label }: { active: boolean; label: string }) => (
-    <span className={`inline-flex items-center gap-1.5 text-[13px] ${active ? 'text-neutral-700' : 'text-neutral-400'}`}>
+    <span className={`inline-flex items-center gap-1.5 text-[0.8125rem] ${active ? 'text-neutral-700' : 'text-neutral-400'}`}>
       <span className={`w-[6px] h-[6px] rounded-full ${active ? 'bg-neutral-800' : 'bg-neutral-300'}`} />
       {label}
     </span>
   );
 
   const StatusBadge = ({ active }: { active: boolean }) => (
-    <span className={`inline-flex items-center gap-1.5 text-[13px] font-semibold ${active ? 'text-emerald-700' : 'text-neutral-400'}`}>
+    <span className={`inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold ${active ? 'text-emerald-700' : 'text-neutral-400'}`}>
       {active && <span className="w-[6px] h-[6px] rounded-full bg-emerald-600" />}
       {active ? 'Actif' : 'Inactif'}
     </span>
@@ -720,7 +725,7 @@ function SitesTab() {
         <button
           onClick={() => setActiveTab('stores')}
           aria-pressed={activeTab === 'stores'}
-          className={`neo-tab-button relative pb-3 text-[13px] font-bold transition-colors ${activeTab === 'stores' ? 'text-neutral-900' : 'text-neutral-400 hover:text-neutral-600'}`}
+          className={`neo-tab-button relative pb-3 text-[0.8125rem] font-bold transition-colors ${activeTab === 'stores' ? 'text-neutral-900' : 'text-neutral-400 hover:text-neutral-600'}`}
         >
           Magasins <span className="font-medium text-neutral-400 ml-1">{stores.length}</span>
           {activeTab === 'stores' && <span className="neo-tab-legacy-line absolute left-0 right-0 -bottom-px h-[2px] bg-neutral-900" />}
@@ -728,7 +733,7 @@ function SitesTab() {
         <button
           onClick={() => setActiveTab('warehouses')}
           aria-pressed={activeTab === 'warehouses'}
-          className={`neo-tab-button relative pb-3 text-[13px] font-bold transition-colors ${activeTab === 'warehouses' ? 'text-neutral-900' : 'text-neutral-400 hover:text-neutral-600'}`}
+          className={`neo-tab-button relative pb-3 text-[0.8125rem] font-bold transition-colors ${activeTab === 'warehouses' ? 'text-neutral-900' : 'text-neutral-400 hover:text-neutral-600'}`}
         >
           Dépôts & entrepôts <span className="font-medium text-neutral-400 ml-1">{depots.length}</span>
           {activeTab === 'warehouses' && <span className="neo-tab-legacy-line absolute left-0 right-0 -bottom-px h-[2px] bg-neutral-900" />}
@@ -741,11 +746,11 @@ function SitesTab() {
           {/* Section header */}
           <div className="flex items-center justify-between gap-4 py-6">
             <div>
-              <h3 className="text-base sm:text-[17px] font-bold text-neutral-900 leading-snug">Vos magasins</h3>
-              <p className="hidden sm:block mt-1 text-[13px] text-neutral-500 leading-relaxed">Chaque magasin peut disposer de son propre catalogue ou partager les données avec un autre magasin.</p>
+              <h3 className="text-base sm:text-[1.0625rem] font-bold text-neutral-900 leading-snug">Vos magasins</h3>
+              <p className="hidden sm:block mt-1 text-[0.8125rem] text-neutral-500 leading-relaxed">Chaque magasin peut disposer de son propre catalogue ou partager les données avec un autre magasin.</p>
             </div>
             {isOwner && (
-              <button onClick={openCreateStore} className="inline-flex items-center gap-2 px-4 h-10 bg-neutral-900 text-white text-[13px] font-bold rounded-[5px] hover:bg-neutral-800 transition active:translate-y-px shrink-0">
+              <button onClick={openCreateStore} className="inline-flex items-center gap-2 px-4 h-10 bg-neutral-900 text-white text-[0.8125rem] font-bold rounded-[5px] hover:bg-neutral-800 transition active:translate-y-px shrink-0">
                 <Plus className="w-4 h-4" /><span className="hidden sm:inline">Ajouter un magasin</span><span className="sm:hidden">Ajouter</span>
               </button>
             )}
@@ -755,7 +760,7 @@ function SitesTab() {
           <div className="flex items-center gap-4 h-[52px] border-t border-b border-neutral-200">
             <div className="flex items-center gap-2.5 flex-1 min-w-0 max-w-[500px]">
               <Search className="w-4 h-4 text-neutral-400 shrink-0" />
-              <input value={storeSearch} onChange={e => setStoreSearch(e.target.value)} placeholder="Rechercher un magasin..." className="w-full bg-transparent text-[13px] text-neutral-900 placeholder:text-neutral-400 outline-none" />
+              <input value={storeSearch} onChange={e => setStoreSearch(e.target.value)} placeholder="Rechercher un magasin..." className="w-full bg-transparent text-[0.8125rem] text-neutral-900 placeholder:text-neutral-400 outline-none" />
               {storeSearch && <button onClick={() => setStoreSearch('')} className="p-0.5 text-neutral-400 hover:text-neutral-600"><X className="w-3.5 h-3.5" /></button>}
             </div>
           </div>
@@ -765,13 +770,13 @@ function SitesTab() {
             <table className="w-full min-w-[780px]">
               <thead>
                 <tr className="border-b border-neutral-200">
-                  <th className="py-3.5 pr-3 text-left text-[11px] font-extrabold uppercase tracking-[0.08em] text-neutral-500">Nom</th>
-                  <th className="py-3.5 px-3 text-left text-[11px] font-extrabold uppercase tracking-[0.08em] text-neutral-500">Code</th>
-                  <th className="py-3.5 px-3 text-left text-[11px] font-extrabold uppercase tracking-[0.08em] text-neutral-500">Catalogue</th>
-                  <th className="py-3.5 px-3 text-left text-[11px] font-extrabold uppercase tracking-[0.08em] text-neutral-500">Clients</th>
-                  <th className="py-3.5 px-3 text-left text-[11px] font-extrabold uppercase tracking-[0.08em] text-neutral-500">Fournisseurs</th>
-                  <th className="py-3.5 px-3 text-left text-[11px] font-extrabold uppercase tracking-[0.08em] text-neutral-500">Statut</th>
-                  <th className="py-3.5 pl-3 text-right text-[11px] font-extrabold uppercase tracking-[0.08em] text-neutral-500"></th>
+                  <th className="py-3.5 pr-3 text-left text-[0.6875rem] font-extrabold uppercase tracking-[0.08em] text-neutral-500">Nom</th>
+                  <th className="py-3.5 px-3 text-left text-[0.6875rem] font-extrabold uppercase tracking-[0.08em] text-neutral-500">Code</th>
+                  <th className="py-3.5 px-3 text-left text-[0.6875rem] font-extrabold uppercase tracking-[0.08em] text-neutral-500">Catalogue</th>
+                  <th className="py-3.5 px-3 text-left text-[0.6875rem] font-extrabold uppercase tracking-[0.08em] text-neutral-500">Clients</th>
+                  <th className="py-3.5 px-3 text-left text-[0.6875rem] font-extrabold uppercase tracking-[0.08em] text-neutral-500">Fournisseurs</th>
+                  <th className="py-3.5 px-3 text-left text-[0.6875rem] font-extrabold uppercase tracking-[0.08em] text-neutral-500">Statut</th>
+                  <th className="py-3.5 pl-3 text-right text-[0.6875rem] font-extrabold uppercase tracking-[0.08em] text-neutral-500"></th>
                 </tr>
               </thead>
               <tbody>
@@ -779,9 +784,9 @@ function SitesTab() {
                   <tr key={s.id} className="border-b border-neutral-100 hover:bg-neutral-50/40 transition-colors">
                     <td className="py-4 pr-3">
                       <div className="text-sm font-bold text-neutral-900">{s.name}</div>
-                      <div className="text-[11.5px] text-neutral-400 mt-0.5">{isPrimary(s) ? 'Magasin principal' : 'Magasin secondaire'}</div>
+                      <div className="text-[0.71875rem] text-neutral-400 mt-0.5">{isPrimary(s) ? 'Magasin principal' : 'Magasin secondaire'}</div>
                     </td>
-                    <td className="py-4 px-3 font-mono text-[13px] text-neutral-500">{s.code || '—'}</td>
+                    <td className="py-4 px-3 font-mono text-[0.8125rem] text-neutral-500">{s.code || '—'}</td>
                     <td className="py-4 px-3"><ShareDot active={sharedArticles} label={sharedArticles ? 'Partagé' : 'Indépendant'} /></td>
                     <td className="py-4 px-3"><ShareDot active={sharedCustomers} label={sharedCustomers ? 'Partagés' : 'Indépendants'} /></td>
                     <td className="py-4 px-3"><ShareDot active={sharedSuppliers} label={sharedSuppliers ? 'Partagés' : 'Indépendants'} /></td>
@@ -790,7 +795,7 @@ function SitesTab() {
                   </tr>
                 ))}
                 {filteredStores.length === 0 && (
-                  <tr><td colSpan={7} className="py-10 text-center text-[13px] text-neutral-400">{storeSearch ? 'Aucun magasin trouvé' : 'Aucun magasin'}</td></tr>
+                  <tr><td colSpan={7} className="py-10 text-center text-[0.8125rem] text-neutral-400">{storeSearch ? 'Aucun magasin trouvé' : 'Aucun magasin'}</td></tr>
                 )}
               </tbody>
             </table>
@@ -802,32 +807,32 @@ function SitesTab() {
               <div key={s.id} className="py-4 border-b border-neutral-200">
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
-                    <div className="text-[15px] font-bold text-neutral-900 leading-snug">{s.name}</div>
-                    <div className="text-[11.5px] text-neutral-400 mt-0.5">{isPrimary(s) ? 'Magasin principal' : 'Magasin secondaire'}</div>
+                    <div className="text-[0.9375rem] font-bold text-neutral-900 leading-snug">{s.name}</div>
+                    <div className="text-[0.71875rem] text-neutral-400 mt-0.5">{isPrimary(s) ? 'Magasin principal' : 'Magasin secondaire'}</div>
                   </div>
                   <StatusBadge active={s.is_active} />
                 </div>
                 <div className="grid grid-cols-2 gap-3 mt-3">
                   <div>
-                    <span className="block text-[10px] font-extrabold uppercase tracking-[0.07em] text-neutral-400 mb-1">Code</span>
-                    <span className="text-[12.5px] font-medium text-neutral-600 font-mono">{s.code || '—'}</span>
+                    <span className="block text-[0.625rem] font-extrabold uppercase tracking-[0.07em] text-neutral-400 mb-1">Code</span>
+                    <span className="text-[0.78125rem] font-medium text-neutral-600 font-mono">{s.code || '—'}</span>
                   </div>
                   <div>
-                    <span className="block text-[10px] font-extrabold uppercase tracking-[0.07em] text-neutral-400 mb-1">Type</span>
-                    <span className="text-[12.5px] font-medium text-neutral-600">{isPrimary(s) ? 'Principal' : 'Secondaire'}</span>
+                    <span className="block text-[0.625rem] font-extrabold uppercase tracking-[0.07em] text-neutral-400 mb-1">Type</span>
+                    <span className="text-[0.78125rem] font-medium text-neutral-600">{isPrimary(s) ? 'Principal' : 'Secondaire'}</span>
                   </div>
                 </div>
                 <div className="flex items-center justify-between mt-3 pt-3 border-t border-neutral-100">
                   <div className="flex flex-wrap gap-4">
-                    <span className={`inline-flex items-center gap-1.5 text-[11px] ${sharedArticles ? 'text-neutral-600' : 'text-neutral-400'}`}>
+                    <span className={`inline-flex items-center gap-1.5 text-[0.6875rem] ${sharedArticles ? 'text-neutral-600' : 'text-neutral-400'}`}>
                       <span className={`w-[5px] h-[5px] rounded-full ${sharedArticles ? 'bg-neutral-800' : 'bg-neutral-300'}`} />
                       Catalogue {sharedArticles ? 'partagé' : 'indépendant'}
                     </span>
-                    <span className={`inline-flex items-center gap-1.5 text-[11px] ${sharedCustomers ? 'text-neutral-600' : 'text-neutral-400'}`}>
+                    <span className={`inline-flex items-center gap-1.5 text-[0.6875rem] ${sharedCustomers ? 'text-neutral-600' : 'text-neutral-400'}`}>
                       <span className={`w-[5px] h-[5px] rounded-full ${sharedCustomers ? 'bg-neutral-800' : 'bg-neutral-300'}`} />
                       Clients {sharedCustomers ? 'partagés' : 'indépendants'}
                     </span>
-                    <span className={`inline-flex items-center gap-1.5 text-[11px] ${sharedSuppliers ? 'text-neutral-600' : 'text-neutral-400'}`}>
+                    <span className={`inline-flex items-center gap-1.5 text-[0.6875rem] ${sharedSuppliers ? 'text-neutral-600' : 'text-neutral-400'}`}>
                       <span className={`w-[5px] h-[5px] rounded-full ${sharedSuppliers ? 'bg-neutral-800' : 'bg-neutral-300'}`} />
                       Fournisseurs {sharedSuppliers ? 'partagés' : 'indépendants'}
                     </span>
@@ -837,7 +842,7 @@ function SitesTab() {
               </div>
             ))}
             {filteredStores.length === 0 && (
-              <div className="py-8 text-center text-[13px] text-neutral-400">{storeSearch ? 'Aucun magasin trouvé' : 'Aucun magasin'}</div>
+              <div className="py-8 text-center text-[0.8125rem] text-neutral-400">{storeSearch ? 'Aucun magasin trouvé' : 'Aucun magasin'}</div>
             )}
           </div>
 
@@ -855,11 +860,11 @@ function SitesTab() {
           {/* Section header */}
           <div className="flex items-center justify-between gap-4 py-6">
             <div>
-              <h3 className="text-base sm:text-[17px] font-bold text-neutral-900 leading-snug">Dépôts & entrepôts</h3>
-              <p className="hidden sm:block mt-1 text-[13px] text-neutral-500 leading-relaxed">Rattachez chaque dépôt à un magasin afin de garder une lecture claire des stocks et mouvements.</p>
+              <h3 className="text-base sm:text-[1.0625rem] font-bold text-neutral-900 leading-snug">Dépôts & entrepôts</h3>
+              <p className="hidden sm:block mt-1 text-[0.8125rem] text-neutral-500 leading-relaxed">Rattachez chaque dépôt à un magasin afin de garder une lecture claire des stocks et mouvements.</p>
             </div>
             {(isOwner || stores.length > 0) && (
-              <button onClick={openCreateDepot} className="inline-flex items-center gap-2 px-4 h-10 bg-neutral-900 text-white text-[13px] font-bold rounded-[5px] hover:bg-neutral-800 transition active:translate-y-px shrink-0">
+              <button onClick={openCreateDepot} className="inline-flex items-center gap-2 px-4 h-10 bg-neutral-900 text-white text-[0.8125rem] font-bold rounded-[5px] hover:bg-neutral-800 transition active:translate-y-px shrink-0">
                 <Plus className="w-4 h-4" /><span className="hidden sm:inline">Ajouter un dépôt</span><span className="sm:hidden">Ajouter</span>
               </button>
             )}
@@ -869,7 +874,7 @@ function SitesTab() {
           <div className="flex items-center gap-4 h-[52px] border-t border-b border-neutral-200">
             <div className="flex items-center gap-2.5 flex-1 min-w-0 max-w-[500px]">
               <Search className="w-4 h-4 text-neutral-400 shrink-0" />
-              <input value={depotSearch} onChange={e => setDepotSearch(e.target.value)} placeholder="Rechercher un dépôt..." className="w-full bg-transparent text-[13px] text-neutral-900 placeholder:text-neutral-400 outline-none" />
+              <input value={depotSearch} onChange={e => setDepotSearch(e.target.value)} placeholder="Rechercher un dépôt..." className="w-full bg-transparent text-[0.8125rem] text-neutral-900 placeholder:text-neutral-400 outline-none" />
               {depotSearch && <button onClick={() => setDepotSearch('')} className="p-0.5 text-neutral-400 hover:text-neutral-600"><X className="w-3.5 h-3.5" /></button>}
             </div>
           </div>
@@ -879,11 +884,11 @@ function SitesTab() {
             <table className="w-full min-w-[700px]">
               <thead>
                 <tr className="border-b border-neutral-200">
-                  <th className="py-3.5 pr-3 text-left text-[11px] font-extrabold uppercase tracking-[0.08em] text-neutral-500">Nom</th>
-                  <th className="py-3.5 px-3 text-left text-[11px] font-extrabold uppercase tracking-[0.08em] text-neutral-500">Code</th>
-                  <th className="py-3.5 px-3 text-left text-[11px] font-extrabold uppercase tracking-[0.08em] text-neutral-500">Magasin rattaché</th>
-                  <th className="py-3.5 px-3 text-left text-[11px] font-extrabold uppercase tracking-[0.08em] text-neutral-500">Statut</th>
-                  <th className="py-3.5 pl-3 text-right text-[11px] font-extrabold uppercase tracking-[0.08em] text-neutral-500"></th>
+                  <th className="py-3.5 pr-3 text-left text-[0.6875rem] font-extrabold uppercase tracking-[0.08em] text-neutral-500">Nom</th>
+                  <th className="py-3.5 px-3 text-left text-[0.6875rem] font-extrabold uppercase tracking-[0.08em] text-neutral-500">Code</th>
+                  <th className="py-3.5 px-3 text-left text-[0.6875rem] font-extrabold uppercase tracking-[0.08em] text-neutral-500">Magasin rattaché</th>
+                  <th className="py-3.5 px-3 text-left text-[0.6875rem] font-extrabold uppercase tracking-[0.08em] text-neutral-500">Statut</th>
+                  <th className="py-3.5 pl-3 text-right text-[0.6875rem] font-extrabold uppercase tracking-[0.08em] text-neutral-500"></th>
                 </tr>
               </thead>
               <tbody>
@@ -894,15 +899,15 @@ function SitesTab() {
                       <td className="py-4 pr-3">
                         <div className="text-sm font-bold text-neutral-900">{d.name}</div>
                       </td>
-                      <td className="py-4 px-3 font-mono text-[13px] text-neutral-500">{d.code || '—'}</td>
-                      <td className="py-4 px-3 text-[13px] text-neutral-700">{parentStore?.name || <span className="text-amber-600 italic text-[12px]">Non rattaché</span>}</td>
+                      <td className="py-4 px-3 font-mono text-[0.8125rem] text-neutral-500">{d.code || '—'}</td>
+                      <td className="py-4 px-3 text-[0.8125rem] text-neutral-700">{parentStore?.name || <span className="text-amber-600 italic text-[0.75rem]">Non rattaché</span>}</td>
                       <td className="py-4 px-3"><StatusBadge active={d.is_active} /></td>
                       <td className="py-4 pl-3 text-right"><ActionMenu item={d} type="depot" /></td>
                     </tr>
                   );
                 })}
                 {filteredDepots.length === 0 && (
-                  <tr><td colSpan={5} className="py-10 text-center text-[13px] text-neutral-400">{depotSearch ? 'Aucun dépôt trouvé' : 'Aucun dépôt créé'}</td></tr>
+                  <tr><td colSpan={5} className="py-10 text-center text-[0.8125rem] text-neutral-400">{depotSearch ? 'Aucun dépôt trouvé' : 'Aucun dépôt créé'}</td></tr>
                 )}
               </tbody>
             </table>
@@ -916,22 +921,22 @@ function SitesTab() {
                 <div key={d.id} className="py-4 border-b border-neutral-200">
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
-                      <div className="text-[15px] font-bold text-neutral-900 leading-snug">{d.name}</div>
+                      <div className="text-[0.9375rem] font-bold text-neutral-900 leading-snug">{d.name}</div>
                     </div>
                     <StatusBadge active={d.is_active} />
                   </div>
                   <div className="grid grid-cols-2 gap-3 mt-3">
                     <div>
-                      <span className="block text-[10px] font-extrabold uppercase tracking-[0.07em] text-neutral-400 mb-1">Code</span>
-                      <span className="text-[12.5px] font-medium text-neutral-600 font-mono">{d.code || '—'}</span>
+                      <span className="block text-[0.625rem] font-extrabold uppercase tracking-[0.07em] text-neutral-400 mb-1">Code</span>
+                      <span className="text-[0.78125rem] font-medium text-neutral-600 font-mono">{d.code || '—'}</span>
                     </div>
                     <div>
-                      <span className="block text-[10px] font-extrabold uppercase tracking-[0.07em] text-neutral-400 mb-1">Magasin</span>
-                      <span className="text-[12.5px] font-medium text-neutral-700">{parentStore?.name || <span className="text-amber-600 italic">Non rattaché</span>}</span>
+                      <span className="block text-[0.625rem] font-extrabold uppercase tracking-[0.07em] text-neutral-400 mb-1">Magasin</span>
+                      <span className="text-[0.78125rem] font-medium text-neutral-700">{parentStore?.name || <span className="text-amber-600 italic">Non rattaché</span>}</span>
                     </div>
                   </div>
                   <div className="flex items-center justify-between mt-3 pt-3 border-t border-neutral-100">
-                    <span className="inline-flex items-center gap-1.5 text-[11px] text-neutral-500">
+                    <span className="inline-flex items-center gap-1.5 text-[0.6875rem] text-neutral-500">
                       <span className="w-[5px] h-[5px] rounded-full bg-neutral-800" />
                       Rattaché {parentStore ? `à ${parentStore.name}` : '—'}
                     </span>
@@ -941,7 +946,7 @@ function SitesTab() {
               );
             })}
             {filteredDepots.length === 0 && (
-              <div className="py-8 text-center text-[13px] text-neutral-400">{depotSearch ? 'Aucun dépôt trouvé' : 'Aucun dépôt créé'}</div>
+              <div className="py-8 text-center text-[0.8125rem] text-neutral-400">{depotSearch ? 'Aucun dépôt trouvé' : 'Aucun dépôt créé'}</div>
             )}
           </div>
 
@@ -972,14 +977,14 @@ function SitesTab() {
                 <option value="">— Sélectionner —</option>
                 {(isOwner ? stores : stores.filter(s => appSites.some(as => as.id === s.id))).map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
-              <p className="text-[10px] text-slate-400 mt-1">Seul ce magasin pourra vendre depuis ce dépôt (sauf si transfert inter-dépôts activé).</p>
+              <p className="text-[0.625rem] text-slate-400 mt-1">Seul ce magasin pourra vendre depuis ce dépôt (sauf si transfert inter-dépôts activé).</p>
             </div>
           )}
 
           {!form.is_warehouse && editing && (
             <div className="pt-3 border-t border-neutral-100 space-y-3">
-              <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">En-tête documents (propre à ce magasin)</p>
-              <p className="text-[10px] text-neutral-400">Laisser vide pour utiliser les infos générales de l'entreprise.</p>
+              <p className="text-[0.625rem] font-bold text-neutral-400 uppercase tracking-wider">En-tête documents (propre à ce magasin)</p>
+              <p className="text-[0.625rem] text-neutral-400">Laisser vide pour utiliser les infos générales de l'entreprise.</p>
 
               <div>
                 <label className="label">Logo du magasin</label>
@@ -995,9 +1000,9 @@ function SitesTab() {
                   </div>
                   <div className="flex-1 min-w-0">
                     {!form.logo_url && tenant?.logo_url && (
-                      <p className="text-[10px] text-neutral-400 mb-1">Logo actuel : celui de l'entreprise (par défaut)</p>
+                      <p className="text-[0.625rem] text-neutral-400 mb-1">Logo actuel : celui de l'entreprise (par défaut)</p>
                     )}
-                    <p className="text-[10px] text-neutral-500 mb-1.5">PNG, JPG, WebP ou SVG — max 2 Mo</p>
+                    <p className="text-[0.625rem] text-neutral-500 mb-1.5">PNG, JPG, WebP ou SVG — max 2 Mo</p>
                     <div className="flex items-center gap-2">
                       <input ref={siteLogoRef} type="file" accept="image/jpeg,image/png,image/webp,image/svg+xml" className="hidden"
                         onChange={e => { const f = e.target.files?.[0]; if (f) uploadSiteLogo(f); e.target.value = ''; }} />
@@ -1070,7 +1075,7 @@ function PaymentsTab() {
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="text-[10px] uppercase tracking-wider text-neutral-400 font-bold border-b border-neutral-200">
+          <thead className="text-[0.625rem] uppercase tracking-wider text-neutral-400 font-bold border-b border-neutral-200">
             <tr><th className="px-3 py-2 text-left">Nom</th><th className="px-3 py-2 text-left hidden sm:table-cell">Code</th><th className="px-3 py-2 text-left hidden md:table-cell">Type</th><th className="px-3 py-2 text-left hidden lg:table-cell">Compte</th><th className="px-3 py-2 text-center">Statut</th><th className="px-3 py-2"></th></tr>
           </thead>
           <tbody className="divide-y divide-neutral-100">
@@ -1174,7 +1179,7 @@ function CategoriesTab() {
         <div className="max-h-[520px] overflow-y-auto">
           {roots.length === 0 ? <div className="py-8 text-center text-sm text-neutral-400">Aucune catégorie</div> : (
             <table className="w-full text-sm">
-              <thead className="text-[10px] uppercase tracking-wider text-neutral-400 font-bold border-b border-neutral-200 sticky top-0 bg-white">
+              <thead className="text-[0.625rem] uppercase tracking-wider text-neutral-400 font-bold border-b border-neutral-200 sticky top-0 bg-white">
                 <tr><th className="px-3 py-2 text-left">Catégorie</th><th className="px-3 py-2 text-left hidden sm:table-cell">Code</th><th className="px-3 py-2 text-center">Site</th><th className="px-3 py-2 text-center">Statut</th><th className="px-3 py-2 text-right">Actions</th></tr>
               </thead>
               <tbody className="divide-y divide-neutral-100">
@@ -1183,8 +1188,8 @@ function CategoriesTab() {
                     <tr key={cat.id} className="bg-neutral-50/60 hover:bg-neutral-100/60">
                       <td className="px-3 py-2 font-semibold text-neutral-900 text-sm">{cat.name}</td>
                       <td className="px-3 py-2 font-mono text-xs hidden sm:table-cell text-neutral-500">{cat.code}</td>
-                      <td className="px-3 py-2 text-center"><span className={`text-[10px] font-medium px-1.5 py-0.5 rounded-full ${cat.site_id ? 'bg-[var(--w-active)] text-blue-700' : 'bg-neutral-100 text-neutral-500'}`}>{cat.site_id ? (allStores.find((s: any) => s.id === cat.site_id)?.name || 'Site') : 'Global'}</span></td>
-                      <td className="px-3 py-2 text-center"><span className={`text-[10px] font-bold ${cat.is_active ? 'text-emerald-600' : 'text-neutral-400'}`}>{cat.is_active ? 'Active' : 'Inactive'}</span></td>
+                      <td className="px-3 py-2 text-center"><span className={`text-[0.625rem] font-medium px-1.5 py-0.5 rounded-full ${cat.site_id ? 'bg-[var(--w-active)] text-blue-700' : 'bg-neutral-100 text-neutral-500'}`}>{cat.site_id ? (allStores.find((s: any) => s.id === cat.site_id)?.name || 'Site') : 'Global'}</span></td>
+                      <td className="px-3 py-2 text-center"><span className={`text-[0.625rem] font-bold ${cat.is_active ? 'text-emerald-600' : 'text-neutral-400'}`}>{cat.is_active ? 'Active' : 'Inactive'}</span></td>
                       <td className="px-3 py-2 text-right">
                         {(isOwner || (cat.site_id && cat.site_id === rootSiteId)) ? <div className="inline-flex gap-0.5">
                           <button onClick={() => openCreate(cat.id)} className="p-1 rounded hover:bg-neutral-200 text-neutral-700" title="Sous-catégorie"><Plus className="w-3 h-3" /></button>
@@ -1197,8 +1202,8 @@ function CategoriesTab() {
                       <tr key={sub.id} className="hover:bg-neutral-50/60">
                         <td className="px-3 py-2 pl-7 text-neutral-600 text-sm">↳ {sub.name}</td>
                         <td className="px-3 py-2 font-mono text-xs hidden sm:table-cell text-neutral-400">{sub.code}</td>
-                        <td className="px-3 py-2 text-center"><span className={`text-[10px] font-medium px-1.5 py-0.5 rounded-full ${sub.site_id ? 'bg-[var(--w-active)] text-blue-700' : 'bg-neutral-100 text-neutral-500'}`}>{sub.site_id ? (allStores.find((s: any) => s.id === sub.site_id)?.name || 'Site') : 'Global'}</span></td>
-                        <td className="px-3 py-2 text-center"><span className={`text-[10px] font-bold ${sub.is_active ? 'text-emerald-600' : 'text-neutral-400'}`}>{sub.is_active ? 'Active' : 'Inactive'}</span></td>
+                        <td className="px-3 py-2 text-center"><span className={`text-[0.625rem] font-medium px-1.5 py-0.5 rounded-full ${sub.site_id ? 'bg-[var(--w-active)] text-blue-700' : 'bg-neutral-100 text-neutral-500'}`}>{sub.site_id ? (allStores.find((s: any) => s.id === sub.site_id)?.name || 'Site') : 'Global'}</span></td>
+                        <td className="px-3 py-2 text-center"><span className={`text-[0.625rem] font-bold ${sub.is_active ? 'text-emerald-600' : 'text-neutral-400'}`}>{sub.is_active ? 'Active' : 'Inactive'}</span></td>
                         <td className="px-3 py-2 text-right">
                           {(isOwner || (sub.site_id && sub.site_id === rootSiteId)) ? <div className="inline-flex gap-0.5">
                             <button onClick={() => openEdit(sub)} className="p-1 rounded hover:bg-neutral-200"><Edit2 className="w-3 h-3 text-neutral-500" /></button>
@@ -1238,7 +1243,7 @@ function CategoriesTab() {
             <div><label className="label">Site</label><div className="text-sm text-neutral-600 py-1.5">{allStores.find((s: any) => s.id === rootSiteId)?.name || 'Mon site'}</div></div>
           )}
           <label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked={form.is_active !== false} onChange={e => setForm({ ...form, is_active: e.target.checked })} className="w-4 h-4 rounded" /><span className="text-sm">Active</span></label>
-          <label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked={form.track_stock !== false} onChange={e => setForm({ ...form, track_stock: e.target.checked })} className="w-4 h-4 rounded" /><span className="text-sm">Suivi de stock</span><span className="text-[10px] text-neutral-400">(appliqué à tous les articles de cette catégorie)</span></label>
+          <label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked={form.track_stock !== false} onChange={e => setForm({ ...form, track_stock: e.target.checked })} className="w-4 h-4 rounded" /><span className="text-sm">Suivi de stock</span><span className="text-[0.625rem] text-neutral-400">(appliqué à tous les articles de cette catégorie)</span></label>
         </div>
       </Modal>
 
@@ -1370,7 +1375,7 @@ function BrandsTab() {
                     </div>
                     <div>
                       <span className={`text-xs font-medium block ${selectedBrand === b.id ? 'text-neutral-900' : 'text-neutral-800'}`}>{b.name}</span>
-                      <span className={`text-[10px] ${b.is_active ? 'text-emerald-600' : 'text-neutral-400'}`}>{b.is_active ? 'Active' : 'Inactive'}</span>
+                      <span className={`text-[0.625rem] ${b.is_active ? 'text-emerald-600' : 'text-neutral-400'}`}>{b.is_active ? 'Active' : 'Inactive'}</span>
                     </div>
                   </div>
                   <button onClick={ev => { ev.stopPropagation(); openBrandModal(b); }} className="p-1 rounded hover:bg-neutral-200 text-neutral-400"><Edit2 className="w-3 h-3" /></button>
@@ -1394,7 +1399,7 @@ function BrandsTab() {
                 <div key={m.id} className="flex items-center justify-between px-3 py-2 hover:bg-neutral-50">
                   <div>
                     <div className="text-xs font-medium text-neutral-900">{m.name}</div>
-                    <div className="text-[10px] text-neutral-500">{m.year_start > 0 ? `${m.year_start}–${m.year_end || '…'}` : ''} {m.engine} {m.fuel}</div>
+                    <div className="text-[0.625rem] text-neutral-500">{m.year_start > 0 ? `${m.year_start}–${m.year_end || '…'}` : ''} {m.engine} {m.fuel}</div>
                   </div>
                   <button onClick={() => { setEditingModel(m); setModelForm({ ...m }); setOpenModel(true); }} className="p-1 rounded hover:bg-neutral-200 text-neutral-400"><Edit2 className="w-3 h-3" /></button>
                 </div>
@@ -1424,7 +1429,7 @@ function BrandsTab() {
               <div className="flex-1 space-y-1.5">
                 <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/svg+xml" onChange={handleLogoChange} className="hidden" id="brand-logo-upload" />
                 <label htmlFor="brand-logo-upload" className="text-xs font-medium text-neutral-500 hover:text-neutral-700 transition cursor-pointer w-full inline-flex items-center gap-1.5" title={logoPreview ? 'Changer' : 'Choisir'}><Upload className="w-4 h-4" />{logoPreview ? 'Changer' : 'Choisir'}</label>
-                <p className="text-[10px] text-neutral-400">JPG, PNG, WebP, SVG — max 2 Mo</p>
+                <p className="text-[0.625rem] text-neutral-400">JPG, PNG, WebP, SVG — max 2 Mo</p>
                 {logoPreview && <button onClick={removeLogo} className="text-xs text-red-600 hover:text-red-800 transition" title="Supprimer"><Trash2 className="w-4 h-4" /></button>}
               </div>
             </div>
@@ -1513,9 +1518,9 @@ function AccountingTab() {
         {byClass.map(({ cl, label, items }) => (
           <div key={cl}>
             <div className="px-3 py-2 border-b border-neutral-200 flex items-center gap-2">
-              <span className="w-5 h-5 rounded bg-neutral-900 text-white text-[10px] font-bold flex items-center justify-center">{cl}</span>
+              <span className="w-5 h-5 rounded bg-neutral-900 text-white text-[0.625rem] font-bold flex items-center justify-center">{cl}</span>
               <span className="text-xs font-semibold text-neutral-800">Classe {cl} — {label}</span>
-              <span className="ml-auto text-[10px] text-neutral-400">{items.length}</span>
+              <span className="ml-auto text-[0.625rem] text-neutral-400">{items.length}</span>
             </div>
             <table className="w-full text-sm">
               <tbody className="divide-y divide-neutral-100">
@@ -1539,7 +1544,7 @@ function AccountingTab() {
           <div>
             <label className="label">Code comptable (7 chiffres) *</label>
             <input value={form.code || ''} onChange={e => setForm({ ...form, code: e.target.value })} className="input font-mono" placeholder="5710000" maxLength={7} disabled={!!editing} />
-            {form.code?.length === 7 && <p className="text-[10px] text-neutral-500 mt-0.5">Classe {form.code.charAt(0)}</p>}
+            {form.code?.length === 7 && <p className="text-[0.625rem] text-neutral-500 mt-0.5">Classe {form.code.charAt(0)}</p>}
           </div>
           <div><label className="label">Intitulé *</label><input value={form.name || ''} onChange={e => setForm({ ...form, name: e.target.value })} className="input" /></div>
         </div>
@@ -1684,11 +1689,11 @@ function UsersTab() {
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-medium text-neutral-900 truncate">{u.full_name || u.email}</span>
-                  {!u.is_active && <span className="text-[10px] text-red-600 font-medium">Inactif</span>}
+                  {!u.is_active && <span className="text-[0.625rem] text-red-600 font-medium">Inactif</span>}
                 </div>
                 <div className="text-xs text-neutral-500 truncate">{u.email}</div>
               </div>
-              <span className="shrink-0 text-[10px] uppercase tracking-wider font-bold text-neutral-500">
+              <span className="shrink-0 text-[0.625rem] uppercase tracking-wider font-bold text-neutral-500">
                 {ROLE_LABELS[u.role] || u.role}
               </span>
               <div className="flex items-center gap-1 shrink-0">
@@ -1724,7 +1729,7 @@ function UsersTab() {
           {allSites.length > 1 && (
             <div>
               <label className="label">Magasins assignés</label>
-              <p className="text-[10px] text-slate-500 mb-1.5">Si aucun n'est sélectionné, l'utilisateur a accès à tous les magasins.</p>
+              <p className="text-[0.625rem] text-slate-500 mb-1.5">Si aucun n'est sélectionné, l'utilisateur a accès à tous les magasins.</p>
               <div className="space-y-0.5 max-h-36 overflow-y-auto rounded-lg border border-slate-200 p-1.5">
                 {allSites.filter(s => s.is_active).map(site => {
                   const checked = (form.assigned_site_ids || []).includes(site.id);
@@ -1737,7 +1742,7 @@ function UsersTab() {
                         }}
                         className="rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
                       <span className="text-xs text-slate-800 font-medium">{site.name}</span>
-                      {site.code && <span className="text-[9px] text-slate-400 font-mono">{site.code}</span>}
+                      {site.code && <span className="text-[0.5625rem] text-slate-400 font-mono">{site.code}</span>}
                     </label>
                   );
                 })}
@@ -1813,13 +1818,13 @@ function StockSettingsTab({ onRefresh }: { onRefresh: () => void }) {
             }}
           />
           {allowNegative && (
-            <p className="text-[11px] text-neutral-600 flex items-center gap-1.5"><AlertCircle className="w-3 h-3 text-neutral-400 shrink-0" />Les ventes ne seront plus bloquées par le stock. Régularisez les entrées pour éviter les écarts.</p>
+            <p className="text-[0.6875rem] text-neutral-600 flex items-center gap-1.5"><AlertCircle className="w-3 h-3 text-neutral-400 shrink-0" />Les ventes ne seront plus bloquées par le stock. Régularisez les entrées pour éviter les écarts.</p>
           )}
         </section>
 
         <section className="space-y-3">
           <h2 className="text-xs font-bold text-neutral-400 uppercase tracking-wider">Méthode de valorisation</h2>
-          <p className="text-[11px] text-neutral-500">Définit comment calculer la valeur du stock et les marges.</p>
+          <p className="text-[0.6875rem] text-neutral-500">Définit comment calculer la valeur du stock et les marges.</p>
           <div className="divide-y divide-neutral-200">
             {STOCK_METHODS.map(m => {
               const active = stockMethod === m.value;
@@ -1833,7 +1838,7 @@ function StockSettingsTab({ onRefresh }: { onRefresh: () => void }) {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className={`text-xs font-medium ${active ? 'text-neutral-900' : 'text-neutral-600'}`}>{m.label}</div>
-                      <div className="text-[10px] text-neutral-500 mt-0.5 leading-tight">{m.desc}</div>
+                      <div className="text-[0.625rem] text-neutral-500 mt-0.5 leading-tight">{m.desc}</div>
                     </div>
                   </div>
                 </button>
@@ -1841,10 +1846,10 @@ function StockSettingsTab({ onRefresh }: { onRefresh: () => void }) {
             })}
           </div>
           {stockMethod === 'lot' && (
-            <p className="text-[11px] text-neutral-600 pt-2 flex items-center gap-1.5"><AlertCircle className="w-3 h-3 text-neutral-400 shrink-0" />Suivi par lot actif — dates de péremption et alertes disponibles.</p>
+            <p className="text-[0.6875rem] text-neutral-600 pt-2 flex items-center gap-1.5"><AlertCircle className="w-3 h-3 text-neutral-400 shrink-0" />Suivi par lot actif — dates de péremption et alertes disponibles.</p>
           )}
           {stockMethod === 'cmup' && (
-            <p className="text-[11px] text-neutral-600 pt-2 flex items-center gap-1.5"><AlertCircle className="w-3 h-3 text-neutral-400 shrink-0" />CMUP actif — le prix moyen est recalculé automatiquement à chaque entrée.</p>
+            <p className="text-[0.6875rem] text-neutral-600 pt-2 flex items-center gap-1.5"><AlertCircle className="w-3 h-3 text-neutral-400 shrink-0" />CMUP actif — le prix moyen est recalculé automatiquement à chaque entrée.</p>
           )}
         </section>
       </div>
@@ -1855,9 +1860,9 @@ function StockSettingsTab({ onRefresh }: { onRefresh: () => void }) {
           <section className="space-y-3">
             <div className="flex items-center gap-2">
               <h2 className="text-xs font-bold text-neutral-400 uppercase tracking-wider">Catalogue articles</h2>
-              <span className="ml-auto text-[10px] font-semibold text-neutral-400">{sites.length} magasins</span>
+              <span className="ml-auto text-[0.625rem] font-semibold text-neutral-400">{sites.length} magasins</span>
             </div>
-            <p className="text-[11px] text-neutral-500">Partagé entre tous les magasins ou catalogue indépendant par site.</p>
+            <p className="text-[0.6875rem] text-neutral-500">Partagé entre tous les magasins ou catalogue indépendant par site.</p>
             <div className="divide-y divide-neutral-200">
               {[
                 { val: true, label: 'Catalogue partagé', desc: 'Même catalogue pour tous. Transfert de stock possible.' },
@@ -1874,7 +1879,7 @@ function StockSettingsTab({ onRefresh }: { onRefresh: () => void }) {
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className={`text-xs font-medium ${active ? 'text-neutral-900' : 'text-neutral-600'}`}>{opt.label}</div>
-                        <div className="text-[10px] text-neutral-500 mt-0.5">{opt.desc}</div>
+                        <div className="text-[0.625rem] text-neutral-500 mt-0.5">{opt.desc}</div>
                       </div>
                     </div>
                   </button>
@@ -1883,7 +1888,7 @@ function StockSettingsTab({ onRefresh }: { onRefresh: () => void }) {
             </div>
             <div className="flex items-start gap-2 pt-2">
               <Share2 className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${sharedArticles ? 'text-neutral-700' : 'text-neutral-400'}`} />
-              <p className={`text-[11px] ${sharedArticles ? 'text-neutral-700' : 'text-neutral-500'}`}>
+              <p className={`text-[0.6875rem] ${sharedArticles ? 'text-neutral-700' : 'text-neutral-500'}`}>
                 {sharedArticles
                   ? `Transferts de stock activés entre vos ${sites.length} magasins (page Stock).`
                   : 'Articles isolés par magasin. Créés dans un site, invisibles dans les autres.'}
@@ -1897,7 +1902,7 @@ function StockSettingsTab({ onRefresh }: { onRefresh: () => void }) {
               <AlertCircle className="w-4 h-4 text-neutral-400 shrink-0 mt-0.5" />
               <div>
                 <p className="text-xs font-semibold text-neutral-600">Options multi-magasins</p>
-                <p className="text-[11px] text-neutral-400 mt-0.5">Disponibles dès que vous ajoutez un deuxième magasin dans Paramètres → Magasins.</p>
+                <p className="text-[0.6875rem] text-neutral-400 mt-0.5">Disponibles dès que vous ajoutez un deuxième magasin dans Paramètres → Magasins.</p>
               </div>
             </div>
           </section>
@@ -1907,7 +1912,7 @@ function StockSettingsTab({ onRefresh }: { onRefresh: () => void }) {
           <section className="space-y-3">
             <div className="flex items-center gap-2">
               <h2 className="text-xs font-bold text-neutral-400 uppercase tracking-wider">Dépôts</h2>
-              <span className="ml-auto text-[10px] font-semibold text-neutral-400">{depots.length} dépôt{depots.length > 1 ? 's' : ''}</span>
+              <span className="ml-auto text-[0.625rem] font-semibold text-neutral-400">{depots.length} dépôt{depots.length > 1 ? 's' : ''}</span>
             </div>
             <SettingsToggle
               label="Transferts inter-dépôts"
@@ -1919,7 +1924,7 @@ function StockSettingsTab({ onRefresh }: { onRefresh: () => void }) {
               }}
             />
             {interDepotTransfer && (
-              <p className="text-[11px] text-neutral-600 flex items-center gap-1.5"><AlertCircle className="w-3 h-3 text-neutral-400 shrink-0" />Tous les magasins peuvent accéder à tous les dépôts. Désactivez pour limiter l'accès au magasin rattaché uniquement.</p>
+              <p className="text-[0.6875rem] text-neutral-600 flex items-center gap-1.5"><AlertCircle className="w-3 h-3 text-neutral-400 shrink-0" />Tous les magasins peuvent accéder à tous les dépôts. Désactivez pour limiter l'accès au magasin rattaché uniquement.</p>
             )}
           </section>
         )}
@@ -1984,7 +1989,7 @@ function StockResetCard() {
     <>
       <div className="space-y-3">
         <h2 className="text-xs font-bold text-neutral-400 uppercase tracking-wider">Remise à zéro du stock</h2>
-        <p className="text-[11px] text-neutral-500 leading-relaxed">
+        <p className="text-[0.6875rem] text-neutral-500 leading-relaxed">
           Remet toutes les quantités en stock à zéro pour un point de vente. Un document de sortie de stock est automatiquement généré comme justificatif. Cette action est irréversible.
         </p>
         <button
@@ -2103,7 +2108,7 @@ function TiersSettingsTab({ onRefresh }: { onRefresh: () => void }) {
         </div>
         <div className="flex-1 min-w-0">
           <div className={`text-xs font-medium ${selected ? 'text-neutral-900' : 'text-neutral-600'}`}>{label}</div>
-          <div className="text-[10px] text-neutral-500 mt-0.5 leading-tight">{desc}</div>
+          <div className="text-[0.625rem] text-neutral-500 mt-0.5 leading-tight">{desc}</div>
         </div>
       </div>
     </button>
@@ -2122,7 +2127,7 @@ function TiersSettingsTab({ onRefresh }: { onRefresh: () => void }) {
         }}
       />
       {!!settings.enable_customer_loans && (
-        <p className="text-[11px] text-neutral-600 flex items-center gap-1.5"><AlertCircle className="w-3 h-3 text-neutral-400 shrink-0" />Le bouton « Prêt » apparaîtra dans les mouvements de caisse. Le plafond crédit du client est respecté.</p>
+        <p className="text-[0.6875rem] text-neutral-600 flex items-center gap-1.5"><AlertCircle className="w-3 h-3 text-neutral-400 shrink-0" />Le bouton « Prêt » apparaîtra dans les mouvements de caisse. Le plafond crédit du client est respecté.</p>
       )}
       <div className="pt-2 border-t border-neutral-100">
         <SettingsToggle
@@ -2135,7 +2140,7 @@ function TiersSettingsTab({ onRefresh }: { onRefresh: () => void }) {
           }}
         />
         {!!settings.enable_customer_withdrawals && (
-          <p className="text-[11px] text-neutral-600 mt-2 flex items-center gap-1.5"><AlertCircle className="w-3 h-3 text-neutral-400 shrink-0" />Le bouton « Retrait » apparaîtra dans les mouvements de caisse. Le montant est limité à l'acompte disponible du client.</p>
+          <p className="text-[0.6875rem] text-neutral-600 mt-2 flex items-center gap-1.5"><AlertCircle className="w-3 h-3 text-neutral-400 shrink-0" />Le bouton « Retrait » apparaîtra dans les mouvements de caisse. Le montant est limité à l'acompte disponible du client.</p>
         )}
       </div>
     </section>
@@ -2150,7 +2155,7 @@ function TiersSettingsTab({ onRefresh }: { onRefresh: () => void }) {
             <AlertCircle className="w-4 h-4 text-neutral-400 shrink-0 mt-0.5" />
             <div>
               <p className="text-xs font-semibold text-neutral-600">Options multi-magasins</p>
-              <p className="text-[11px] text-neutral-500 mt-0.5">Ces paramètres deviennent disponibles dès que vous ajoutez un deuxième magasin dans <strong>Paramètres → Magasins</strong>.</p>
+              <p className="text-[0.6875rem] text-neutral-500 mt-0.5">Ces paramètres deviennent disponibles dès que vous ajoutez un deuxième magasin dans <strong>Paramètres → Magasins</strong>.</p>
             </div>
           </div>
         </section>
@@ -2165,9 +2170,9 @@ function TiersSettingsTab({ onRefresh }: { onRefresh: () => void }) {
       <section className="space-y-3">
         <div className="flex items-center gap-2">
           <h2 className="text-xs font-bold text-neutral-400 uppercase tracking-wider">Clients</h2>
-          <span className="ml-auto text-[10px] font-semibold text-neutral-400">{sites.length} magasins</span>
+          <span className="ml-auto text-[0.625rem] font-semibold text-neutral-400">{sites.length} magasins</span>
         </div>
-        <p className="text-[11px] text-neutral-500">Définissez si les clients sont partagés entre tous les magasins ou gérés séparément.</p>
+        <p className="text-[0.6875rem] text-neutral-500">Définissez si les clients sont partagés entre tous les magasins ou gérés séparément.</p>
         <div className="divide-y divide-neutral-200">
           <RadioBlock
             value={true} selected={sharedCustomers}
@@ -2184,7 +2189,7 @@ function TiersSettingsTab({ onRefresh }: { onRefresh: () => void }) {
         </div>
         <div className="flex items-start gap-2 pt-2">
           <Users className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${sharedCustomers ? 'text-neutral-700' : 'text-neutral-400'}`} />
-          <p className={`text-[11px] ${sharedCustomers ? 'text-neutral-700' : 'text-neutral-500'}`}>
+          <p className={`text-[0.6875rem] ${sharedCustomers ? 'text-neutral-700' : 'text-neutral-500'}`}>
             {sharedCustomers
               ? 'Base clients commune — un client créé dans un magasin est visible partout.'
               : 'Clients isolés — un client créé dans un magasin reste invisible dans les autres.'}
@@ -2196,9 +2201,9 @@ function TiersSettingsTab({ onRefresh }: { onRefresh: () => void }) {
       <section className="space-y-3">
         <div className="flex items-center gap-2">
           <h2 className="text-xs font-bold text-neutral-400 uppercase tracking-wider">Fournisseurs</h2>
-          <span className="ml-auto text-[10px] font-semibold text-neutral-400">{sites.length} magasins</span>
+          <span className="ml-auto text-[0.625rem] font-semibold text-neutral-400">{sites.length} magasins</span>
         </div>
-        <p className="text-[11px] text-neutral-500">Définissez si les fournisseurs et commandes sont partagés ou gérés par site.</p>
+        <p className="text-[0.6875rem] text-neutral-500">Définissez si les fournisseurs et commandes sont partagés ou gérés par site.</p>
         <div className="divide-y divide-neutral-200">
           <RadioBlock
             value={true} selected={sharedSuppliers}
@@ -2215,7 +2220,7 @@ function TiersSettingsTab({ onRefresh }: { onRefresh: () => void }) {
         </div>
         <div className="flex items-start gap-2 pt-2">
           <Package className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${sharedSuppliers ? 'text-neutral-700' : 'text-neutral-400'}`} />
-          <p className={`text-[11px] ${sharedSuppliers ? 'text-neutral-700' : 'text-neutral-500'}`}>
+          <p className={`text-[0.6875rem] ${sharedSuppliers ? 'text-neutral-700' : 'text-neutral-500'}`}>
             {sharedSuppliers
               ? 'Fournisseurs communs — lors de la réception, vous pouvez dispatcher le stock entre vos magasins.'
               : 'Fournisseurs isolés par magasin — commandes et stocks indépendants.'}
@@ -2302,10 +2307,10 @@ function PricingTiersTab() {
               <div key={t.id} className="flex items-center gap-3 py-3">
                 <div className="flex-1 min-w-0">
                   <span className="text-sm font-medium text-neutral-900">{t.tier_name}</span>
-                  {t.is_default && <span className="ml-2 text-[10px] font-bold uppercase tracking-wider text-neutral-500">Par défaut</span>}
+                  {t.is_default && <span className="ml-2 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-500">Par défaut</span>}
                 </div>
                 {!t.is_default && (
-                  <button onClick={() => setDefault(t.id)} className="text-[11px] font-medium text-neutral-500 hover:text-neutral-900 transition">
+                  <button onClick={() => setDefault(t.id)} className="text-[0.6875rem] font-medium text-neutral-500 hover:text-neutral-900 transition">
                     Définir par défaut
                   </button>
                 )}
@@ -2334,7 +2339,7 @@ function PricingTiersTab() {
 
       <section className="pt-6 border-t border-neutral-200">
         <h3 className="text-xs font-bold text-neutral-400 uppercase tracking-wider mb-2">Comment utiliser les catégories tarifaires</h3>
-        <ol className="text-[11px] text-neutral-600 space-y-1 list-decimal list-inside">
+        <ol className="text-[0.6875rem] text-neutral-600 space-y-1 list-decimal list-inside">
           <li>Ajoutez vos catégories ici (ex : Détail, Semi-gros, Grossiste)</li>
           <li>Dans la fiche article, onglet "Prix et tarifs", renseignez un prix par catégorie</li>
           <li>Lors de la vente (POS ou Facturation), si l'article a plusieurs tarifs, un sélecteur s'affiche</li>
@@ -2449,16 +2454,16 @@ function SubscriptionTab({ initialReceipts }: { initialReceipts: boolean }) {
         {/* Subscription details */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-8 gap-y-3">
           <div>
-            <div className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 mb-0.5">Cycle</div>
+            <div className="text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400 mb-0.5">Cycle</div>
             <div className="text-sm font-semibold text-neutral-900">{billingCycle === 'lifetime' ? 'A vie' : billingCycle === 'yearly' ? 'Annuel' : 'Mensuel'}</div>
           </div>
           <div>
-            <div className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 mb-0.5">Renouvellement</div>
+            <div className="text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400 mb-0.5">Renouvellement</div>
             <div className="text-sm font-semibold text-neutral-900">{tenant.subscription_billing_online ? 'À chaque échéance' : autoRenew ? 'Auto' : 'Manuel'}</div>
           </div>
           {(subStart || (subStatus !== 'trial_active' && trialEnd)) && (
             <div>
-              <div className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 mb-0.5">Debut</div>
+              <div className="text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400 mb-0.5">Debut</div>
               <div className="text-sm font-semibold text-neutral-900">
                 {(subStart || trialEnd)?.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}
               </div>
@@ -2466,7 +2471,7 @@ function SubscriptionTab({ initialReceipts }: { initialReceipts: boolean }) {
           )}
           {planExpires && (
             <div>
-              <div className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 mb-0.5">Expiration</div>
+              <div className="text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400 mb-0.5">Expiration</div>
               <div className={`text-sm font-semibold ${subStatus === 'expired' ? 'text-red-600' : 'text-neutral-900'}`}>
                 {planExpires.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}
               </div>
@@ -2491,7 +2496,7 @@ function SubscriptionTab({ initialReceipts }: { initialReceipts: boolean }) {
           </div>
           <div className="text-right">
             <div className="text-xl font-extrabold text-neutral-900">{daysRemaining}</div>
-            <div className="text-[10px] text-neutral-500 font-medium">jour{daysRemaining > 1 ? 's' : ''} restant{daysRemaining > 1 ? 's' : ''}</div>
+            <div className="text-[0.625rem] text-neutral-500 font-medium">jour{daysRemaining > 1 ? 's' : ''} restant{daysRemaining > 1 ? 's' : ''}</div>
           </div>
         </section>
       )}

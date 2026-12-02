@@ -1,0 +1,315 @@
+/* The management layout shares one gutter so sticky toolbars align with their page. */
+.waarwi-page-container--nested {
+  padding-inline: 0;
+}
+
+.dashboard-compact-amount {
+  font-size: clamp(1.375rem, 7vw, 1.875rem);
+}
+
+.management-window-content {
+  block-size: 100%;
+  min-inline-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  container: management-window / inline-size;
+}
+
+.management-window-page {
+  min-block-size: 100%;
+  padding-block: 1.5rem 2rem;
+}
+
+.management-window-page:has(.dashboard-desktop) {
+  padding-block-start: 0;
+}
+
+.management-window-page .dashboard-toolbar { padding-inline: 0; }
+
+.dashboard-grid {
+  --w-type-xs: max(13px, 0.75rem);
+  --w-line-xs: 1.3;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.dashboard-summary { container: dashboard-summary / inline-size; }
+.dashboard-summary-body { grid-template-columns: minmax(0, 1fr); }
+
+.dashboard-primary-value {
+  font-size: min(6cqi, clamp(1.75rem, 3.3cqi, 3rem));
+  white-space: nowrap;
+}
+
+.dashboard-summary-kpis > * {
+  flex: 1 0 7.25rem;
+  min-inline-size: min-content;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-summary-kpis .num {
+  font-size: 1rem;
+  white-space: nowrap;
+}
+
+.dashboard-finance > .dashboard-stores:not(:first-child) {
+  border-block-start: 1px solid var(--w-separator);
+}
+
+.dashboard-store-scroll {
+  max-block-size: 11rem;
+  scrollbar-width: thin;
+}
+
+@container dashboard-summary (min-width: 57rem) {
+  .dashboard-summary-body {
+    grid-template-columns: minmax(max-content, 1.35fr) minmax(0, 4fr);
+  }
+}
+
+@container dashboard-layout (min-width: 40rem) {
+  .dashboard-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(15rem, 1fr);
+  }
+
+  .dashboard-grid > :is(.dashboard-summary, .dashboard-activity) { grid-column: 1 / -2; }
+  .dashboard-grid > :is(.dashboard-position, .dashboard-cash) { grid-column: -2 / -1; }
+  .dashboard-grid[data-multiple-stores] > .dashboard-finance { grid-column: 1 / -1; }
+
+  .dashboard-grid:not([data-multiple-stores]) > .dashboard-finance {
+    grid-column: 1 / -2;
+    grid-row: 2;
+  }
+
+  .dashboard-grid:not([data-multiple-stores]):has(> .dashboard-finance) > .dashboard-position {
+    grid-row: 1 / span 2;
+  }
+
+  @media screen and (min-width: 1536px) {
+    .dashboard-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(15rem, 1fr);
+    }
+  }
+}
+
+@container dashboard-layout (max-width: 66rem) {
+  .management-window-content .dashboard-toolbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "title profile" "controls controls";
+    padding-inline: 0;
+  }
+
+}
+
+@container management-window (width < 55rem) {
+  .management-window-content .waarwi-sales-table-view { display: none; }
+  .management-window-content .waarwi-sales-list { display: block; }
+}
+
+@container management-window (width < 44rem) {
+  [data-management-window][data-maximized="false"] .management-window-page { --w-page-gutter: 16px; }
+
+  .waarwi-stock-heading { flex: 1 1 0; min-inline-size: 0; overflow-wrap: anywhere; }
+  .waarwi-stock-wide-total { display: none; }
+  .waarwi-stock-compact-total { display: block; }
+
+  .waarwi-order-states {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    row-gap: .5rem;
+  }
+
+  .waarwi-order-states > button { flex: none; padding-inline: .5rem; }
+  .waarwi-order-states button { min-block-size: 2rem; }
+  .waarwi-order-row { display: grid; }
+  :is(.waarwi-order-columns, .waarwi-order-status) { display: none; }
+  :is(.waarwi-order-number, .waarwi-order-amount) { inline-size: auto; }
+  .waarwi-order-client { flex-wrap: wrap; overflow-wrap: anywhere; }
+  .waarwi-order-meta { display: flex; }
+
+  .waarwi-settings-groups { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+  .waarwi-ipm-tabs { display: none; }
+  .waarwi-ipm-select { display: block; }
+  .waarwi-ipm-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@container management-window (width < 28rem) {
+  .management-window-content .dashboard-toolbar-context { margin-inline-start: 0; }
+  .management-window-content .waarwi-sale-summary { flex-wrap: wrap; }
+  .management-window-content .waarwi-sale-amount { margin-inline-start: auto; }
+}
+
+[data-responsive-management] {
+  font-synthesis-weight: none;
+}
+
+@media screen and (max-width: 1023.98px) {
+  [data-responsive-management] { font-weight: 450; }
+}
+
+@media screen and (min-width: 640px) {
+  html:has([data-responsive-management]) {
+    font-size: clamp(15px, 0.85rem + 0.35vw, 18px);
+  }
+
+  [data-responsive-management] {
+    --w-page-gutter: 16px;
+    --w-type-xs: max(13px, clamp(0.75rem, 0.72rem + 0.15vw, 0.875rem));
+    --w-type-sm: clamp(0.875rem, 0.84rem + 0.2vw, 1rem);
+    --w-type-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+    --w-type-xl: clamp(1.25rem, 1.1rem + 0.8vw, 1.75rem);
+    --w-line-xs: 1.35;
+    --w-line-sm: 1.4;
+    --w-line-base: 1.5;
+    --w-line-xl: 1.25;
+    --w-text-muted: var(--w-text-sec);
+  }
+
+  .waarwi-page-container:not(.waarwi-page-container--nested),
+  .waarwi-breadcrumb {
+    padding-inline: var(--w-page-gutter);
+  }
+
+  .waarwi-page-header-bleed {
+    margin-inline: calc(-1 * var(--w-page-gutter));
+    padding-inline: var(--w-page-gutter);
+  }
+
+  [data-responsive-management] main {
+    font-size: var(--w-type-base);
+  }
+
+  [data-responsive-management] :is(main, .sidebar-aside, .neo-shell-header) :is(h1, h2, h3) {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  [data-responsive-management] :is(.text-neutral-400, .text-neutral-500, .text-gray-400, .text-gray-500, .text-slate-400, .text-slate-500) {
+    color: var(--w-text-sec);
+  }
+
+  [data-responsive-management] :is([class~="text-[0.5rem]"], [class~="text-[0.5625rem]"], [class~="text-[0.625rem]"], [class~="text-[0.6875rem]"], [class~="text-[0.75rem]"]) {
+    font-size: var(--w-type-xs);
+  }
+
+  .waarwi-table-scroll {
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+  }
+
+  .waarwi-table-main {
+    inline-size: auto;
+    overflow-wrap: anywhere;
+  }
+
+  .waarwi-sales-table thead th:not(.waarwi-table-main) {
+    inline-size: 1%;
+  }
+
+  .waarwi-sales-table .waarwi-table-main { min-inline-size: 11rem; }
+
+  .dashboard-compact {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: 1rem;
+  }
+
+  .dashboard-compact > * { min-inline-size: 0; }
+  .dashboard-compact-subscription:empty { display: none; }
+
+  .dashboard-compact:has(> .dashboard-compact-alerts) > .dashboard-compact-health,
+  .dashboard-compact:not(:has(> .dashboard-compact-period)) > .dashboard-compact-tabs {
+    grid-column: 1 / -1;
+  }
+
+  .dashboard-compact-stores {
+    max-block-size: 12rem;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .dashboard-compact > .dashboard-compact-panel {
+    margin-block: 0;
+    padding: 1rem;
+    border: 1px solid var(--w-separator);
+    border-radius: .75rem;
+  }
+
+  .dashboard-compact :is(p, label, [role="status"]) {
+    overflow-wrap: anywhere;
+  }
+
+  .dashboard-compact-amount {
+    font-size: clamp(1.75rem, 1.4rem + 1.8vw, 3rem);
+    font-variant-numeric: tabular-nums;
+  }
+
+}
+
+@media screen and (min-width: 768px) {
+  [data-responsive-management] { --w-page-gutter: 24px; }
+}
+
+@media screen and (min-width: 1536px) {
+  [data-responsive-management] { --w-page-gutter: 40px; }
+}
+
+@media screen and (min-width: 640px) and (max-width: 1023.98px) {
+  [data-tablet-rail] .neo-shell-mobile-menu {
+    left: 84px !important;
+    top: env(safe-area-inset-top) !important;
+    min-height: 56px;
+  }
+
+  [data-tablet-rail] .neo-shell-header:not(.hidden) {
+    min-height: calc(56px + env(safe-area-inset-top)) !important;
+    padding-block: env(safe-area-inset-top) 0 !important;
+  }
+
+  [data-tablet-rail] .waarwi-compact-header-actions { gap: 8px; }
+
+  [data-tablet-rail] :is(main, .neo-shell-header) :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea, .waarwi-body-text) {
+    font-size: max(1rem, var(--w-type-base));
+  }
+
+  [data-tablet-rail] main :is(td, .waarwi-list-copy) {
+    font-size: var(--w-type-base);
+  }
+}
+
+@media screen and (min-width: 640px) and (pointer: coarse) {
+  [data-responsive-management] :is(main, .waarwi-sidebar-layout, .float-sidebar-content, .neo-shell-header) :is(.btn-primary, .btn-secondary, .btn-ghost, .btn-icon, .nav-item, .neo-sidebar-footer-action, .neo-tab-button, .w-tr-hover[role="button"], button.w-tr-hover, summary, [role="tab"], [role="menuitem"]) {
+    min-block-size: 44px;
+  }
+
+  [data-responsive-management] :is(main, .waarwi-sidebar-layout, .float-sidebar-content) :is(button.btn-icon, summary, .neo-sidebar-footer-action) {
+    min-inline-size: 44px;
+  }
+
+  [data-responsive-management] :is(.article-toolbar, .neo-mobile-actions, .neo-tab-strip, .dashboard-toolbar-controls, .neo-tier-toolbar-actions, .acc-mobile-dock) {
+    gap: max(8px, var(--neo-gap, 8px));
+  }
+
+  [data-responsive-management] .waarwi-sidebar-layout nav button {
+    min-block-size: 44px;
+  }
+
+  [data-responsive-management] :is(.dashboard-compact-tabs, .dashboard-compact-period, .dashboard-toolbar-controls) button {
+    min-block-size: 44px;
+  }
+
+  [data-management-window] .waarwi-window-bar {
+    min-block-size: 52px;
+  }
+
+  [data-management-window] .waarwi-window-bar .waarwi-window-button {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+
+  [data-responsive-management] .waarwi-sidebar-layout nav button + button {
+    margin-block-start: 8px;
+  }
+}

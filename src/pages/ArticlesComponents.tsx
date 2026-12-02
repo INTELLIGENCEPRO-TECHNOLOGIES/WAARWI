@@ -25,7 +25,7 @@ export function Field({ label, inputId, children, hint, className = '' }: { labe
       {inputId ? <label className="label mb-1 text-xs font-semibold" htmlFor={inputId}>{label}</label>
         : <span className="label mb-1 text-xs font-semibold">{label}</span>}
       {children}
-      {hint && <p className="text-[11px] text-[var(--w-text-sec)] mt-1">{hint}</p>}
+      {hint && <p className="text-[0.6875rem] text-[var(--w-text-sec)] mt-1">{hint}</p>}
     </div>
   );
 }
@@ -458,7 +458,7 @@ export function StockTab({ form, setForm, editing, currentArticle, stockMap }: {
               <Package className={`w-4 h-4 ${mStatus.icon} shrink-0`} />
               <div>
                 <div className="text-sm font-semibold">Stock actuel <span className="num">{currentQty}</span> {form.unit || 'unité(s)'}</div>
-                <div className={`text-[10px] font-semibold ${mStatus.icon}`}>{mStatus.label}</div>
+                <div className={`text-[0.625rem] font-semibold ${mStatus.icon}`}>{mStatus.label}</div>
               </div>
             </div>
           )}
@@ -768,9 +768,9 @@ export function DesktopListView({ articles, categoryMap: _categoryMap, stockMap,
 
   return (
     <div className="border-y border-[var(--w-separator)]">
-      <div className="overflow-auto" style={{ maxHeight: 'calc(100vh - 300px)' }}>
-        <table className="w-full text-xs">
-          <thead className="bg-[var(--w-surface-el)] text-[11px] text-[var(--w-text-sec)] border-b border-[var(--w-separator)] sticky top-0 z-10">
+      <div className="waarwi-table-scroll overflow-auto" style={{ maxHeight: 'calc(100vh - 300px)' }}>
+        <table className="waarwi-article-edit-table w-full text-xs">
+          <thead className="bg-[var(--w-surface-el)] text-[0.6875rem] text-[var(--w-text-sec)] border-b border-[var(--w-separator)] sticky top-0 z-10">
             <tr>
               {selectionMode && (
                 <th className="px-2 py-2.5 w-8 bg-[var(--w-surface-el)]">
@@ -786,7 +786,7 @@ export function DesktopListView({ articles, categoryMap: _categoryMap, stockMap,
                 </th>
               )}
               {showCol('oem_ref') && (
-                <th className="px-2 py-2.5 text-left font-semibold min-w-[110px] bg-[var(--w-surface-el)] cursor-pointer select-none hover:text-brand-700 transition-colors" onClick={() => onSort?.('oem_ref')}>
+                <th className="article-secondary-column px-2 py-2.5 text-left font-semibold min-w-[110px] bg-[var(--w-surface-el)] cursor-pointer select-none hover:text-brand-700 transition-colors" onClick={() => onSort?.('oem_ref')}>
                   <span className="inline-flex items-center gap-1">Réf. OEM <SortIcon col="oem_ref" /></span>
                 </th>
               )}
@@ -816,7 +816,7 @@ export function DesktopListView({ articles, categoryMap: _categoryMap, stockMap,
                 </th>
               )}
               {showCol('purchase_price') && (
-                <th className="px-2 py-2.5 text-right font-semibold min-w-[90px] bg-[var(--w-surface-el)] cursor-pointer select-none hover:text-brand-700 transition-colors" onClick={() => onSort?.('purchase_price')}>
+                <th className="article-secondary-column px-2 py-2.5 text-right font-semibold min-w-[90px] bg-[var(--w-surface-el)] cursor-pointer select-none hover:text-brand-700 transition-colors" onClick={() => onSort?.('purchase_price')}>
                   <span className="inline-flex items-center gap-1 justify-end">Prix d'achat <SortIcon col="purchase_price" /></span>
                 </th>
               )}
@@ -851,8 +851,20 @@ export function DesktopListView({ articles, categoryMap: _categoryMap, stockMap,
                       <input value={getVal(a, 'name') || ''} onChange={e => onUpdateEdit(a.id, 'name', e.target.value)}
                         title={getVal(a, 'name') || ''}
                         className="w-input-ul flex-1 min-w-0 text-xs font-semibold text-slate-900" />
-                      {!tracksStock && <span className="shrink-0 text-[8px] font-bold text-[var(--w-text-muted)] whitespace-nowrap">Service</span>}
+                      {!tracksStock && <span className="shrink-0 text-[0.5rem] font-bold text-[var(--w-text-muted)] whitespace-nowrap">Service</span>}
                     </div>
+                    {(showCol('oem_ref') || showCol('purchase_price')) && (
+                      <details className="article-table-detail">
+                        <summary aria-label={`Détails de ${a.name}`}><ChevronDown size={16} aria-hidden="true" /></summary>
+                        {showCol('oem_ref') && <span className="block break-all text-[var(--w-text-sec)]">Réf. OEM {a.oem_ref || '—'}</span>}
+                        {showCol('purchase_price') && (
+                          <label className="grid gap-2">Prix d’achat
+                            <input type="number" value={getVal(a, 'purchase_price') || ''} onChange={e => onUpdateEdit(a.id, 'purchase_price', e.target.value)}
+                              className="w-input-ul w-full num" min="0" />
+                          </label>
+                        )}
+                      </details>
+                    )}
                   </td>
                   {showCol('internal_ref') && (
                     <td className="px-2 py-1.5">
@@ -860,7 +872,7 @@ export function DesktopListView({ articles, categoryMap: _categoryMap, stockMap,
                     </td>
                   )}
                   {showCol('oem_ref') && (
-                    <td className="px-2 py-1.5">
+                    <td className="article-secondary-column px-2 py-1.5">
                       <span className="text-xs font-mono text-slate-500 truncate block" title={a.oem_ref || ''}>{a.oem_ref || '—'}</span>
                     </td>
                   )}
@@ -897,7 +909,7 @@ export function DesktopListView({ articles, categoryMap: _categoryMap, stockMap,
                     </td>
                   )}
                   {showCol('purchase_price') && (
-                    <td className="px-2 py-1.5">
+                    <td className="article-secondary-column px-2 py-1.5">
                       <input type="number" value={getVal(a, 'purchase_price') || ''} onChange={e => onUpdateEdit(a.id, 'purchase_price', e.target.value)}
                         className="w-input-ul w-full text-xs font-bold text-right text-slate-900 num" min="0" />
                     </td>
@@ -905,9 +917,9 @@ export function DesktopListView({ articles, categoryMap: _categoryMap, stockMap,
                   {showCol('stock') && (
                     <td className="px-2 py-1.5 text-right">
                       {tracksStock ? (
-                        <span className={`text-[10px] font-bold num ${mStatus.badge}`}>{qty}</span>
+                        <span className={`text-[0.625rem] font-bold num ${mStatus.badge}`}>{qty}</span>
                       ) : (
-                        <span className="text-[9px] font-semibold text-[var(--w-text-muted)]">—</span>
+                        <span className="text-[0.5625rem] font-semibold text-[var(--w-text-muted)]">—</span>
                       )}
                     </td>
                   )}

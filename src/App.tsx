@@ -10,6 +10,8 @@ import { Registration } from './pages/Registration';
 import { loadRegistrationDraft } from './lib/registration';
 
 import { Shell, type Route } from './components/Shell';
+import { ManagementWorkspace } from './components/ManagementWorkspace';
+import { useManagementViewport } from './lib/useManagementViewport';
 import { Dashboard } from './pages/Dashboard';
 import { TenantMessagePopup } from './components/TenantMessagePopup';
 import { MultiCashAnnouncement } from './components/MultiCashAnnouncement';
@@ -251,6 +253,7 @@ const ROUTE_PERMISSION: Partial<Record<string, PermissionKey>> = {
 };
 
 function Inner() {
+  const viewport = useManagementViewport();
   const { loading, user, tenant, profile, currentSite } = useApp();
   const { can, loading: permsLoading } = usePermissions();
   const isSuperAdmin = profile?.role === 'super_admin';
@@ -281,7 +284,12 @@ function Inner() {
     const reference = new URLSearchParams(window.location.search).get('subscription_payment');
     return reference && /^[0-9a-f-]{36}$/i.test(reference) ? reference : null;
   });
-  const [route, setRoute] = useState<Route>('dashboard');
+  const [route, setActiveRoute] = useState<Route>('dashboard');
+  const [navigation, setNavigation] = useState(0);
+  const setRoute = useCallback((next: Route) => {
+    setActiveRoute(next);
+    setNavigation(previous => previous + 1);
+  }, []);
   const navigateFromShell=(r:Route)=>{
     if(r!==route&&ROUTE_MODULE[route]==='accounting'&&ROUTE_MODULE[r]!=='accounting'&&!window.dispatchEvent(new CustomEvent('waarwi:accounting-before-navigate',{cancelable:true,detail:{route:r}})))return;
     setRoute(r);
@@ -400,27 +408,38 @@ function Inner() {
 
   return (
     <>
-    <Shell route={route} onRoute={navigateFromShell} onOpenSubscription={onOpenSubscription}>
+    <Shell route={route} onRoute={navigateFromShell} onOpenSubscription={onOpenSubscription} viewport={viewport}>
       <Suspense fallback={<div className="p-6 flex items-center justify-center"><Loader2 className="w-5 h-5 animate-spin text-brand-700" /></div>}>
-        {route === 'dashboard' && <Dashboard onNavigate={(r: string) => setRoute(r as Route)} onOpenSubscription={onOpenSubscription} />}
+        <ManagementWorkspace key={`${user.id}:${tenant?.id}`} route={route} navigation={navigation} desktop={viewport === 'desktop'}
+          suspended={route === 'pos' || route === 'platform_admin' || ROUTE_MODULE[route] === 'accounting'}
+          canOpen={page => {
+            const module = ROUTE_MODULE[page];
+            const permission = ROUTE_PERMISSION[page];
+            return (!module || module === 'ipm' || enabled.includes(module)) && (!permission || can(permission));
+          }}
+          onNavigate={navigateFromShell}
+          views={{
+            dashboard: <Dashboard onNavigate={r => setRoute(r as Route)} onOpenSubscription={onOpenSubscription} />,
+            articles: <Articles onNavigate={r => setRoute(r as Route)} />,
+            master_catalog: <MasterCatalog />,
+            stock: <Stock />,
+            sales: <Sales onNavigate={r => setRoute(r as Route)} />,
+            online_orders: <OnlineOrders />,
+            cash_history: <CashHistory />,
+            coffre: <Coffre />,
+            settings: <Settings key={settingsEntry.n} initialTab={settingsEntry.tab} />,
+            reports: <Reports />,
+            ipm: <IPM />,
+            warranties: <Warranties />,
+            money_transfer: <MoneyTransfer />,
+            representatives: <Representatives />,
+          }}
+        />
         {route === 'pos' && <POS key={[profile?.id, tenant?.id, currentSite?.id].join(":")} onLeave={() => setRoute('dashboard')} onNavigate={(r: string) => setRoute(r as any)} />}
-        {route === 'articles' && <Articles onNavigate={(r: string) => setRoute(r as any)} />}
-        {route === 'master_catalog' && <MasterCatalog />}
-        {route === 'stock' && <Stock />}
-        {route === 'sales' && <Sales onNavigate={(r: string) => setRoute(r as any)} />}
         {tiersMounted && <Tiers visible={route === 'tiers'} onNavigate={(r: string) => setRoute(r as any)} />}
         {billingMounted && <Billing visible={route === 'billing'} onNavigate={(r: string) => setRoute(r as any)} />}
         {supplierOrdersMounted && <SupplierOrders visible={route === 'supplier_orders'} onNavigate={(r: string) => setRoute(r as any)} />}
-        {route === 'online_orders' && <OnlineOrders />}
-        {route === 'cash_history' && <CashHistory />}
-        {route === 'coffre' && <Coffre />}
         {ROUTE_MODULE[route]==='accounting' && tenant && !permsLoading && can('view_accounting') && enabled.includes('accounting') && <AccountingDesktop key={tenant.id+':'+user.id} route={route} onNavigate={setRoute} canAccess={r=>{const permission=ROUTE_PERMISSION[r];return ROUTE_MODULE[r]==='accounting'&&enabled.includes('accounting')&&(!permission||can(permission));}}/>}
-        {route === 'settings' && <Settings key={settingsEntry.n} initialTab={settingsEntry.tab} />}
-        {route === 'reports' && <Reports />}
-        {route === 'ipm' && <IPM />}
-        {route === 'warranties' && <Warranties />}
-        {route === 'money_transfer' && <MoneyTransfer />}
-        {route === 'representatives' && <Representatives />}
         {route === 'platform_admin' && isSuperAdmin && <PlatformAdmin />}
       </Suspense>
       {route !== 'platform_admin' && (

@@ -278,7 +278,7 @@ export function Reports() {
     <div className="neo-reports flex min-w-0 flex-col" style={{ minHeight: 'calc(100vh - 160px)' }}>
 
       {/* ── Header : title + context + actions ── */}
-      <div className="sm:sticky sm:top-0 z-10 -mx-3 sm:-mx-5 lg:-mx-8 px-3 sm:px-5 lg:px-8 -mt-3 sm:-mt-4 lg:-mt-6 pt-3 sm:pt-4 lg:pt-6 bg-[var(--w-surface)] border-b border-[var(--w-separator)]">
+      <div className="waarwi-page-header-bleed sm:sticky sm:top-0 z-10 -mx-3 sm:-mx-5 lg:-mx-8 px-3 sm:px-5 lg:px-8 -mt-3 sm:-mt-4 lg:-mt-6 pt-3 sm:pt-4 lg:pt-6 bg-[var(--w-surface)] border-b border-[var(--w-separator)]">
         <div className="neo-report-header flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-[var(--w-separator)] pb-3">
           <div className="min-w-0 flex-1 basis-48">
             <h1 className="text-lg font-bold leading-tight text-[var(--w-text)]">Rapports</h1>
@@ -308,7 +308,7 @@ export function Reports() {
                 key={d.key}
                 onClick={() => { setReportType(d.key); setViewMode('screen'); }}
                 aria-current={active ? 'true' : undefined}
-                className={`neo-tab-button shrink-0 border-b-2 py-2.5 text-[13px] transition-colors ${
+                className={`neo-tab-button shrink-0 border-b-2 py-2.5 text-[0.8125rem] transition-colors ${
                   active ? 'border-[var(--w-text)] font-semibold text-[var(--w-text)]' : 'border-transparent text-[var(--w-text-sec)] hover:text-[var(--w-text)]'
                 }`}
               >
@@ -359,7 +359,7 @@ export function Reports() {
           )}
 
           {loading && matches && (
-            <span className="ml-auto inline-flex items-center gap-1.5 text-[11px] text-neutral-400">
+            <span className="ml-auto inline-flex items-center gap-1.5 text-[0.6875rem] text-neutral-400">
               <Loader2 className="w-3 h-3 animate-spin" /> Actualisation…
             </span>
           )}
@@ -399,14 +399,14 @@ export function Reports() {
           <div className="pb-10">
             {errorMsg && (
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-l-2 border-neutral-900 pl-3 py-2">
-                <p className="text-[12px] text-neutral-600">{errorMsg}</p>
+                <p className="text-[0.75rem] text-neutral-600">{errorMsg}</p>
                 <button onClick={reload} className="btn-secondary shrink-0 px-2.5 py-1.5 text-xs">
                   <RefreshCw className="w-3.5 h-3.5" /> Réessayer
                 </button>
               </div>
             )}
             {multi && headerLabel && (
-              <p className="mb-4 text-[11px] text-neutral-500 leading-relaxed">{headerLabel}</p>
+              <p className="mb-4 text-[0.6875rem] text-neutral-500 leading-relaxed">{headerLabel}</p>
             )}
             {matches && viewData ? (
               <ReportScreen data={viewData} showMargin={showMargin} hideZero={hideZeroBalances} range={range} />
