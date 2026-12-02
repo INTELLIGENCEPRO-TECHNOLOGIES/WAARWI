@@ -1,6 +1,5 @@
 import { useState, useRef, useMemo, useEffect, useId, ReactNode } from 'react';
 import { Package, Trash2, X, Plus, Search, ChevronDown, ChevronUp, ChevronRight, CheckSquare, Square, Pencil, ArrowRight, Camera, Loader2, ArrowLeft, ArrowRight as ArrowRightIcon, Info, Tags, Boxes, Car, CheckCircle2, Percent, Settings2, Eye, EyeOff } from 'lucide-react';
-import { formatFCFA } from '../lib/format';
 import type { Article, Category, VehicleBrand } from '../lib/types';
 import { DocPanel, Modal } from '../components/Modal';
 import { PageSearch } from '../components/PageSearch';
@@ -104,29 +103,6 @@ export function PriceInput({ value, onChange, placeholder }: { value: number | '
 }
 
 // ── ArticleCard (mobile) ───────────────────────────────────
-
-export function ArticleCard({ article, category, qty, onEdit, selectionMode, selected, onToggleSelect, showStock }: {
-  article: Article; category?: Category; qty: number;
-  onEdit: () => void; onDelete: () => void;
-  selectionMode: boolean; selected: boolean; onToggleSelect: () => void;
-  showMargin: boolean; showStock: boolean;
-}) {
-  const reference = article.oem_ref || article.internal_ref;
-  return (
-    <button type="button" className="article-list-item" aria-pressed={selectionMode ? selected : undefined}
-      onClick={selectionMode ? onToggleSelect : onEdit}>
-      {selectionMode && (selected ? <CheckSquare size={17} aria-hidden="true" /> : <Square size={17} aria-hidden="true" />)}
-      <span className="article-list-item-main">
-        <strong>{article.name}</strong>
-        {(reference || category) && <span className="article-muted">{[reference, category?.name].filter(Boolean).join(' │ ')}</span>}
-        {showStock && article.track_stock !== false && <span className="article-muted">Stock <span className="num">{qty}</span></span>}
-      </span>
-      <strong className="num article-money">{formatFCFA(article.sale_price)}</strong>
-    </button>
-  );
-}
-
-// ── MasterCatalogGuide ─────────────────────────────────────
 
 export function MasterCatalogGuide({ step, articleCount: _articleCount, onStep, onDismiss, onGo }: {
   step: number; articleCount: number; onStep: (s: number) => void; onDismiss: () => void; onGo: () => void;
@@ -648,7 +624,7 @@ export function MobileArticleEdit({ form, setForm, editing, tab, setTab, save, s
   };
 
   return (
-    <Modal open onClose={onClose} title={form.name || 'Nouvel article'} size="xl" fullscreenMobile
+    <Modal open onClose={onClose} title={form.name || 'Nouvel article'} size="xl" fullscreenMobile focusOnOpen
       panelClassName={formMode === 'create' ? 'article-editor neo-article-create' : 'article-editor'} footer={
         formMode === 'create' ? <>
           <button type="button" onClick={saveAndNew} disabled={saving || switchingArticle} className="btn-secondary article-button"><Plus size={15} aria-hidden="true" />Enregistrer et nouveau</button>

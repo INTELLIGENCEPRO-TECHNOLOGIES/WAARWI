@@ -1,20 +1,59 @@
 import { useRealtimeRefresh } from '../lib/useRealtimeData';
-import { useEffect, useState, useCallback } from 'react';
-import { AlertTriangle, Info, CheckCircle2, AlertOctagon, X, ExternalLink } from 'lucide-react';
+import { type KeyboardEvent, useEffect, useState, useCallback, useRef, useId } from 'react';
+import { AlertTriangle, Info, CheckCircle2, AlertOctagon, Calendar, X, ExternalLink } from './Icons';
 import { supabase } from '../lib/supabase';
 import { useApp } from '../context/AppContext';
+import { formatDate } from '../lib/format';
+import { useBodyScrollLock } from './modalStack';
+import './tenant-message-popup.css';
 
-const SEV_CFG = {
-  info: { icon: Info, bg: 'from-neutral-700 to-neutral-900', border: 'border-neutral-200', text: 'text-neutral-800', soft: 'bg-neutral-50' },
-  success: { icon: CheckCircle2, bg: 'from-emerald-500 to-teal-700', border: 'border-emerald-200', text: 'text-emerald-800', soft: 'bg-emerald-50' },
-  warning: { icon: AlertTriangle, bg: 'from-amber-500 to-orange-600', border: 'border-amber-200', text: 'text-amber-800', soft: 'bg-amber-50' },
-  critical: { icon: AlertOctagon, bg: 'from-red-500 to-rose-700', border: 'border-red-200', text: 'text-red-800', soft: 'bg-red-50' },
+const icons = {
+  info: Info,
+  success: CheckCircle2,
+  warning: AlertTriangle,
+  critical: AlertOctagon,
+  upcoming: Calendar,
 } as const;
+
+function messageTone(message: { severity: string; title: string; target: string }): keyof typeof icons {
+  const { severity, title, target } = message;
+  if (severity === 'warning' && target === 'tenant') {
+    // Lifecycle and manual reminders are stored as warnings alongside ordinary platform messages.
+    const plainTitle = title.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/’/g, "'");
+    if (plainTitle === 'votre abonnement arrive a expiration' || plainTitle === "rappel : renouvellement d'abonnement") return 'upcoming';
+  }
+  if (severity === 'success' || severity === 'critical' || severity === 'warning') return severity;
+  return 'info';
+}
 
 export function TenantMessagePopup() {
   const { user, tenant, profile } = useApp();
   const [queue, setQueue] = useState<any[]>([]);
   const [idx, setIdx] = useState(0);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  const bodyId = useId();
+  const m = queue[idx];
+  const open = !!m;
+  const messageId = m?.id;
+
+  useBodyScrollLock(open);
+
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!open || !panel) return;
+    const previousFocus = document.activeElement;
+    return () => {
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected &&
+        (document.activeElement === document.body || panel.contains(document.activeElement))) {
+        previousFocus.focus({ preventScroll: true });
+      }
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (messageId) panelRef.current?.focus({ preventScroll: true });
+  }, [messageId]);
 
   const loadMessages = useCallback(async () => {
     if (!user || profile?.role === 'super_admin') return;
@@ -50,10 +89,18 @@ export function TenantMessagePopup() {
 
   useRealtimeRefresh(['tenant_messages'], loadMessages, !!user && !!tenant?.id && profile?.role !== 'super_admin');
 
-  if (queue.length === 0 || idx >= queue.length) return null;
-  const m = queue[idx];
-  const cfg = SEV_CFG[m.severity as keyof typeof SEV_CFG] || SEV_CFG.info;
-  const Icon = cfg.icon;
+  if (!m) return null;
+  const initialTone = messageTone(m);
+  const expiry = tenant?.plan_expires_at;
+  // A delivered reminder can remain unread when its subscription reaches the due date.
+  const overdue = initialTone === 'upcoming' && expiry && Date.parse(expiry) <= Date.now();
+  const tone = overdue ? 'critical' : initialTone;
+  const title = overdue ? 'URGENT : Abonnement expiré' : m.title;
+  const body = overdue
+    ? m.body.replace(/^(Votre abonnement .+?)(?: expire dans \d+ jours?| expire le \d{2}\/\d{2}\/\d{4})(?=\.)/u,
+      `$1 est arrivé à échéance le ${formatDate(expiry)}`)
+    : m.body;
+  const Icon = icons[tone];
 
   const ack = async () => {
     if (user) {
@@ -67,46 +114,57 @@ export function TenantMessagePopup() {
     setIdx(i => i + 1);
   };
 
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape') {
+      event.stopPropagation();
+      dismiss();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const controls = event.currentTarget.querySelectorAll<HTMLElement>('button, a[href]');
+    const first = controls[0];
+    const last = controls[controls.length - 1];
+    if (document.activeElement === event.currentTarget || document.activeElement === (event.shiftKey ? first : last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first)?.focus();
+    }
+  };
+
   return (
-    <div data-app-overlay className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in">
-      <div className="w-full max-w-md bg-white rounded-3xl overflow-hidden shadow-premium animate-slide-up">
-        <div className={`relative overflow-hidden bg-gradient-to-br ${cfg.bg} p-6 text-white`}>
-          <div className="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full blur-3xl -translate-y-10 translate-x-10" />
-          <div className="relative flex items-start gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-white/20 border border-white/30 backdrop-blur flex items-center justify-center shrink-0">
-              <Icon className="w-6 h-6" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="text-[10px] uppercase tracking-wider font-bold opacity-80">Message de la plateforme</div>
-              <h3 className="text-lg font-bold leading-tight mt-0.5">{m.title}</h3>
-            </div>
-            {!m.requires_ack && (
-              <button onClick={dismiss} className="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center shrink-0">
-                <X className="w-4 h-4" />
-              </button>
+    <div data-app-overlay className="tenant-message-overlay">
+      <div ref={panelRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId}
+        aria-describedby={body ? bodyId : undefined} onKeyDown={onKeyDown}
+        className="tenant-message-dialog" data-tone={tone}>
+        <header className="tenant-message-heading">
+          <Icon className="tenant-message-icon h-6 w-6" aria-hidden="true" />
+          <div className="min-w-0">
+            <p className="tenant-message-meta text-[10px] uppercase tracking-wider font-bold">Message de la plateforme</p>
+            <h3 id={titleId} className="mt-0.5 text-lg font-bold leading-tight">{title}</h3>
+          </div>
+          {!m.requires_ack && (
+            <button type="button" onClick={dismiss} className="btn-icon" aria-label="Fermer le message">
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
+          )}
+        </header>
+        {(body || queue.length > 1) && (
+          <div className="tenant-message-body">
+            {body && <p id={bodyId} className="text-sm whitespace-pre-wrap leading-relaxed">{body}</p>}
+            {queue.length > 1 && (
+              <p className="tenant-message-meta text-[11px] font-semibold">Message {idx + 1} sur {queue.length}</p>
             )}
           </div>
-        </div>
-        <div className="p-6">
-          {m.body && <p className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed">{m.body}</p>}
-          {queue.length > 1 && (
-            <div className="text-[11px] text-slate-400 mt-3 font-semibold">
-              Message {idx + 1} sur {queue.length}
-            </div>
-          )}
-        </div>
-        <div className="px-6 pb-6 flex items-center gap-2">
+        )}
+        <footer className="tenant-message-actions">
           {m.cta_url && m.cta_label && (
-            <a href={m.cta_url} target="_blank" rel="noreferrer"
-              className="flex-1 flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold">
-              {m.cta_label}<ExternalLink className="w-3.5 h-3.5" />
+            <a href={m.cta_url} target="_blank" rel="noreferrer" className="btn-secondary">
+              <span>{m.cta_label}{' '}<ExternalLink className="ms-1 inline-block h-3.5 w-3.5" aria-hidden="true" /></span>
             </a>
           )}
-          <button onClick={ack}
-            className={`flex-1 px-4 py-2.5 rounded-xl bg-gradient-to-r ${cfg.bg} text-white text-sm font-semibold hover:opacity-95 shadow-md`}>
+          <button type="button" onClick={ack} className="btn-primary">
             {m.requires_ack ? 'J\'ai compris' : 'Fermer'}
           </button>
-        </div>
+        </footer>
       </div>
     </div>
   );

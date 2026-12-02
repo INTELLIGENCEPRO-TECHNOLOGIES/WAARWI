@@ -1,7 +1,7 @@
 import { clayTouchHandlers } from '../lib/clayTouch';
 import { useRealtimeTick } from '../lib/useRealtimeData';
 import { type CSSProperties, ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { LayoutDashboard, ShoppingCart, Package, Boxes, Users, BookOpen, Settings, LogOut, Menu, ChevronDown, Calculator, History, FileText, TrendingUp, Globe, Bell, Crown, Library, Truck, Plus, ChevronRight, BarChart3, ClipboardList, Star, PanelLeftClose, PanelLeftOpen, Search, Lock, HeartPulse, ShieldCheck, ArrowRightLeft, UserCheck, X, Monitor, Check, Activity } from 'lucide-react';
+import { LayoutDashboard, ShoppingCart, Package, Boxes, Users, BookOpen, Settings, LogOut, Menu, ChevronDown, Calculator, History, FileText, TrendingUp, Globe, Bell, Crown, Library, Truck, Plus, ChevronRight, BarChart3, ClipboardList, Star, PanelLeftClose, PanelLeftOpen, Search, Lock, HeartPulse, ShieldCheck, ArrowRightLeft, UserCheck, X, Monitor, Check, Activity, Store } from 'lucide-react';
 import { AddressBook, CashRegister } from './Icons';
 import { AccountingNavigation } from './AccountingNavigation';
 import { useApp } from '../context/AppContext';
@@ -15,6 +15,7 @@ import SubscriptionStatus from './SubscriptionStatus';
 import { SubscriptionPaymentButton } from './SubscriptionPaymentPanel';
 import { WindowTaskbar } from './DesktopWindow';
 import { useWindowManager } from '../context/WindowManagerContext';
+import './SitePicker.css';
 
 
 export type Route =
@@ -442,7 +443,7 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
       setShellSubInfo({ planName: 'Standard', status, expiresAt, billingCycle });
     }
   }, [tenant]);
-  const [siteConfirmPending, setSiteConfirmPending] = useState<typeof sites[0] | null>(null);
+  const [siteConfirmPending, setSiteConfirmPending] = useState<{ site: typeof sites[0]; makeDefault?: boolean } | null>(null);
 
   const isPOS = route === 'pos';
   const isTiers = route === 'tiers';
@@ -780,7 +781,7 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
                         <div
                           key={s.id}
                           className={`flex items-center gap-2 px-2.5 py-2 mx-1 rounded-lg cursor-pointer transition-colors ${isActive ? 'bg-neutral-100' : 'hover:bg-neutral-50'}`}
-                          onClick={() => { if (isActive) { setSiteOpen(false); return; } setSiteConfirmPending(s); setSiteOpen(false); }}
+                          onClick={() => { if (isActive) { setSiteOpen(false); return; } setSiteConfirmPending({ site: s }); setSiteOpen(false); }}
                         >
                           <div className={`w-4.5 h-4.5 w-[18px] h-[18px] rounded border-2 flex items-center justify-center shrink-0 ${isActive ? 'border-neutral-900 bg-neutral-900' : 'border-neutral-300'}`}>
                             {isActive && <Check className="w-2.5 h-2.5 text-white" />}
@@ -1050,31 +1051,53 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
 
               <div className={`px-3 pt-2 pb-2.5 border-t space-y-1.5 border-[var(--w-separator-l)]`} style={{ paddingBottom: 'max(0.625rem, env(safe-area-inset-bottom))' }}>
                 {sites.length > 0 && (
-                  <div>
-                    <div className={`px-1 mb-1 text-[9px] font-semibold tracking-widest uppercase text-[var(--w-text-muted)]`}>Point de vente</div>
-                    <div className="max-h-28 overflow-auto space-y-0.5">
+                  <section className="neo-mobile-site-picker" aria-labelledby="mobile-site-picker-title">
+                    <div className="neo-mobile-site-picker-heading">
+                      <h2 id="mobile-site-picker-title">Point de vente</h2>
+                      <span>Par défaut</span>
+                    </div>
+                    <ul className="neo-mobile-site-options">
                       {sites.map(s => {
+                        const isActive = currentSite?.id === s.id;
                         const isDefault = effectiveDefaultSiteId === s.id;
                         return (
-                          <div key={s.id} className={`flex items-center gap-1 rounded-lg transition-colors hover:bg-[var(--w-hover)]`}>
+                          <li key={s.id} className="neo-mobile-site-option" data-active={isActive}>
                             <button
-                              onClick={() => { if (s.id === currentSite?.id) { closeDrawer(); return; } setSiteConfirmPending(s); closeDrawer(); }}
-                              className={`clay-action flex-1 flex items-center px-2.5 py-1.5 text-[12px] font-medium transition-colors ${currentSite?.id === s.id ? 'clay-selected text-[var(--w-text)] font-semibold' : 'text-[var(--w-text-sec)]'}`}
+                              type="button"
+                              onClick={() => { if (!isActive) setSiteConfirmPending({ site: s }); closeDrawer(); }}
+                              className="neo-mobile-site-select"
+                              aria-current={isActive ? 'true' : undefined}
                             >
-                              <span className="truncate flex-1 text-left">{s.name}</span>
+                              <Store aria-hidden="true" className="neo-mobile-site-icon" />
+                              <span className="neo-mobile-site-name">
+                                {s.name}
+                                {isActive && <span className="neo-mobile-site-active">Actif</span>}
+                              </span>
                             </button>
                             <button
-                              onClick={() => { setDefaultSite(s); closeDrawer(); }}
-                              title={isDefault ? 'Défaut' : 'Définir défaut'}
-                              className={`clay-action shrink-0 p-1.5 transition-colors ${isDefault ? 'text-[var(--w-text)]' : 'text-[var(--w-text-disabled)] hover:text-[var(--w-text-sec)]'}`}
+                              type="button"
+                              role="switch"
+                              aria-label={`Point de vente par défaut : ${s.name}`}
+                              aria-checked={isDefault}
+                              aria-disabled={isDefault || undefined}
+                              className="neo-mobile-site-default"
+                              onClick={() => {
+                                if (isDefault) return;
+                                if (!isActive && route === 'pos' && posCartCount > 0) {
+                                  setSiteConfirmPending({ site: s, makeDefault: true });
+                                  closeDrawer();
+                                  return;
+                                }
+                                void setDefaultSite(s);
+                              }}
                             >
-                              <Star className="w-3 h-3" fill={isDefault ? 'currentColor' : 'none'} />
+                              <span className="neo-mobile-site-switch-track" aria-hidden="true"><span /></span>
                             </button>
-                          </div>
+                          </li>
                         );
                       })}
-                    </div>
-                  </div>
+                    </ul>
+                  </section>
                 )}
                 <button onClick={signOut} className="w-full flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors text-red-600 hover:bg-red-50">
                   <LogOut className="w-4 h-4" />
@@ -1344,47 +1367,37 @@ export function Shell({ route, onRoute, children, onOpenSubscription }: {
       {/* Site switch confirmation modal */}
       {siteConfirmPending && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center">
-          <div className="absolute inset-0 bg-black/30 backdrop-blur-[2px]" onClick={() => setSiteConfirmPending(null)} />
-          <div className="relative bg-white rounded-2xl shadow-premium border border-neutral-200 w-[90vw] max-w-[340px] overflow-hidden animate-scale-in">
-            <div className="px-5 pt-5 pb-4">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-9 h-9 rounded-lg bg-neutral-100 flex items-center justify-center">
-                  <Monitor className="w-4.5 h-4.5 text-neutral-700" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-neutral-900">Changer de magasin</h3>
-                  <p className="text-[11px] text-neutral-400">Confirmer la bascule</p>
-                </div>
-              </div>
-              <div className="space-y-2">
-                <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-neutral-50 border border-neutral-100">
-                  <div className="w-2 h-2 rounded-full bg-neutral-300" />
-                  <span className="text-xs text-neutral-500 flex-1">Actuel</span>
-                  <span className="text-xs font-medium text-neutral-700">{currentSite?.name}</span>
-                </div>
-                <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-neutral-900 border border-neutral-800">
-                  <div className="w-2 h-2 rounded-full bg-white" />
-                  <span className="text-xs text-neutral-400 flex-1">Nouveau</span>
-                  <span className="text-xs font-semibold text-white">{siteConfirmPending.name}</span>
-                </div>
+          <div className="neo-site-confirm-shade" onClick={() => setSiteConfirmPending(null)} />
+          <div className="neo-site-confirm relative" role="dialog" aria-modal="true" aria-labelledby="site-confirm-title" onKeyDown={(e) => { if (e.key === 'Escape') setSiteConfirmPending(null); }}>
+            <div className="neo-site-confirm-body">
+              <h3 id="site-confirm-title" className="neo-site-confirm-title">
+                <Monitor aria-hidden="true" className="neo-mobile-site-icon" />
+                Changer de magasin
+              </h3>
+              <div className="neo-site-confirm-stores">
+                <div><span>Actuel</span><strong>{currentSite?.name}</strong></div>
+                <div><span>Nouveau</span><strong>{siteConfirmPending.site.name}</strong></div>
               </div>
               {route === 'pos' && posCartCount > 0 && (
-                <p className="mt-3 text-xs text-neutral-600">Le changement de magasin vide le panier en cours.</p>
+                <p>Le changement de magasin vide le panier en cours.</p>
               )}
             </div>
-            <div className="flex border-t border-neutral-100">
-              <button
-                onClick={() => setSiteConfirmPending(null)}
-                className="flex-1 flex items-center justify-center gap-1.5 px-4 py-3 text-xs font-medium text-neutral-500 hover:bg-neutral-50 transition-colors border-r border-neutral-100"
-              >
-                <X className="w-3.5 h-3.5" />
+            <div className="neo-site-confirm-actions">
+              <button type="button" autoFocus onClick={() => setSiteConfirmPending(null)}>
+                <X aria-hidden="true" className="w-3.5 h-3.5" />
                 Annuler
               </button>
               <button
-                onClick={() => { setCurrentSite(siteConfirmPending); setSiteConfirmPending(null); }}
-                className="flex-1 flex items-center justify-center gap-1.5 px-4 py-3 text-xs font-semibold text-neutral-900 hover:bg-neutral-50 transition-colors"
+                type="button"
+                className="neo-site-confirm-primary"
+                onClick={() => {
+                  const { site, makeDefault } = siteConfirmPending;
+                  if (makeDefault) void setDefaultSite(site);
+                  else setCurrentSite(site);
+                  setSiteConfirmPending(null);
+                }}
               >
-                <Check className="w-3.5 h-3.5" />
+                <Check aria-hidden="true" className="w-3.5 h-3.5" />
                 Confirmer
               </button>
             </div>

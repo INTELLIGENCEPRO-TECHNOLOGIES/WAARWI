@@ -13,7 +13,8 @@ import { PageSearch } from '../components/PageSearch';
 import { SearchableSelect } from '../components/SearchableSelect';
 import type { Article, Category, VehicleBrand } from '../lib/types';
 import { isAutoParts } from '../lib/types';
-import { ArticleCard, CategoryPickerModal, MasterCatalogGuide, DesktopListView, FullScreenArticleEdit, MobileArticleEdit } from './ArticlesComponents';
+import { CategoryPickerModal, MasterCatalogGuide, DesktopListView, FullScreenArticleEdit, MobileArticleEdit } from './ArticlesComponents';
+import { MobileCatalogProduct, MobileCatalogViewSwitch, type CatalogView } from './MobileCatalogView';
 
 type Form = Partial<Article> & { stock_init?: number };
 type Compat = { id?: string; brand_id: string; model_id: string; year_start: number; year_end: number; notes: string };
@@ -104,7 +105,7 @@ export function Articles({ onNavigate }: { onNavigate?: (route: string) => void 
   const userTouchedRef = useRef(false);
   const pendingReloadRef = useRef(false);
 
-  // Nouveaux états pour le mode affichage, édition en liste, et affichage plein écran
+  const [mobileView, setMobileView] = useState<CatalogView>('list');
   const [viewMode, setViewMode] = useState<'cards' | 'list'>(() => {
     const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
     return isMobile ? 'cards' : 'list';
@@ -839,12 +840,12 @@ export function Articles({ onNavigate }: { onNavigate?: (route: string) => void 
       <header className="article-page-header">
         <div className="article-page-title">
           <h1>Articles</h1>
-          <button type="button" onClick={openCreate} className="btn-primary article-button">
+          <button type="button" onClick={openCreate} className="btn-primary article-button catalog-desktop-only">
             <PackagePlus size={16} aria-hidden="true" />Nouvel article
           </button>
         </div>
         <PageSearch value={searchInput} onChange={handleSearchInput} placeholder="Référence ou désignation…" />
-        <div className="article-toolbar neo-article-actions" aria-label="Actions du catalogue">
+        <div role="group" className="article-toolbar catalog-article-actions" aria-label="Actions du catalogue">
           <button type="button" onClick={() => setFilterOpen(true)} className="btn-secondary article-button">
             <Filter size={15} aria-hidden="true" />
             <span>{categoryFilter ? selectedCategoryName : 'Catégorie'}</span>
@@ -860,6 +861,9 @@ export function Articles({ onNavigate }: { onNavigate?: (route: string) => void 
           </div>
           <button type="button" onClick={() => { if (!sharedArticles && currentSite) setImportTargetSite(currentSite.id); setImportExportOpen(true); }} className="btn-secondary article-button">
             <Download size={15} aria-hidden="true" /><span>Excel</span>
+          </button>
+          <button type="button" onClick={openCreate} className="btn-primary article-button catalog-mobile-only">
+            <PackagePlus size={16} aria-hidden="true" /><span>Nouvel article</span>
           </button>
         </div>
       </header>
@@ -893,7 +897,7 @@ export function Articles({ onNavigate }: { onNavigate?: (route: string) => void 
       )}
 
       {/* Stats chips */}
-      <div className="article-toolbar text-xs font-semibold">
+      <div className="article-toolbar catalog-stock-filters text-xs font-semibold">
         <button onClick={() => setStockFilter('all')} className={`shrink-0 py-1 num transition-all ${stockFilter === 'all' ? 'text-slate-900' : 'text-slate-400 hover:text-slate-600'}`}>{totalCount} article{totalCount > 1 ? 's' : ''}</button>
         {refreshing && <RefreshCw className="w-3 h-3 animate-spin text-neutral-400 shrink-0" />}
         {stats.inStock > 0 && <button type="button" aria-pressed={stockFilter === 'in'} onClick={() => setStockFilter(f => f === 'in' ? 'all' : 'in')} className={`shrink-0 py-1 inline-flex items-center gap-1 transition-all cursor-pointer ${stockFilter === 'in' ? 'text-emerald-700' : 'text-emerald-500/70 hover:text-emerald-700'}`}><span className={`w-1.5 h-1.5 rounded-full ${stockFilter === 'in' ? 'bg-emerald-600' : 'bg-emerald-400'}`} />{stats.inStock} en stock</button>}
@@ -918,13 +922,12 @@ export function Articles({ onNavigate }: { onNavigate?: (route: string) => void 
           action={!search && !categoryFilter && stockFilter === 'all' ? <button type="button" onClick={openCreate} className="btn-primary article-button"><PackagePlus size={16} aria-hidden="true" />Nouvel article</button> : undefined} />
       ) : (
         <>
-          {/* Mobile: lignes */}
-          <div className="md:hidden">
+          <MobileCatalogViewSwitch view={mobileView} onChange={setMobileView} />
+          <div className="catalog-mobile-results" data-view={mobileView}>
             {paginated.map(a => (
-              <ArticleCard key={a.id} article={a} category={categoryMap.get(a.category_id || '')} qty={stockMap[a.id] || 0}
-                onEdit={() => selectionMode ? toggleSelected(a.id) : void openArticle(a, 'mobile')} onDelete={() => setToDelete(a)}
-                selectionMode={selectionMode} selected={selectedIds.has(a.id)} onToggleSelect={() => toggleSelected(a.id)}
-                showMargin={can('view_margins')} showStock={can('view_stock_levels')} />
+              <MobileCatalogProduct key={a.id} name={a.name} price={a.sale_price} image={a.image_url}
+                view={mobileView} selected={selectionMode ? selectedIds.has(a.id) : undefined}
+                onClick={() => selectionMode ? toggleSelected(a.id) : void openArticle(a, 'mobile')} />
             ))}
           </div>
 
@@ -1073,7 +1076,7 @@ export function Articles({ onNavigate }: { onNavigate?: (route: string) => void 
       <ConfirmDialog open={bulkConfirmOpen} onClose={() => { if (!bulkDeleting) setBulkConfirmOpen(false); }} onConfirm={bulkDelete} title={`Supprimer ${selectedIds.size} article${selectedIds.size > 1 ? 's' : ''} ?`} message="Les articles sélectionnés seront supprimés ou désactivés. Cette action ne peut pas être annulée." confirmLabel={bulkDeleting ? 'Suppression…' : 'Supprimer la sélection'} danger />
 
       {/* ── Bulk action modal ────── */}
-      <Modal open={bulkActionOpen} onClose={() => !bulkDeleting && setBulkActionOpen(false)} title={`Modifier ${selectedIds.size} article${selectedIds.size === 1 ? '' : 's'}`} size="md" variant="flat" panelClassName="article-bulk-dialog" focusOnOpen
+      <Modal open={bulkActionOpen} onClose={() => !bulkDeleting && setBulkActionOpen(false)} title={`Modifier ${selectedIds.size} article${selectedIds.size === 1 ? '' : 's'}`} size="md" variant="flat" panelClassName="article-bulk-dialog" focusOnOpen footerClassName="neo-mobile-actions catalog-modal-actions"
         footer={<>
           <button type="button" onClick={() => setBulkActionOpen(false)} disabled={bulkDeleting} className="btn-secondary article-button"><X size={15} aria-hidden="true" />Annuler</button>
           <button type="button" onClick={applyBulkAction} disabled={!bulkAction || bulkDeleting} className="btn-primary article-button">

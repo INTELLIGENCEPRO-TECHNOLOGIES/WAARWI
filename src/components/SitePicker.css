@@ -1,0 +1,215 @@
+@media screen {
+  .neo-mobile-site-picker,
+  .neo-site-confirm {
+    --site-switch-width: 40px;
+    --site-switch-height: 24px;
+    --site-switch-inset: 3px;
+    --site-icon-size: 18px;
+  }
+
+  .neo-mobile-site-picker-heading,
+  .neo-mobile-site-option {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--neo-icon-gap);
+  }
+
+  .neo-mobile-site-picker-heading {
+    padding: var(--neo-icon-gap) var(--neo-gap);
+    color: var(--w-text-sec);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .neo-mobile-site-picker-heading h2 {
+    color: var(--w-text);
+    font-size: 0.875rem;
+  }
+
+  .neo-mobile-site-options {
+    display: grid;
+    gap: var(--neo-icon-gap);
+    max-block-size: min(30dvh, calc(3 * var(--neo-button-height) + 3 * var(--neo-icon-gap)));
+    padding: var(--neo-focus-offset);
+    margin: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    list-style: none;
+  }
+
+  .neo-mobile-site-option {
+    padding-inline-end: var(--neo-icon-gap);
+    border-radius: var(--neo-radius);
+  }
+
+  .neo-mobile-site-option[data-active="true"] {
+    background: var(--w-bg);
+    box-shadow: var(--neo-shadow-inset);
+  }
+
+  .neo-mobile-site-select,
+  .neo-mobile-site-default {
+    min-block-size: var(--neo-icon-height);
+    border-radius: var(--neo-radius);
+    color: var(--w-text);
+  }
+
+  .neo-mobile-site-select {
+    display: flex;
+    align-items: center;
+    gap: var(--neo-gap);
+    min-inline-size: 0;
+    padding: var(--neo-icon-gap) var(--neo-gap);
+    text-align: start;
+  }
+
+  .neo-mobile-site-name {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .neo-mobile-site-active {
+    display: block;
+    margin-block-start: var(--neo-focus-offset);
+    color: var(--w-text-sec);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .neo-mobile-site-icon {
+    inline-size: var(--site-icon-size);
+    block-size: var(--site-icon-size);
+    color: var(--w-text-sec);
+    flex: none;
+  }
+
+  .neo-mobile-site-default {
+    display: grid;
+    min-inline-size: var(--neo-icon-height);
+    place-items: center;
+  }
+
+  .neo-mobile-site-default[aria-disabled="true"] {
+    cursor: default;
+  }
+
+  .neo-mobile-site-switch-track {
+    display: flex;
+    align-items: center;
+    inline-size: var(--site-switch-width);
+    block-size: var(--site-switch-height);
+    padding-inline: var(--site-switch-inset);
+    border-radius: var(--site-switch-height);
+    background: var(--w-active);
+    box-shadow: var(--neo-shadow-inset);
+  }
+
+  .neo-mobile-site-switch-track > span {
+    inline-size: calc(var(--site-switch-height) - 2 * var(--site-switch-inset));
+    aspect-ratio: 1;
+    border: thin solid var(--w-separator);
+    border-radius: 50%;
+    background: var(--w-bg);
+  }
+
+  .neo-mobile-site-default[aria-checked="true"] .neo-mobile-site-switch-track {
+    justify-content: end;
+    background: var(--neo-accent);
+    box-shadow: none;
+  }
+
+  :is(.neo-mobile-site-select, .neo-mobile-site-default, .neo-site-confirm-actions > button):focus-visible {
+    outline: var(--neo-focus-size) solid var(--neo-accent);
+    outline-offset: calc(-1 * var(--neo-focus-size));
+  }
+
+  .neo-site-confirm {
+    inline-size: min(24rem, calc(100% - 2 * var(--neo-edge)));
+    max-block-size: calc(100dvh - 2 * var(--neo-edge));
+    overflow: auto;
+    border-radius: var(--neo-panel-radius);
+    background: var(--w-bg);
+    color: var(--w-text);
+    box-shadow: var(--neo-shadow-overlay);
+  }
+
+  .neo-site-confirm-body {
+    display: grid;
+    gap: var(--neo-gap);
+    padding: var(--neo-pad-x);
+  }
+
+  .neo-site-confirm-title {
+    display: flex;
+    align-items: center;
+    gap: var(--neo-icon-gap);
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .neo-site-confirm-stores > div {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--neo-gap);
+    align-items: baseline;
+    padding-block: var(--neo-icon-gap);
+    border-block-end: thin solid var(--w-separator);
+    font-size: 0.875rem;
+  }
+
+  .neo-site-confirm-stores strong {
+    text-align: end;
+    overflow-wrap: anywhere;
+  }
+
+  .neo-site-confirm-stores span,
+  .neo-site-confirm-body p {
+    color: var(--w-text-sec);
+  }
+
+  .neo-site-confirm-body p {
+    font-size: 0.875rem;
+  }
+
+  .neo-site-confirm-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--neo-gap);
+    padding: var(--neo-pad-x);
+    border-block-start: thin solid var(--w-separator);
+  }
+
+  .neo-site-confirm-actions > button {
+    display: flex;
+    min-block-size: var(--neo-button-height);
+    justify-content: center;
+    align-items: center;
+    gap: var(--neo-icon-gap);
+    padding-inline: var(--neo-pad-x);
+    border-radius: var(--neo-radius);
+    background: var(--w-bg);
+    color: var(--w-text);
+    box-shadow: var(--neo-shadow-raised);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .neo-site-confirm-actions > .neo-site-confirm-primary {
+    background: var(--neo-action-bg);
+    color: var(--neo-action-text);
+  }
+
+  .neo-site-confirm-actions > button:active {
+    box-shadow: var(--neo-shadow-inset);
+  }
+
+  .neo-site-confirm-shade {
+    position: absolute;
+    inset: 0;
+    background: var(--w-overlay);
+  }
+}
