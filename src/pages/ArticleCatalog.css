@@ -712,3 +712,28 @@
     line-height: 1.2;
   }
 }
+.article-table-detail {
+  display: none;
+}
+
+@media screen and (min-width: 768px) and (max-width: 1023.98px) and (orientation: portrait) {
+  .article-page :is(.article-secondary-column, .article-oem-inline) { display: none; }
+  .article-page .article-table-detail { display: block; }
+  .article-table-detail summary {
+    display: inline-grid;
+    place-items: center;
+    cursor: pointer;
+    list-style: none;
+    color: var(--w-text-sec);
+  }
+  .article-table-detail summary::-webkit-details-marker { display: none; }
+  .article-table-detail[open] summary svg { transform: rotate(180deg); }
+  .waarwi-article-edit-table th:nth-child(n) { min-width: 0; }
+}
+
+@media screen and (min-width: 640px) {
+  .master-catalog-table { table-layout: fixed; min-inline-size: 39rem; }
+  .master-catalog-table :is(th, td) { overflow-wrap: anywhere; }
+  .master-catalog-table thead th:first-child { inline-size: 3rem; }
+  .master-catalog-table thead th:nth-child(n + 3) { inline-size: 6.5rem; }
+}

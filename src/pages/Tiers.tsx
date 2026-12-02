@@ -847,7 +847,7 @@ export function Tiers({ visible = true, onNavigate }: { visible?: boolean; onNav
           <button
             onClick={() => setStatusFilter(prev => prev === 'active' ? '' : 'active')}
             aria-pressed={statusFilter === 'active'}
-            className="neo-tier-activity shrink-0 inline-flex items-center gap-1.5 px-2 py-1 text-[11px] font-semibold text-[var(--w-text-muted)] hover:text-[var(--w-text)] transition-colors"
+            className="neo-tier-activity shrink-0 inline-flex items-center gap-1.5 px-2 py-1 text-[0.6875rem] font-semibold text-[var(--w-text-muted)] hover:text-[var(--w-text)] transition-colors"
             title="Afficher uniquement les tiers actifs"
           >
             <span className="relative inline-flex items-center">
@@ -879,7 +879,7 @@ export function Tiers({ visible = true, onNavigate }: { visible?: boolean; onNav
           )}
         </div>
         {/* Row 3: filter tabs (mobile only, wrapping) */}
-        <div className="neo-tab-strip neo-tier-mobile-tabs mt-2 flex items-center divide-x divide-[var(--w-separator)] md:hidden">
+        <div className="neo-tab-strip neo-tier-mobile-tabs mt-2 flex items-center divide-x divide-[var(--w-separator)] lg:hidden">
           {filterTabs.map(ft => (
             <button
               key={ft.k}
@@ -896,7 +896,7 @@ export function Tiers({ visible = true, onNavigate }: { visible?: boolean; onNav
       {/* ── Body: filter panel + table ── */}
       <div className="flex-1 flex min-h-0 overflow-hidden">
         {/* Left filter panel — desktop */}
-        <aside className="neo-tab-strip neo-tier-filter hidden md:flex flex-col w-48 shrink-0 bg-[var(--w-surface)] border-r border-[var(--w-separator)] py-3 divide-y divide-[var(--w-separator)]">
+        <aside className="neo-tab-strip neo-tier-filter hidden lg:flex flex-col w-48 shrink-0 bg-[var(--w-surface)] border-r border-[var(--w-separator)] py-3 divide-y divide-[var(--w-separator)]">
           {filterTabs.map(ft => {
             const active = tab === ft.k;
             return (
@@ -908,7 +908,7 @@ export function Tiers({ visible = true, onNavigate }: { visible?: boolean; onNav
               >
                 <ft.Icon className="w-3.5 h-3.5 shrink-0" />
                 <span className="flex-1">{ft.l}</span>
-                <span className={`num text-[10px] font-bold ${active ? 'text-black' : 'text-slate-300'}`}>{ft.count}</span>
+                <span className={`num text-[0.625rem] font-bold ${active ? 'text-black' : 'text-slate-300'}`}>{ft.count}</span>
               </button>
             );
           })}
@@ -930,7 +930,7 @@ export function Tiers({ visible = true, onNavigate }: { visible?: boolean; onNav
           ) : (
             <div className="flex-1 min-h-0 overflow-auto">
               {/* Desktop table */}
-              <table className="w-full text-xs hidden sm:table">
+              <table className="w-full text-xs hidden sm:table waarwi-tiers-table">
                 <thead className="sticky top-0 z-[5]">
                   <tr className="bg-[var(--w-surface)] border-b border-[var(--w-separator)]">
                     <th className="px-3 py-2 text-left font-semibold text-[var(--w-text-sec)] w-[110px]">N° tiers</th>
@@ -956,9 +956,9 @@ export function Tiers({ visible = true, onNavigate }: { visible?: boolean; onNav
                         }}
                         className={`border-b border-[var(--w-separator-l)] cursor-pointer transition-colors ${isSelected ? 'bg-[var(--w-active)]' : 'hover:bg-[var(--w-hover)]'} ${!row.isActive && !isSelected ? 'opacity-50' : ''}`}
                       >
-                        <td className={`px-3 py-2 font-mono text-[11px] ${isSelected ? 'text-[var(--w-text-sec)]' : 'text-[var(--w-text-muted)]'}`}>{row.accountCode || '—'}</td>
+                        <td className={`px-3 py-2 font-mono text-[0.6875rem] ${isSelected ? 'text-[var(--w-text-sec)]' : 'text-[var(--w-text-muted)]'}`}>{row.accountCode || '—'}</td>
                         <td className="px-3 py-2">
-                          <span className={`inline-flex items-center gap-1 text-[10px] font-bold uppercase ${isSelected ? 'text-[var(--w-text-sec)]' : row.type === 'customer' ? 'text-brand-700' : 'text-amber-600'}`}>
+                          <span className={`inline-flex items-center gap-1 text-[0.625rem] font-bold uppercase ${isSelected ? 'text-[var(--w-text-sec)]' : row.type === 'customer' ? 'text-brand-700' : 'text-amber-600'}`}>
                             {row.type === 'customer' ? <Users className="w-3 h-3" /> : <Truck className="w-3 h-3" />}
                             <span className="hidden lg:inline">{row.type === 'customer' ? 'Client' : 'Fourn.'}</span>
                           </span>
@@ -967,7 +967,7 @@ export function Tiers({ visible = true, onNavigate }: { visible?: boolean; onNav
                         <td className={`px-3 py-2 ${isSelected ? 'text-[var(--w-text-sec)]' : 'text-[var(--w-text-muted)]'}`}>{row.phone || '—'}</td>
                         <td className={`px-3 py-2 text-right font-semibold num ${isSelected ? 'text-[var(--w-text)]' : row.balance > 0 ? 'text-amber-600' : row.balance < 0 ? 'text-emerald-600' : 'text-[var(--w-text-disabled)]'}`}>
                           <div className="leading-tight">{formatFCFA(Math.abs(row.balance))}</div>
-                          <div className={`text-[9px] font-bold uppercase tracking-wide ${isSelected ? 'text-[var(--w-text-sec)]' : row.balance > 0 ? 'text-amber-500' : row.balance < 0 ? 'text-emerald-500' : 'text-[var(--w-text-sec)]'}`}>{row.balance > 0 ? 'Solde dû' : row.balance < 0 ? 'Crédit dispo.' : 'Solde'}</div>
+                          <div className={`text-[0.5625rem] font-bold uppercase tracking-wide ${isSelected ? 'text-[var(--w-text-sec)]' : row.balance > 0 ? 'text-amber-500' : row.balance < 0 ? 'text-emerald-500' : 'text-[var(--w-text-sec)]'}`}>{row.balance > 0 ? 'Solde dû' : row.balance < 0 ? 'Crédit dispo.' : 'Solde'}</div>
                         </td>
                       </tr>
                     );
@@ -988,10 +988,10 @@ export function Tiers({ visible = true, onNavigate }: { visible?: boolean; onNav
                     >
                       <div className="flex items-start gap-2">
                         <div className="flex-1 min-w-0">
-                          <div className="break-words text-[13px] font-semibold leading-tight text-[var(--w-text)]">
+                          <div className="break-words text-[0.8125rem] font-semibold leading-tight text-[var(--w-text)]">
                             {row.name}
                           </div>
-                          <div className={`text-[11px] mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0 ${isSelected ? 'text-[var(--w-text-sec)]' : 'text-[var(--w-text-muted)]'}`}>
+                          <div className={`text-[0.6875rem] mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0 ${isSelected ? 'text-[var(--w-text-sec)]' : 'text-[var(--w-text-muted)]'}`}>
                             {row.accountCode && <span className="font-mono">{row.accountCode}</span>}
                             {row.accountCode && row.phone && <span className="text-[var(--w-text-disabled)]">|</span>}
                             {row.phone && <span>{row.phone}</span>}
@@ -999,10 +999,10 @@ export function Tiers({ visible = true, onNavigate }: { visible?: boolean; onNav
                           </div>
                         </div>
                         <div className="shrink-0 text-right">
-                          <div className={`text-[12px] font-bold num ${isSelected ? 'text-[var(--w-text)]' : row.balance > 0 ? 'text-amber-600' : row.balance < 0 ? 'text-emerald-600' : 'text-[var(--w-text-disabled)]'}`}>
+                          <div className={`text-[0.75rem] font-bold num ${isSelected ? 'text-[var(--w-text)]' : row.balance > 0 ? 'text-amber-600' : row.balance < 0 ? 'text-emerald-600' : 'text-[var(--w-text-disabled)]'}`}>
                             {formatFCFA(Math.abs(row.balance))}
                           </div>
-                          <div className={`text-[9px] font-bold uppercase tracking-wide ${isSelected ? 'text-[var(--w-text-sec)]' : row.balance > 0 ? 'text-amber-500' : row.balance < 0 ? 'text-emerald-500' : 'text-[var(--w-text-sec)]'}`}>{row.balance > 0 ? 'Solde dû' : row.balance < 0 ? 'Crédit dispo.' : 'Solde'}</div>
+                          <div className={`text-[0.5625rem] font-bold uppercase tracking-wide ${isSelected ? 'text-[var(--w-text-sec)]' : row.balance > 0 ? 'text-amber-500' : row.balance < 0 ? 'text-emerald-500' : 'text-[var(--w-text-sec)]'}`}>{row.balance > 0 ? 'Solde dû' : row.balance < 0 ? 'Crédit dispo.' : 'Solde'}</div>
                         </div>
                       </div>
                     </button>
@@ -1014,7 +1014,7 @@ export function Tiers({ visible = true, onNavigate }: { visible?: boolean; onNav
 
           {/* ── Bottom summary ── */}
           {!loading && unifiedRows.length > 0 && (
-            <div className="shrink-0 border-t border-[var(--w-separator)] bg-[var(--w-surface)] px-4 py-1.5 hidden sm:flex items-center gap-4 text-[11px] text-[var(--w-text-muted)]">
+            <div className="shrink-0 border-t border-[var(--w-separator)] bg-[var(--w-surface)] px-4 py-1.5 hidden sm:flex items-center gap-4 text-[0.6875rem] text-[var(--w-text-muted)]">
               <span className="num font-semibold">{unifiedRows.length}</span> tiers affichés
               {tab !== 'suppliers' && <span>| <span className="num font-semibold">{filteredCustomers.length}</span> clients</span>}
               {tab !== 'customers' && <span>| <span className="num font-semibold">{filteredSuppliers.length}</span> fournisseurs</span>}
@@ -1030,10 +1030,10 @@ export function Tiers({ visible = true, onNavigate }: { visible?: boolean; onNav
             <span className="text-xs font-bold text-[var(--w-text)] truncate max-w-[200px]">
               {selectedRow.type === 'customer' ? (selectedRow.data as Customer).name : (selectedRow.data as Supplier).name}
             </span>
-            <span className="text-[10px] font-semibold uppercase text-[var(--w-text-disabled)] shrink-0">{selectedRow.type === 'customer' ? 'Client' : 'Fournisseur'}</span>
+            <span className="text-[0.625rem] font-semibold uppercase text-[var(--w-text-disabled)] shrink-0">{selectedRow.type === 'customer' ? 'Client' : 'Fournisseur'}</span>
           </>
         ) : (
-          <span className="text-[11px] text-[var(--w-text-disabled)]">Sélectionnez un tiers pour agir</span>
+          <span className="text-[0.6875rem] text-[var(--w-text-disabled)]">Sélectionnez un tiers pour agir</span>
         )}
         <div className="flex-1" />
         <div className="flex items-center gap-1">
@@ -1115,7 +1115,7 @@ export function Tiers({ visible = true, onNavigate }: { visible?: boolean; onNav
         </>}>
         <div className="space-y-0 flat-form">
           <div className="pb-3">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-black mb-2">{t('tiers.identity')}</div>
+            <div className="text-[0.625rem] font-bold uppercase tracking-wider text-black mb-2">{t('tiers.identity')}</div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <ValidatedInput
               label={t('tiers.name')}
@@ -1140,7 +1140,7 @@ export function Tiers({ visible = true, onNavigate }: { visible?: boolean; onNav
             </div>
           </div>
           <div className="border-t border-neutral-100 pt-3 pb-3">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-black mb-2">{t('tiers.contact')}</div>
+            <div className="text-[0.625rem] font-bold uppercase tracking-wider text-black mb-2">{t('tiers.contact')}</div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <ValidatedInput
               label={t('tiers.phone')}
@@ -1177,7 +1177,7 @@ export function Tiers({ visible = true, onNavigate }: { visible?: boolean; onNav
             </div>
           </div>
           <div className="border-t border-neutral-100 pt-3">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-black mb-2">{t('tiers.credit')}</div>
+            <div className="text-[0.625rem] font-bold uppercase tracking-wider text-black mb-2">{t('tiers.credit')}</div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <FormField label={t('tiers.creditLimit')} hint={t('tiers.creditLimitHint')}>
               <input type="number" min={0} value={custForm.credit_limit || ''} onChange={e => setCustField('credit_limit', Number(e.target.value))} className="input" placeholder={t('tiers.creditLimitHint')} />
@@ -1205,7 +1205,7 @@ export function Tiers({ visible = true, onNavigate }: { visible?: boolean; onNav
         </>}>
         <div className="space-y-0 flat-form">
           <div className="pb-3">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-black mb-2">{t('tiers.identity')}</div>
+            <div className="text-[0.625rem] font-bold uppercase tracking-wider text-black mb-2">{t('tiers.identity')}</div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <ValidatedInput
               label={t('tiers.name')}
@@ -1232,7 +1232,7 @@ export function Tiers({ visible = true, onNavigate }: { visible?: boolean; onNav
             </div>
           </div>
           <div className="border-t border-neutral-100 pt-3 pb-3">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-black mb-2">{t('tiers.contact')}</div>
+            <div className="text-[0.625rem] font-bold uppercase tracking-wider text-black mb-2">{t('tiers.contact')}</div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <ValidatedInput
               label={t('tiers.phone')}
@@ -1269,7 +1269,7 @@ export function Tiers({ visible = true, onNavigate }: { visible?: boolean; onNav
             </div>
           </div>
           <div className="border-t border-neutral-100 pt-3">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-black mb-2">{t('tiers.commercialTerms')}</div>
+            <div className="text-[0.625rem] font-bold uppercase tracking-wider text-black mb-2">{t('tiers.commercialTerms')}</div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <FormField label={t('tiers.deliveryDays')}>
               <input type="number" value={supForm.delivery_days ?? ''} onChange={e => setSupField('delivery_days', Number(e.target.value))} className="input" min={0} />
@@ -1372,7 +1372,7 @@ export function Tiers({ visible = true, onNavigate }: { visible?: boolean; onNav
               )}
               {importRows.length > 0 && (
                 <div className="max-h-48 overflow-y-auto">
-                  <table className="w-full text-[11px]">
+                  <table className="w-full text-[0.6875rem]">
                     <thead className="border-b border-neutral-200">
                       <tr>
                         <th className="px-1 py-1.5 text-left font-semibold text-[var(--w-text-sec)]">Nom</th>
@@ -1402,18 +1402,18 @@ export function Tiers({ visible = true, onNavigate }: { visible?: boolean; onNav
               <div className="flex items-center justify-around py-2">
                 <div className="text-center">
                   <div className="text-2xl font-black text-emerald-700 num">{importResult.created}</div>
-                  <div className="text-[10px] font-semibold text-emerald-600 uppercase">Créés</div>
+                  <div className="text-[0.625rem] font-semibold text-emerald-600 uppercase">Créés</div>
                 </div>
                 <div className="w-px h-10 bg-neutral-200" />
                 <div className="text-center">
                   <div className="text-2xl font-black text-brand-700 num">{importResult.updated}</div>
-                  <div className="text-[10px] font-semibold text-brand-600 uppercase">Mis à jour</div>
+                  <div className="text-[0.625rem] font-semibold text-brand-600 uppercase">Mis à jour</div>
                 </div>
               </div>
               {importResult.errors.length > 0 && (
                 <div className="p-3 rounded-xl bg-red-50 border border-red-200 space-y-1.5">
                   <div className="text-xs font-bold text-red-700">{importResult.errors.length} erreur{importResult.errors.length > 1 ? 's' : ''}</div>
-                  <div className="max-h-32 overflow-y-auto text-[11px] text-red-600 space-y-0.5">
+                  <div className="max-h-32 overflow-y-auto text-[0.6875rem] text-red-600 space-y-0.5">
                     {importResult.errors.map((e, i) => <div key={i}>{e}</div>)}
                   </div>
                 </div>
@@ -1464,7 +1464,7 @@ export function Tiers({ visible = true, onNavigate }: { visible?: boolean; onNav
                 placeholder="0"
                 autoFocus
               />
-              <p className="text-[10px] text-[var(--w-text-disabled)] mt-1">Positionnez la dette comptable. Les acomptes et avoirs réduisent automatiquement la position nette. Positif = le tiers doit; Négatif = vous devez au tiers.</p>
+              <p className="text-[0.625rem] text-[var(--w-text-disabled)] mt-1">Positionnez la dette comptable. Les acomptes et avoirs réduisent automatiquement la position nette. Positif = le tiers doit; Négatif = vous devez au tiers.</p>
             </div>
             <div>
               <label className="label">Note (optionnel)</label>
@@ -1492,11 +1492,11 @@ export function Tiers({ visible = true, onNavigate }: { visible?: boolean; onNav
     <>
       {isDesktop && pageWindowOpen && (
         <DesktopWindow id={TIERS_PAGE_ID} title="Tiers" icon={<Users className="w-4 h-4" />}
-          onClose={closeTiersPage} background groupId={TIERS_GROUP}>
+          onClose={closeTiersPage} background groupId={TIERS_GROUP} startMaximized>
           {pageContent}
           {(() => { const gm = wmWindows.filter(w => w.groupId === TIERS_GROUP && w.id !== TIERS_PAGE_ID && w.minimized); if (!gm.length) return null; return (
             <div className="shrink-0 flex items-center gap-1 px-2 py-1 border-t border-[var(--w-separator-l)] bg-[var(--w-surface-el)]">
-              {gm.map(w => <button key={w.id} onClick={() => { restoreWindow(w.id); focusWindow(w.id); }} className="text-[11px] px-2 py-0.5 rounded bg-[var(--w-hover)] hover:bg-neutral-200 truncate max-w-[200px]">{w.title}</button>)}
+              {gm.map(w => <button key={w.id} onClick={() => { restoreWindow(w.id); focusWindow(w.id); }} className="text-[0.6875rem] px-2 py-0.5 rounded bg-[var(--w-hover)] hover:bg-neutral-200 truncate max-w-[200px]">{w.title}</button>)}
             </div>
           ); })()}
         </DesktopWindow>
@@ -1884,7 +1884,7 @@ function CustomerDetailModal({ view, customerList, showAccounting, onClose, wind
             </div>
             <button onClick={() => goToCustomer(nextCust)} disabled={!nextCust} className="p-1 rounded hover:bg-[var(--w-hover)] text-[var(--w-text-muted)] disabled:opacity-30 disabled:cursor-not-allowed shrink-0" title="Client suivant"><ChevronRight className="w-4 h-4" /></button>
             {!loading && <dl aria-label="Solde commercial" className="shrink-0 text-right">
-              <dt className="text-[10px] font-semibold text-[var(--w-text-muted)]">Solde commercial</dt>
+              <dt className="text-[0.625rem] font-semibold text-[var(--w-text-muted)]">Solde commercial</dt>
               <dd title={netDebt > 0 ? 'Solde dû' : creditAvailable > 0 ? 'Crédit disponible' : undefined}
                 className={['num text-sm font-semibold', netDebt > 0 ? 'text-red-600' : creditAvailable > 0 ? 'text-emerald-700' : ''].join(' ')}>
                 {formatFCFA(customerBalance)}
@@ -1911,19 +1911,19 @@ function CustomerDetailModal({ view, customerList, showAccounting, onClose, wind
                     <div>
                       <div className="flex items-center gap-4 mb-4 pb-3 border-b border-neutral-100 text-xs">
                         <div>
-                          <div className="text-[9px] uppercase tracking-wider text-[var(--w-text-disabled)] font-bold">Factures</div>
+                          <div className="text-[0.5625rem] uppercase tracking-wider text-[var(--w-text-disabled)] font-bold">Factures</div>
                           <div className="text-sm font-bold text-black num">{commercialeSummary.rows.length}</div>
                         </div>
                         <div>
-                          <div className="text-[9px] uppercase tracking-wider text-[var(--w-text-disabled)] font-bold">CA total</div>
+                          <div className="text-[0.5625rem] uppercase tracking-wider text-[var(--w-text-disabled)] font-bold">CA total</div>
                           <div className="text-sm font-bold text-black num">{formatFCFA(commercialeSummary.totalCA)}</div>
                         </div>
                         <div>
-                          <div className="text-[9px] uppercase tracking-wider text-[var(--w-text-disabled)] font-bold">Marge</div>
+                          <div className="text-[0.5625rem] uppercase tracking-wider text-[var(--w-text-disabled)] font-bold">Marge</div>
                           <div className="text-sm font-bold text-black num">{formatFCFA(commercialeSummary.totalMarge)}</div>
                         </div>
                         <div>
-                          <div className="text-[9px] uppercase tracking-wider text-[var(--w-text-disabled)] font-bold">Articles</div>
+                          <div className="text-[0.5625rem] uppercase tracking-wider text-[var(--w-text-disabled)] font-bold">Articles</div>
                           <div className="text-sm font-bold text-black num">{commercialeSummary.totalQty.toLocaleString('fr-FR')}</div>
                         </div>
                       </div>
@@ -1961,7 +1961,7 @@ function CustomerDetailModal({ view, customerList, showAccounting, onClose, wind
                             {commercialeSummary.rows.length > 0 && (
                               <tfoot className="border-t border-neutral-300 sticky bottom-0">
                                 <tr>
-                                  <td className="pl-0 pr-1 sm:px-3 py-2 font-bold text-[11px] text-black" colSpan={2}>TOTAUX</td>
+                                  <td className="pl-0 pr-1 sm:px-3 py-2 font-bold text-[0.6875rem] text-black" colSpan={2}>TOTAUX</td>
                                   <td className="px-1 sm:px-3 py-2 text-right num font-bold text-black">{commercialeSummary.totalQty.toLocaleString('fr-FR')}</td>
                                   <td className="pl-1 pr-0 sm:px-3 py-2 text-right num font-bold text-black">{formatFCFA(commercialeSummary.totalCA)}</td>
                                   <td className="px-3 py-2 text-right num font-bold text-black hidden sm:table-cell">{formatFCFA(commercialeSummary.totalCost)}</td>
@@ -2071,7 +2071,7 @@ function CustomerDetailModal({ view, customerList, showAccounting, onClose, wind
         <div className="flex items-center justify-between">
           <div>
             <div className="text-sm font-bold text-black">{c.name}</div>
-            <div className="text-[9px] font-semibold tracking-wider uppercase text-[var(--w-text-disabled)] mt-0.5">
+            <div className="text-[0.5625rem] font-semibold tracking-wider uppercase text-[var(--w-text-disabled)] mt-0.5">
               {key === 'payment' && 'Encaissement avec imputation'}
               {key === 'docs' && 'Documents de ventes │ statistiques'}
               {key === 'pricing' && 'Prix spéciaux par article'}
@@ -2081,17 +2081,17 @@ function CustomerDetailModal({ view, customerList, showAccounting, onClose, wind
           <div className="text-right">
             {netDebt > 0 ? (
               <div className="text-amber-700">
-                <div className="text-[9px] font-bold uppercase tracking-wider opacity-70 leading-none">Solde dû</div>
+                <div className="text-[0.5625rem] font-bold uppercase tracking-wider opacity-70 leading-none">Solde dû</div>
                 <div className="text-sm font-bold tabular-nums leading-none mt-0.5">{formatFCFA(netDebt)}</div>
               </div>
             ) : creditAvailable > 0 ? (
               <div className="text-emerald-700">
-                <div className="text-[9px] font-bold uppercase tracking-wider opacity-70 leading-none">Crédit disponible</div>
+                <div className="text-[0.5625rem] font-bold uppercase tracking-wider opacity-70 leading-none">Crédit disponible</div>
                 <div className="text-sm font-bold tabular-nums leading-none mt-0.5">{formatFCFA(creditAvailable)}</div>
               </div>
             ) : (
               <div className="text-[var(--w-text-muted)]">
-                <div className="text-[9px] font-bold uppercase tracking-wider opacity-70 leading-none">Solde</div>
+                <div className="text-[0.5625rem] font-bold uppercase tracking-wider opacity-70 leading-none">Solde</div>
                 <div className="text-sm font-bold tabular-nums leading-none mt-0.5">0 FCFA</div>
               </div>
             )}
@@ -2222,7 +2222,7 @@ function LedgerView({ customerName, statement, statementLoading, dateFrom, dateT
   }
 
   const balanceSummary = (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[var(--w-text)] px-1">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.6875rem] text-[var(--w-text)] px-1">
       <span className="font-semibold">Solde commercial</span>
       <span className={`font-bold num ${dirColor(Number(statement?.balance || 0))}`}>
         {formatFCFA(Math.abs(Number(statement?.balance || 0)))} {dirLabel(Number(statement?.balance || 0))}
@@ -2244,7 +2244,7 @@ function LedgerView({ customerName, statement, statementLoading, dateFrom, dateT
 
       {/* Toolbar */}
       <div className="flex flex-wrap items-center gap-2 mb-2">
-        <button onClick={onOpenPicker} className="inline-flex items-center gap-1.5 px-0 py-1 text-[11px] font-medium text-[var(--w-text)] hover:underline">
+        <button onClick={onOpenPicker} className="inline-flex items-center gap-1.5 px-0 py-1 text-[0.6875rem] font-medium text-[var(--w-text)] hover:underline">
           <Calendar className="w-3 h-3 text-[var(--w-text)]" />
           {dateFrom || dateTo ? (
             <span>{dateFrom && new Date(dateFrom).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' })} — {dateTo && new Date(dateTo).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' })}</span>
@@ -2253,25 +2253,25 @@ function LedgerView({ customerName, statement, statementLoading, dateFrom, dateT
         {(dateFrom || dateTo) && (
           <button onClick={onClearDates} className="text-[var(--w-text-disabled)] hover:text-[var(--w-text-sec)] p-0.5" title="Effacer"><X className="w-3.5 h-3.5" /></button>
         )}
-        <button onClick={onPrint} className="inline-flex items-center gap-1.5 px-0 py-1 text-[11px] font-medium text-[var(--w-text-muted)] hover:text-[var(--w-text)] hover:underline transition-colors" title="Imprimer le relevé">
+        <button onClick={onPrint} className="inline-flex items-center gap-1.5 px-0 py-1 text-[0.6875rem] font-medium text-[var(--w-text-muted)] hover:text-[var(--w-text)] hover:underline transition-colors" title="Imprimer le relevé">
           <Printer className="w-3.5 h-3.5" /> Imprimer
         </button>
         {/* Desktop: inline filter buttons */}
         <div className="hidden sm:flex items-center gap-0.5 ml-auto">
           {kindButtons.map(o => (
             <button key={o.v} onClick={() => setKindFilter(o.v)}
-              className={`px-2 py-0.5 text-[11px] font-medium transition-colors ${kindFilter === o.v ? 'text-[var(--w-text)] border-b-2 border-[var(--w-text)]' : 'text-[var(--w-text-disabled)] hover:text-[var(--w-text-sec)]'}`}>
+              className={`px-2 py-0.5 text-[0.6875rem] font-medium transition-colors ${kindFilter === o.v ? 'text-[var(--w-text)] border-b-2 border-[var(--w-text)]' : 'text-[var(--w-text-disabled)] hover:text-[var(--w-text-sec)]'}`}>
               {o.l}
             </button>
           ))}
         </div>
-        <span className="text-[10px] text-[var(--w-text-disabled)] ml-auto sm:ml-2 num">{filteredRows.length} ligne{filteredRows.length > 1 ? 's' : ''}</span>
+        <span className="text-[0.625rem] text-[var(--w-text-disabled)] ml-auto sm:ml-2 num">{filteredRows.length} ligne{filteredRows.length > 1 ? 's' : ''}</span>
       </div>
       {/* Mobile: horizontally scrollable filter tabs */}
       <div className="sm:hidden -mx-3 px-3 mb-2 overflow-x-auto flex gap-0.5 pb-1 scrollbar-hide border-b border-[var(--w-separator-l)]">
         {kindButtons.map(o => (
           <button key={o.v} onClick={() => setKindFilter(o.v)}
-            className={`shrink-0 px-2.5 py-1.5 text-[11px] font-medium transition-colors ${kindFilter === o.v ? 'text-[var(--w-text)] border-b-2 border-[var(--w-text)]' : 'text-[var(--w-text-disabled)] border-b-2 border-transparent'}`}>
+            className={`shrink-0 px-2.5 py-1.5 text-[0.6875rem] font-medium transition-colors ${kindFilter === o.v ? 'text-[var(--w-text)] border-b-2 border-[var(--w-text)]' : 'text-[var(--w-text-disabled)] border-b-2 border-transparent'}`}>
             {o.l}
           </button>
         ))}
@@ -2326,7 +2326,7 @@ function LedgerView({ customerName, statement, statementLoading, dateFrom, dateT
                       </td>
                       <td className="px-3 py-1.5 font-mono text-[var(--w-text-sec)] hidden sm:table-cell">{r.piece || '—'}</td>
                       <td className={`px-3 py-1.5 font-medium hidden sm:table-cell${!r.affects ? ' text-[var(--w-text-muted)] italic' : ' text-[var(--w-text)]'}`}>
-                        {r.label}{!r.affects && <span className="ml-1.5 text-[10px] text-[var(--w-text-disabled)] font-normal">Déjà comptabilisé</span>}
+                        {r.label}{!r.affects && <span className="ml-1.5 text-[0.625rem] text-[var(--w-text-disabled)] font-normal">Déjà comptabilisé</span>}
                       </td>
                       <td className={`px-1 sm:px-3 py-1.5 text-right num font-medium whitespace-nowrap${!r.affects ? ' text-[var(--w-text-disabled)]' : ' text-[var(--w-text)]'}`}>{Number(r.debit) > 0 ? formatFCFA(Number(r.debit)) : ''}</td>
                       <td className={`pl-1 pr-2 sm:px-3 py-1.5 text-right num font-medium whitespace-nowrap border-l border-[var(--w-separator-l)]${!r.affects ? ' text-[var(--w-text-disabled)]' : ' text-[var(--w-text)]'}`}>{Number(r.credit) > 0 ? formatFCFA(Number(r.credit)) : ''}</td>
@@ -2336,10 +2336,10 @@ function LedgerView({ customerName, statement, statementLoading, dateFrom, dateT
                     {isExpanded && (
                       <tr className="sm:hidden border-b border-[var(--w-separator)] bg-neutral-50">
                         <td colSpan={3} className="px-3 py-2">
-                          <div className="pl-4 space-y-0.5 text-[11px]">
+                          <div className="pl-4 space-y-0.5 text-[0.6875rem]">
                             <div className={`font-medium${!r.affects ? ' text-[var(--w-text-muted)] italic' : ' text-[var(--w-text)]'}`}>
                               {r.label}
-                              {!r.affects && <span className="ml-1 text-[10px] text-[var(--w-text-disabled)] font-normal">Déjà comptabilisé</span>}
+                              {!r.affects && <span className="ml-1 text-[0.625rem] text-[var(--w-text-disabled)] font-normal">Déjà comptabilisé</span>}
                             </div>
                             {r.piece ? (
                               <div className="text-[var(--w-text-sec)]">Pièce : <span className="font-mono">{r.piece}</span></div>
@@ -2397,7 +2397,7 @@ function PaymentForm({ unpaid, methods, paySale, setPaySale, payAmount, setPayAm
       {/* Montant à régler | Dû — deux colonnes, trait vertical fin */}
       <div className="grid grid-cols-2 py-1">
         <div className="pr-4">
-          <label className="text-[10px] uppercase font-semibold text-[var(--w-text-muted)] tracking-wide">Montant à régler</label>
+          <label className="text-[0.625rem] uppercase font-semibold text-[var(--w-text-muted)] tracking-wide">Montant à régler</label>
           <div className="mt-1 flex items-baseline gap-1">
             <input type="number" value={payAmount} onChange={e => setPayAmount(e.target.value)}
               className="text-lg font-bold text-[var(--w-text)] focus:outline-none flex-1 min-w-0 placeholder:text-slate-300 bg-transparent" placeholder="0" min={0} />
@@ -2407,13 +2407,13 @@ function PaymentForm({ unpaid, methods, paySale, setPaySale, payAmount, setPayAm
         <div className="pl-4 border-l border-neutral-200">
           {selected ? (
             <>
-              <div className="text-[10px] uppercase font-semibold text-[var(--w-text-muted)] tracking-wide">{isBalance ? 'Report de solde' : 'Dû'}</div>
+              <div className="text-[0.625rem] uppercase font-semibold text-[var(--w-text-muted)] tracking-wide">{isBalance ? 'Report de solde' : 'Dû'}</div>
               <div className="mt-1 text-sm font-bold text-slate-800 num">{formatFCFA(due)}</div>
-              {amt > 0 && <div className="text-[11px] text-[var(--w-text-muted)] mt-0.5">Reste : <span className={`font-bold num ${remaining === 0 ? 'text-emerald-700' : 'text-amber-700'}`}>{formatFCFA(remaining)}</span></div>}
+              {amt > 0 && <div className="text-[0.6875rem] text-[var(--w-text-muted)] mt-0.5">Reste : <span className={`font-bold num ${remaining === 0 ? 'text-emerald-700' : 'text-amber-700'}`}>{formatFCFA(remaining)}</span></div>}
             </>
           ) : (
             <>
-              <div className="text-[10px] uppercase font-semibold text-[var(--w-text-muted)] tracking-wide">Imputation</div>
+              <div className="text-[0.625rem] uppercase font-semibold text-[var(--w-text-muted)] tracking-wide">Imputation</div>
               <div className="mt-1 text-xs text-[var(--w-text-disabled)]">Aucune facture</div>
             </>
           )}
@@ -2422,7 +2422,7 @@ function PaymentForm({ unpaid, methods, paySale, setPaySale, payAmount, setPayAm
 
       {/* Imputer sur — champ underline */}
       <div className="mt-3">
-        <label className="text-[10px] uppercase font-semibold text-[var(--w-text-muted)] tracking-wide mb-1 block">Imputer sur</label>
+        <label className="text-[0.625rem] uppercase font-semibold text-[var(--w-text-muted)] tracking-wide mb-1 block">Imputer sur</label>
         <SearchableSelect
           variant="underline"
           options={[
@@ -2438,20 +2438,20 @@ function PaymentForm({ unpaid, methods, paySale, setPaySale, payAmount, setPayAm
         />
         {unpaid.some((s: any) => s.id === '__balance__') && (
           <button type="button" onClick={() => { setPaySale('__balance__'); onSelectSale('__balance__'); }}
-            className={`mt-1.5 text-[11px] font-medium transition-colors ${isBalance ? 'text-[var(--w-text)] font-semibold' : 'text-[var(--w-text-muted)] hover:text-[var(--w-text)]'}`}>
+            className={`mt-1.5 text-[0.6875rem] font-medium transition-colors ${isBalance ? 'text-[var(--w-text)] font-semibold' : 'text-[var(--w-text-muted)] hover:text-[var(--w-text)]'}`}>
             Report de solde │ {formatFCFA(unpaid.find((s: any) => s.id === '__balance__')?.total || 0)}
           </button>
         )}
-        {unpaid.length === 0 && <div className="text-[11px] text-emerald-700 mt-1 inline-flex items-center gap-1"><Check className="w-3 h-3" />Aucune créance en attente</div>}
+        {unpaid.length === 0 && <div className="text-[0.6875rem] text-emerald-700 mt-1 inline-flex items-center gap-1"><Check className="w-3 h-3" />Aucune créance en attente</div>}
       </div>
 
       {/* Modes de règlement — une seule ligne, soulignement du mode actif */}
       <div className="mt-3">
-        <label className="text-[10px] uppercase font-semibold text-[var(--w-text-muted)] tracking-wide mb-1 block">Mode</label>
+        <label className="text-[0.625rem] uppercase font-semibold text-[var(--w-text-muted)] tracking-wide mb-1 block">Mode</label>
         <div className="flex items-center gap-4">
           {methods.map((m: any) => (
             <button key={m.id} type="button" onClick={() => setPayMethod(m.id)}
-              className={`text-[12px] pb-1 transition-all border-b-2 ${payMethod === m.id ? 'border-[var(--w-text)] text-[var(--w-text)] font-semibold' : 'border-transparent text-[var(--w-text-disabled)] hover:text-[var(--w-text-sec)]'}`}>
+              className={`text-[0.75rem] pb-1 transition-all border-b-2 ${payMethod === m.id ? 'border-[var(--w-text)] text-[var(--w-text)] font-semibold' : 'border-transparent text-[var(--w-text-disabled)] hover:text-[var(--w-text-sec)]'}`}>
               {m.name}
             </button>
           ))}
@@ -2460,14 +2460,14 @@ function PaymentForm({ unpaid, methods, paySale, setPaySale, payAmount, setPayAm
 
       {/* Référence — bare-input */}
       <div className="mt-3">
-        <label className="text-[10px] uppercase font-semibold text-[var(--w-text-muted)] tracking-wide mb-1 block">Référence (optionnel)</label>
+        <label className="text-[0.625rem] uppercase font-semibold text-[var(--w-text-muted)] tracking-wide mb-1 block">Référence (optionnel)</label>
         <input value={payRef} onChange={e => setPayRef(e.target.value)}
           className="bare-input text-sm py-1.5"
           placeholder="N° bordereau, transaction…" />
       </div>
 
       {/* Imputé sur la caisse du jour */}
-      <div className="mt-3 text-[11px] text-[var(--w-text-muted)]">
+      <div className="mt-3 text-[0.6875rem] text-[var(--w-text-muted)]">
         Imputé sur la caisse du jour
       </div>
 
@@ -2493,12 +2493,12 @@ function DocsView({ kpis, docs, dateFrom, dateTo, onOpenPicker, onClearDates, on
   return (
     <div>
       <div className="flex flex-wrap items-center gap-2 mb-2">
-        <button onClick={onOpenPicker} className="inline-flex items-center gap-1.5 px-0 py-1 text-[11px] font-medium text-[var(--w-text)] hover:underline">
+        <button onClick={onOpenPicker} className="inline-flex items-center gap-1.5 px-0 py-1 text-[0.6875rem] font-medium text-[var(--w-text)] hover:underline">
           <Calendar className="w-3 h-3 text-[var(--w-text)]" />
           {dateFrom && dateTo ? `${formatDate(dateFrom)} → ${formatDate(dateTo)}` : dateFrom ? `Depuis ${formatDate(dateFrom)}` : dateTo ? `Jusqu'au ${formatDate(dateTo)}` : 'Période'}
         </button>
         {(dateFrom || dateTo) && <button onClick={onClearDates} className="text-[var(--w-text-disabled)] hover:text-[var(--w-text-sec)] p-0.5"><X className="w-3.5 h-3.5" /></button>}
-        <span className="ml-auto text-[10px] text-[var(--w-text-disabled)] num">{kpis.count} factures | CA {formatFCFA(kpis.ca)} | Marge {formatFCFA(kpis.marge)} ({kpis.margePct.toFixed(1)}%)</span>
+        <span className="ml-auto text-[0.625rem] text-[var(--w-text-disabled)] num">{kpis.count} factures | CA {formatFCFA(kpis.ca)} | Marge {formatFCFA(kpis.marge)} ({kpis.margePct.toFixed(1)}%)</span>
       </div>
       {docs.length === 0 ? (
         <div className="text-sm text-[var(--w-text-muted)] py-10 text-center">Aucun document sur cette période.</div>
@@ -2622,7 +2622,7 @@ function MobileSupplierOrderDetail({ order, items, payments: pays, supplierName,
 
         {pays.length > 0 && (
           <div className="py-2.5 border-t border-[var(--w-separator-l)]">
-            <div className="text-[10px] uppercase tracking-wider text-[var(--w-text-muted)] font-bold mb-1.5">Règlements</div>
+            <div className="text-[0.625rem] uppercase tracking-wider text-[var(--w-text-muted)] font-bold mb-1.5">Règlements</div>
             <div className="space-y-1">
               {pays.map((p: any, i: number) => (
                 <div key={i} className="flex items-center justify-between text-xs">
@@ -2847,7 +2847,7 @@ function SupplierDetailModal({ view, showAccounting, onClose }: {
               {(s as any).account_code && <div className="font-mono text-xs text-[var(--w-text-muted)]">{(s as any).account_code}</div>}
             </div>
             <dl aria-label="Solde commercial" className="shrink-0 text-right">
-              <dt className="text-[10px] font-semibold text-[var(--w-text-muted)]">Solde commercial</dt>
+              <dt className="text-[0.625rem] font-semibold text-[var(--w-text-muted)]">Solde commercial</dt>
               <dd className="num text-sm font-semibold">{loading ? '…' : formatFCFA(supplierBalance)}</dd>
             </dl>
           </div>
@@ -2871,19 +2871,19 @@ function SupplierDetailModal({ view, showAccounting, onClose }: {
                     <div>
                       <div className="flex items-center gap-4 mb-4 pb-3 border-b border-neutral-100 text-xs">
                         <div>
-                          <div className="text-[9px] uppercase tracking-wider text-[var(--w-text-disabled)] font-bold">Commandes</div>
+                          <div className="text-[0.5625rem] uppercase tracking-wider text-[var(--w-text-disabled)] font-bold">Commandes</div>
                           <div className="text-sm font-bold text-black num">{commercialeSummary.rows.length}</div>
                         </div>
                         <div>
-                          <div className="text-[9px] uppercase tracking-wider text-[var(--w-text-disabled)] font-bold">Achats</div>
+                          <div className="text-[0.5625rem] uppercase tracking-wider text-[var(--w-text-disabled)] font-bold">Achats</div>
                           <div className="text-sm font-bold text-black num">{formatFCFA(commercialeSummary.totalAchats)}</div>
                         </div>
                         <div>
-                          <div className="text-[9px] uppercase tracking-wider text-[var(--w-text-disabled)] font-bold">Payé</div>
+                          <div className="text-[0.5625rem] uppercase tracking-wider text-[var(--w-text-disabled)] font-bold">Payé</div>
                           <div className="text-sm font-bold text-black num">{formatFCFA(commercialeSummary.totalPaid)}</div>
                         </div>
                         <div>
-                          <div className="text-[9px] uppercase tracking-wider text-[var(--w-text-disabled)] font-bold">Dette</div>
+                          <div className="text-[0.5625rem] uppercase tracking-wider text-[var(--w-text-disabled)] font-bold">Dette</div>
                           <div className="text-sm font-bold text-black num">{formatFCFA(commercialeSummary.totalDue)}</div>
                         </div>
                       </div>
@@ -2921,7 +2921,7 @@ function SupplierDetailModal({ view, showAccounting, onClose }: {
                             {commercialeSummary.rows.length > 0 && (
                               <tfoot className="border-t border-neutral-300 sticky bottom-0">
                                 <tr>
-                                  <td className="pl-0 pr-1 sm:px-3 py-2 font-bold text-[11px] text-black" colSpan={2}>TOTAUX</td>
+                                  <td className="pl-0 pr-1 sm:px-3 py-2 font-bold text-[0.6875rem] text-black" colSpan={2}>TOTAUX</td>
                                   <td className="px-1 sm:px-3 py-2 text-right num font-bold text-black">{commercialeSummary.totalQty.toLocaleString('fr-FR')}</td>
                                   <td className="pl-1 pr-0 sm:px-3 py-2 text-right num font-bold text-black">{formatFCFA(commercialeSummary.totalAchats)}</td>
                                   <td className="px-3 py-2 text-right num font-bold text-black hidden sm:table-cell">{formatFCFA(commercialeSummary.totalPaid)}</td>
@@ -3015,13 +3015,13 @@ function SupplierDetailModal({ view, showAccounting, onClose }: {
         <div className="flex items-center justify-between">
           <div>
             <div className="text-sm font-bold text-black">{s.name}</div>
-            <div className="text-[9px] font-semibold tracking-wider uppercase text-[var(--w-text-disabled)] mt-0.5">
+            <div className="text-[0.5625rem] font-semibold tracking-wider uppercase text-[var(--w-text-disabled)] mt-0.5">
               {key === 'docs' && 'Documents d\'achats │ statistiques'}
               {key === 'articles' && `${articles.length} article${articles.length > 1 ? 's' : ''} lié${articles.length > 1 ? 's' : ''}`}
             </div>
           </div>
           <div className={`text-right text-black`}>
-            <div className="text-[9px] font-bold uppercase tracking-wider opacity-50 leading-none">Solde comptable</div>
+            <div className="text-[0.5625rem] font-bold uppercase tracking-wider opacity-50 leading-none">Solde comptable</div>
             <div className="text-sm font-bold tabular-nums leading-none mt-0.5">{loading ? '...' : formatFCFA(supplierBalance)}</div>
           </div>
         </div>
@@ -3134,7 +3134,7 @@ function SupplierLedgerView({ supplierName, ledger, dateFrom, dateTo, onOpenPick
   return (
     <div>
       <div className="flex flex-wrap items-center gap-2 mb-2">
-        <button onClick={onOpenPicker} className="inline-flex items-center gap-1.5 px-0 py-1 text-[11px] font-medium text-[var(--w-text)] hover:underline">
+        <button onClick={onOpenPicker} className="inline-flex items-center gap-1.5 px-0 py-1 text-[0.6875rem] font-medium text-[var(--w-text)] hover:underline">
           <Calendar className="w-3 h-3 text-[var(--w-text)]" />
           {dateFrom || dateTo ? (
             <span>{dateFrom && new Date(dateFrom).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' })} — {dateTo && new Date(dateTo).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' })}</span>
@@ -3144,12 +3144,12 @@ function SupplierLedgerView({ supplierName, ledger, dateFrom, dateTo, onOpenPick
         <div className="flex items-center gap-0.5 ml-auto">
           {[{ v: '' as const, l: 'Tout' }, { v: 'order' as const, l: 'Achats' }, { v: 'payment' as const, l: 'Règlements' }].map(o => (
             <button key={o.v} onClick={() => setKindFilter(o.v)}
-              className={`px-2 py-0.5 text-[11px] font-medium transition-colors ${kindFilter === o.v ? 'text-[var(--w-text)] border-b-2 border-[var(--w-text)]' : 'text-[var(--w-text-disabled)] hover:text-[var(--w-text-sec)]'}`}>
+              className={`px-2 py-0.5 text-[0.6875rem] font-medium transition-colors ${kindFilter === o.v ? 'text-[var(--w-text)] border-b-2 border-[var(--w-text)]' : 'text-[var(--w-text-disabled)] hover:text-[var(--w-text-sec)]'}`}>
               {o.l}
             </button>
           ))}
         </div>
-        <span className="text-[10px] text-[var(--w-text-disabled)] ml-2 num">{sortedLedger.length} ligne{sortedLedger.length > 1 ? 's' : ''}</span>
+        <span className="text-[0.625rem] text-[var(--w-text-disabled)] ml-2 num">{sortedLedger.length} ligne{sortedLedger.length > 1 ? 's' : ''}</span>
       </div>
 
       <div className="-mr-3 sm:-mr-4">
@@ -3188,7 +3188,7 @@ function SupplierLedgerView({ supplierName, ledger, dateFrom, dateTo, onOpenPick
                   {expandedIdx === i && (
                     <tr className="sm:hidden border-b border-[var(--w-separator)] bg-neutral-50">
                       <td colSpan={3} className="px-3 py-2">
-                        <div className="pl-4 space-y-0.5 text-[11px]">
+                        <div className="pl-4 space-y-0.5 text-[0.6875rem]">
                           <div className="font-medium text-[var(--w-text)]">{r.label}</div>
                           {r.ref ? (
                             <div className="text-[var(--w-text-sec)]">Pièce : <span className="font-mono">{r.ref}</span></div>
@@ -3222,7 +3222,7 @@ function SupplierLedgerView({ supplierName, ledger, dateFrom, dateTo, onOpenPick
         </div>
       </div>
 
-      <div className="mt-2 flex items-center gap-4 text-[11px] text-black px-1">
+      <div className="mt-2 flex items-center gap-4 text-[0.6875rem] text-black px-1">
         {filteredDette > 0 && <span>Dette : <span className="font-bold text-black num">{formatFCFA(filteredDette)}</span></span>}
         {filteredDette < 0 && <span>Avoir : <span className="font-bold text-black num">{formatFCFA(Math.abs(filteredDette))}</span></span>}
         {filteredDette === 0 && <span>Solde : <span className="font-bold text-black num">0 FCFA</span></span>}
@@ -3240,13 +3240,13 @@ function SupplierDocsView({ kpis, yearStats, docs, dateFrom, dateTo, onOpenPicke
   return (
     <div>
       <div className="mb-3">
-        <button onClick={() => setStatsOpen(v => !v)} className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--w-text-sec)] hover:text-slate-800">
+        <button onClick={() => setStatsOpen(v => !v)} className="flex items-center gap-1.5 text-[0.6875rem] font-medium text-[var(--w-text-sec)] hover:text-slate-800">
           <ChevronRight className={`w-3 h-3 transition-transform ${statsOpen ? 'rotate-90' : ''}`} />
           Statistiques {yearStats.year}
         </button>
         {statsOpen && (
           <div className="mt-1.5">
-            <table className="w-full text-[11px]">
+            <table className="w-full text-[0.6875rem]">
               <thead className="border-b border-neutral-200">
                 <tr>
                   <th className="pl-0 pr-1 sm:px-2 py-1 text-left font-semibold text-black w-10">Mois</th>
@@ -3277,12 +3277,12 @@ function SupplierDocsView({ kpis, yearStats, docs, dateFrom, dateTo, onOpenPicke
       </div>
 
       <div className="flex flex-wrap items-center gap-2 mb-2">
-        <button onClick={onOpenPicker} className="inline-flex items-center gap-1.5 px-0 py-1 text-[11px] font-medium text-[var(--w-text)] hover:underline">
+        <button onClick={onOpenPicker} className="inline-flex items-center gap-1.5 px-0 py-1 text-[0.6875rem] font-medium text-[var(--w-text)] hover:underline">
           <Calendar className="w-3 h-3 text-[var(--w-text)]" />
           {dateFrom && dateTo ? `${formatDate(dateFrom)} → ${formatDate(dateTo)}` : dateFrom ? `Depuis ${formatDate(dateFrom)}` : dateTo ? `Jusqu'au ${formatDate(dateTo)}` : 'Période'}
         </button>
         {(dateFrom || dateTo) && <button onClick={onClearDates} className="text-[var(--w-text-disabled)] hover:text-[var(--w-text-sec)] p-0.5"><X className="w-3.5 h-3.5" /></button>}
-        <span className="ml-auto text-[10px] text-[var(--w-text-disabled)] num">{kpis.count} commandes | Achats {formatFCFA(kpis.achats)} | Dette {formatFCFA(kpis.due)}</span>
+        <span className="ml-auto text-[0.625rem] text-[var(--w-text-disabled)] num">{kpis.count} commandes | Achats {formatFCFA(kpis.achats)} | Dette {formatFCFA(kpis.due)}</span>
       </div>
 
       {docs.length === 0 ? (
@@ -3394,7 +3394,7 @@ function ExceptionPricingView({ customerId }: { customerId: string }) {
       {/* Add row */}
       <div className="flex flex-wrap items-end gap-3 mb-4 pb-4 border-b border-[var(--w-separator)]">
         <div className="flex-1 min-w-[200px]">
-          <label className="text-[10px] font-semibold text-[var(--w-text-muted)] uppercase mb-1 block">Article</label>
+          <label className="text-[0.625rem] font-semibold text-[var(--w-text-muted)] uppercase mb-1 block">Article</label>
           <SearchableSelect
             variant="underline"
             menuWidth={600}
@@ -3410,11 +3410,11 @@ function ExceptionPricingView({ customerId }: { customerId: string }) {
           />
         </div>
         <div className="w-[120px]">
-          <label className="text-[10px] font-semibold text-[var(--w-text-muted)] uppercase mb-1 block">Prix d'exception</label>
+          <label className="text-[0.625rem] font-semibold text-[var(--w-text-muted)] uppercase mb-1 block">Prix d'exception</label>
           <input type="number" min={0} value={newPrice} onChange={e => setNewPrice(Number(e.target.value))} className="w-input-ul px-1 py-2 text-sm" placeholder="FCFA" />
         </div>
         <div className="w-[160px] hidden sm:block">
-          <label className="text-[10px] font-semibold text-[var(--w-text-muted)] uppercase mb-1 block">Note</label>
+          <label className="text-[0.625rem] font-semibold text-[var(--w-text-muted)] uppercase mb-1 block">Note</label>
           <input value={newNote} onChange={e => setNewNote(e.target.value)} className="w-input-ul px-1 py-2 text-sm" placeholder="Optionnelle" />
         </div>
         <button onClick={addPrice} disabled={saving || !newArticleId || newPrice === ''} className="h-[38px] px-4 rounded-md bg-slate-900 text-white text-xs font-semibold hover:bg-slate-700 disabled:opacity-40 transition-colors inline-flex items-center gap-1.5">
@@ -3462,7 +3462,7 @@ function ExceptionPricingView({ customerId }: { customerId: string }) {
               })}
             </tbody>
           </table>
-          <div className="px-3 py-2 text-[10px] text-[var(--w-text-disabled)]">
+          <div className="px-3 py-2 text-[0.625rem] text-[var(--w-text-disabled)]">
             {prices.length} tarif{prices.length > 1 ? 's' : ''} configuré{prices.length > 1 ? 's' : ''}
           </div>
         </div>
@@ -3506,7 +3506,7 @@ function BalanceQuickSelect({ open, onClose, customers, suppliers, onSelect, tab
             >
               <div className="min-w-0">
                 <div className="text-xs font-semibold text-[var(--w-text)] truncate">{item.name}</div>
-                <div className="text-[10px] text-[var(--w-text-disabled)]">{item.phone || item.email || '-'}</div>
+                <div className="text-[0.625rem] text-[var(--w-text-disabled)]">{item.phone || item.email || '-'}</div>
               </div>
               <div className="text-right shrink-0">
                 {(() => {
@@ -3521,7 +3521,7 @@ function BalanceQuickSelect({ open, onClose, customers, suppliers, onSelect, tab
                         <div className={`text-xs font-bold num ${net > 0 ? 'text-amber-600' : net < 0 ? 'text-emerald-600' : 'text-[var(--w-text-disabled)]'}`}>
                           {formatFCFA(net)}
                         </div>
-                        <div className="text-[9px] text-[var(--w-text-disabled)]">position nette</div>
+                        <div className="text-[0.5625rem] text-[var(--w-text-disabled)]">position nette</div>
                       </>
                     );
                   }
@@ -3530,7 +3530,7 @@ function BalanceQuickSelect({ open, onClose, customers, suppliers, onSelect, tab
                       <div className={`text-xs font-bold num ${bal > 0 ? 'text-amber-600' : bal < 0 ? 'text-emerald-600' : 'text-[var(--w-text-disabled)]'}`}>
                         {formatFCFA(bal)}
                       </div>
-                      <div className="text-[9px] text-[var(--w-text-disabled)]">solde actuel</div>
+                      <div className="text-[0.5625rem] text-[var(--w-text-disabled)]">solde actuel</div>
                     </>
                   );
                 })()}

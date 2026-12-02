@@ -24,7 +24,15 @@ export default {
     },
   },
   theme: {
+    screens: { sm: '640px', md: '768px', lg: '1024px', xl: '1280px', '2xl': '1536px' },
     extend: {
+      fontSize: {
+        xs: ['var(--w-type-xs, 0.75rem)', { lineHeight: 'var(--w-line-xs, 1rem)' }],
+        sm: ['var(--w-type-sm, 0.875rem)', { lineHeight: 'var(--w-line-sm, 1.25rem)' }],
+        base: ['var(--w-type-base, 1rem)', { lineHeight: 'var(--w-line-base, 1.5rem)' }],
+        xl: ['var(--w-type-xl, 1.25rem)', { lineHeight: 'var(--w-line-xl, 1.75rem)' }],
+        kpi: ['clamp(1.75rem, 1.4rem + 1.8vw, 3rem)', { lineHeight: '1.1' }],
+      },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
       },

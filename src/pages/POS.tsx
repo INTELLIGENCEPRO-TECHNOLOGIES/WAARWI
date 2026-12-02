@@ -1,3 +1,4 @@
+import { PageContainer } from '../components/PageContainer';
 import { useSalePrice } from '../lib/useSalePrice';
 import { formatVatAmount } from '../lib/salesVat';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
@@ -336,8 +337,8 @@ function POSLandingOpenMinimal({
         <div className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-4">
           <span className="text-2xl sm:text-5xl font-bold tabular-nums text-neutral-900 leading-none tracking-tight">{timeStr}</span>
           <div className="flex flex-col justify-center gap-0.5">
-            <span className="text-[10px] sm:text-sm font-medium text-neutral-500 capitalize leading-none">{dayStr}</span>
-            <span className="text-[9px] sm:text-xs text-neutral-400 capitalize leading-none">{dateStr}</span>
+            <span className="text-[0.625rem] sm:text-sm font-medium text-neutral-500 capitalize leading-none">{dayStr}</span>
+            <span className="text-[0.5625rem] sm:text-xs text-neutral-400 capitalize leading-none">{dateStr}</span>
           </div>
         </div>
         {/* Logo zone: directly on page background */}
@@ -355,7 +356,7 @@ function POSLandingOpenMinimal({
         {/* Site name (larger, higher) + cashier below */}
         <div className="flex flex-col items-center gap-1.5 text-center">
           {siteName && <div className="text-sm sm:text-base font-semibold text-neutral-800"><span className="text-neutral-400 font-normal">Point de vente : </span>{siteName}</div>}
-          {cashierName && <div className="text-[11px] leading-tight"><span className="text-neutral-400">Vendeur : </span><span className="font-semibold text-neutral-700">{cashierName}</span></div>}
+          {cashierName && <div className="text-[0.6875rem] leading-tight"><span className="text-neutral-400">Vendeur : </span><span className="font-semibold text-neutral-700">{cashierName}</span></div>}
         </div>
         {registerSlot}
         <button
@@ -426,8 +427,8 @@ function POSLandingOpenInline({ fundModalOpen, setFundModalOpen, openingAmount, 
       </button>
 
       <div className="flex flex-col items-center gap-1 text-center">
-        {siteName && <div className="text-[11px] leading-tight"><span className="text-neutral-400">Point de vente : </span><span className="font-semibold text-neutral-700">{siteName}</span></div>}
-        {cashierName && <div className="text-[11px] leading-tight"><span className="text-neutral-400">Vendeur : </span><span className="font-semibold text-neutral-700">{cashierName}</span></div>}
+        {siteName && <div className="text-[0.6875rem] leading-tight"><span className="text-neutral-400">Point de vente : </span><span className="font-semibold text-neutral-700">{siteName}</span></div>}
+        {cashierName && <div className="text-[0.6875rem] leading-tight"><span className="text-neutral-400">Vendeur : </span><span className="font-semibold text-neutral-700">{cashierName}</span></div>}
       </div>
 
       {registerSlot}
@@ -503,29 +504,29 @@ function POSLandingResume({
               <div className="grid grid-cols-3">
                 {/* Row 1 */}
                 <div className="py-4 pr-4 border-b border-neutral-100">
-                  <p className="text-[10px] text-neutral-400 leading-none mb-1.5">Point de vente</p>
-                  <p className="text-[13px] font-bold text-neutral-900 truncate">{currentSite?.name || '-'}</p>
+                  <p className="text-[0.625rem] text-neutral-400 leading-none mb-1.5">Point de vente</p>
+                  <p className="text-[0.8125rem] font-bold text-neutral-900 truncate">{currentSite?.name || '-'}</p>
                 </div>
                 <div className="py-4 px-4 border-l border-b border-neutral-100">
-                  <p className="text-[10px] text-neutral-400 leading-none mb-1.5">Ouverte le</p>
-                  <p className="text-[13px] font-bold text-neutral-900 leading-tight">{new Date(session.opened_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })} │ {fmtTimeLanding(session.opened_at)}</p>
+                  <p className="text-[0.625rem] text-neutral-400 leading-none mb-1.5">Ouverte le</p>
+                  <p className="text-[0.8125rem] font-bold text-neutral-900 leading-tight">{new Date(session.opened_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })} │ {fmtTimeLanding(session.opened_at)}</p>
                 </div>
                 <div className="py-4 pl-4 border-l border-b border-neutral-100">
-                  <p className="text-[10px] text-neutral-400 leading-none mb-1.5">Durée</p>
-                  <p className="text-[13px] font-bold text-neutral-900">{sessionDuration(session.opened_at)}</p>
+                  <p className="text-[0.625rem] text-neutral-400 leading-none mb-1.5">Durée</p>
+                  <p className="text-[0.8125rem] font-bold text-neutral-900">{sessionDuration(session.opened_at)}</p>
                 </div>
                 {/* Row 2 */}
                 <div className="py-4 pr-4">
-                  <p className="text-[10px] text-neutral-400 leading-none mb-1.5">Fond initial</p>
-                  <p className="text-[13px] font-bold text-neutral-900 tabular-nums">{formatFCFA(Number(session.opening_amount))}</p>
+                  <p className="text-[0.625rem] text-neutral-400 leading-none mb-1.5">Fond initial</p>
+                  <p className="text-[0.8125rem] font-bold text-neutral-900 tabular-nums">{formatFCFA(Number(session.opening_amount))}</p>
                 </div>
                 <div className="py-4 px-4 border-l border-neutral-100">
-                  <p className="text-[10px] text-neutral-400 leading-none mb-1.5">Vendeur</p>
-                  <p className="text-[13px] font-bold text-neutral-900 uppercase truncate">{cashierName || '-'}</p>
+                  <p className="text-[0.625rem] text-neutral-400 leading-none mb-1.5">Vendeur</p>
+                  <p className="text-[0.8125rem] font-bold text-neutral-900 uppercase truncate">{cashierName || '-'}</p>
                 </div>
                 <div className="py-4 pl-4 border-l border-neutral-100">
-                  <p className="text-[10px] text-neutral-400 leading-none mb-1.5">Statut</p>
-                  <p className="text-[13px] font-bold text-emerald-600">Ouverte</p>
+                  <p className="text-[0.625rem] text-neutral-400 leading-none mb-1.5">Statut</p>
+                  <p className="text-[0.8125rem] font-bold text-emerald-600">Ouverte</p>
                 </div>
               </div>
             </div>
@@ -543,27 +544,27 @@ function POSLandingResume({
                   ) : summary ? (
                     <div>
                       <div className="flex items-center justify-between py-2.5 border-b border-neutral-100">
-                        <span className="text-[13px] text-neutral-600">Total encaissé</span>
-                        <span className="text-[14px] font-bold text-neutral-900 tabular-nums">{formatFCFA(summary.salesTotal)}</span>
+                        <span className="text-[0.8125rem] text-neutral-600">Total encaissé</span>
+                        <span className="text-[0.875rem] font-bold text-neutral-900 tabular-nums">{formatFCFA(summary.salesTotal)}</span>
                       </div>
                       <div className="flex items-center justify-between py-2.5 border-b border-neutral-100">
-                        <span className="text-[13px] text-neutral-600">Nombre de ventes</span>
-                        <span className="text-[14px] font-bold text-neutral-900 tabular-nums">{summary.salesCount}</span>
+                        <span className="text-[0.8125rem] text-neutral-600">Nombre de ventes</span>
+                        <span className="text-[0.875rem] font-bold text-neutral-900 tabular-nums">{summary.salesCount}</span>
                       </div>
                       {summary.byMethod.length > 0 && (
                         <div className="pt-2.5">
-                          <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 mb-1.5">Par mode de paiement</p>
+                          <p className="text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400 mb-1.5">Par mode de paiement</p>
                           {summary.byMethod.map(m => (
                             <div key={m.method_name} className="flex items-center justify-between py-1.5">
-                              <span className="text-[12px] text-neutral-500">{m.method_name}</span>
-                              <span className="text-[13px] font-bold text-neutral-800 tabular-nums">{formatFCFA(m.amount)}</span>
+                              <span className="text-[0.75rem] text-neutral-500">{m.method_name}</span>
+                              <span className="text-[0.8125rem] font-bold text-neutral-800 tabular-nums">{formatFCFA(m.amount)}</span>
                             </div>
                           ))}
                         </div>
                       )}
                     </div>
                   ) : (
-                    <p className="text-[13px] text-neutral-400 text-center py-3">Aucune donnée</p>
+                    <p className="text-[0.8125rem] text-neutral-400 text-center py-3">Aucune donnée</p>
                   )}
                 </div>
               )}
@@ -587,15 +588,15 @@ function POSLandingResume({
                 <div className="divide-y divide-neutral-100">
                   {recentSales.map(s => (
                     <div key={s.id} className="flex items-center gap-3 py-2.5">
-                      <span className="text-[12px] tabular-nums text-neutral-500 shrink-0 w-16">{fmtDateShort(s.created_at)}</span>
-                      <span className="text-[12px] font-medium text-neutral-700 shrink-0">{s.sale_number}</span>
-                      <span className="text-[12px] text-neutral-500 truncate flex-1 min-w-0">{s.customer_name || '-'}</span>
-                      <span className="text-[12px] font-bold text-neutral-900 tabular-nums shrink-0">{formatFCFA(s.total)}</span>
+                      <span className="text-[0.75rem] tabular-nums text-neutral-500 shrink-0 w-16">{fmtDateShort(s.created_at)}</span>
+                      <span className="text-[0.75rem] font-medium text-neutral-700 shrink-0">{s.sale_number}</span>
+                      <span className="text-[0.75rem] text-neutral-500 truncate flex-1 min-w-0">{s.customer_name || '-'}</span>
+                      <span className="text-[0.75rem] font-bold text-neutral-900 tabular-nums shrink-0">{formatFCFA(s.total)}</span>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-[12px] text-neutral-400 py-3">Aucun ticket</p>
+                <p className="text-[0.75rem] text-neutral-400 py-3">Aucun ticket</p>
               )}
             </div>
 
@@ -607,12 +608,12 @@ function POSLandingResume({
               <div className="neo-cash-actions grid grid-cols-2 mb-2">
                 <button onClick={onResume} className="btn-secondary justify-start">
                   <Play className="w-4 h-4 fill-current shrink-0 text-neutral-700" />
-                  <span className="text-[13px] font-bold">Reprendre</span>
+                  <span className="text-[0.8125rem] font-bold">Reprendre</span>
                 </button>
                 {actions?.canClose ? (
                   <button onClick={actions.onClose} disabled={!isOpen} className="btn-secondary justify-start disabled:opacity-40 disabled:pointer-events-none">
                     <Lock className="w-4 h-4 shrink-0 text-neutral-600" />
-                    <span className="text-[13px] font-bold">Clôturer</span>
+                    <span className="text-[0.8125rem] font-bold">Clôturer</span>
                   </button>
                 ) : <div />}
               </div>
@@ -623,7 +624,7 @@ function POSLandingResume({
                   {shortcutBtns.map(btn => (
                     <button key={btn.label} onClick={btn.onClick} disabled={!isOpen} className="btn-secondary justify-start disabled:opacity-40 disabled:pointer-events-none">
                       <btn.icon className="w-4 h-4 shrink-0 text-neutral-600" />
-                      <span className="text-[12px] font-medium">{btn.label}</span>
+                      <span className="text-[0.75rem] font-medium">{btn.label}</span>
                     </button>
                   ))}
                 </div>
@@ -635,7 +636,7 @@ function POSLandingResume({
                   <button onClick={onSeeAll} className="neo-cash-option w-full flex items-center group">
                     <History className="w-4 h-4 text-neutral-500 shrink-0" />
                     <div className="flex-1 min-w-0">
-                      <p className="text-[13px] font-medium text-neutral-700 leading-tight">Historique des sessions</p>
+                      <p className="text-[0.8125rem] font-medium text-neutral-700 leading-tight">Historique des sessions</p>
                     </div>
                     <ChevronRight className="w-4 h-4 text-neutral-300 group-hover:text-neutral-500 shrink-0" />
                   </button>
@@ -643,7 +644,7 @@ function POSLandingResume({
                 <button onClick={() => { if (siteCount && siteCount > 1 && onSwitchSite) onSwitchSite(); else if (onResume) onResume(); }} className="neo-cash-option w-full flex items-center group">
                   <Store className="w-4 h-4 text-neutral-500 shrink-0" />
                   <div className="flex-1 min-w-0">
-                    <p className="text-[13px] font-medium text-neutral-700 leading-tight">Point de vente</p>
+                    <p className="text-[0.8125rem] font-medium text-neutral-700 leading-tight">Point de vente</p>
                   </div>
                   <ChevronRight className="w-4 h-4 text-neutral-300 group-hover:text-neutral-500 shrink-0" />
                 </button>
@@ -659,37 +660,37 @@ function POSLandingResume({
           {/* Header: title + tenant */}
           <div className="py-3">
             <h2 className="text-lg font-bold tracking-tight text-neutral-900 leading-tight">Caisse</h2>
-            <p className="text-[12px] text-neutral-500 leading-tight mt-0.5 truncate">{tenantName || currentSite?.name || '-'}</p>
+            <p className="text-[0.75rem] text-neutral-500 leading-tight mt-0.5 truncate">{tenantName || currentSite?.name || '-'}</p>
           </div>
 
           {/* Informations de la session */}
           <div className="py-3 border-t border-neutral-100">
-            <h3 className="text-[13px] font-bold text-neutral-900 mb-2">Informations de la session</h3>
+            <h3 className="text-[0.8125rem] font-bold text-neutral-900 mb-2">Informations de la session</h3>
             <div className="grid grid-cols-2 gap-y-2.5 gap-x-1">
               <div>
-                <p className="text-[9px] text-neutral-400 leading-none mb-0.5">Point de vente</p>
-                <p className="text-[11px] font-bold text-neutral-900 truncate">{currentSite?.name || '-'}</p>
+                <p className="text-[0.5625rem] text-neutral-400 leading-none mb-0.5">Point de vente</p>
+                <p className="text-[0.6875rem] font-bold text-neutral-900 truncate">{currentSite?.name || '-'}</p>
               </div>
               <div>
-                <p className="text-[9px] text-neutral-400 leading-none mb-0.5">Ouverte le</p>
-                <p className="text-[11px] font-bold text-neutral-900 leading-tight">{fmtTimeLanding(session.opened_at)}</p>
-                <p className="text-[10px] text-neutral-500 leading-tight">{new Date(session.opened_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}</p>
+                <p className="text-[0.5625rem] text-neutral-400 leading-none mb-0.5">Ouverte le</p>
+                <p className="text-[0.6875rem] font-bold text-neutral-900 leading-tight">{fmtTimeLanding(session.opened_at)}</p>
+                <p className="text-[0.625rem] text-neutral-500 leading-tight">{new Date(session.opened_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}</p>
               </div>
               <div>
-                <p className="text-[9px] text-neutral-400 leading-none mb-0.5">Durée</p>
-                <p className="text-[11px] font-bold text-neutral-900 truncate">{sessionDuration(session.opened_at)}</p>
+                <p className="text-[0.5625rem] text-neutral-400 leading-none mb-0.5">Durée</p>
+                <p className="text-[0.6875rem] font-bold text-neutral-900 truncate">{sessionDuration(session.opened_at)}</p>
               </div>
               <div>
-                <p className="text-[9px] text-neutral-400 leading-none mb-0.5">Fond initial</p>
-                <p className="text-[11px] font-bold text-neutral-900 truncate tabular-nums">{formatFCFA(Number(session.opening_amount))}</p>
+                <p className="text-[0.5625rem] text-neutral-400 leading-none mb-0.5">Fond initial</p>
+                <p className="text-[0.6875rem] font-bold text-neutral-900 truncate tabular-nums">{formatFCFA(Number(session.opening_amount))}</p>
               </div>
               <div>
-                <p className="text-[9px] text-neutral-400 leading-none mb-0.5">Vendeur</p>
-                <p className="text-[11px] font-bold text-neutral-900 truncate">{cashierName ? cashierName.charAt(0).toUpperCase() + cashierName.slice(1).toLowerCase() : '-'}</p>
+                <p className="text-[0.5625rem] text-neutral-400 leading-none mb-0.5">Vendeur</p>
+                <p className="text-[0.6875rem] font-bold text-neutral-900 truncate">{cashierName ? cashierName.charAt(0).toUpperCase() + cashierName.slice(1).toLowerCase() : '-'}</p>
               </div>
               <div>
-                <p className="text-[9px] text-neutral-400 leading-none mb-0.5">Statut</p>
-                <p className="text-[11px] font-bold text-emerald-600">Ouverte</p>
+                <p className="text-[0.5625rem] text-neutral-400 leading-none mb-0.5">Statut</p>
+                <p className="text-[0.6875rem] font-bold text-emerald-600">Ouverte</p>
               </div>
             </div>
           </div>
@@ -698,8 +699,8 @@ function POSLandingResume({
           {actions?.canViewSummary !== false && (
             <div className="mt-2 pt-3 border-t border-neutral-100">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-[13px] font-bold text-neutral-900">Résumé de session</h3>
-                <span className="text-[11px] text-neutral-400">Aujourd'hui</span>
+                <h3 className="text-[0.8125rem] font-bold text-neutral-900">Résumé de session</h3>
+                <span className="text-[0.6875rem] text-neutral-400">Aujourd'hui</span>
               </div>
               {loadingSummary ? (
                 <div className="space-y-2 animate-pulse">
@@ -709,46 +710,46 @@ function POSLandingResume({
               ) : summary ? (
                 <>
                   <div className="neo-pos-session-total px-4 py-3.5">
-                    <p className="text-[9px] uppercase tracking-wider leading-none mb-1.5">Total encaissé</p>
+                    <p className="text-[0.5625rem] uppercase tracking-wider leading-none mb-1.5">Total encaissé</p>
                     <p className="text-xl font-bold tabular-nums leading-tight">{formatFCFA(summary.salesTotal)}</p>
                   </div>
                   <div className="flex items-center mt-3">
                     <div className="flex-1 text-center">
-                      <p className="text-[10px] text-neutral-400 leading-none mb-1">Ventes</p>
-                      <p className="text-[14px] font-bold text-neutral-900 tabular-nums">{summary.salesCount}</p>
+                      <p className="text-[0.625rem] text-neutral-400 leading-none mb-1">Ventes</p>
+                      <p className="text-[0.875rem] font-bold text-neutral-900 tabular-nums">{summary.salesCount}</p>
                     </div>
                     <div className="w-px h-8 bg-neutral-200 shrink-0" />
                     {(() => {
                       const cash = summary.byMethod.find(m => /esp[èe]ces|cash/i.test(m.method_name));
                       return (
                         <div className="flex-1 text-center">
-                          <p className="text-[10px] text-neutral-400 leading-none mb-1">Espèces</p>
-                          <p className="text-[14px] font-bold text-neutral-900 tabular-nums">{cash ? formatFCFA(cash.amount) : formatFCFA(0)}</p>
+                          <p className="text-[0.625rem] text-neutral-400 leading-none mb-1">Espèces</p>
+                          <p className="text-[0.875rem] font-bold text-neutral-900 tabular-nums">{cash ? formatFCFA(cash.amount) : formatFCFA(0)}</p>
                         </div>
                       );
                     })()}
                   </div>
                 </>
               ) : (
-                <p className="text-[12px] text-neutral-400 text-center py-4">Aucune donnée</p>
+                <p className="text-[0.75rem] text-neutral-400 text-center py-4">Aucune donnée</p>
               )}
             </div>
           )}
 
           {/* Accès rapide — buttons + links in same zone */}
           <div className="mt-4 pt-3 border-t border-neutral-100">
-            <h3 className="text-[13px] font-bold text-neutral-900 mb-3">Accès rapide</h3>
+            <h3 className="text-[0.8125rem] font-bold text-neutral-900 mb-3">Accès rapide</h3>
 
             {/* Main actions */}
             <div className="neo-cash-actions grid grid-cols-2 mb-2">
               <button onClick={onResume} className="btn-secondary justify-start">
                 <Play className="w-4 h-4 fill-current shrink-0 text-neutral-700" />
-                <span className="text-[13px] font-bold">Reprendre</span>
+                <span className="text-[0.8125rem] font-bold">Reprendre</span>
               </button>
               {actions?.canClose ? (
                 <button onClick={actions.onClose} disabled={!isOpen} className="btn-secondary justify-start disabled:opacity-40 disabled:pointer-events-none">
                   <Lock className="w-4 h-4 shrink-0 text-neutral-600" />
-                  <span className="text-[13px] font-bold">Clôturer</span>
+                  <span className="text-[0.8125rem] font-bold">Clôturer</span>
                 </button>
               ) : <div />}
             </div>
@@ -759,7 +760,7 @@ function POSLandingResume({
                 {shortcutBtns.map(btn => (
                   <button key={btn.label} onClick={btn.onClick} disabled={!isOpen} className="btn-secondary justify-start disabled:opacity-40 disabled:pointer-events-none">
                     <btn.icon className="w-4 h-4 shrink-0 text-neutral-600" />
-                    <span className="text-[12px] font-medium">{btn.label}</span>
+                    <span className="text-[0.75rem] font-medium">{btn.label}</span>
                   </button>
                 ))}
               </div>
@@ -770,13 +771,13 @@ function POSLandingResume({
               {onSeeAll && (
                 <button onClick={onSeeAll} className="neo-cash-option w-full flex items-center group">
                   <History className="w-4 h-4 text-neutral-500 shrink-0" />
-                  <p className="flex-1 text-[13px] font-medium text-neutral-700 leading-tight">Historique des sessions</p>
+                  <p className="flex-1 text-[0.8125rem] font-medium text-neutral-700 leading-tight">Historique des sessions</p>
                   <ChevronRight className="w-4 h-4 text-neutral-300 group-hover:text-neutral-500 shrink-0" />
                 </button>
               )}
               <button onClick={() => { if (siteCount && siteCount > 1 && onSwitchSite) onSwitchSite(); else if (onResume) onResume(); }} className="neo-cash-option w-full flex items-center group">
                 <Store className="w-4 h-4 text-neutral-500 shrink-0" />
-                <p className="flex-1 text-[13px] font-medium text-neutral-700 leading-tight">Point de vente</p>
+                <p className="flex-1 text-[0.8125rem] font-medium text-neutral-700 leading-tight">Point de vente</p>
                 <ChevronRight className="w-4 h-4 text-neutral-300 group-hover:text-neutral-500 shrink-0" />
               </button>
             </div>
@@ -2179,7 +2180,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
   if (screen === 'open-form' && menuOpen) {
     return (
       <div className="flex-1 overflow-y-auto lg:overflow-y-auto">
-        <div className="w-full max-w-[1600px] mx-auto px-1.5 sm:px-5 lg:px-8 pt-2 sm:pt-4 lg:pt-6 pb-2 lg:pb-8">
+        <PageContainer className="max-sm:px-1.5 pt-2 sm:pt-4 lg:pt-6 pb-2 lg:pb-8">
           <POSLandingOpenInline
             tenantName={currentSite?.logo_url ? currentSite.name : tenant?.name}
             tenantLogo={currentSite?.logo_url || tenant?.logo_url}
@@ -2195,7 +2196,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
             registerSlot={registerSlot}
             openDisabled={openDisabled}
           />
-        </div>
+        </PageContainer>
       </div>
     );
   }
@@ -2210,7 +2211,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
   const totalLabel = vatPrice ? 'Total TTC' : 'Total';
   const totalAmount = vatPrice ? formatVatAmount(vatPrice.ttc) : formatFCFA(total);
   const vatBreakdown = vatPrice && (
-    <div className="flex flex-wrap items-baseline justify-between gap-x-2 text-[11px] text-[var(--w-text-sec)]">
+    <div className="flex flex-wrap items-baseline justify-between gap-x-2 text-[0.6875rem] text-[var(--w-text-sec)]">
       <span>Total HT <strong className="num whitespace-nowrap">{formatVatAmount(vatPrice.ht)}</strong></span>
       <span>TVA <span className="num whitespace-nowrap">{formatVatAmount(vatPrice.vat)}</span></span>
     </div>
@@ -2239,7 +2240,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
           {heldCarts.length > 0 && (
             <button onClick={() => setHoldOpen(true)} className="relative shrink-0 p-1.5 rounded-md hover:bg-amber-50 text-amber-600 transition-colors" title="Tickets en attente">
               <List className="w-3.5 h-3.5" />
-              <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 text-[9px] rounded-full neo-pos-count neo-pos-count-warning flex items-center justify-center font-bold">{heldCarts.length}</span>
+              <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 text-[0.5625rem] rounded-full neo-pos-count neo-pos-count-warning flex items-center justify-center font-bold">{heldCarts.length}</span>
             </button>
           )}
           {cart.length > 0 && (
@@ -2257,12 +2258,12 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
           const limit = Number((customer as any).credit_limit || 0);
           const balance = Number((customer as any).balance || 0);
           const blocked = (customer as any).credit_blocked;
-          if (blocked) return <div className="mt-1 flex items-center gap-1 text-[10px] font-semibold text-red-600"><AlertTriangle className="w-3 h-3" />Crédit bloqué</div>;
+          if (blocked) return <div className="mt-1 flex items-center gap-1 text-[0.625rem] font-semibold text-red-600"><AlertTriangle className="w-3 h-3" />Crédit bloqué</div>;
           if (limit > 0) {
             const usage = Math.round((balance / limit) * 100);
             const isOver = balance >= limit;
             const isNear = usage >= 80;
-            if (isOver || isNear) return <div className={`mt-1 flex items-center gap-1 text-[10px] font-semibold ${isOver ? 'text-red-600' : 'text-amber-600'}`}><AlertTriangle className="w-3 h-3" />{isOver ? 'Plafond atteint' : `Crédit à ${usage}%`} ({formatFCFA(balance)}/{formatFCFA(limit)})</div>;
+            if (isOver || isNear) return <div className={`mt-1 flex items-center gap-1 text-[0.625rem] font-semibold ${isOver ? 'text-red-600' : 'text-amber-600'}`}><AlertTriangle className="w-3 h-3" />{isOver ? 'Plafond atteint' : `Crédit à ${usage}%`} ({formatFCFA(balance)}/{formatFCFA(limit)})</div>;
           }
           return null;
         })()}
@@ -2275,7 +2276,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
             <ShoppingCart className="w-8 h-8 opacity-30" />
             <p className="text-xs font-medium text-neutral-400">Panier vide</p>
             {heldCarts.length > 0 && (
-              <button onClick={() => setHoldOpen(true)} className="mt-1 chip text-amber-700 bg-amber-50 border-amber-200 hover:bg-amber-100 text-[11px]">
+              <button onClick={() => setHoldOpen(true)} className="mt-1 chip text-amber-700 bg-amber-50 border-amber-200 hover:bg-amber-100 text-[0.6875rem]">
                 <List className="w-3 h-3" />
                 {heldCarts.length} ticket{heldCarts.length > 1 ? 's' : ''} en attente
               </button>
@@ -2286,15 +2287,15 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
             {cart.map(i => (
               <div key={i.article_id} onClick={() => setSelectedLineId(i.article_id)} className="neo-pos-cart-line group px-3 py-1.5 cursor-pointer" data-selected={selectedLineId === i.article_id}>
                 <button type="button" onClick={() => setSelectedLineId(i.article_id)} aria-pressed={selectedLineId === i.article_id} className="neo-pos-cart-line-select block w-full min-w-0 text-start">
-                  <span className="block text-[11px] font-semibold text-neutral-900 leading-snug">{i.name}</span>
-                  {i.tier_name && <span className="block text-[9px] font-medium text-brand-600 leading-tight">{i.tier_name}</span>}
+                  <span className="block text-[0.6875rem] font-semibold text-neutral-900 leading-snug">{i.name}</span>
+                  {i.tier_name && <span className="block text-[0.5625rem] font-medium text-brand-600 leading-tight">{i.tier_name}</span>}
                 </button>
                 <div className="neo-pos-cart-line-values flex items-center gap-2 mt-1">
-                  <QtyInput value={i.quantity} onValueChange={n => setQty(i.article_id, n)} onBlur={() => finalizeQty(i.article_id)} onClick={e => e.stopPropagation()} className="w-12 bg-transparent border-b border-neutral-200 focus:border-neutral-900 text-[10px] text-center font-bold num outline-none pb-0.5 shrink-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" title="Quantité" />
-                  <span className="text-[10px] text-neutral-400">x</span>
-                  <input type="number" inputMode="decimal" value={i.unit_price || ''} onChange={e => setPrice(i.article_id, e.target.value)} onBlur={() => finalizePrice(i.article_id)} onClick={e => e.stopPropagation()} className="w-16 bg-transparent border-b border-neutral-200 focus:border-neutral-900 text-[10px] text-right num outline-none pb-0.5 shrink-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" title="Prix unitaire" />
-                  <span className="text-[10px] text-neutral-400">=</span>
-                  <div className="text-[11px] font-bold text-neutral-900 num whitespace-nowrap ml-auto">{formatFCFA(i.quantity * i.unit_price - i.discount)}</div>
+                  <QtyInput value={i.quantity} onValueChange={n => setQty(i.article_id, n)} onBlur={() => finalizeQty(i.article_id)} onClick={e => e.stopPropagation()} className="w-12 bg-transparent border-b border-neutral-200 focus:border-neutral-900 text-[0.625rem] text-center font-bold num outline-none pb-0.5 shrink-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" title="Quantité" />
+                  <span className="text-[0.625rem] text-neutral-400">x</span>
+                  <input type="number" inputMode="decimal" value={i.unit_price || ''} onChange={e => setPrice(i.article_id, e.target.value)} onBlur={() => finalizePrice(i.article_id)} onClick={e => e.stopPropagation()} className="w-16 bg-transparent border-b border-neutral-200 focus:border-neutral-900 text-[0.625rem] text-right num outline-none pb-0.5 shrink-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" title="Prix unitaire" />
+                  <span className="text-[0.625rem] text-neutral-400">=</span>
+                  <div className="text-[0.6875rem] font-bold text-neutral-900 num whitespace-nowrap ml-auto">{formatFCFA(i.quantity * i.unit_price - i.discount)}</div>
                 </div>
                 <button type="button" onClick={(e) => { e.stopPropagation(); removeLine(i.article_id); }} aria-label={`Retirer ${i.name}`} className="neo-pos-cart-line-remove grid place-items-center rounded p-0.5 text-red-400 hover:bg-red-50">
                   <Trash2 className="w-3 h-3" />
@@ -2307,19 +2308,19 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
 
       {/* Footer totals + pay button — mobile */}
       <div className="neo-pos-cart-summary neo-pos-cart-summary-mobile lg:hidden border-t border-[var(--w-separator)] px-3 pt-2 pb-3 bg-[var(--w-surface)] pb-safe space-y-1.5">
-        <div className="flex items-center justify-between text-[11px]">
+        <div className="flex items-center justify-between text-[0.6875rem]">
           <span className="text-neutral-500">{subtotalLabel}</span>
           <span className="font-semibold text-neutral-800 num">{subtotalAmount}</span>
         </div>
         {can('apply_discounts') && (
-          <div className="flex items-center justify-between text-[11px] gap-2">
+          <div className="flex items-center justify-between text-[0.6875rem] gap-2">
             <span className="text-neutral-500 shrink-0">Remise</span>
-            <input type="number" inputMode="decimal" aria-label="Remise globale" value={discount || ''} onChange={e => setDiscount(Math.max(0, Number(e.target.value)))} className="neo-pos-cart-global-discount bg-transparent border-b border-neutral-200 focus:border-neutral-900 text-[11px] text-right num w-24 outline-none pb-0.5 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" placeholder="0" />
+            <input type="number" inputMode="decimal" aria-label="Remise globale" value={discount || ''} onChange={e => setDiscount(Math.max(0, Number(e.target.value)))} className="neo-pos-cart-global-discount bg-transparent border-b border-neutral-200 focus:border-neutral-900 text-[0.6875rem] text-right num w-24 outline-none pb-0.5 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" placeholder="0" />
           </div>
         )}
         {vatBreakdown}
         {ipmBeneficiaire && total > 0 && (
-          <div className="px-2 py-1.5 bg-neutral-100 border border-neutral-200 rounded-lg text-[10px] space-y-1">
+          <div className="px-2 py-1.5 bg-neutral-100 border border-neutral-200 rounded-lg text-[0.625rem] space-y-1">
             <div className="flex items-center gap-2">
               <Shield className="w-3.5 h-3.5 text-neutral-700 shrink-0" />
               <div className="flex-1 min-w-0">
@@ -2332,14 +2333,14 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
               </div>
             </div>
             {ipmModeCalcul === 'articles_eligibles' && cart.some(i => i.ipm_eligible === false) && (
-              <div className="text-[9px] text-amber-700 bg-amber-50 px-2 py-1 rounded">
+              <div className="text-[0.5625rem] text-amber-700 bg-amber-50 px-2 py-1 rounded">
                 {cart.filter(i => i.ipm_eligible === false).length} article(s) non eligible(s) IPM, exclu(s) du calcul
               </div>
             )}
           </div>
         )}
         <div className="flex items-center justify-between pt-1.5 border-t border-neutral-200">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">{totalLabel}</span>
+          <span className="text-[0.625rem] font-bold uppercase tracking-wider text-neutral-400">{totalLabel}</span>
           <div className="text-2xl font-bold text-neutral-900 num leading-none">{totalAmount}</div>
         </div>
         <button onClick={openPayment} disabled={cart.length === 0}
@@ -2363,7 +2364,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
             canDiscount={can('apply_discounts')}
           />
           <section aria-label="Encaissement" className="neo-pos-cart-summary neo-pos-cart-summary-desktop border-t border-[var(--w-separator)]">
-            <div className="neo-pos-cart-summary-header text-[11px]">
+            <div className="neo-pos-cart-summary-header text-[0.6875rem]">
               <span className="text-neutral-500">Panier {cart.length} ligne{cart.length !== 1 ? 's' : ''}</span>
               <div className="flex flex-wrap items-baseline justify-end gap-x-2">
                 <span className="text-neutral-500">{subtotalLabel}</span>
@@ -2371,14 +2372,14 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
               </div>
             </div>
             {can('apply_discounts') && (
-              <div className="flex items-center justify-between text-[11px] gap-2">
+              <div className="flex items-center justify-between text-[0.6875rem] gap-2">
                 <span className="text-neutral-500 shrink-0">Remise globale</span>
-                <input type="number" aria-label="Remise globale" value={discount || ''} onChange={e => setDiscount(Math.max(0, Number(e.target.value)))} className="neo-pos-cart-global-discount bg-transparent border-b border-neutral-200 focus:border-neutral-900 text-[11px] text-right num w-24 outline-none pb-0.5 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" placeholder="0" />
+                <input type="number" aria-label="Remise globale" value={discount || ''} onChange={e => setDiscount(Math.max(0, Number(e.target.value)))} className="neo-pos-cart-global-discount bg-transparent border-b border-neutral-200 focus:border-neutral-900 text-[0.6875rem] text-right num w-24 outline-none pb-0.5 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" placeholder="0" />
               </div>
             )}
             {vatBreakdown}
             {ipmBeneficiaire && total > 0 && (
-              <div className="px-2 py-1.5 bg-neutral-100 border border-neutral-200 rounded-lg text-[10px] space-y-1">
+              <div className="px-2 py-1.5 bg-neutral-100 border border-neutral-200 rounded-lg text-[0.625rem] space-y-1">
                 <div className="flex items-center gap-2">
                   <Shield className="w-3.5 h-3.5 text-neutral-700 shrink-0" />
                   <div className="flex-1 min-w-0">
@@ -2391,7 +2392,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
                   </div>
                 </div>
                 {ipmModeCalcul === 'articles_eligibles' && cart.some(i => i.ipm_eligible === false) && (
-                  <div className="text-[9px] text-amber-700 bg-amber-50 px-2 py-1 rounded">
+                  <div className="text-[0.5625rem] text-amber-700 bg-amber-50 px-2 py-1 rounded">
                     {cart.filter(i => i.ipm_eligible === false).length} article(s) non eligible(s) IPM, exclu(s) du calcul
                   </div>
                 )}
@@ -2415,7 +2416,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
 
   const activeRegisterHeader = multiCash && (session?.register_code || session?.register_name) && (
     <div className="neo-pos-register-heading">
-      <div className="text-[11px] text-[var(--w-text-muted)]">Caisse active</div>
+      <div className="text-[0.6875rem] text-[var(--w-text-muted)]">Caisse active</div>
       <div className="break-words text-sm font-semibold text-[var(--w-text)]">
         {registerText(session.register_code, session.register_name)}
       </div>
@@ -2428,7 +2429,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
     <>
     {isResumeScreen && session ? (
       <div className="flex-1 overflow-y-auto lg:overflow-y-auto">
-        <div className="w-full max-w-[1600px] mx-auto px-1.5 sm:px-5 lg:px-8 pt-2 sm:pt-4 lg:pt-6 pb-2 lg:pb-8">
+        <PageContainer className="max-sm:px-1.5 pt-2 sm:pt-4 lg:pt-6 pb-2 lg:pb-8">
           <POSLandingResume
             session={session}
             currentSite={currentSite}
@@ -2456,7 +2457,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
               sessionOpen: session.status === 'open',
             }}
           />
-        </div>
+        </PageContainer>
       </div>
     ) : (
     <>
@@ -2555,7 +2556,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
                     {activeRegisterHeader}
                     {can('pos_view_session_stats') && <button onClick={() => { setSessionPopOpen(false); openStats(); }} className="pos-pop-item"><BarChart2 className="w-4 h-4" />Stats</button>}
                     <button onClick={() => { setSessionPopOpen(false); openCustomerPayment(); }} className="pos-pop-item"><Wallet className="w-4 h-4" />Encaisser un client</button>
-                    {hasModule('online_orders') && <button onClick={() => { setSessionPopOpen(false); openWebOrders(); }} className="pos-pop-item relative"><Globe className="w-4 h-4" />Commandes en ligne{webOrdersCounts.a_transformer > 0 && <span className="ml-auto min-w-[18px] h-[18px] px-1 text-[9px] rounded-full neo-pos-count neo-pos-count-danger flex items-center justify-center font-bold">{webOrdersCounts.a_transformer}</span>}</button>}
+                    {hasModule('online_orders') && <button onClick={() => { setSessionPopOpen(false); openWebOrders(); }} className="pos-pop-item relative"><Globe className="w-4 h-4" />Commandes en ligne{webOrdersCounts.a_transformer > 0 && <span className="ml-auto min-w-[18px] h-[18px] px-1 text-[0.5625rem] rounded-full neo-pos-count neo-pos-count-danger flex items-center justify-center font-bold">{webOrdersCounts.a_transformer}</span>}</button>}
                     <div className="neo-pos-menu-divider" />
                     <button onClick={() => { setSessionPopOpen(false); leaveSession(); }} className="pos-pop-item"><LogOut className="w-4 h-4" />Quitter</button>
                     {multiCash && posCashCtx?.is_elevated && <button onClick={() => { setSessionPopOpen(false); setSupervising(true); }} className="pos-pop-item"><Eye className="w-4 h-4" />Supervision</button>}
@@ -2585,7 +2586,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
                 </button>
               )}
             </div>
-            <span className="num shrink-0 text-[10px] text-[var(--w-text-muted)]">{filtered.length} art.</span>
+            <span className="num shrink-0 text-[0.625rem] text-[var(--w-text-muted)]">{filtered.length} art.</span>
             <button onClick={() => setCategoryPickerOpen(true)} className="pos-touch-control shrink-0" aria-expanded={categoryPickerOpen} aria-pressed={!!categoryId} title="Catégorie">
               <Tag className="h-5 w-5" />
             </button>
@@ -2599,7 +2600,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
             <div className="neo-pos-mobile-filter-row flex items-center justify-end">
               {depotAllOptions.length > 1 && (
                 <div className="relative min-w-0 flex-1">
-                  <button ref={mobileDepotTriggerRef} onClick={() => setMobileDepotOpen(v => !v)} className="neo-pos-mobile-depot pos-touch-control w-full rounded-md text-[11px] font-semibold text-[var(--w-text-sec)] hover:bg-[var(--w-hover)]" title={stockSourceName} aria-label={`Dépôt source : ${stockSourceName}`} aria-expanded={mobileDepotOpen} disabled={stockSourceLoading}>
+                  <button ref={mobileDepotTriggerRef} onClick={() => setMobileDepotOpen(v => !v)} className="neo-pos-mobile-depot pos-touch-control w-full rounded-md text-[0.6875rem] font-semibold text-[var(--w-text-sec)] hover:bg-[var(--w-hover)]" title={stockSourceName} aria-label={`Dépôt source : ${stockSourceName}`} aria-expanded={mobileDepotOpen} disabled={stockSourceLoading}>
                     {stockSourceLoading && <Loader2 className="w-2.5 h-2.5 shrink-0 animate-spin" />}
                     <span className="min-w-0 flex-1 truncate text-left"><span className="hidden min-[360px]:inline">Dépôt : </span>{stockSourceName}</span>
                     <ChevronDown className={`w-2.5 h-2.5 shrink-0 transition-transform ${mobileDepotOpen ? 'rotate-180' : ''}`} />
@@ -2620,11 +2621,11 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
                   )}
                 </div>
               )}
-              <button onClick={() => setSortMode(m => m === 'top' ? 'alpha' : 'top')} className="pos-touch-control shrink-0 gap-1 px-2 text-[11px] font-semibold">
+              <button onClick={() => setSortMode(m => m === 'top' ? 'alpha' : 'top')} className="pos-touch-control shrink-0 gap-1 px-2 text-[0.6875rem] font-semibold">
                 {sortMode === 'top' ? <TrendingUp className="w-3 h-3" /> : <ArrowDownAZ className="w-3 h-3" />}
                 {sortMode === 'top' ? 'Top' : 'A→Z'}
               </button>
-              <button onClick={() => setArticleView(v => v === 'grid' ? 'list' : 'grid')} className="pos-touch-control shrink-0 gap-1 px-2 text-[11px] font-semibold">
+              <button onClick={() => setArticleView(v => v === 'grid' ? 'list' : 'grid')} className="pos-touch-control shrink-0 gap-1 px-2 text-[0.6875rem] font-semibold">
                 {articleView === 'grid' ? <List className="w-3 h-3" /> : <LayoutGrid className="w-3 h-3" />}
                 {articleView === 'grid' ? 'Liste' : 'Grille'}
               </button>
@@ -2632,12 +2633,12 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
             {(autoMode || categoryId) && (
               <div className="neo-mobile-actions">
                 {autoMode && (
-                  <button onClick={() => setVehiclePickerOpen(true)} className="pos-touch-control gap-1 rounded-md text-[11px] font-semibold text-[var(--w-text-sec)] hover:bg-[var(--w-hover)]">
+                  <button onClick={() => setVehiclePickerOpen(true)} className="pos-touch-control gap-1 rounded-md text-[0.6875rem] font-semibold text-[var(--w-text-sec)] hover:bg-[var(--w-hover)]">
                     <Car className="w-3 h-3" />Véhicule
                   </button>
                 )}
                 {categoryId && (
-                  <button onClick={() => setCategoryId('')} className="pos-touch-control gap-1 rounded-md bg-[var(--w-active)] text-[11px] font-semibold text-[var(--w-text)]" aria-label="Effacer le filtre de catégorie" title={activeCategoryName}>
+                  <button onClick={() => setCategoryId('')} className="pos-touch-control gap-1 rounded-md bg-[var(--w-active)] text-[0.6875rem] font-semibold text-[var(--w-text)]" aria-label="Effacer le filtre de catégorie" title={activeCategoryName}>
                     <span className="min-w-0 truncate">{activeCategoryName || 'Catégorie'}</span><X className="w-2.5 h-2.5 shrink-0" />
                   </button>
                 )}
@@ -2662,7 +2663,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
                 <button onClick={() => { setMobileActionsOpen(false); openCustomerPayment(); }} className="pos-sheet-item"><Wallet className="w-5 h-5" />Encaisser un client</button>
                 {can('pos_view_session_stats') && <button onClick={() => { setMobileActionsOpen(false); openStats(); }} className="pos-sheet-item"><BarChart2 className="w-5 h-5" />Stats</button>}
                 <button onClick={() => { setMobileActionsOpen(false); holdCart(); }} className="pos-sheet-item"><Pause className="w-5 h-5" />Pause</button>
-                {hasModule('online_orders') && <button onClick={() => { setMobileActionsOpen(false); openWebOrders(); }} className="pos-sheet-item relative"><Globe className="w-5 h-5" />Commandes en ligne{webOrdersCounts.a_transformer > 0 && <span className="ml-auto min-w-[18px] h-[18px] px-1 text-[9px] rounded-full neo-pos-count neo-pos-count-danger flex items-center justify-center font-bold">{webOrdersCounts.a_transformer}</span>}</button>}
+                {hasModule('online_orders') && <button onClick={() => { setMobileActionsOpen(false); openWebOrders(); }} className="pos-sheet-item relative"><Globe className="w-5 h-5" />Commandes en ligne{webOrdersCounts.a_transformer > 0 && <span className="ml-auto min-w-[18px] h-[18px] px-1 text-[0.5625rem] rounded-full neo-pos-count neo-pos-count-danger flex items-center justify-center font-bold">{webOrdersCounts.a_transformer}</span>}</button>}
               </div>
               <div className="neo-pos-menu-divider" />
               <div role="group" aria-label="Gestion de la session" className="neo-mobile-actions neo-pos-sheet-actions">
@@ -2695,7 +2696,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
                 </div>
               </div>
             ) : articleView === 'grid' ? (
-              <div className="neo-pos-catalogue-grid grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-2.5 w-full justify-center">
+              <div className="neo-pos-catalogue-grid grid grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-2 sm:gap-2.5 w-full justify-center">
                 {filtered.map(a => {
                   const allowNeg = !!(currentSite as any)?.allow_negative_stock;
                   const tracked = tracksStock(a);
@@ -2708,16 +2709,16 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
                       <div className="neo-pos-product-image relative aspect-[4/3] overflow-hidden">
                         <PosCardImage key={a.image_url || ''} url={a.image_url} alt={a.name} />
                         {tracked && can('view_stock_levels') && (
-                          <span className="neo-pos-stock-badge absolute top-1 right-1 text-[9px] font-bold px-1.5 py-0.5 rounded-full num" data-status={a.stock_available <= 0 ? (allowNeg ? 'warning' : 'danger') : low ? 'warning' : undefined}>
+                          <span className="neo-pos-stock-badge absolute top-1 right-1 text-[0.5625rem] font-bold px-1.5 py-0.5 rounded-full num" data-status={a.stock_available <= 0 ? (allowNeg ? 'warning' : 'danger') : low ? 'warning' : undefined}>
                             {a.stock_available <= 0 ? (allowNeg ? '×0' : 'Rupture') : `×${a.stock_available}`}
                           </span>
                         )}
                       </div>
                       <div className="h-px bg-[var(--w-separator)]" />
                       <div className="neo-pos-product-text px-2 pt-1.5 pb-2 flex flex-col gap-1">
-                        <div className="text-[10px] font-semibold text-neutral-900 dark:text-neutral-100 line-clamp-3 leading-[1.2] article-text">{a.name}</div>
+                        <div className="text-[0.625rem] font-semibold text-neutral-900 dark:text-neutral-100 line-clamp-3 leading-[1.2] article-text">{a.name}</div>
                         <div className="flex items-center justify-between mt-auto">
-                          <span className="text-[13px] font-bold text-neutral-900 dark:text-neutral-100 num">{formatFCFA(a.sale_price)}</span>
+                          <span className="text-[0.8125rem] font-bold text-neutral-900 dark:text-neutral-100 num">{formatFCFA(a.sale_price)}</span>
                         </div>
                       </div>
                     </button>
@@ -2740,22 +2741,22 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
                     >
                       {/* Desktop: single row with vertical separators */}
                       <div className="hidden sm:flex items-center gap-2">
-                        <span className={`text-[11px] font-bold num tabular-nums w-12 shrink-0 text-center ${a.stock_available <= 0 ? 'text-neutral-400' : 'text-neutral-700'}`}>
+                        <span className={`text-[0.6875rem] font-bold num tabular-nums w-12 shrink-0 text-center ${a.stock_available <= 0 ? 'text-neutral-400' : 'text-neutral-700'}`}>
                           {stockLabel}
                         </span>
                         <span className="w-px h-4 bg-neutral-200 shrink-0" />
-                        <span className="flex-1 min-w-0 text-[12px] font-semibold text-neutral-900 truncate">{a.name}</span>
+                        <span className="flex-1 min-w-0 text-[0.75rem] font-semibold text-neutral-900 truncate">{a.name}</span>
                         <span className="w-px h-4 bg-neutral-200 shrink-0" />
-                        <span className="text-[12px] font-bold text-neutral-900 num shrink-0 tabular-nums">{formatFCFA(a.sale_price)}</span>
+                        <span className="text-[0.75rem] font-bold text-neutral-900 num shrink-0 tabular-nums">{formatFCFA(a.sale_price)}</span>
                       </div>
                       {/* Mobile: name on top line (marquee), stock left + price right on second line */}
                       <div className="sm:hidden">
-                        <MarqueeText className="text-[12px] font-semibold text-neutral-900">{a.name}</MarqueeText>
+                        <MarqueeText className="text-[0.75rem] font-semibold text-neutral-900">{a.name}</MarqueeText>
                         <div className="flex items-center justify-between mt-0.5">
-                          <span className={`text-[10px] font-bold num ${a.stock_available <= 0 ? 'text-red-500' : 'text-neutral-500'}`}>
+                          <span className={`text-[0.625rem] font-bold num ${a.stock_available <= 0 ? 'text-red-500' : 'text-neutral-500'}`}>
                             {stockLabel && `Stock: ${stockLabel}`}
                           </span>
-                          <span className="text-[12px] font-bold text-neutral-900 num">{formatFCFA(a.sale_price)}</span>
+                          <span className="text-[0.75rem] font-bold text-neutral-900 num">{formatFCFA(a.sale_price)}</span>
                         </div>
                       </div>
                     </button>
@@ -2777,12 +2778,12 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
               <div className="neo-pos-cart-title flex items-center gap-2 px-3 h-11 border-b border-[var(--w-separator)] shrink-0">
                 <button onClick={() => setMobileCartOpen(false)} aria-label="Fermer le panier" className="p-1 -ml-1 text-[var(--w-text-muted)] hover:text-[var(--w-text)]"><ChevronLeft className="w-5 h-5" /></button>
                 <span className="text-sm font-bold text-[var(--w-text)] leading-none">Panier</span>
-                <span className="text-[10px] font-semibold text-[var(--w-text-muted)] num">{cart.length} ligne{cart.length !== 1 ? 's' : ''}</span>
+                <span className="text-[0.625rem] font-semibold text-[var(--w-text-muted)] num">{cart.length} ligne{cart.length !== 1 ? 's' : ''}</span>
                 <div className="flex-1" />
                 {heldCarts.length > 0 && (
                   <button onClick={() => setHoldOpen(true)} className="pos-btn relative" title="Paniers en pause" aria-label="Voir les paniers en pause">
                     <Pause className="w-4 h-4" />
-                    <span className="absolute -top-0.5 -right-0.5 min-w-[14px] h-[14px] px-0.5 text-[8px] rounded-full neo-pos-count neo-pos-count-warning flex items-center justify-center font-bold">{heldCarts.length}</span>
+                    <span className="absolute -top-0.5 -right-0.5 min-w-[14px] h-[14px] px-0.5 text-[0.5rem] rounded-full neo-pos-count neo-pos-count-warning flex items-center justify-center font-bold">{heldCarts.length}</span>
                   </button>
                 )}
                 {cart.length > 0 && (
@@ -2995,7 +2996,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
           </div>
         ) : (
           <div>
-            <p className="text-[11px] text-neutral-500 uppercase tracking-wider font-semibold mb-1">Sélectionnez un magasin</p>
+            <p className="text-[0.6875rem] text-neutral-500 uppercase tracking-wider font-semibold mb-1">Sélectionnez un magasin</p>
             <div className="divide-y divide-neutral-100">
             {sites.map(s => {
               const active = s.id === currentSite?.id;
@@ -3015,7 +3016,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
                   <Store className="h-4 w-4 shrink-0 text-[var(--w-text-sec)]" aria-hidden="true" />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-neutral-900 truncate">{s.name}</p>
-                    {s.address && <p className="text-[10px] text-neutral-500 truncate">{s.address}</p>}
+                    {s.address && <p className="text-[0.625rem] text-neutral-500 truncate">{s.address}</p>}
                   </div>
                   {active && <Check className="w-4 h-4 text-neutral-500 shrink-0" />}
                 </button>
@@ -3075,11 +3076,11 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
                             {o.payment_status !== 'paye' && <span className="text-xs text-amber-700">{o.payment_status === 'en_attente' ? 'Paiement en attente' : 'Non payée'}</span>}
                           </div>
                           <div className="text-xs text-neutral-600 mt-0.5 break-words">{o.customer_name} │ <Phone className="inline w-3 h-3" /> {o.customer_phone}</div>
-                          <div className="text-[11px] text-neutral-400 mt-0.5">{new Date(o.created_at).toLocaleString('fr-FR')}</div>
+                          <div className="text-[0.6875rem] text-neutral-400 mt-0.5">{new Date(o.created_at).toLocaleString('fr-FR')}</div>
                         </div>
                         <div className="text-right shrink-0">
                           <div className="num whitespace-nowrap text-sm font-semibold text-[var(--w-text)]">{formatFCFA(o.total)}</div>
-                          <div className="text-[10px] text-neutral-500 capitalize">{(o.payment_mode || '').replace(/_/g, ' ')}</div>
+                          <div className="text-[0.625rem] text-neutral-500 capitalize">{(o.payment_mode || '').replace(/_/g, ' ')}</div>
                         </div>
                       </div>
                     </button>
@@ -3099,20 +3100,20 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
                   <div className="text-xs text-neutral-600 mt-1">{new Date(webOrderDetail.created_at).toLocaleString('fr-FR')}</div>
                 </div>
                 <div className="text-right">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">Total</div>
+                  <div className="text-[0.625rem] font-bold uppercase tracking-wider text-neutral-500">Total</div>
                   <div className="num whitespace-nowrap text-xl font-semibold text-[var(--w-text)]">{formatFCFA(webOrderDetail.total)}</div>
                 </div>
               </div>
             </div>
             <div className="grid gap-3 border-b border-[var(--w-separator)] pb-3 text-xs sm:grid-cols-2">
               <div className="min-w-0 break-words">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1 flex items-center gap-1"><User className="w-3 h-3" />Client</div>
+                <div className="text-[0.625rem] font-bold uppercase tracking-wider text-neutral-500 mb-1 flex items-center gap-1"><User className="w-3 h-3" />Client</div>
                 <div className="font-bold text-neutral-900">{webOrderDetail.customer_name}</div>
                 <div className="text-neutral-600 flex items-center gap-1 mt-0.5"><Phone className="w-3 h-3" />{webOrderDetail.customer_phone}</div>
                 {webOrderDetail.customer_whatsapp && <div className="text-neutral-800 mt-0.5">WhatsApp: {webOrderDetail.customer_whatsapp}</div>}
               </div>
               <div className="min-w-0 break-words">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1 flex items-center gap-1">
+                <div className="text-[0.625rem] font-bold uppercase tracking-wider text-neutral-500 mb-1 flex items-center gap-1">
                   {webOrderDetail.delivery_mode === 'livraison' ? <Truck className="w-3 h-3" /> : <ShoppingBag className="w-3 h-3" />}
                   {webOrderDetail.delivery_mode === 'livraison' ? 'Livraison' : 'Retrait'}
                 </div>
@@ -3134,7 +3135,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
                   <div key={it.id} className="flex items-start justify-between px-3 py-2 gap-2">
                     <div className="min-w-0 flex-1">
                       <div className="text-sm font-semibold text-neutral-900 break-words">{it.article_name}</div>
-                      <div className="text-[11px] text-neutral-500">Qté {it.quantity} × {formatFCFA(it.unit_price)}</div>
+                      <div className="text-[0.6875rem] text-neutral-500">Qté {it.quantity} × {formatFCFA(it.unit_price)}</div>
                     </div>
                     <div className="text-sm font-bold text-neutral-900 shrink-0 num whitespace-nowrap">{formatFCFA(it.line_total)}</div>
                   </div>
@@ -3286,7 +3287,7 @@ function PaymentScreen({
 
           {/* Customer + IPM compact banner */}
           {(customer || ipmInfo) && (
-            <div className="py-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] border-b border-[var(--w-separator-l)]">
+            <div className="py-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.6875rem] border-b border-[var(--w-separator-l)]">
               {customer && <><User className="w-3 h-3 text-neutral-400" /><span className="font-semibold text-neutral-700">{customer.name}</span>{
                 Number((customer as any).balance || 0) !== 0 && <span className="text-amber-700 font-bold num">({formatFCFA(Number((customer as any).balance || 0))})</span>
               }</>}
@@ -3301,7 +3302,7 @@ function PaymentScreen({
               {payments.map((p, idx) => (
                 <div key={idx} className="flex items-center gap-2 py-2">
                   <div className="flex-1 min-w-0">
-                    <span className="text-[9px] font-semibold uppercase tracking-wide text-neutral-400">{p.method_name}</span>
+                    <span className="text-[0.5625rem] font-semibold uppercase tracking-wide text-neutral-400">{p.method_name}</span>
                     <input
                       type="number"
                       inputMode="numeric"
@@ -3321,11 +3322,11 @@ function PaymentScreen({
 
           {/* Payment methods */}
           <div className="py-2.5">
-            {payments.length === 0 && <p className="text-[9px] font-semibold uppercase tracking-[0.1em] text-neutral-400 mb-1.5">Mode de paiement</p>}
+            {payments.length === 0 && <p className="text-[0.5625rem] font-semibold uppercase tracking-[0.1em] text-neutral-400 mb-1.5">Mode de paiement</p>}
             <div>
               {methods.filter(m => !payments.some(p => p.payment_method_id === m.id)).map(m => (
                 <button key={m.id} onClick={() => selectMethod(m)}
-                  className="neo-pos-payment-method w-full text-left text-[12px] font-semibold">
+                  className="neo-pos-payment-method w-full text-left text-[0.75rem] font-semibold">
                   {m.name}
                 </button>
               ))}
@@ -3346,29 +3347,29 @@ function PaymentScreen({
           {/* Document fields */}
           {hasDocFields && (
             <div className="border-t border-[var(--w-separator)] py-2">
-              <p className="text-[9px] font-semibold uppercase tracking-[0.1em] text-neutral-400 mb-2">Document</p>
+              <p className="text-[0.5625rem] font-semibold uppercase tracking-[0.1em] text-neutral-400 mb-2">Document</p>
               {docSettings.show_reference && (
                 <div className="mb-2">
-                  <label className="text-[9px] text-neutral-400 block">Référence client</label>
-                  <input value={docFields.reference} onChange={e => setDocFields.setReference(e.target.value)} placeholder="Réf. commande / dossier" className="w-full bg-transparent border-b border-neutral-200 focus:border-neutral-900 text-[12px] text-neutral-900 placeholder:text-neutral-300 outline-none pb-1 transition-colors" />
+                  <label className="text-[0.5625rem] text-neutral-400 block">Référence client</label>
+                  <input value={docFields.reference} onChange={e => setDocFields.setReference(e.target.value)} placeholder="Réf. commande / dossier" className="w-full bg-transparent border-b border-neutral-200 focus:border-neutral-900 text-[0.75rem] text-neutral-900 placeholder:text-neutral-300 outline-none pb-1 transition-colors" />
                 </div>
               )}
               {docSettings.show_delivery_date && (
                 <div className="mb-2">
-                  <label className="text-[9px] text-neutral-400 block">Date de livraison</label>
-                  <input type="date" value={docFields.deliveryDate} onChange={e => setDocFields.setDeliveryDate(e.target.value)} className="w-full bg-transparent border-b border-neutral-200 focus:border-neutral-900 text-[12px] text-neutral-900 outline-none pb-1 transition-colors" />
+                  <label className="text-[0.5625rem] text-neutral-400 block">Date de livraison</label>
+                  <input type="date" value={docFields.deliveryDate} onChange={e => setDocFields.setDeliveryDate(e.target.value)} className="w-full bg-transparent border-b border-neutral-200 focus:border-neutral-900 text-[0.75rem] text-neutral-900 outline-none pb-1 transition-colors" />
                 </div>
               )}
               {docSettings.show_warranty && (
                 <div className="mb-2">
-                  <label className="text-[9px] text-neutral-400 block">Garantie</label>
-                  <input value={docFields.warranty} onChange={e => setDocFields.setWarranty(e.target.value)} placeholder="Ex : 6 mois, 1 an" className="w-full bg-transparent border-b border-neutral-200 focus:border-neutral-900 text-[12px] text-neutral-900 placeholder:text-neutral-300 outline-none pb-1 transition-colors" />
+                  <label className="text-[0.5625rem] text-neutral-400 block">Garantie</label>
+                  <input value={docFields.warranty} onChange={e => setDocFields.setWarranty(e.target.value)} placeholder="Ex : 6 mois, 1 an" className="w-full bg-transparent border-b border-neutral-200 focus:border-neutral-900 text-[0.75rem] text-neutral-900 placeholder:text-neutral-300 outline-none pb-1 transition-colors" />
                 </div>
               )}
               {docSettings.show_imei && (
                 <div className="mb-2">
-                  <label className="text-[9px] text-neutral-400 block">IMEI / Téléphone</label>
-                  <input value={docFields.imei} onChange={e => setDocFields.setImei(e.target.value)} placeholder="Numéro IMEI ou série" className="w-full bg-transparent border-b border-neutral-200 focus:border-neutral-900 text-[12px] text-neutral-900 placeholder:text-neutral-300 outline-none pb-1 transition-colors" />
+                  <label className="text-[0.5625rem] text-neutral-400 block">IMEI / Téléphone</label>
+                  <input value={docFields.imei} onChange={e => setDocFields.setImei(e.target.value)} placeholder="Numéro IMEI ou série" className="w-full bg-transparent border-b border-neutral-200 focus:border-neutral-900 text-[0.75rem] text-neutral-900 placeholder:text-neutral-300 outline-none pb-1 transition-colors" />
                 </div>
               )}
               {docSettings.show_representative && (
@@ -3389,27 +3390,27 @@ function PaymentScreen({
           {/* IPM mandatory documents */}
           {hasIpmDocFields && setIpmDocuments && (
             <div className="border-t border-[var(--w-separator)] py-2">
-              <p className="text-[9px] font-semibold uppercase tracking-[0.1em] text-neutral-400 mb-2">Documents IPM</p>
+              <p className="text-[0.5625rem] font-semibold uppercase tracking-[0.1em] text-neutral-400 mb-2">Documents IPM</p>
               {ipmDocRequired?.ordonnance && (
                 <div className="mb-2">
-                  <label className="text-[9px] text-neutral-400 block">N° Ordonnance *</label>
-                  <input value={ipmDocuments?.numero_ordonnance || ''} onChange={e => setIpmDocuments(d => ({ ...d, numero_ordonnance: e.target.value }))} placeholder="Numéro d'ordonnance" className={`w-full bg-transparent border-b text-[12px] text-neutral-900 placeholder:text-neutral-300 outline-none pb-1 transition-colors ${!ipmDocuments?.numero_ordonnance?.trim() ? 'border-red-300 focus:border-red-500' : 'border-neutral-200 focus:border-neutral-900'}`} />
+                  <label className="text-[0.5625rem] text-neutral-400 block">N° Ordonnance *</label>
+                  <input value={ipmDocuments?.numero_ordonnance || ''} onChange={e => setIpmDocuments(d => ({ ...d, numero_ordonnance: e.target.value }))} placeholder="Numéro d'ordonnance" className={`w-full bg-transparent border-b text-[0.75rem] text-neutral-900 placeholder:text-neutral-300 outline-none pb-1 transition-colors ${!ipmDocuments?.numero_ordonnance?.trim() ? 'border-red-300 focus:border-red-500' : 'border-neutral-200 focus:border-neutral-900'}`} />
                 </div>
               )}
               {ipmDocRequired?.medecin && (
                 <div className="mb-2">
-                  <label className="text-[9px] text-neutral-400 block">Médecin prescripteur *</label>
-                  <input value={ipmDocuments?.medecin || ''} onChange={e => setIpmDocuments(d => ({ ...d, medecin: e.target.value }))} placeholder="Nom du médecin" className={`w-full bg-transparent border-b text-[12px] text-neutral-900 placeholder:text-neutral-300 outline-none pb-1 transition-colors ${!ipmDocuments?.medecin?.trim() ? 'border-red-300 focus:border-red-500' : 'border-neutral-200 focus:border-neutral-900'}`} />
+                  <label className="text-[0.5625rem] text-neutral-400 block">Médecin prescripteur *</label>
+                  <input value={ipmDocuments?.medecin || ''} onChange={e => setIpmDocuments(d => ({ ...d, medecin: e.target.value }))} placeholder="Nom du médecin" className={`w-full bg-transparent border-b text-[0.75rem] text-neutral-900 placeholder:text-neutral-300 outline-none pb-1 transition-colors ${!ipmDocuments?.medecin?.trim() ? 'border-red-300 focus:border-red-500' : 'border-neutral-200 focus:border-neutral-900'}`} />
                 </div>
               )}
               {ipmDocRequired?.bon && (
                 <div className="mb-2">
-                  <label className="text-[9px] text-neutral-400 block">N° Bon de prise en charge *</label>
-                  <input value={ipmDocuments?.numero_bon || ''} onChange={e => setIpmDocuments(d => ({ ...d, numero_bon: e.target.value }))} placeholder="Numéro du bon IPM" className={`w-full bg-transparent border-b text-[12px] text-neutral-900 placeholder:text-neutral-300 outline-none pb-1 transition-colors ${!ipmDocuments?.numero_bon?.trim() ? 'border-red-300 focus:border-red-500' : 'border-neutral-200 focus:border-neutral-900'}`} />
+                  <label className="text-[0.5625rem] text-neutral-400 block">N° Bon de prise en charge *</label>
+                  <input value={ipmDocuments?.numero_bon || ''} onChange={e => setIpmDocuments(d => ({ ...d, numero_bon: e.target.value }))} placeholder="Numéro du bon IPM" className={`w-full bg-transparent border-b text-[0.75rem] text-neutral-900 placeholder:text-neutral-300 outline-none pb-1 transition-colors ${!ipmDocuments?.numero_bon?.trim() ? 'border-red-300 focus:border-red-500' : 'border-neutral-200 focus:border-neutral-900'}`} />
                 </div>
               )}
               {!ipmDocsValid && (
-                <p className="text-[10px] text-red-500 font-medium mt-1">Remplissez tous les champs obligatoires</p>
+                <p className="text-[0.625rem] text-red-500 font-medium mt-1">Remplissez tous les champs obligatoires</p>
               )}
             </div>
           )}

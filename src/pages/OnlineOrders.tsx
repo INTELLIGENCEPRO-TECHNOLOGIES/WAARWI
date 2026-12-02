@@ -1,3 +1,5 @@
+import { consumeNavContext } from '../lib/navHighlight';
+import { useManagementNavigation } from '../context/ManagementNavigationContext';
 import { useRealtimeTick } from '../lib/useRealtimeData';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Filter, Globe, Phone, MessageCircle, Printer, X, Clock, CheckCircle2, Package, Truck, Ban, RefreshCw, ChevronRight, MapPin, CreditCard, ShoppingBag, FileText } from 'lucide-react';
@@ -47,6 +49,7 @@ const STATUS_FLOW: OrderStatus[] = ['nouvelle', 'confirmee', 'en_preparation', '
 const STATUS_ORDER: OrderStatus[] = ['nouvelle', 'confirmee', 'en_preparation', 'prete', 'livree', 'annulee'];
 
 export function OnlineOrders() {
+  const navigation = useManagementNavigation();
   const { tenant, currentSite } = useApp();
   const dataTick = useRealtimeTick(['online_orders', 'online_order_items', 'online_order_status_history']);
   const storeId = currentSite ? (currentSite.is_warehouse ? currentSite.parent_site_id || null : currentSite.id) : null;
@@ -86,24 +89,22 @@ export function OnlineOrders() {
   const [highlightId, setHighlightId] = useState<string | null>(null);
   const highlightTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
-    import('../lib/navHighlight').then(({ consumeNavContext }) => {
-      const ctx = consumeNavContext();
-      if (!ctx) return;
-      if (ctx.highlightId) {
-        setHighlightId(ctx.highlightId);
-        if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current);
-        highlightTimerRef.current = setTimeout(() => setHighlightId(null), 6800);
-      }
-      if (ctx.target === 'webNew') setStatusFilter('nouvelle');
-      else if (ctx.target === 'webPrep') setStatusFilter('en_preparation');
-      else if (ctx.target === 'webReady') setStatusFilter('prete');
-      else if (!ctx.highlightId) return;
-      if (ctx.target) {
-        setFlashList(true);
-        setTimeout(() => setFlashList(false), 6800);
-      }
-    });
-  }, []);
+    const ctx = consumeNavContext();
+    if (!ctx) return;
+    if (ctx.highlightId) {
+      setHighlightId(ctx.highlightId);
+      if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current);
+      highlightTimerRef.current = setTimeout(() => setHighlightId(null), 6800);
+    }
+    if (ctx.target === 'webNew') setStatusFilter('nouvelle');
+    else if (ctx.target === 'webPrep') setStatusFilter('en_preparation');
+    else if (ctx.target === 'webReady') setStatusFilter('prete');
+    else if (!ctx.highlightId) return;
+    if (ctx.target) {
+      setFlashList(true);
+      setTimeout(() => setFlashList(false), 6800);
+    }
+  }, [navigation]);
 
   useEffect(() => {
     if (!highlightId || loading) return;

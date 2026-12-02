@@ -453,7 +453,7 @@ export function MasterCatalog() {
               );
             })}
           </div>
-          <table className="master-catalog-table" aria-label="Articles du catalogue maître">
+          <div className="hidden md:block waarwi-table-scroll"><table className="master-catalog-table" aria-label="Articles du catalogue maître">
             <thead>
               <tr>
                 <th scope="col"><span className="sr-only">Sélection</span></th>
@@ -487,7 +487,7 @@ export function MasterCatalog() {
                 );
               })}
             </tbody>
-          </table>
+          </table></div>
           {totalPages > 1 && (
             <div className="article-pagination">
               <span className="article-muted num">{page * PAGE_SIZE + 1}–{Math.min((page + 1) * PAGE_SIZE, filtered.length)} sur {filtered.length}</span>

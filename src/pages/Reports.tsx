@@ -308,7 +308,7 @@ export function Reports() {
                 key={d.key}
                 onClick={() => { setReportType(d.key); setViewMode('screen'); }}
                 aria-current={active ? 'true' : undefined}
-                className={`neo-tab-button shrink-0 border-b-2 py-2.5 text-[13px] transition-colors ${
+                className={`neo-tab-button shrink-0 border-b-2 py-2.5 text-[0.8125rem] transition-colors ${
                   active ? 'border-[var(--w-text)] font-semibold text-[var(--w-text)]' : 'border-transparent text-[var(--w-text-sec)] hover:text-[var(--w-text)]'
                 }`}
               >
@@ -359,7 +359,7 @@ export function Reports() {
           )}
 
           {loading && matches && (
-            <span className="ml-auto inline-flex items-center gap-1.5 text-[11px] text-neutral-400">
+            <span className="ml-auto inline-flex items-center gap-1.5 text-[0.6875rem] text-neutral-400">
               <Loader2 className="w-3 h-3 animate-spin" /> Actualisation…
             </span>
           )}
@@ -399,14 +399,14 @@ export function Reports() {
           <div className="pb-10">
             {errorMsg && (
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-l-2 border-neutral-900 pl-3 py-2">
-                <p className="text-[12px] text-neutral-600">{errorMsg}</p>
+                <p className="text-[0.75rem] text-neutral-600">{errorMsg}</p>
                 <button onClick={reload} className="btn-secondary shrink-0 px-2.5 py-1.5 text-xs">
                   <RefreshCw className="w-3.5 h-3.5" /> Réessayer
                 </button>
               </div>
             )}
             {multi && headerLabel && (
-              <p className="mb-4 text-[11px] text-neutral-500 leading-relaxed">{headerLabel}</p>
+              <p className="mb-4 text-[0.6875rem] text-neutral-500 leading-relaxed">{headerLabel}</p>
             )}
             {matches && viewData ? (
               <ReportScreen data={viewData} showMargin={showMargin} hideZero={hideZeroBalances} range={range} />

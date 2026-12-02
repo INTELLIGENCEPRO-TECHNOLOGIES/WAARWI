@@ -311,7 +311,7 @@ export function Warranties() {
   return (
     <div className="space-y-3 pb-6">
       {/* ── Header premium unifié ────────── */}
-      <div className="sticky top-0 z-10 -mx-3 sm:-mx-5 lg:-mx-8 px-3 sm:px-5 lg:px-8 pb-3 pt-4 -mt-3 sm:-mt-4 lg:-mt-6 bg-white space-y-3 border-b border-neutral-100">
+      <div className="sticky top-0 z-10 waarwi-page-header-bleed -mx-3 px-3 pb-3 pt-4 -mt-3 sm:-mt-4 lg:-mt-6 bg-white space-y-3 border-b border-neutral-100">
         <h1 className="text-lg font-bold text-neutral-900 leading-tight">Garanties & IMEI</h1>
         <div className="flex items-center gap-2">
           <Search className="w-4 h-4 text-neutral-400 shrink-0" />
@@ -328,7 +328,7 @@ export function Warranties() {
               <X className="w-4 h-4" />
             </button>
           )}
-          <button onClick={() => setPickerOpen(true)} className={`shrink-0 inline-flex items-center gap-1.5 text-[12px] font-semibold transition-colors ${filterStatus || filterSite || filterDateFrom || filterDateTo ? 'text-brand-700' : 'text-neutral-500 hover:text-neutral-700'}`}>
+          <button onClick={() => setPickerOpen(true)} className={`shrink-0 inline-flex items-center gap-1.5 text-[0.75rem] font-semibold transition-colors ${filterStatus || filterSite || filterDateFrom || filterDateTo ? 'text-brand-700' : 'text-neutral-500 hover:text-neutral-700'}`}>
             <Filter className="w-4 h-4" />
             <span className="hidden md:inline">Filtres</span>
           </button>
@@ -345,22 +345,22 @@ export function Warranties() {
         {!loading && !loadError && totalCount > 0 && (
           <div className="flex items-stretch border-b border-neutral-200 pb-3">
             <div className="flex-1 px-2 first:pl-0">
-              <p className="text-[10px] text-neutral-500 mb-0.5">Garanties actives</p>
+              <p className="text-[0.625rem] text-neutral-500 mb-0.5">Garanties actives</p>
               <p className="text-base font-bold text-emerald-600 tabular-nums">{stats.active || 0}</p>
             </div>
             <div className="w-px bg-neutral-200" />
             <div className="flex-1 px-2">
-              <p className="text-[10px] text-neutral-500 mb-0.5">Expirent bientôt</p>
+              <p className="text-[0.625rem] text-neutral-500 mb-0.5">Expirent bientôt</p>
               <p className="text-base font-bold text-amber-600 tabular-nums">{stats.expiring || 0}</p>
             </div>
             <div className="w-px bg-neutral-200" />
             <div className="flex-1 px-2">
-              <p className="text-[10px] text-neutral-500 mb-0.5">Expirées</p>
+              <p className="text-[0.625rem] text-neutral-500 mb-0.5">Expirées</p>
               <p className="text-base font-bold text-neutral-900 tabular-nums">{stats.expired || 0}</p>
             </div>
             <div className="w-px bg-neutral-200" />
             <div className="flex-1 px-2 last:pr-0">
-              <p className="text-[10px] text-neutral-500 mb-0.5">Annulées</p>
+              <p className="text-[0.625rem] text-neutral-500 mb-0.5">Annulées</p>
               <p className="text-base font-bold text-red-600 tabular-nums">{stats.cancelled || 0}</p>
             </div>
           </div>
@@ -377,7 +377,7 @@ export function Warranties() {
           extraFilters={
             <>
               <div>
-                <label className="text-[10px] font-bold uppercase tracking-wider text-black mb-1.5 block">Statut garantie</label>
+                <label className="text-[0.625rem] font-bold uppercase tracking-wider text-black mb-1.5 block">Statut garantie</label>
                 <SearchableSelect
                   noBorder
                   searchable={false}
@@ -394,7 +394,7 @@ export function Warranties() {
                 />
               </div>
               <div>
-                <label className="text-[10px] font-bold uppercase tracking-wider text-black mb-1.5 block">Magasin</label>
+                <label className="text-[0.625rem] font-bold uppercase tracking-wider text-black mb-1.5 block">Magasin</label>
                 <SearchableSelect
                   noBorder
                   searchable={false}
@@ -410,7 +410,7 @@ export function Warranties() {
 
         {/* Active filter chips */}
         {(filterStatus || filterSite || filterDateFrom || filterDateTo) && (
-          <div className="flex items-center gap-2 flex-wrap text-[10px] font-bold uppercase tracking-wider">
+          <div className="flex items-center gap-2 flex-wrap text-[0.625rem] font-bold uppercase tracking-wider">
             {filterDateFrom && <span className="shrink-0 text-slate-600 num">Du {new Date(filterDateFrom).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' })}</span>}
             {filterDateTo && <span className="shrink-0 text-slate-600 num">Au {new Date(filterDateTo).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' })}</span>}
             {filterStatus && <span className="shrink-0 text-brand-700">{STATUS_CONFIG[filterStatus as WarrantyStatus]?.label || filterStatus}</span>}
@@ -445,25 +445,25 @@ export function Warranties() {
           <div className="text-center py-16">
             <Smartphone className="w-8 h-8 text-neutral-300 mx-auto mb-3" />
             <p className="text-sm font-semibold text-neutral-600">Aucun enregistrement</p>
-            <p className="text-[12px] text-neutral-400 mt-1">Les factures avec IMEI ou garantie apparaîtront ici.</p>
+            <p className="text-[0.75rem] text-neutral-400 mt-1">Les factures avec IMEI ou garantie apparaîtront ici.</p>
           </div>
         )}
 
         {/* Desktop table */}
         {!loading && filtered.length > 0 && (
           <>
-            <div className="hidden md:block">
+            <div className="hidden md:block waarwi-table-scroll">
               <table className="w-full text-left">
                 <thead>
                   <tr className="border-b border-neutral-200">
-                    <th className="px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-neutral-500">Date</th>
-                    <th className="px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-neutral-500">Facture</th>
-                    <th className="px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-neutral-500">Client</th>
-                    <th className="px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-neutral-500">IMEI</th>
-                    <th className="px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-neutral-500">Garantie</th>
-                    <th className="px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-neutral-500">Expiration</th>
-                    <th className="px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-neutral-500">Statut</th>
-                    <th className="px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-neutral-500 text-right">Actions</th>
+                    <th className="px-3 py-2.5 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-500">Date</th>
+                    <th className="px-3 py-2.5 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-500">Facture</th>
+                    <th className="px-3 py-2.5 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-500">Client</th>
+                    <th className="px-3 py-2.5 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-500">IMEI</th>
+                    <th className="px-3 py-2.5 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-500">Garantie</th>
+                    <th className="px-3 py-2.5 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-500">Expiration</th>
+                    <th className="px-3 py-2.5 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-500">Statut</th>
+                    <th className="px-3 py-2.5 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-500 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-neutral-100">
@@ -475,26 +475,26 @@ export function Warranties() {
                     const daysLeft = getDaysLeft(entry.created_at, entry.warranty);
                     return (
                       <tr key={entry.id} className="hover:bg-neutral-50/50 transition-colors">
-                        <td className="px-3 py-2.5 text-[12px] text-neutral-700 tabular-nums">{new Date(entry.created_at).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: '2-digit' })}</td>
-                        <td className="px-3 py-2.5 text-[12px] font-semibold text-neutral-900">{entry.sale_number}</td>
+                        <td className="px-3 py-2.5 text-[0.75rem] text-neutral-700 tabular-nums">{new Date(entry.created_at).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: '2-digit' })}</td>
+                        <td className="px-3 py-2.5 text-[0.75rem] font-semibold text-neutral-900">{entry.sale_number}</td>
                         <td className="px-3 py-2.5">
-                          <div className="text-[12px] font-medium text-neutral-800 truncate max-w-[140px]">{entry.customer_name || '-'}</div>
-                          {entry.customer_phone && <div className="text-[10px] text-neutral-400">{entry.customer_phone}</div>}
+                          <div className="text-[0.75rem] font-medium text-neutral-800 truncate max-w-[140px]">{entry.customer_name || '-'}</div>
+                          {entry.customer_phone && <div className="text-[0.625rem] text-neutral-400">{entry.customer_phone}</div>}
                         </td>
-                        <td className="px-3 py-2.5 text-[12px] font-mono text-neutral-800">{entry.imei || '-'}</td>
-                        <td className="px-3 py-2.5 text-[12px] text-neutral-700">{entry.warranty || '-'}</td>
+                        <td className="px-3 py-2.5 text-[0.75rem] font-mono text-neutral-800">{entry.imei || '-'}</td>
+                        <td className="px-3 py-2.5 text-[0.75rem] text-neutral-700">{entry.warranty || '-'}</td>
                         <td className="px-3 py-2.5">
                           {expiry ? (
                             <div>
-                              <div className="text-[12px] text-neutral-800 tabular-nums">{expiry}</div>
+                              <div className="text-[0.75rem] text-neutral-800 tabular-nums">{expiry}</div>
                               {daysLeft !== null && daysLeft >= 0 && ws !== 'cancelled' && (
-                                <div className="text-[10px] text-neutral-400">{daysLeft} jour{daysLeft !== 1 ? 's' : ''} restant{daysLeft !== 1 ? 's' : ''}</div>
+                                <div className="text-[0.625rem] text-neutral-400">{daysLeft} jour{daysLeft !== 1 ? 's' : ''} restant{daysLeft !== 1 ? 's' : ''}</div>
                               )}
                             </div>
-                          ) : <span className="text-[12px] text-neutral-400">-</span>}
+                          ) : <span className="text-[0.75rem] text-neutral-400">-</span>}
                         </td>
                         <td className="px-3 py-2.5">
-                          <span className={`inline-flex items-center gap-1 whitespace-nowrap text-[10px] font-semibold ${cfg.cls}`}>
+                          <span className={`inline-flex items-center gap-1 whitespace-nowrap text-[0.625rem] font-semibold ${cfg.cls}`}>
                             <Icon className="w-2.5 h-2.5 shrink-0" />
                             {cfg.label}
                           </span>
@@ -533,7 +533,7 @@ export function Warranties() {
                 >
                   <ChevronLeft className="w-4 h-4" /> Précédent
                 </button>
-                <span className="text-[11px] text-neutral-500 num">{page} / {totalPages}</span>
+                <span className="text-[0.6875rem] text-neutral-500 num">{page} / {totalPages}</span>
                 <button
                   disabled={page >= totalPages}
                   onClick={() => setPage(p => Math.min(totalPages, p + 1))}
@@ -555,15 +555,15 @@ export function Warranties() {
                   <div key={entry.id} className="py-3">
                     <div className="flex items-start justify-between gap-2 mb-2">
                       <div className="min-w-0">
-                        <div className="text-[12px] font-bold text-neutral-900">{entry.sale_number}</div>
-                        <div className="text-[11px] text-neutral-500">{new Date(entry.created_at).toLocaleDateString('fr-FR')}</div>
+                        <div className="text-[0.75rem] font-bold text-neutral-900">{entry.sale_number}</div>
+                        <div className="text-[0.6875rem] text-neutral-500">{new Date(entry.created_at).toLocaleDateString('fr-FR')}</div>
                       </div>
-                      <span className={`inline-flex items-center gap-1 whitespace-nowrap text-[9px] font-semibold shrink-0 ${cfg.cls}`}>
+                      <span className={`inline-flex items-center gap-1 whitespace-nowrap text-[0.5625rem] font-semibold shrink-0 ${cfg.cls}`}>
                         <Icon className="w-2.5 h-2.5 shrink-0" />
                         {cfg.label}
                       </span>
                     </div>
-                    <div className="space-y-1 text-[11px]">
+                    <div className="space-y-1 text-[0.6875rem]">
                       {entry.customer_name && (
                         <div className="flex items-center gap-1.5">
                           <User className="w-3 h-3 text-neutral-400 shrink-0" />
@@ -590,10 +590,10 @@ export function Warranties() {
                       )}
                     </div>
                     <div className="mt-2 pt-2 border-t border-neutral-100 flex items-center justify-between">
-                      <span className="text-[10px] text-neutral-400">{entry.site_name}</span>
+                      <span className="text-[0.625rem] text-neutral-400">{entry.site_name}</span>
                       <div className="flex items-center gap-2">
                         {entry.warranty && (
-                          <button onClick={() => printCertificate(entry)} className="text-[11px] font-semibold text-neutral-600 hover:text-neutral-900 transition-colors inline-flex items-center gap-0.5">
+                          <button onClick={() => printCertificate(entry)} className="text-[0.6875rem] font-semibold text-neutral-600 hover:text-neutral-900 transition-colors inline-flex items-center gap-0.5">
                             <Printer className="w-3 h-3" />
                           </button>
                         )}
@@ -661,7 +661,7 @@ export function Warranties() {
                   const cfg = STATUS_CONFIG[ws];
                   const Icon = cfg.icon;
                   return (
-                    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap text-[12px] font-semibold ${cfg.cls}`}>
+                    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap text-[0.75rem] font-semibold ${cfg.cls}`}>
                       <Icon className="w-3.5 h-3.5 shrink-0" />
                       {cfg.label}
                     </span>

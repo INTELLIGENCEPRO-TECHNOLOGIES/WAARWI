@@ -647,7 +647,7 @@ p { line-height: 1.6; }
   }
 
   @container dashboard-layout (min-width: 76rem) {
-    .dashboard-summary-body { grid-template-columns: minmax(185px, 1.35fr) minmax(0, 4fr); }
+    .dashboard-summary-body { grid-template-columns: minmax(max-content, 1.35fr) minmax(0, 4fr); }
   }
 
   /* ── POS command bar ─────────────────────────────────── */
@@ -988,7 +988,7 @@ p { line-height: 1.6; }
   border-radius: 12px;
   background: rgba(255,255,255,0.06);
   color: white;
-  font-size: 22px;
+  font-size: 1.375rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   border: 1px solid rgba(255,255,255,0.08);
@@ -1072,7 +1072,7 @@ p { line-height: 1.6; }
   gap: 10px;
   padding: 0 12px;
   border-radius: 8px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 500;
   color: var(--w-text-sec);
   transition: all 150ms ease;
@@ -1127,7 +1127,7 @@ p { line-height: 1.6; }
   gap: 10px;
   padding: 7px 12px;
   border-radius: 8px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 500;
   color: #dc2626;
   transition: all 150ms ease;
@@ -1387,7 +1387,7 @@ html {
 /* ── Shop: responsive search placeholder ────────────────── */
 @media (max-width: 480px) {
   .shop-search-input::placeholder {
-    font-size: 12px;
+    font-size: 0.75rem;
   }
 }
 

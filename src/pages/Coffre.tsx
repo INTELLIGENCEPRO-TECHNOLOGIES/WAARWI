@@ -401,7 +401,7 @@ export function Coffre() {
   return (
     <div className="flex min-w-0 flex-col" style={{ minHeight: 'calc(100vh - 160px)' }}>
       {/* Header */}
-      <div className="sm:sticky sm:top-0 z-10 -mx-3 sm:-mx-5 lg:-mx-8 px-3 sm:px-5 lg:px-8 -mt-3 sm:-mt-4 lg:-mt-6 pt-3 sm:pt-4 lg:pt-6 bg-[var(--w-surface)] border-b border-[var(--w-separator)]">
+      <div className="sm:sticky sm:top-0 z-10 waarwi-page-header-bleed -mx-3 px-3 -mt-3 sm:-mt-4 lg:-mt-6 pt-3 sm:pt-4 lg:pt-6 bg-[var(--w-surface)] border-b border-[var(--w-separator)]">
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-b border-[var(--w-separator)] pb-3">
           <div className="min-w-0 grow">
             <h1 className="text-lg font-bold leading-tight text-[var(--w-text)]">Coffre</h1>
@@ -454,7 +454,7 @@ export function Coffre() {
             Actualiser
           </button>
           {loading && (
-            <span role="status" className="neo-coffre-refresh-status ml-auto inline-flex items-center gap-1.5 text-[11px] text-neutral-400">
+            <span role="status" className="neo-coffre-refresh-status ml-auto inline-flex items-center gap-1.5 text-[0.6875rem] text-neutral-400">
               <Loader2 aria-hidden="true" className="w-3 h-3 animate-spin" /> Actualisation…
             </span>
           )}
@@ -518,7 +518,7 @@ export function Coffre() {
             </SectionTitle>
 
             {movements.length === 0 ? (
-              <div className="py-10 text-center text-[12px] text-neutral-400">Aucun mouvement sur la période.</div>
+              <div className="py-10 text-center text-[0.75rem] text-neutral-400">Aucun mouvement sur la période.</div>
             ) : (
               <>
                 <ReportTable minWidth={720}>
@@ -553,7 +553,7 @@ export function Coffre() {
 
                 {total > PAGE_SIZE && (
                   <div className="mt-1 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--w-separator)] pt-3">
-                    <span className="text-[11px] text-neutral-400 tabular-nums">{from + 1}–{shownTo} sur {total}</span>
+                    <span className="text-[0.6875rem] text-neutral-400 tabular-nums">{from + 1}–{shownTo} sur {total}</span>
                     <div className="flex items-center gap-1">
                       <button disabled={page === 0} onClick={() => setPage(p => Math.max(0, p - 1))}
                         className="btn-ghost gap-1 px-2 py-1.5 text-xs disabled:opacity-40">

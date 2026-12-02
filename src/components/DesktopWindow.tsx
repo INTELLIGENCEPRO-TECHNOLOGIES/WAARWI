@@ -20,13 +20,14 @@ type Props = {
   active?: boolean;
   onActivate?: () => void;
   onMinimize?: () => void;
+  inline?: boolean;
 };
 
 const HEADER_H = 38;
 const MIN_W_DEFAULT = 480;
 const MIN_H_DEFAULT = 320;
 
-export function DesktopWindow({ id, title, icon, children, onClose, initialRect, minW = MIN_W_DEFAULT, minH = MIN_H_DEFAULT, siteId, background, groupId, startMaximized, contained = false, active = true, onActivate, onMinimize }: Props) {
+export function DesktopWindow({ id, title, icon, children, onClose, initialRect, minW = MIN_W_DEFAULT, minH = MIN_H_DEFAULT, siteId, background, groupId, startMaximized, contained = false, active = true, onActivate, onMinimize, inline }: Props) {
   const { windows, register, unregister, focus, minimize, setMaximized, updateRect, tileVisibleWindows, getArea } = useWindowManager();
   const win = windows.find(w => w.id === id);
 
@@ -36,26 +37,29 @@ export function DesktopWindow({ id, title, icon, children, onClose, initialRect,
   const dragStart = useRef({ mx: 0, my: 0, wx: 0, wy: 0, ww: 0, wh: 0 });
 
   const maximized = win?.maximized ?? false;
+  const confined = contained || inline === false;
   const [, recalculateWorkArea] = useReducer(n => n + 1, 0);
 
   useEffect(() => {
+    if (inline) return;
     register(id, title, initialRect, icon, siteId, background, groupId, startMaximized);
     return () => unregister(id);
-  }, [id]);
+  }, [id, inline]);
 
   const clamp = useCallback((rect: { x: number; y: number; w: number; h: number }) => {
     const wa = getArea();
     const maxW = wa.w - 8;
     const maxH = wa.h - 8;
-    const w = contained ? Math.min(wa.w,Math.max(Math.min(minW,wa.w),rect.w)) : Math.max(minW, Math.min(rect.w, maxW));
-    const h = contained ? Math.min(wa.h,Math.max(Math.min(minH,wa.h),rect.h)) : Math.max(minH, Math.min(rect.h, maxH));
-    const x = Math.max(wa.x, Math.min(rect.x, wa.x + wa.w - (contained?w:Math.min(120,w))));
-    const y = Math.max(wa.y, Math.min(rect.y, wa.y + wa.h - (contained?h:60)));
+    const w = confined ? Math.min(wa.w, Math.max(Math.min(minW, wa.w), rect.w)) : Math.max(minW, Math.min(rect.w, maxW));
+    const h = confined ? Math.min(wa.h, Math.max(Math.min(minH, wa.h), rect.h)) : Math.max(minH, Math.min(rect.h, maxH));
+    const x = Math.max(wa.x, Math.min(rect.x, wa.x + wa.w - (confined ? w : Math.min(120, w))));
+    const y = Math.max(wa.y, Math.min(rect.y, wa.y + wa.h - (confined ? h : 60)));
     return { w, h, x, y };
-  }, [minW, minH, contained, getArea]);
+  }, [minW, minH, confined, getArea]);
 
   // Recalculate bounds on viewport / sidebar changes
   useEffect(() => {
+    if (inline) return;
     const recalc = () => {
       if (!win) return;
       if (maximized) { recalculateWorkArea(); return; }
@@ -68,7 +72,7 @@ export function DesktopWindow({ id, title, icon, children, onClose, initialRect,
     const ro=contained&&containerRef.current?.parentElement?new ResizeObserver(recalc):null;
     if(ro&&containerRef.current?.parentElement)ro.observe(containerRef.current.parentElement);
     return () => { window.removeEventListener('resize', recalc); mo.disconnect(); ro?.disconnect(); };
-  }, [id, win, maximized, clamp, updateRect, contained]);
+  }, [id, win, maximized, clamp, updateRect, contained, inline]);
 
   const onPointerDownHeader = useCallback((e: React.PointerEvent) => {
     if ((e.target as HTMLElement).closest('button')) return;
@@ -129,9 +133,9 @@ export function DesktopWindow({ id, title, icon, children, onClose, initialRect,
     setMaximized(id, !maximized);
   };
 
-  if (!win) return null;
+  if (!win && inline === undefined) return null;
 
-  const { x, y, w, h } = maximized ? getArea() : win.rect;
+  const { x, y, w, h } = maximized || !win ? getArea() : win.rect;
 
   const edgeCls = 'waarwi-window-move absolute z-10';
   const cornerSize = 12;
@@ -140,21 +144,26 @@ export function DesktopWindow({ id, title, icon, children, onClose, initialRect,
   return (
     <div
       ref={containerRef}
-      role="region"
-      aria-label={title}
-      data-active={contained ? active : win.zIndex === Math.max(...windows.filter(w => !w.minimized).map(w => w.zIndex))}
-      data-maximized={maximized}
-      className={`waarwi-window-surface waarwi-desktop-window ${contained ? 'absolute acc-work-window' : 'fixed'}`}
-      style={{
+      role={inline ? undefined : 'region'}
+      aria-label={inline ? undefined : title}
+      data-active={inline ? undefined : contained ? active : win?.zIndex === Math.max(...windows.filter(w => !w.minimized).map(w => w.zIndex))}
+      data-maximized={inline ? undefined : maximized}
+      data-management-window={inline === false || undefined}
+      className={inline ? (active ? 'contents' : 'hidden') : `waarwi-window-surface waarwi-desktop-window ${contained ? 'absolute acc-work-window' : 'fixed'}`}
+      style={inline ? undefined : {
         left: x, top: y, width: w, height: h,
-        zIndex: win.zIndex,
+        zIndex: win?.zIndex,
         borderRadius: contained || maximized ? 0 : 8,
-        display: win.minimized ? 'none' : undefined,
+        display: !win || win.minimized ? 'none' : undefined,
       }}
-      onPointerDown={e => {if(contained&&(e.target as HTMLElement).closest('[data-acc-window-control]'))return;focus(id);onActivate?.();}}
+      onPointerDown={inline ? undefined : e => {
+        if (contained && (e.target as HTMLElement).closest('[data-acc-window-control]')) return;
+        focus(id);
+        if (!(inline === false && (e.target as HTMLElement).closest('.waarwi-window-bar button'))) onActivate?.();
+      }}
     >
       {/* Title bar */}
-      <div
+      {!inline && <div
         className="waarwi-window-bar waarwi-window-move select-none cursor-grab active:cursor-grabbing"
         style={{ height: contained?32:HEADER_H }}
         onPointerDown={onPointerDownHeader}
@@ -178,13 +187,13 @@ export function DesktopWindow({ id, title, icon, children, onClose, initialRect,
         <button type="button" data-acc-window-control={contained?true:undefined} onClick={onClose} className="waarwi-window-button" aria-label="Fermer" title="Fermer">
           <X className="w-3.5 h-3.5" />
         </button>
-      </div>
+      </div>}
 
       {/* Content */}
-      <div className="flex-1 min-h-0 min-w-0 overflow-hidden">{children}</div>
+      <div className={inline ? 'contents' : 'flex-1 min-h-0 min-w-0 overflow-hidden'}>{children}</div>
 
       {/* Resize edges (hidden when maximized) */}
-      {!maximized && <>
+      {!inline && !maximized && <>
         <div className={`${edgeCls} top-0 cursor-n-resize`} style={{ height: edgeThick, left: cornerSize, right: cornerSize }}
           onPointerDown={e => onResizePointerDown('n', e)} onPointerMove={onResizePointerMove} onPointerUp={onResizePointerUp} onPointerCancel={onResizePointerUp} onLostPointerCapture={onResizePointerUp} />
         <div className={`${edgeCls} bottom-0 cursor-s-resize`} style={{ height: edgeThick, left: cornerSize, right: cornerSize }}
@@ -207,7 +216,7 @@ export function DesktopWindow({ id, title, icon, children, onClose, initialRect,
   );
 }
 
-export function WindowTaskbar({ onBeforeRestore, activeSiteId }: { onBeforeRestore?: (id: string) => void; activeSiteId?: string } = {}) {
+export function WindowTaskbar({ onBeforeRestore, activeSiteId, excludeManagement }: { onBeforeRestore?: (id: string) => void; activeSiteId?: string; excludeManagement?: boolean } = {}) {
   const { windows, restore, focus } = useWindowManager();
 
   // Groups whose parent (a non-minimized window with id === groupId + '-page') is currently visible
@@ -222,6 +231,7 @@ export function WindowTaskbar({ onBeforeRestore, activeSiteId }: { onBeforeResto
 
   const minimized = windows.filter(w => {
     if (!w.minimized) return false;
+    if (excludeManagement && w.groupId === 'management') return false;
     if (w.groupId && hiddenGroups.has(w.groupId)) return false;
     if (activeSiteId && w.siteId && w.siteId !== activeSiteId) return false;
     return true;

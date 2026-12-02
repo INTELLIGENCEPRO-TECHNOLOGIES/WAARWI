@@ -359,3 +359,7 @@
   .rep-row-action { justify-content: center; inline-size: 2rem; }
   .rep-row-action > span { display: none; }
 }
+@media screen and (min-width: 640px) {
+  [data-responsive-management] .rep-section { min-inline-size: 0; }
+  [data-responsive-management] .rep-table { font-size: var(--w-type-sm); }
+}

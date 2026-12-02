@@ -837,13 +837,13 @@ function MobileDashboard({
   }, [stats.webNew]);
 
   return (
-    <div className="space-y-0 animate-fade-in pb-16">
+    <div className="dashboard-compact space-y-0 animate-fade-in pb-16 sm:pb-2">
 
       {/* ── SUBSCRIPTION INFO (discrete) ── */}
-      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 px-1">
+      <div className="dashboard-compact-subscription col-span-full flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 px-1">
       {subInfo && (
         <button onClick={() => nav('settings', { target: 'subscription' })} className="min-w-0 text-left">
-          <span className="text-[10px] text-[var(--w-text-muted)]">
+          <span className="text-[0.625rem] text-[var(--w-text-muted)]">
             Plan {subInfo.planName}
             {subInfo.expiresAt && (
               <>
@@ -869,10 +869,10 @@ function MobileDashboard({
       </div>
 
       {/* ── VIEW MODE TABS ── */}
-      <div className="flex items-center gap-6 px-1">
+      <div className="dashboard-compact-tabs flex items-center gap-6 px-1">
         <button
           onClick={() => toggleViewMode('period')}
-          className={`relative pb-2 text-[11px] font-semibold uppercase tracking-wide transition-colors ${
+          className={`relative pb-2 text-[0.6875rem] font-semibold uppercase tracking-wide transition-colors ${
             viewMode === 'period'
               ? 'text-[var(--w-text)]'
               : 'text-[var(--w-text-muted)]'
@@ -883,7 +883,7 @@ function MobileDashboard({
         </button>
         <button
           onClick={() => toggleViewMode('session')}
-          className={`relative pb-2 text-[11px] font-semibold uppercase tracking-wide transition-colors ${
+          className={`relative pb-2 text-[0.6875rem] font-semibold uppercase tracking-wide transition-colors ${
             viewMode === 'session'
               ? 'text-[var(--w-text)]'
               : 'text-[var(--w-text-muted)]'
@@ -896,14 +896,14 @@ function MobileDashboard({
 
       {/* ── PERIOD SELECTOR (only in period mode) ── */}
       {viewMode === 'period' && (
-        <div className="relative">
+        <div className="dashboard-compact-period relative">
           <button
             onClick={() => setShowPeriodMenu(!showPeriodMenu)}
             className="w-full flex items-center justify-between px-1 py-2 border-b border-[var(--w-separator-l)] active:bg-[var(--w-hover)] transition-colors"
           >
             <div className="flex items-center gap-2">
               <Calendar className="w-3.5 h-3.5 text-[var(--w-text-muted)]" />
-              <span className="text-[11px] font-semibold text-[var(--w-text-sec)]">{periodLabel}</span>
+              <span className="text-[0.6875rem] font-semibold text-[var(--w-text-sec)]">{periodLabel}</span>
             </div>
             <ChevronRight className={`w-3.5 h-3.5 text-[var(--w-text-muted)] transition-transform ${showPeriodMenu ? 'rotate-90' : ''}`} />
           </button>
@@ -913,7 +913,7 @@ function MobileDashboard({
                 <button
                   key={opt.value}
                   onClick={() => { setPeriod(opt.value); setShowPeriodMenu(false); }}
-                  className={`w-full text-left px-3.5 py-2 text-[11px] font-semibold transition-colors ${
+                  className={`w-full text-left px-3.5 py-2 text-[0.6875rem] font-semibold transition-colors ${
                     period === opt.value ? 'text-[var(--w-text)] bg-[var(--w-hover)]' : 'text-[var(--w-text-muted)] hover:bg-[var(--w-hover)]'
                   }`}
                 >
@@ -926,9 +926,9 @@ function MobileDashboard({
       )}
 
       {viewMode === 'session' && !stats.sessionReady ? (
-        <p role="status" className="py-4 text-xs text-[var(--w-text-muted)]">Données de caisse en attente…</p>
+        <p role="status" className="col-span-full py-4 text-xs text-[var(--w-text-muted)]">Données de caisse en attente…</p>
       ) : viewMode === 'session' && !stats.sessionInfo ? (
-        <div className="neo-dashboard-panel mt-4 rounded-[18px] bg-[var(--w-bg)] p-6 text-center">
+        <div className="neo-dashboard-panel dashboard-compact-panel col-span-full mt-4 rounded-[18px] bg-[var(--w-bg)] p-6 text-center">
           <div className="w-14 h-14 mx-auto rounded-full bg-[var(--w-hover)] flex items-center justify-center mb-3">
             <Wallet className="w-6 h-6 text-[var(--w-text-muted)]" />
           </div>
@@ -941,13 +941,13 @@ function MobileDashboard({
       ) : (
       <button
         onClick={() => nav('sales')}
-        className="neo-dashboard-panel w-full text-left relative overflow-hidden rounded-xl p-3.5 mt-4 active:scale-[0.985] transition-transform duration-200"
+        className="neo-dashboard-panel dashboard-compact-panel col-span-full w-full text-left relative overflow-hidden rounded-xl p-3.5 mt-4 active:scale-[0.985] transition-transform duration-200"
       >
         <div className="relative">
           {/* Header row */}
           <div className="flex items-center justify-between mb-1.5">
             {viewMode === 'session' && (
-              <span className={`text-[9px] font-bold uppercase tracking-[0.15em] text-[var(--w-text-muted)]`}>Session de caisse</span>
+              <span className={`text-[0.5625rem] font-bold uppercase tracking-[0.15em] text-[var(--w-text-muted)]`}>Session de caisse</span>
             )}
             {viewMode !== 'session' && <div />}
             <div className="flex items-center gap-2">
@@ -974,11 +974,11 @@ function MobileDashboard({
 
           {/* Main amount + delta */}
           <div className="flex items-end gap-3 mb-2.5">
-            <div className={`num font-black leading-none tracking-tight text-[var(--w-text)]`} style={{ fontSize: 'clamp(22px, 7vw, 30px)' }}>
+            <div className={`dashboard-compact-amount num font-black leading-none tracking-tight text-[var(--w-text)]`}>
               {balanceHidden ? '••••••' : formatFCFA(viewMode === 'session' ? stats.sessionCaNet : stats.todayCollected)}
             </div>
             <div className="flex items-center gap-1.5 mb-0.5">
-              <span className={`text-[8px] num text-[var(--w-text-muted)]`}>{viewMode === 'session' ? stats.sessionNbVentes : stats.todayCount} ticket{(viewMode === 'session' ? stats.sessionNbVentes : stats.todayCount) > 1 ? 's' : ''}</span>
+              <span className={`text-[0.5rem] num text-[var(--w-text-muted)]`}>{viewMode === 'session' ? stats.sessionNbVentes : stats.todayCount} ticket{(viewMode === 'session' ? stats.sessionNbVentes : stats.todayCount) > 1 ? 's' : ''}</span>
             </div>
           </div>
 
@@ -987,7 +987,7 @@ function MobileDashboard({
 
             {/* Session info */}
             {stats.sessionInfo && (
-              <div className={`flex items-center gap-1 mb-1.5 text-[8px] font-semibold uppercase tracking-[0.1em] text-[var(--w-text-muted)]`}>
+              <div className={`flex items-center gap-1 mb-1.5 text-[0.5rem] font-semibold uppercase tracking-[0.1em] text-[var(--w-text-muted)]`}>
                 <Clock className="w-2.5 h-2.5" />
                 Session depuis {new Date(stats.sessionInfo.openedAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
               </div>
@@ -998,9 +998,9 @@ function MobileDashboard({
             <div className="flex items-center justify-between py-1.5" style={{ borderBottom: '1px solid var(--w-separator)' }}>
               <div className="flex items-center gap-2">
                 <Wallet className={`w-2.5 h-2.5 text-[var(--w-text-sec)]`} />
-                <span className={`text-[9px] font-bold uppercase tracking-[0.07em] text-[var(--w-text-sec)]`}>Encaissements</span>
+                <span className={`text-[0.5625rem] font-bold uppercase tracking-[0.07em] text-[var(--w-text-sec)]`}>Encaissements</span>
               </div>
-              <span className={`num text-[13px] font-black text-[var(--w-text)]`}>
+              <span className={`num text-[0.8125rem] font-black text-[var(--w-text)]`}>
                 {balanceHidden ? '•••' : formatFCFA(stats.sessionEncaissements)}
               </span>
             </div>
@@ -1009,13 +1009,13 @@ function MobileDashboard({
             <div className="flex items-center justify-between py-1.5" style={{ borderBottom: '1px solid var(--w-separator)' }}>
               <div className="flex items-center gap-2">
                 <TrendingUp className={`w-2.5 h-2.5 text-[var(--w-text-sec)]`} />
-                <span className={`text-[9px] font-bold uppercase tracking-[0.07em] text-[var(--w-text-sec)]`}>Marge brute</span>
+                <span className={`text-[0.5625rem] font-bold uppercase tracking-[0.07em] text-[var(--w-text-sec)]`}>Marge brute</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className={`num text-[13px] font-black text-[var(--w-text)]`}>
+                <span className={`num text-[0.8125rem] font-black text-[var(--w-text)]`}>
                   {balanceHidden ? '•••' : formatFCFA(stats.sessionMargeBrute)}
                 </span>
-                {stats.sessionTauxMarge > 0 && <span className={`text-[8px] font-bold num text-[var(--w-text-muted)]`}>{Math.round(stats.sessionTauxMarge)}%</span>}
+                {stats.sessionTauxMarge > 0 && <span className={`text-[0.5rem] font-bold num text-[var(--w-text-muted)]`}>{Math.round(stats.sessionTauxMarge)}%</span>}
               </div>
             </div>
             )}
@@ -1024,13 +1024,13 @@ function MobileDashboard({
             <div className="flex items-center justify-between py-1.5" style={{ borderBottom: '1px solid var(--w-separator)' }}>
               <div className="flex items-center gap-2">
                 <Users className={`w-2.5 h-2.5 text-[var(--w-warning)]`} />
-                <span className={`text-[9px] font-bold uppercase tracking-[0.07em] text-[var(--w-text-sec)]`}>Ventes à crédit</span>
+                <span className={`text-[0.5625rem] font-bold uppercase tracking-[0.07em] text-[var(--w-text-sec)]`}>Ventes à crédit</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className={`num text-[13px] font-black text-[var(--w-warning)]`}>
+                <span className={`num text-[0.8125rem] font-black text-[var(--w-warning)]`}>
                   {balanceHidden ? '•••' : formatFCFA(stats.sessionCreditTotal)}
                 </span>
-                <span className={`text-[8px] font-bold num text-[var(--w-text-muted)]`}>{stats.sessionCreditCount}</span>
+                <span className={`text-[0.5rem] font-bold num text-[var(--w-text-muted)]`}>{stats.sessionCreditCount}</span>
               </div>
             </div>
             )}
@@ -1038,9 +1038,9 @@ function MobileDashboard({
             <div className="flex items-center justify-between py-1.5" style={{ borderBottom: '1px solid var(--w-separator)' }}>
               <div className="flex items-center gap-2">
                 <ArrowUpLeft className={`w-2.5 h-2.5 text-[var(--w-error)]`} />
-                <span className={`text-[9px] font-bold uppercase tracking-[0.07em] text-[var(--w-text-sec)]`}>Dépenses</span>
+                <span className={`text-[0.5625rem] font-bold uppercase tracking-[0.07em] text-[var(--w-text-sec)]`}>Dépenses</span>
               </div>
-              <span className={`num text-[13px] font-black text-[var(--w-text)]`}>
+              <span className={`num text-[0.8125rem] font-black text-[var(--w-text)]`}>
                 {balanceHidden ? '•••' : formatFCFA(stats.sessionDepenses)}
               </span>
             </div>
@@ -1048,9 +1048,9 @@ function MobileDashboard({
             <div className="flex items-center justify-between py-1.5" style={{ borderBottom: '1px solid var(--w-separator)' }}>
               <div className="flex items-center gap-2">
                 <Wallet className={`w-2.5 h-2.5 text-[var(--w-text-sec)]`} />
-                <span className={`text-[9px] font-bold uppercase tracking-[0.07em] text-[var(--w-text-sec)]`}>Caisse théorique</span>
+                <span className={`text-[0.5625rem] font-bold uppercase tracking-[0.07em] text-[var(--w-text-sec)]`}>Caisse théorique</span>
               </div>
-              <span className={`num text-[13px] font-black text-[var(--w-text)]`}>
+              <span className={`num text-[0.8125rem] font-black text-[var(--w-text)]`}>
                 {balanceHidden ? '•••' : formatFCFA((stats.sessionInfo?.openingAmount || 0) + stats.sessionEncaissements + stats.sessionEntreesDirectes - stats.sessionDepenses - stats.sessionRemboursements - stats.sessionRetraits - stats.sessionPretsClients)}
               </span>
             </div>
@@ -1059,9 +1059,9 @@ function MobileDashboard({
             <div className="flex items-center justify-between py-1.5" style={{ borderBottom: '1px solid var(--w-separator)' }}>
               <div className="flex items-center gap-2">
                 <Receipt className={`w-2.5 h-2.5 text-[var(--w-text-sec)]`} />
-                <span className={`text-[9px] font-bold uppercase tracking-[0.07em] text-[var(--w-text-sec)]`}>CA net</span>
+                <span className={`text-[0.5625rem] font-bold uppercase tracking-[0.07em] text-[var(--w-text-sec)]`}>CA net</span>
               </div>
-              <span className={`num text-[13px] font-black text-[var(--w-text)]`}>
+              <span className={`num text-[0.8125rem] font-black text-[var(--w-text)]`}>
                 {balanceHidden ? '•••' : formatFCFA(stats.todaySales)}
               </span>
             </div>
@@ -1069,9 +1069,9 @@ function MobileDashboard({
             <div className="flex items-center justify-between py-1.5" style={{ borderBottom: '1px solid var(--w-separator)' }}>
               <div className="flex items-center gap-2">
                 <Wallet className={`w-2.5 h-2.5 text-[var(--w-text-sec)]`} />
-                <span className={`text-[9px] font-bold uppercase tracking-[0.07em] text-[var(--w-text-sec)]`}>Encaiss. directs</span>
+                <span className={`text-[0.5625rem] font-bold uppercase tracking-[0.07em] text-[var(--w-text-sec)]`}>Encaiss. directs</span>
               </div>
-              <span className={`num text-[13px] font-black text-[var(--w-text)]`}>
+              <span className={`num text-[0.8125rem] font-black text-[var(--w-text)]`}>
                 {balanceHidden ? '•••' : formatFCFA(stats.todayDirectCash)}
               </span>
             </div>
@@ -1079,9 +1079,9 @@ function MobileDashboard({
             <div className="flex items-center justify-between py-1.5" style={{ borderBottom: '1px solid var(--w-separator)' }}>
               <div className="flex items-center gap-2">
                 <ArrowUpLeft className={`w-2.5 h-2.5 text-[var(--w-error)]`} />
-                <span className={`text-[9px] font-bold uppercase tracking-[0.07em] text-[var(--w-text-sec)]`}>Dépenses</span>
+                <span className={`text-[0.5625rem] font-bold uppercase tracking-[0.07em] text-[var(--w-text-sec)]`}>Dépenses</span>
               </div>
-              <span className={`num text-[13px] font-black text-[var(--w-text)]`}>
+              <span className={`num text-[0.8125rem] font-black text-[var(--w-text)]`}>
                 {balanceHidden ? '•••' : formatFCFA(stats.periodExpenses)}
               </span>
             </div>
@@ -1089,9 +1089,9 @@ function MobileDashboard({
             <div className="flex items-center justify-between py-1.5" style={{ borderBottom: '1px solid var(--w-separator)' }}>
               <div className="flex items-center gap-2">
                 <Wallet className={`w-2.5 h-2.5 text-[var(--w-text-sec)]`} />
-                <span className={`text-[9px] font-bold uppercase tracking-[0.07em] text-[var(--w-text-sec)]`}>Solde caisse</span>
+                <span className={`text-[0.5625rem] font-bold uppercase tracking-[0.07em] text-[var(--w-text-sec)]`}>Solde caisse</span>
               </div>
-              <span className={`num text-[13px] font-black text-[var(--w-text)]`}>
+              <span className={`num text-[0.8125rem] font-black text-[var(--w-text)]`}>
                 {balanceHidden ? '•••' : formatFCFA(stats.periodCashBalance)}
               </span>
             </div>
@@ -1102,13 +1102,13 @@ function MobileDashboard({
               <div className="flex items-center justify-between py-1.5" style={{ borderBottom: '1px solid var(--w-separator)' }}>
                 <div className="flex items-center gap-2">
                   <Users className={`w-2.5 h-2.5 text-[var(--w-warning)]`} />
-                  <span className={`text-[9px] font-bold uppercase tracking-[0.07em] text-[var(--w-text-sec)]`}>Créances</span>
+                  <span className={`text-[0.5625rem] font-bold uppercase tracking-[0.07em] text-[var(--w-text-sec)]`}>Créances</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className={`num text-[13px] font-black text-[var(--w-warning)]`}>
+                  <span className={`num text-[0.8125rem] font-black text-[var(--w-warning)]`}>
                     {balanceHidden ? '•••' : stats.balancesReady ? formatFCFA(stats.receivables) : '—'}
                   </span>
-                  <span className={`text-[8px] font-bold num text-[var(--w-text-muted)]`}>{stats.balancesReady ? stats.customersToChase : '—'} client{stats.customersToChase > 1 ? 's' : ''}</span>
+                  <span className={`text-[0.5rem] font-bold num text-[var(--w-text-muted)]`}>{stats.balancesReady ? stats.customersToChase : '—'} client{stats.customersToChase > 1 ? 's' : ''}</span>
                 </div>
               </div>
             )}
@@ -1118,13 +1118,13 @@ function MobileDashboard({
               <div className="flex items-center justify-between py-1.5" style={{ borderBottom: '1px solid var(--w-separator)' }}>
                 <div className="flex items-center gap-2">
                   <TrendingUp className={`w-2.5 h-2.5 text-[var(--w-text-sec)]`} />
-                  <span className={`text-[9px] font-bold uppercase tracking-[0.07em] text-[var(--w-text-sec)]`}>Marge jour</span>
+                  <span className={`text-[0.5625rem] font-bold uppercase tracking-[0.07em] text-[var(--w-text-sec)]`}>Marge jour</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className={`num text-[13px] font-black text-[var(--w-text)]`}>
+                  <span className={`num text-[0.8125rem] font-black text-[var(--w-text)]`}>
                     {formatFCFA(stats.todayMargin)}
                   </span>
-                  <span className={`text-[8px] font-bold num text-[var(--w-text-muted)]`}>{dayMarginPct}%</span>
+                  <span className={`text-[0.5rem] font-bold num text-[var(--w-text-muted)]`}>{dayMarginPct}%</span>
                 </div>
               </div>
             )}
@@ -1134,11 +1134,11 @@ function MobileDashboard({
               <div className="flex items-center justify-between py-1.5">
                 <div className="flex items-center gap-2">
                   <BarChart3 className={`w-2.5 h-2.5 text-[var(--w-text-muted)]`} />
-                  <span className={`text-[9px] font-bold uppercase tracking-[0.07em] text-[var(--w-text-muted)]`}>CA du mois</span>
+                  <span className={`text-[0.5625rem] font-bold uppercase tracking-[0.07em] text-[var(--w-text-muted)]`}>CA du mois</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className={`num text-[13px] font-black text-[var(--w-text-sec)]`}>{stats.monthSales == null ? '—' : formatCompactFCFA(stats.monthSales)}</span>
-                  {marginPct > 0 && <span className={`text-[8px] font-bold num text-[var(--w-text-muted)]`}>marge {marginPct}%</span>}
+                  <span className={`num text-[0.8125rem] font-black text-[var(--w-text-sec)]`}>{stats.monthSales == null ? '—' : formatCompactFCFA(stats.monthSales)}</span>
+                  {marginPct > 0 && <span className={`text-[0.5rem] font-bold num text-[var(--w-text-muted)]`}>marge {marginPct}%</span>}
                 </div>
               </div>
             )}
@@ -1149,10 +1149,10 @@ function MobileDashboard({
 
       {/* ── MULTI-SITE STRIP (mobile) — compact list ── */}
       {sites.length > 1 && multiSiteStats.length > 0 && (
-        <div className="pt-4">
+        <div className="dashboard-compact-panel col-span-full pt-4">
           <div className="flex items-center justify-between px-1 mb-2">
-            <span className="text-[10px] font-bold text-[var(--w-text)] uppercase tracking-wider">Magasins</span>
-            <span className="text-[9px] font-semibold text-[var(--w-text-muted)] num">Total: {formatCompactFCFA(multiSiteStats.reduce((s, x) => s + (viewMode === 'session' && !x.sessionOpen ? 0 : x.todayCollected), 0))}</span>
+            <span className="text-[0.625rem] font-bold text-[var(--w-text)] uppercase tracking-wider">Magasins</span>
+            <span className="text-[0.5625rem] font-semibold text-[var(--w-text-muted)] num">Total: {formatCompactFCFA(multiSiteStats.reduce((s, x) => s + (viewMode === 'session' && !x.sessionOpen ? 0 : x.todayCollected), 0))}</span>
           </div>
           <div className="border-t border-[var(--w-separator-l)]" />
           <div className="divide-y divide-[var(--w-separator-l)]">
@@ -1167,15 +1167,15 @@ function MobileDashboard({
                   <div className="flex items-center justify-between mb-1">
                     <div className="flex items-center gap-1.5 min-w-0">
                       <div className={`w-1.5 h-1.5 rounded-full shrink-0 ${site.sessionOpen ? 'bg-[var(--w-accent)]' : 'bg-[var(--w-text-muted)]'}`} />
-                      <span className={`text-[11px] truncate ${isCurrent ? 'font-bold text-[var(--w-text)]' : 'font-semibold text-[var(--w-text-sec)]'}`}>{site.name}</span>
-                      {isCurrent && <span className="text-[8px] font-bold text-[var(--w-text)] bg-[var(--w-separator)] px-1 py-0.5 rounded shrink-0">Actif</span>}
+                      <span className={`text-[0.6875rem] truncate ${isCurrent ? 'font-bold text-[var(--w-text)]' : 'font-semibold text-[var(--w-text-sec)]'}`}>{site.name}</span>
+                      {isCurrent && <span className="text-[0.5rem] font-bold text-[var(--w-text)] bg-[var(--w-separator)] px-1 py-0.5 rounded shrink-0">Actif</span>}
                     </div>
-                    <span className={`text-[10px] font-bold ${site.sessionOpen ? 'text-[var(--w-text-sec)]' : 'text-[var(--w-text-muted)]'}`}>{site.sessionOpen ? 'Ouverte' : 'Fermée'}</span>
+                    <span className={`text-[0.625rem] font-bold ${site.sessionOpen ? 'text-[var(--w-text-sec)]' : 'text-[var(--w-text-muted)]'}`}>{site.sessionOpen ? 'Ouverte' : 'Fermée'}</span>
                   </div>
                   <div className="flex items-center gap-3 ml-3">
-                    <span className="text-[9px] text-[var(--w-text-muted)]">Facturé <span className="font-bold text-[var(--w-text-sec)] num">{viewMode === 'session' && !site.sessionOpen ? '--' : formatCompactFCFA(site.todaySales)}</span></span>
-                    <span className="text-[9px] text-[var(--w-text-muted)]">Encaissé <span className="font-bold text-[var(--w-text)] num">{viewMode === 'session' && !site.sessionOpen ? '--' : formatCompactFCFA(site.todayCollected)}</span></span>
-                    <span className="text-[9px] text-[var(--w-text-muted)]">Dép. <span className="font-bold text-[var(--w-error)] num">{viewMode === 'session' && !site.sessionOpen ? '--' : (site.expenses > 0 ? `-${formatCompactFCFA(site.expenses)}` : '0')}</span></span>
+                    <span className="text-[0.5625rem] text-[var(--w-text-muted)]">Facturé <span className="font-bold text-[var(--w-text-sec)] num">{viewMode === 'session' && !site.sessionOpen ? '--' : formatCompactFCFA(site.todaySales)}</span></span>
+                    <span className="text-[0.5625rem] text-[var(--w-text-muted)]">Encaissé <span className="font-bold text-[var(--w-text)] num">{viewMode === 'session' && !site.sessionOpen ? '--' : formatCompactFCFA(site.todayCollected)}</span></span>
+                    <span className="text-[0.5625rem] text-[var(--w-text-muted)]">Dép. <span className="font-bold text-[var(--w-error)] num">{viewMode === 'session' && !site.sessionOpen ? '--' : (site.expenses > 0 ? `-${formatCompactFCFA(site.expenses)}` : '0')}</span></span>
                   </div>
                 </button>
               );
@@ -1185,35 +1185,35 @@ function MobileDashboard({
       )}
 
       {/* ── FINANCES ── */}
-      <div className="pt-4">
+      <div className="dashboard-compact-panel pt-4">
         <div className="flex items-center justify-between px-1 mb-2">
-          <span className="text-[10px] font-bold text-[var(--w-text)] uppercase tracking-wider">Finances</span>
-          <button onClick={() => nav('accounting')} className="text-[9px] font-semibold text-[var(--w-text-muted)] flex items-center gap-0.5">
+          <span className="text-[0.625rem] font-bold text-[var(--w-text)] uppercase tracking-wider">Finances</span>
+          <button onClick={() => nav('accounting')} className="text-[0.5625rem] font-semibold text-[var(--w-text-muted)] flex items-center gap-0.5">
             Voir tout <ChevronRight className="w-2.5 h-2.5" />
           </button>
         </div>
         <div className="border-t border-[var(--w-separator-l)]" />
-        <span className="text-[8px] font-semibold text-[var(--w-text-muted)] uppercase tracking-wider px-1 pt-2 block">Situation actuelle</span>
+        <span className="text-[0.5rem] font-semibold text-[var(--w-text-muted)] uppercase tracking-wider px-1 pt-2 block">Situation actuelle</span>
         <div className="grid grid-cols-2 mt-1">
           <button onClick={() => nav('tiers', { target: 'receivables' })} className="px-1 py-2.5 text-left active:bg-[var(--w-hover)] transition-colors border-r border-[var(--w-separator-l)]">
-            <div className="text-[9px] text-[var(--w-text-muted)] font-medium mb-0.5">Créances</div>
-            <div className="num text-[15px] font-black text-[var(--w-text)] leading-tight">{balanceHidden ? '•••' : stats.balancesReady ? formatFCFA(stats.receivables) : '—'}</div>
-            <div className="text-[9px] text-[var(--w-text-muted)] mt-0.5">{stats.balancesReady ? stats.customersToChase : '—'} client{stats.customersToChase > 1 ? 's' : ''}</div>
+            <div className="text-[0.5625rem] text-[var(--w-text-muted)] font-medium mb-0.5">Créances</div>
+            <div className="num text-[0.9375rem] font-black text-[var(--w-text)] leading-tight">{balanceHidden ? '•••' : stats.balancesReady ? formatFCFA(stats.receivables) : '—'}</div>
+            <div className="text-[0.5625rem] text-[var(--w-text-muted)] mt-0.5">{stats.balancesReady ? stats.customersToChase : '—'} client{stats.customersToChase > 1 ? 's' : ''}</div>
           </button>
           <button onClick={() => nav('supplier_orders', { target: 'payables' })} className="px-3 py-2.5 text-left active:bg-[var(--w-hover)] transition-colors">
-            <div className="text-[9px] text-[var(--w-text-muted)] font-medium mb-0.5">Fournisseurs</div>
-            <div className="num text-[15px] font-black text-[var(--w-text)] leading-tight">{balanceHidden ? '•••' : stats.balancesReady ? formatFCFA(stats.payables) : '—'}</div>
-            <div className="text-[9px] text-[var(--w-text-muted)] mt-0.5">{stats.balancesReady ? stats.suppliersToChase : '—'} fournisseur{stats.suppliersToChase > 1 ? 's' : ''}</div>
+            <div className="text-[0.5625rem] text-[var(--w-text-muted)] font-medium mb-0.5">Fournisseurs</div>
+            <div className="num text-[0.9375rem] font-black text-[var(--w-text)] leading-tight">{balanceHidden ? '•••' : stats.balancesReady ? formatFCFA(stats.payables) : '—'}</div>
+            <div className="text-[0.5625rem] text-[var(--w-text-muted)] mt-0.5">{stats.balancesReady ? stats.suppliersToChase : '—'} fournisseur{stats.suppliersToChase > 1 ? 's' : ''}</div>
           </button>
         </div>
       </div>
 
       {/* ── ALERTES ── */}
       {(stats.lowStockCount > 0 || stats.outOfStockCount > 0 || stats.pendingQuotes > 0) && (
-        <div className="pt-4">
+        <div className="dashboard-compact-panel pt-4">
           <div className="flex items-center justify-between px-1 mb-2">
-            <span className="text-[10px] font-bold text-[var(--w-text)] uppercase tracking-wider">Alertes</span>
-            <button onClick={() => nav('stock')} className="text-[9px] font-semibold text-[var(--w-text-muted)] flex items-center gap-0.5">
+            <span className="text-[0.625rem] font-bold text-[var(--w-text)] uppercase tracking-wider">Alertes</span>
+            <button onClick={() => nav('stock')} className="text-[0.5625rem] font-semibold text-[var(--w-text-muted)] flex items-center gap-0.5">
               Voir tout <ChevronRight className="w-2.5 h-2.5" />
             </button>
           </div>
@@ -1223,8 +1223,8 @@ function MobileDashboard({
               <button onClick={() => nav('stock', { target: 'outOfStock' })} className="w-full px-1 py-2.5 text-left flex items-center gap-2.5 active:bg-[var(--w-hover)] transition-colors">
                 <AlertTriangle className="w-3 h-3 text-[var(--w-error)] shrink-0" />
                 <div className="min-w-0 flex-1">
-                  <div className="text-[11px] font-semibold text-[var(--w-text)]">{stats.outOfStockCount} rupture{stats.outOfStockCount > 1 ? 's' : ''} de stock</div>
-                  <div className="text-[9px] text-[var(--w-text-muted)]">À commander d'urgence</div>
+                  <div className="text-[0.6875rem] font-semibold text-[var(--w-text)]">{stats.outOfStockCount} rupture{stats.outOfStockCount > 1 ? 's' : ''} de stock</div>
+                  <div className="text-[0.5625rem] text-[var(--w-text-muted)]">À commander d'urgence</div>
                 </div>
                 <ChevronRight className="w-3 h-3 text-[var(--w-text-muted)] shrink-0" />
               </button>
@@ -1233,8 +1233,8 @@ function MobileDashboard({
               <button onClick={() => nav('stock', { target: 'lowStock' })} className="w-full px-1 py-2.5 text-left flex items-center gap-2.5 active:bg-[var(--w-hover)] transition-colors">
                 <AlertTriangle className="w-3 h-3 text-[var(--w-warning)] shrink-0" />
                 <div className="min-w-0 flex-1">
-                  <div className="text-[11px] font-semibold text-[var(--w-text)]">{stats.lowStockCount} stock{stats.lowStockCount > 1 ? 's' : ''} bas</div>
-                  <div className="text-[9px] text-[var(--w-text-muted)]">Seuil minimum atteint</div>
+                  <div className="text-[0.6875rem] font-semibold text-[var(--w-text)]">{stats.lowStockCount} stock{stats.lowStockCount > 1 ? 's' : ''} bas</div>
+                  <div className="text-[0.5625rem] text-[var(--w-text-muted)]">Seuil minimum atteint</div>
                 </div>
                 <ChevronRight className="w-3 h-3 text-[var(--w-text-muted)] shrink-0" />
               </button>
@@ -1243,8 +1243,8 @@ function MobileDashboard({
               <button onClick={() => nav('billing', { target: 'quotes' })} className="w-full px-1 py-2.5 text-left flex items-center gap-2.5 active:bg-[var(--w-hover)] transition-colors">
                 <FileText className="w-3 h-3 text-[var(--w-text-sec)] shrink-0" />
                 <div className="min-w-0 flex-1">
-                  <div className="text-[11px] font-semibold text-[var(--w-text)]">{stats.pendingQuotes} devis en attente</div>
-                  <div className="text-[9px] text-[var(--w-text-muted)]">À traiter</div>
+                  <div className="text-[0.6875rem] font-semibold text-[var(--w-text)]">{stats.pendingQuotes} devis en attente</div>
+                  <div className="text-[0.5625rem] text-[var(--w-text-muted)]">À traiter</div>
                 </div>
                 <ChevronRight className="w-3 h-3 text-[var(--w-text-muted)] shrink-0" />
               </button>
@@ -1255,24 +1255,24 @@ function MobileDashboard({
 
 
       {/* ── SANTÉ BUSINESS ── */}
-      <div className="pt-4">
+      <div className="dashboard-compact-panel pt-4">
         <div className="flex items-center justify-between px-1 mb-2">
-          <span className="text-[10px] font-bold text-[var(--w-text)] uppercase tracking-wider">Santé business</span>
-          <button onClick={() => nav('sales')} className="text-[9px] font-semibold text-[var(--w-text-muted)] flex items-center gap-0.5">
+          <span className="text-[0.625rem] font-bold text-[var(--w-text)] uppercase tracking-wider">Santé business</span>
+          <button onClick={() => nav('sales')} className="text-[0.5625rem] font-semibold text-[var(--w-text-muted)] flex items-center gap-0.5">
             Voir le journal <ChevronRight className="w-2.5 h-2.5" />
           </button>
         </div>
         <div className="border-t border-[var(--w-separator-l)]" />
         <div className="grid grid-cols-2 mt-1">
           <div className="px-1 py-2.5 border-r border-[var(--w-separator-l)]">
-            <div className="text-[9px] font-medium text-[var(--w-text-muted)] uppercase tracking-wider mb-0.5">Ticket moyen</div>
-            <div className="num text-[15px] font-black text-[var(--w-text)] leading-tight">
+            <div className="text-[0.5625rem] font-medium text-[var(--w-text-muted)] uppercase tracking-wider mb-0.5">Ticket moyen</div>
+            <div className="num text-[0.9375rem] font-black text-[var(--w-text)] leading-tight">
               {balanceHidden ? '•••' : formatFCFA((viewMode === 'session' ? stats.sessionNbVentes : stats.todayCount) > 0 ? Math.round((viewMode === 'session' ? stats.sessionCaNet : stats.todaySales) / (viewMode === 'session' ? stats.sessionNbVentes : stats.todayCount)) : 0)}
             </div>
           </div>
           <div className="px-3 py-2.5">
-            <div className="text-[9px] font-medium text-[var(--w-text-muted)] uppercase tracking-wider mb-0.5">Dernière vente</div>
-            <div className="num text-[15px] font-black text-[var(--w-text)] leading-tight">
+            <div className="text-[0.5625rem] font-medium text-[var(--w-text-muted)] uppercase tracking-wider mb-0.5">Dernière vente</div>
+            <div className="num text-[0.9375rem] font-black text-[var(--w-text)] leading-tight">
               {stats.recentSales.length > 0 ? (balanceHidden ? '•••' : formatFCFA(stats.recentSales[0].total)) : '-'}
             </div>
           </div>
@@ -1282,11 +1282,11 @@ function MobileDashboard({
           <button onClick={() => nav('sales')} className="w-full flex items-center gap-2.5 px-1 py-2.5 active:bg-[var(--w-hover)] transition-colors text-left border-b border-[var(--w-separator-l)]">
             <CheckCircle className="w-3 h-3 text-[var(--w-text-muted)] shrink-0" />
             <div className="flex-1 min-w-0">
-              <div className="text-[11px] font-semibold text-[var(--w-text)] truncate">
+              <div className="text-[0.6875rem] font-semibold text-[var(--w-text)] truncate">
                 {(stats.recentSales[0] as any).customers?.name || 'Client comptoir'}
-                <span className="font-mono text-[9px] font-bold text-[var(--w-text-muted)] ml-1">│ {stats.recentSales[0].sale_number}</span>
+                <span className="font-mono text-[0.5625rem] font-bold text-[var(--w-text-muted)] ml-1">│ {stats.recentSales[0].sale_number}</span>
               </div>
-              <div className="text-[9px] text-[var(--w-text-muted)] num">{formatDateTime(stats.recentSales[0].created_at)}</div>
+              <div className="text-[0.5625rem] text-[var(--w-text-muted)] num">{formatDateTime(stats.recentSales[0].created_at)}</div>
             </div>
             <ChevronRight className="w-3 h-3 text-[var(--w-text-muted)] shrink-0" />
           </button>
@@ -1295,22 +1295,22 @@ function MobileDashboard({
           <button onClick={() => nav('articles')} className="flex items-center gap-1.5 px-1 py-2.5 active:bg-[var(--w-hover)] transition-colors border-r border-[var(--w-separator-l)]">
             <Package className="w-3 h-3 text-[var(--w-text-muted)] shrink-0" />
             <div>
-              <div className="num text-[13px] font-extrabold text-[var(--w-text)] leading-none">{stats.countsReady ? stats.articlesCount : '—'}</div>
-              <div className="text-[9px] text-[var(--w-text-muted)] font-medium mt-0.5">Articles</div>
+              <div className="num text-[0.8125rem] font-extrabold text-[var(--w-text)] leading-none">{stats.countsReady ? stats.articlesCount : '—'}</div>
+              <div className="text-[0.5625rem] text-[var(--w-text-muted)] font-medium mt-0.5">Articles</div>
             </div>
           </button>
           <button onClick={() => nav('tiers')} className="flex items-center gap-1.5 px-2.5 py-2.5 active:bg-[var(--w-hover)] transition-colors border-r border-[var(--w-separator-l)]">
             <Users className="w-3 h-3 text-[var(--w-text-muted)] shrink-0" />
             <div>
-              <div className="num text-[13px] font-extrabold text-[var(--w-text)] leading-none">{stats.countsReady ? stats.customersCount : '—'}</div>
-              <div className="text-[9px] text-[var(--w-text-muted)] font-medium mt-0.5">Clients</div>
+              <div className="num text-[0.8125rem] font-extrabold text-[var(--w-text)] leading-none">{stats.countsReady ? stats.customersCount : '—'}</div>
+              <div className="text-[0.5625rem] text-[var(--w-text-muted)] font-medium mt-0.5">Clients</div>
             </div>
           </button>
           <button onClick={() => nav('tiers')} className="flex items-center gap-1.5 px-2.5 py-2.5 active:bg-[var(--w-hover)] transition-colors">
             <Truck className="w-3 h-3 text-[var(--w-text-muted)] shrink-0" />
             <div>
-              <div className="num text-[13px] font-extrabold text-[var(--w-text)] leading-none">{stats.countsReady ? stats.suppliersCount : '—'}</div>
-              <div className="text-[9px] text-[var(--w-text-muted)] font-medium mt-0.5">Fourn.</div>
+              <div className="num text-[0.8125rem] font-extrabold text-[var(--w-text)] leading-none">{stats.countsReady ? stats.suppliersCount : '—'}</div>
+              <div className="text-[0.5625rem] text-[var(--w-text-muted)] font-medium mt-0.5">Fourn.</div>
             </div>
           </button>
         </div>
@@ -1338,7 +1338,7 @@ function MobileDashboard({
                   </div>
                   <div>
                     <div className="text-sm font-bold text-[var(--w-text)] leading-tight">Partager la boutique</div>
-                    <div className="text-[10px] text-[var(--w-text-muted)] font-medium">Boutique en ligne active</div>
+                    <div className="text-[0.625rem] text-[var(--w-text-muted)] font-medium">Boutique en ligne active</div>
                   </div>
                 </div>
                 <button
@@ -1351,13 +1351,13 @@ function MobileDashboard({
 
               {/* Link field */}
               <div className="mb-3">
-                <div className="text-[9px] font-bold text-[var(--w-text-muted)] uppercase tracking-[0.1em] mb-1.5">Lien de la boutique</div>
+                <div className="text-[0.5625rem] font-bold text-[var(--w-text-muted)] uppercase tracking-[0.1em] mb-1.5">Lien de la boutique</div>
                 <div className="neo-dashboard-share-field flex items-center gap-2 px-3 py-2.5 rounded-xl border">
                   <Globe className="w-3.5 h-3.5 text-[var(--w-text-muted)] shrink-0" />
-                  <span className="flex-1 text-[11px] text-[var(--w-text-sec)] font-medium truncate min-w-0">{shopUrl}</span>
+                  <span className="flex-1 text-[0.6875rem] text-[var(--w-text-sec)] font-medium truncate min-w-0">{shopUrl}</span>
                   <button
                     onClick={copyLink}
-                    className="shrink-0 flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold text-[var(--w-text)] hover:bg-[var(--w-hover)] data-[copied=true]:bg-[var(--w-hover)]"
+                    className="shrink-0 flex items-center gap-1 px-2 py-1 rounded-lg text-[0.625rem] font-bold text-[var(--w-text)] hover:bg-[var(--w-hover)] data-[copied=true]:bg-[var(--w-hover)]"
                     data-copied={copied || undefined}
                   >
                     {copied ? <CheckIcon className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
@@ -1368,7 +1368,7 @@ function MobileDashboard({
 
               {/* WhatsApp section */}
               <div className="mb-4">
-                <div className="text-[9px] font-bold text-[var(--w-text-muted)] uppercase tracking-[0.1em] mb-1.5">Envoyer par WhatsApp</div>
+                <div className="text-[0.5625rem] font-bold text-[var(--w-text-muted)] uppercase tracking-[0.1em] mb-1.5">Envoyer par WhatsApp</div>
                 <div className="flex items-center gap-2">
                   <div className="neo-dashboard-share-field flex-1 flex items-center gap-2 px-3 py-2.5 rounded-xl border">
                     <MessageCircle className="w-3.5 h-3.5 text-[var(--w-text-muted)] shrink-0" />
@@ -1377,13 +1377,13 @@ function MobileDashboard({
                       value={waNumber}
                       onChange={e => setWaNumber(e.target.value)}
                       placeholder="Numéro (ex: 221771234567)"
-                      className="flex-1 bg-transparent text-[11px] text-[var(--w-text)] placeholder:text-[var(--w-text-muted)] font-medium outline-none min-w-0"
+                      className="flex-1 bg-transparent text-[0.6875rem] text-[var(--w-text)] placeholder:text-[var(--w-text-muted)] font-medium outline-none min-w-0"
                     />
                   </div>
                   <button
                     onClick={sendWhatsApp}
                     disabled={!waNumber.replace(/\D/g, '')}
-                    className="shrink-0 h-10 px-3 rounded-xl bg-[var(--w-accent)] text-[11px] font-bold text-[var(--w-accent-text)] disabled:opacity-50"
+                    className="shrink-0 h-10 px-3 rounded-xl bg-[var(--w-accent)] text-[0.6875rem] font-bold text-[var(--w-accent-text)] disabled:opacity-50"
                   >
                     Envoyer
                   </button>
@@ -1393,7 +1393,7 @@ function MobileDashboard({
               {/* Open in browser */}
               <button
                 onClick={() => window.open(shopUrl, '_blank')}
-                className="neo-dashboard-share-control w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border text-[11px] font-bold text-[var(--w-text-sec)]"
+                className="neo-dashboard-share-control w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border text-[0.6875rem] font-bold text-[var(--w-text-sec)]"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 Ouvrir la boutique
@@ -1420,9 +1420,9 @@ function KpiItem({ label, value, sub, negative, accent }: {
       : 'text-[var(--w-text)]';
   return (
     <div className="flex min-w-0 flex-col border-l border-[var(--w-separator)] pl-2">
-      <p className={`text-[10px] font-medium uppercase tracking-wide mb-0.5 text-[var(--w-text-muted)]`}>{label}</p>
+      <p className={`text-[0.625rem] font-medium uppercase tracking-wide mb-0.5 text-[var(--w-text-muted)]`}>{label}</p>
       <p className={`text-lg font-bold num leading-tight ${valColor}`}>{value}</p>
-      {sub && <p className={`text-[9px] mt-0.5 text-[var(--w-text-disabled)]`}>{sub}</p>}
+      {sub && <p className={`text-[0.5625rem] mt-0.5 text-[var(--w-text-muted)]`}>{sub}</p>}
     </div>
   );
 }
@@ -1651,7 +1651,7 @@ function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, s
       <div className="sticky top-0 z-20 bg-[var(--w-bg)] border-b border-[var(--w-separator)]">
       <div className="dashboard-toolbar">
         {/* LEFT: title */}
-        <h1 className="dashboard-toolbar-title text-[15px] font-bold text-[var(--w-text)] tracking-tight">Tableau de bord</h1>
+        <h1 className="dashboard-toolbar-title text-[0.9375rem] font-bold text-[var(--w-text)] tracking-tight">Tableau de bord</h1>
 
         <div className="dashboard-toolbar-controls flex min-w-0 items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
@@ -1753,12 +1753,12 @@ function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, s
             aria-expanded={userOpen}
             className="flex min-h-9 items-center gap-2 rounded-lg py-1 pl-0.5 pr-1 transition-colors hover:bg-[var(--w-hover)]"
           >
-            <div aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--w-accent)] text-[11px] font-bold text-[var(--w-accent-text)]">
+            <div aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--w-accent)] text-[0.6875rem] font-bold text-[var(--w-accent-text)]">
               {userName.charAt(0).toUpperCase()}
             </div>
             <div className="text-left leading-tight">
-              <div className="dashboard-toolbar-user-name truncate text-[12px] font-semibold text-[var(--w-text)]" title={userName}>{userName}</div>
-              <div className="text-[9px] text-[var(--w-text-muted)] uppercase tracking-wider font-medium">{profile?.role}</div>
+              <div className="dashboard-toolbar-user-name truncate text-[0.75rem] font-semibold text-[var(--w-text)]" title={userName}>{userName}</div>
+              <div className="text-[0.5625rem] text-[var(--w-text-muted)] uppercase tracking-wider font-medium">{profile?.role}</div>
             </div>
             <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[var(--w-text-muted)]" />
           </button>
@@ -1809,13 +1809,10 @@ function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, s
       </div>{/* closes sticky top bar wrapper */}
 
       {/* ── Hero + Rentabilité (left column) + Situation actuelle (right column) ── */}
-      <div className="px-1 xl:px-2 pt-2 pb-1">
-        <div className="flex gap-2 items-stretch">
-          {/* Left column: Hero + Rentabilité stacked */}
-          <div className="flex-1 flex flex-col gap-2 min-w-0">
+      <div className="dashboard-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4 py-4">
           {/* Situation du jour */}
           <div
-            className="neo-dashboard-panel relative flex flex-col overflow-hidden rounded-xl p-5 transition-all duration-300 last:flex-1"
+            className="neo-dashboard-panel col-span-full relative flex flex-col min-w-0 rounded-xl p-5"
           >
 
             <div className="relative flex flex-col h-full">
@@ -1832,8 +1829,8 @@ function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, s
             ) : <div className="dashboard-summary-body grid min-h-0 flex-1 items-center gap-4">
               {/* Main amount */}
               <div>
-                <p className={`text-[11px] font-medium mb-1 text-[var(--w-text-muted)]`}>{viewMode === 'session' ? 'CA net session' : `Encaissements ${period === 'today' ? 'du jour' : period === 'yesterday' ? "d'hier" : 'de la période'}`}</p>
-                <p className={`text-3xl font-bold num tracking-tight leading-none text-[var(--w-text)]`}>{formatFCFA(viewMode === 'session' ? stats.sessionCaNet : stats.todayCollected)}</p>
+                <p className={`text-[0.6875rem] font-medium mb-1 text-[var(--w-text-muted)]`}>{viewMode === 'session' ? 'CA net session' : `Encaissements ${period === 'today' ? 'du jour' : period === 'yesterday' ? "d'hier" : 'de la période'}`}</p>
+                <p className="dashboard-primary-value text-kpi font-bold num tabular-nums tracking-tight leading-none text-[var(--w-text)]">{formatFCFA(viewMode === 'session' ? stats.sessionCaNet : stats.todayCollected)}</p>
               </div>
 
               {/* Indicateurs */}
@@ -1877,40 +1874,38 @@ function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, s
 
           {/* ── RENTABILITÉ — single analytical band (permission-gated) ── */}
           {canViewMargin && (viewMode !== 'session' || stats.sessionReady) && (
-            <div className="flex flex-1 flex-col rounded-xl border border-[var(--w-separator)] bg-[var(--w-bg)] px-5 py-3">
+            <div className="dashboard-profit flex min-w-0 flex-col rounded-xl border border-[var(--w-separator)] bg-[var(--w-bg)] px-5 py-3 lg:col-span-2">
               <div className="flex items-center gap-2 mb-2">
                 <TrendingUp className="w-4 h-4 text-[var(--w-text-sec)]" />
                 <h2 className="text-sm font-bold text-[var(--w-text)]">{viewMode === 'session' ? 'Rentabilité │ Session' : 'Rentabilité'}</h2>
-                <span className="text-[10px] text-[var(--w-text-muted)] font-medium ml-1">{viewMode === 'session' ? 'Session en cours' : periodLabel}</span>
+                <span className="text-[0.625rem] text-[var(--w-text-muted)] font-medium ml-1">{viewMode === 'session' ? 'Session en cours' : periodLabel}</span>
               </div>
-              <div className="grid flex-1 grid-cols-[repeat(auto-fit,minmax(6rem,1fr))] content-center gap-3">
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(6rem,1fr))] gap-3">
                 <div className="flex flex-col">
-                  <p className="text-[10px] font-medium text-[var(--w-text-muted)] uppercase tracking-wide mb-0.5">Marge brute</p>
+                  <p className="text-[0.625rem] font-medium text-[var(--w-text-muted)] uppercase tracking-wide mb-0.5">Marge brute</p>
                   <p className="text-lg font-bold text-[var(--w-text)] num leading-tight">{formatCompactFCFA(viewMode === 'session' ? stats.sessionMargeBrute : stats.periodMargeBrute)}</p>
-                  {(viewMode === 'session' ? stats.sessionTauxMarge : stats.periodTauxMarge) > 0 && <p className="text-[10px] text-[var(--w-text-muted)] mt-0.5 num">{Math.round(viewMode === 'session' ? stats.sessionTauxMarge : stats.periodTauxMarge)}% de marge</p>}
+                  {(viewMode === 'session' ? stats.sessionTauxMarge : stats.periodTauxMarge) > 0 && <p className="text-[0.625rem] text-[var(--w-text-muted)] mt-0.5 num">{Math.round(viewMode === 'session' ? stats.sessionTauxMarge : stats.periodTauxMarge)}% de marge</p>}
                 </div>
                 <div className="flex flex-col border-l border-[var(--w-separator)] pl-3">
-                  <p className="text-[10px] font-medium text-[var(--w-text-muted)] uppercase tracking-wide mb-0.5">{viewMode === 'session' ? 'Dépenses session' : 'Charges exploit.'}</p>
+                  <p className="text-[0.625rem] font-medium text-[var(--w-text-muted)] uppercase tracking-wide mb-0.5">{viewMode === 'session' ? 'Dépenses session' : 'Charges exploit.'}</p>
                   <p className={`text-lg font-bold num leading-tight ${(viewMode === 'session' ? stats.sessionDepenses : stats.periodCharges) > 0 ? 'text-[var(--w-error)]' : 'text-[var(--w-text)]'}`}>{formatCompactFCFA(viewMode === 'session' ? stats.sessionDepenses : stats.periodCharges)}</p>
                 </div>
                 <div className="flex flex-col border-l border-[var(--w-separator)] pl-3">
-                  <p className="text-[10px] font-medium text-[var(--w-text-muted)] uppercase tracking-wide mb-0.5">{viewMode === 'session' ? 'Résultat session' : 'Résultat exploit.'}</p>
+                  <p className="text-[0.625rem] font-medium text-[var(--w-text-muted)] uppercase tracking-wide mb-0.5">{viewMode === 'session' ? 'Résultat session' : 'Résultat exploit.'}</p>
                   <p className={`text-lg font-bold num leading-tight ${(viewMode === 'session' ? stats.sessionResultat : stats.periodResultat) < 0 ? 'text-[var(--w-error)]' : 'text-[var(--w-text)]'}`}>{(viewMode === 'session' ? stats.sessionResultat : stats.periodResultat) < 0 ? '-' : ''}{formatCompactFCFA(Math.abs(viewMode === 'session' ? stats.sessionResultat : stats.periodResultat))}</p>
                 </div>
                 <div className="flex flex-col border-l border-[var(--w-separator)] pl-3">
-                  <p className="text-[10px] font-medium text-[var(--w-text-muted)] uppercase tracking-wide mb-0.5">Ticket moyen</p>
+                  <p className="text-[0.625rem] font-medium text-[var(--w-text-muted)] uppercase tracking-wide mb-0.5">Ticket moyen</p>
                   <p className="text-lg font-bold text-[var(--w-text)] num leading-tight">{(viewMode === 'session' ? stats.sessionNbVentes : stats.todayCount) > 0 ? formatCompactFCFA(Math.round((viewMode === 'session' ? stats.sessionCaNet : stats.todaySales) / (viewMode === 'session' ? stats.sessionNbVentes : stats.todayCount))) : '--'}</p>
                 </div>
               </div>
             </div>
           )}
-          </div>
-
-          {/* Right column — single "Situation actuelle" block */}
-          <div className="flex w-[clamp(235px,29%,300px)] shrink-0 flex-col rounded-xl border border-[var(--w-separator)] bg-[var(--w-bg)] px-5 py-4">
+          {/* Situation actuelle */}
+          <div className="dashboard-position flex min-w-0 flex-col 2xl:col-span-2 rounded-xl border border-[var(--w-separator)] bg-[var(--w-bg)] px-5 py-4">
             <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
               <h2 className="text-sm font-bold text-[var(--w-text)]">Situation actuelle</h2>
-              <span className="text-[8px] font-bold text-[var(--w-text-muted)] uppercase tracking-wider">État de l'entreprise</span>
+              <span className="text-[0.5rem] font-bold text-[var(--w-text-muted)] uppercase tracking-wider">État de l'entreprise</span>
             </div>
 
             {/* Créances clients */}
@@ -1921,7 +1916,7 @@ function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, s
                   <span className="text-xs font-semibold text-[var(--w-text-sec)]">Créances clients</span>
                 </div>
                 <div className="ml-[22px] mt-1 text-lg font-bold text-[var(--w-text)] num tracking-tight leading-tight whitespace-nowrap">{stats.balancesReady ? formatFCFA(stats.receivables) : '—'}</div>
-                <p className="ml-[22px] mt-0.5 text-[11px] text-[var(--w-text-muted)]">{stats.balancesReady ? stats.customersToChase : '—'} client{stats.customersToChase > 1 ? 's' : ''} à relancer</p>
+                <p className="ml-[22px] mt-0.5 text-[0.6875rem] text-[var(--w-text-muted)]">{stats.balancesReady ? stats.customersToChase : '—'} client{stats.customersToChase > 1 ? 's' : ''} à relancer</p>
               </div>
               <ChevronRight className="w-3.5 h-3.5 shrink-0 text-[var(--w-text-muted)] group-hover:text-[var(--w-text-muted)] transition-colors" />
             </button>
@@ -1934,7 +1929,7 @@ function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, s
                   <span className="text-xs font-semibold text-[var(--w-text-sec)]">Dettes fournisseurs</span>
                 </div>
                 <div className="ml-[22px] mt-1 text-lg font-bold text-[var(--w-text)] num tracking-tight leading-tight whitespace-nowrap">{stats.balancesReady ? formatFCFA(stats.payables) : '—'}</div>
-                <p className="ml-[22px] mt-0.5 text-[11px] text-[var(--w-text-muted)]">{stats.balancesReady ? stats.suppliersToChase : '—'} fournisseur{stats.suppliersToChase > 1 ? 's' : ''} à payer</p>
+                <p className="ml-[22px] mt-0.5 text-[0.6875rem] text-[var(--w-text-muted)]">{stats.balancesReady ? stats.suppliersToChase : '—'} fournisseur{stats.suppliersToChase > 1 ? 's' : ''} à payer</p>
               </div>
               <ChevronRight className="w-3.5 h-3.5 shrink-0 text-[var(--w-text-muted)] group-hover:text-[var(--w-text-muted)] transition-colors" />
             </button>
@@ -1951,46 +1946,41 @@ function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, s
               <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 ml-5.5">
                 <div className="flex items-baseline gap-1">
                   <span className="text-sm font-bold text-[var(--w-error)] num">{stats.stockReady ? stats.outOfStockCount : '—'}</span>
-                  <span className="text-[9px] text-[var(--w-text-muted)]">Ruptures</span>
+                  <span className="text-[0.5625rem] text-[var(--w-text-muted)]">Ruptures</span>
                 </div>
                 <div className="w-px h-3 bg-[var(--w-separator)]" />
                 <div className="flex items-baseline gap-1">
                   <span className="text-sm font-bold text-[var(--w-text-sec)] num">{stats.stockReady ? stats.lowStockCount : '—'}</span>
-                  <span className="text-[9px] text-[var(--w-text-muted)]">Stock bas</span>
+                  <span className="text-[0.5625rem] text-[var(--w-text-muted)]">Stock bas</span>
                 </div>
                 <div className="w-px h-3 bg-[var(--w-separator)]" />
                 <div className="flex items-baseline gap-1">
                   <span className="text-sm font-bold text-[var(--w-text)] num">{stats.stockReady ? stats.outOfStockCount + stats.lowStockCount : '—'}</span>
-                  <span className="text-[9px] text-[var(--w-text-muted)]">A commander</span>
+                  <span className="text-[0.5625rem] text-[var(--w-text-muted)]">A commander</span>
                 </div>
               </div>
             </button>
           </div>
-        </div>
 
-      </div>{/* closes normal-scroll section: hero + rentabilité */}
-
-      {/* ── Cards area (scrolls below hero) ── */}
-      <div className="relative z-0 px-1 xl:px-2 pt-2 pb-2 space-y-2">
 
         {/* ── ROW 2: Vue multi-magasins (2+ sites) ou Top articles du jour (1 site) ── */}
         {hasMultiSites ? (multiSiteStats.length > 0 && (
-          <div className="bg-[var(--w-bg)] rounded-xl border border-[var(--w-separator)] p-4">
+          <div className="col-span-full min-w-0 bg-[var(--w-bg)] rounded-xl border border-[var(--w-separator)] p-4">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2.5">
                 <Network className="w-4.5 h-4.5 text-[var(--w-text-sec)]" />
                 <h2 className="text-sm font-bold text-[var(--w-text)]">Vue multi-magasins</h2>
-                <span className="text-[10px] text-[var(--w-text-muted)] font-semibold">{sites.length} magasins</span>
+                <span className="text-[0.625rem] text-[var(--w-text-muted)] font-semibold">{sites.length} magasins</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-[11px] text-[var(--w-text-muted)]">Total encaissé :</span>
+                <span className="text-[0.6875rem] text-[var(--w-text-muted)]">Total encaissé :</span>
                 <span className="text-xs font-bold text-[var(--w-text)] num">{formatFCFA(multiSiteStats.reduce((s: number, x: any) => s + (viewMode === 'session' && !x.sessionOpen ? 0 : x.todayCollected), 0))}</span>
               </div>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="text-[10px] font-bold text-[var(--w-text-muted)] uppercase tracking-wider border-b border-[var(--w-separator-l)]">
+                  <tr className="text-[0.625rem] font-bold text-[var(--w-text-muted)] uppercase tracking-wider border-b border-[var(--w-separator-l)]">
                     <th className="text-left py-2.5 pl-2 pr-4">Magasin</th>
                     <th className="text-right py-2.5 px-3">Facturé</th>
                     <th className="text-right py-2.5 px-3">Encaissé</th>
@@ -2012,7 +2002,7 @@ function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, s
                           <div className="flex items-center gap-2">
                             <div className={`w-1.5 h-1.5 rounded-full shrink-0 ${site.sessionOpen ? 'bg-[var(--w-accent)]' : 'bg-[var(--w-text-muted)]'}`} />
                             <span className={`text-sm truncate ${isCurrent ? 'font-bold text-[var(--w-text)]' : 'font-semibold text-[var(--w-text-sec)]'}`}>{site.name}</span>
-                            {isCurrent && <span className="text-[8px] font-bold text-[var(--w-text-muted)] shrink-0 uppercase tracking-wider">Actif</span>}
+                            {isCurrent && <span className="text-[0.5rem] font-bold text-[var(--w-text-muted)] shrink-0 uppercase tracking-wider">Actif</span>}
                           </div>
                         </td>
                         <td className="py-3 px-3 text-right text-sm font-bold text-[var(--w-text)] num">{viewMode === 'session' && !site.sessionOpen ? '—' : formatCompactFCFA(site.todaySales)}</td>
@@ -2020,7 +2010,7 @@ function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, s
                         <td className="py-3 px-3 text-right text-sm font-bold text-[var(--w-error)] num">{viewMode === 'session' && !site.sessionOpen ? '—' : (site.expenses > 0 ? `-${formatCompactFCFA(site.expenses)}` : '0')}</td>
                         <td className={`py-3 px-3 text-right text-sm font-black num ${site.sessionOpen ? 'text-[var(--w-text)]' : 'text-[var(--w-text-muted)]'}`}>{site.sessionOpen ? formatCompactFCFA(site.cashBalance) : '—'}</td>
                         <td className="py-3 pl-3 pr-2 text-right">
-                          <span className={`text-[10px] font-bold ${site.sessionOpen ? 'text-[var(--w-text-sec)]' : 'text-[var(--w-text-muted)]'}`}>{site.sessionOpen ? 'Ouverte' : 'Fermée'}</span>
+                          <span className={`text-[0.625rem] font-bold ${site.sessionOpen ? 'text-[var(--w-text-sec)]' : 'text-[var(--w-text-muted)]'}`}>{site.sessionOpen ? 'Ouverte' : 'Fermée'}</span>
                         </td>
                       </tr>
                     );
@@ -2030,7 +2020,7 @@ function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, s
             </div>
           </div>
         )) : (
-          <div className="bg-[var(--w-bg)] rounded-xl border border-[var(--w-separator)] p-5">
+          <div className="col-span-full min-w-0 bg-[var(--w-bg)] rounded-xl border border-[var(--w-separator)] p-5">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
                 <Award className="w-5 h-5 text-[var(--w-text-sec)]" />
@@ -2066,10 +2056,10 @@ function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, s
                   <table className="w-full">
                     <thead className="sticky top-0 z-10 bg-[var(--w-bg)] backdrop-blur">
                       <tr className="border-b border-[var(--w-separator-l)]">
-                        <th className="text-left px-4 py-2.5 text-[10px] font-bold uppercase tracking-wider text-[var(--w-text-muted)] w-10">#</th>
-                        <th className="text-left px-4 py-2.5 text-[10px] font-bold uppercase tracking-wider text-[var(--w-text-muted)]">Article</th>
-                        <th className="text-right px-4 py-2.5 text-[10px] font-bold uppercase tracking-wider text-[var(--w-text-muted)] w-28">Quantité</th>
-                        <th className="text-right px-4 py-2.5 text-[10px] font-bold uppercase tracking-wider text-[var(--w-text-muted)] w-32">Chiffre d&apos;affaires</th>
+                        <th className="text-left px-4 py-2.5 text-[0.625rem] font-bold uppercase tracking-wider text-[var(--w-text-muted)] w-10">#</th>
+                        <th className="text-left px-4 py-2.5 text-[0.625rem] font-bold uppercase tracking-wider text-[var(--w-text-muted)]">Article</th>
+                        <th className="text-right px-4 py-2.5 text-[0.625rem] font-bold uppercase tracking-wider text-[var(--w-text-muted)] w-28">Quantité</th>
+                        <th className="text-right px-4 py-2.5 text-[0.625rem] font-bold uppercase tracking-wider text-[var(--w-text-muted)] w-32">Chiffre d&apos;affaires</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[var(--w-separator-l)]">
@@ -2080,7 +2070,7 @@ function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, s
                           return (
                             <tr key={art.article_id} className="hover:bg-[var(--w-hover)] transition-colors">
                               <td className="px-4 py-3">
-                                <span className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-[10px] font-bold ${idx === 0 ? 'bg-[var(--w-accent)] text-[var(--w-accent-text)]' : 'bg-[var(--w-hover)] text-[var(--w-text-sec)]'}`}>
+                                <span className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-[0.625rem] font-bold ${idx === 0 ? 'bg-[var(--w-accent)] text-[var(--w-accent-text)]' : 'bg-[var(--w-hover)] text-[var(--w-text-sec)]'}`}>
                                   {idx + 1}
                                 </span>
                               </td>
@@ -2105,9 +2095,8 @@ function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, s
         )}
 
         {/* ── ROW 3: Activité récente + Priorités du jour + Mouvements de caisse ── */}
-        <div className="flex flex-col xl:flex-row gap-2">
           {/* Activité récente */}
-          <div className="flex-1 min-w-0 bg-[var(--w-bg)] rounded-xl border border-[var(--w-separator)] p-3 flex flex-col h-[260px]">
+          <div className="col-span-full 2xl:col-span-2 min-w-0 bg-[var(--w-bg)] rounded-xl border border-[var(--w-separator)] p-3 flex flex-col min-h-64">
             <div className="flex items-center justify-between mb-2 shrink-0">
               <div className="flex items-center gap-2 min-w-0">
                 <Clock className="w-4 h-4 text-[var(--w-text-muted)]" />
@@ -2122,7 +2111,7 @@ function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, s
             <div className="flex-1 overflow-y-auto overflow-x-hidden min-h-0 pr-1.5 -mr-1.5" style={{ scrollbarGutter: 'stable' } as React.CSSProperties}>
               <table className="w-full">
                 <thead className="sticky top-0 bg-[var(--w-surface)] z-10">
-                  <tr className="text-[10px] font-bold text-[var(--w-text-muted)] uppercase tracking-wider border-b border-[var(--w-separator-l)]">
+                  <tr className="text-[0.625rem] font-bold text-[var(--w-text-muted)] uppercase tracking-wider border-b border-[var(--w-separator-l)]">
                     <th className="text-left py-2 pr-1 w-10">Type</th>
                     <th className="text-left py-2 pr-2">Réf</th>
                     <th className="text-left py-2 pr-2">Tiers</th>
@@ -2153,19 +2142,19 @@ function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, s
                     return (
                       <tr key={act.id} onClick={() => nav(act.route, act.highlightId ? { highlightId: act.highlightId, ...(act.routeCtx || {}) } : act.routeCtx)} className="border-b border-[var(--w-separator-l)] hover:bg-[var(--w-hover)] cursor-pointer transition-colors whitespace-nowrap">
                         <td className="py-2 pr-1">
-                          <span className="text-[10px] font-bold text-[var(--w-text-muted)] uppercase tracking-wide">{codeMap[act.type]}</span>
+                          <span className="text-[0.625rem] font-bold text-[var(--w-text-muted)] uppercase tracking-wide">{codeMap[act.type]}</span>
                         </td>
                         <td className="py-2 pr-2">
                           <span className="text-xs font-semibold text-[var(--w-text-sec)] truncate max-w-[100px] inline-block align-bottom">{refPart}</span>
                         </td>
                         <td className="py-2 pr-2 max-w-[120px]">
-                          {clientPart ? <span className="text-xs text-[var(--w-text-muted)] truncate inline-block align-bottom max-w-full">{clientPart}</span> : <span className="text-[10px] text-[var(--w-text-muted)]">—</span>}
+                          {clientPart ? <span className="text-xs text-[var(--w-text-muted)] truncate inline-block align-bottom max-w-full">{clientPart}</span> : <span className="text-[0.625rem] text-[var(--w-text-muted)]">—</span>}
                         </td>
                         <td className="py-2 pr-2">
-                          {act.userName ? <span className="text-[10px] text-[var(--w-text-muted)] font-medium whitespace-nowrap">{act.userName}</span> : <span className="text-[10px] text-[var(--w-text-muted)]">—</span>}
+                          {act.userName ? <span className="text-[0.625rem] text-[var(--w-text-muted)] font-medium whitespace-nowrap">{act.userName}</span> : <span className="text-[0.625rem] text-[var(--w-text-muted)]">—</span>}
                         </td>
                         <td className="py-2 pr-2 text-right">
-                          <span className="text-[10px] text-[var(--w-text-muted)] num whitespace-nowrap">{dateStr}</span>
+                          <span className="text-[0.625rem] text-[var(--w-text-muted)] num whitespace-nowrap">{dateStr}</span>
                         </td>
                         <td className="py-2 text-right">
                           {act.amount !== null && (
@@ -2192,14 +2181,14 @@ function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, s
           </div>
 
           {/* Mouvements de caisse + Priorités du jour — carte fusionnée */}
-          <div className="w-full xl:w-[500px] shrink-0 bg-[var(--w-bg)] rounded-xl border border-[var(--w-separator)] p-3 flex flex-col overflow-hidden xl:h-[260px]">
+          <div className="col-span-full 2xl:col-span-2 min-w-0 bg-[var(--w-bg)] rounded-xl border border-[var(--w-separator)] p-3 flex flex-col">
             {/* Section haute: Mouvements de caisse */}
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2 min-w-0">
                 <Coins className="w-4 h-4 text-[var(--w-text-sec)] shrink-0" />
                 <h2 className="text-sm font-bold text-[var(--w-text)] truncate">Mouvements de caisse</h2>
               </div>
-              <span className="text-[10px] font-medium text-[var(--w-text-muted)] shrink-0 ml-2">{viewMode === 'session' ? 'Session' : periodLabel}</span>
+              <span className="text-[0.625rem] font-medium text-[var(--w-text-muted)] shrink-0 ml-2">{viewMode === 'session' ? 'Session' : periodLabel}</span>
             </div>
             <div className="space-y-1">
               {viewMode === 'session' && !stats.sessionReady ? (
@@ -2328,7 +2317,7 @@ function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, s
                 <button onClick={() => nav('pos')} className="w-full flex items-center gap-2 py-2 px-1.5 rounded-xl hover:bg-[var(--w-hover)] active:scale-[0.98] transition-all text-left group">
                   <div className="w-2 h-2 rounded-full bg-[var(--w-text-muted)] shrink-0" />
                   <span className="flex-1 text-xs text-[var(--w-text-sec)] group-hover:text-[var(--w-text)] transition-colors leading-tight">Clôturer caisse</span>
-                  <span className="text-[10px] font-bold text-[var(--w-text-muted)] shrink-0">{periodLabel}</span>
+                  <span className="text-[0.625rem] font-bold text-[var(--w-text-muted)] shrink-0">{periodLabel}</span>
                   <ChevronRight className="w-3.5 h-3.5 text-[var(--w-text-muted)] shrink-0" />
                 </button>
               )}
@@ -2340,7 +2329,6 @@ function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, s
               )}
             </div>
           </div>
-        </div>
       </div>
 
     </div>
