@@ -6,6 +6,7 @@ import re
 import subprocess
 import tempfile
 import time
+from contextlib import contextmanager
 from pathlib import Path
 from urllib.parse import parse_qs, urljoin, urlsplit
 from urllib.request import urlopen
@@ -25,6 +26,8 @@ profile = dict(id=PROFILE, tenant_id=TENANT, email='recette@example.test', full_
                role='admin', site_access_mode='all', default_site_id=STORE)
 sites = [dict(id=STORE, tenant_id=TENANT, name='Magasin principal', code='PRIN', is_active=True, is_warehouse=False),
          dict(id=STORE[:-1]+'4', tenant_id=TENANT, name='Magasin secondaire', code='SEC', is_active=True, is_warehouse=False)]
+sites.extend(dict(sites[0], id=f'fffffff0-0000-4000-8000-{n:012}', name=f'Magasin {n:02}', code=f'MG{n:02}')
+             for n in range(3, 11))
 articles = [dict(id=f'ffffffff-0000-4000-8000-{n:012}', tenant_id=TENANT, name=f'{name} – Pièce de rechange',
                  internal_ref=f'ART-{n:03}', oem_ref=f'FAB-{n:03}', barcode=str(n), brand='Waarwi',
                  is_active=True, unit='Pièce', track_stock=True, stock_min=5, stock_quantity=27, sale_price=34750+int(n), purchase_price=21440,
@@ -66,6 +69,8 @@ def detect_project():
         markup = response.read().decode()
     script = re.search(r'<script[^>]+src="([^"]+/index-[^"]+\.js)"', markup)
     assert script, 'Application absente de la page d’aperçu'
+    expected = os.environ.get('WAARWI_EXPECTED_ASSET')
+    assert not expected or script[1] == expected, (script[1], expected)
     with urlopen(urljoin(PREVIEW, script[1]), timeout=25) as response:
         bundle = response.read().decode()
     assert 'Réduire et garder la saisie' in bundle, 'Version des fenêtres absente du bundle'
@@ -111,6 +116,25 @@ def open_section(page, name):
     sidebar.get_by_role('button', name=name, exact=True).last.click()
 
 
+def check_catalog_label(page, width):
+    if width < 1024:
+        page.locator('.neo-shell-mobile-menu:visible').click()
+    parent = 'nav' if width >= 1024 else 'mnav'
+    label = page.locator(f'[aria-controls="{parent}-section-nav-catalogStock"] span')
+    label.wait_for(state='visible')
+    assert label.evaluate("""el => {
+        const text = document.createRange();
+        text.selectNodeContents(el);
+        const bounds = text.getBoundingClientRect();
+        const button = el.closest('button').getBoundingClientRect();
+        return text.getClientRects().length === 1 && bounds.right <= button.right + 1 &&
+               bounds.left >= button.left - 1 && getComputedStyle(el).whiteSpace === 'nowrap';
+    }"""), f'Libellé Catalogue & Stock à {width} px'
+    if width < 1024:
+        page.keyboard.press('Escape')
+        page.locator('.float-sidebar-panel').wait_for(state='hidden')
+
+
 def check_installed_app(page):
     page.bring_to_front()
     page.wait_for_function(
@@ -123,6 +147,18 @@ def check_installed_app(page):
     dashboard = page.get_by_role('region', name='Tableau de bord', exact=True)
     dashboard.wait_for(state='visible')
     assert dashboard.get_attribute('data-maximized') == 'true'
+    stores = dashboard.locator('.dashboard-finance .dashboard-store-scroll')
+    stores.locator('tbody tr').last.wait_for()
+    assert stores.locator('tbody tr').count() == len(sites)
+    assert stores.evaluate("""el => {
+        const header = el.querySelector('thead');
+        const y = header.getBoundingClientRect().top;
+        el.scrollTop = el.scrollHeight;
+        const valid = el.scrollTop > 0 && Math.abs(header.getBoundingClientRect().top - y) <= 1;
+        el.scrollTop = 0;
+        return valid;
+    }"""), 'Les magasins doivent défiler sous leur en-tête dans la carte Rentabilité'
+    print(f'Carte Rentabilité et liste défilante de {len(sites)} magasins vérifiées', flush=True)
     dashboard.get_by_role('button', name='Réduire', exact=True).click()
 
     open_section(page, 'Articles')
@@ -180,19 +216,53 @@ def check_installed_app(page):
     print(f'Tablette à 820 px vérifiée dans la PWA installée. {size}', flush=True)
 
 
-def find_app_page(context, first_page, target_id):
-    for _ in range(36):
+@contextmanager
+def temporary_install_policy():
+    import winreg
+
+    path = r'Software\Policies\Google\Chrome'
+    name = 'WebAppInstallForceList'
+    with winreg.CreateKey(winreg.HKEY_CURRENT_USER, path) as key:
+        try:
+            previous = winreg.QueryValueEx(key, name)
+        except FileNotFoundError:
+            previous = None
+        policy = json.dumps([{'url': PREVIEW, 'default_launch_container': 'window',
+                              'create_desktop_shortcut': True}])
+        winreg.SetValueEx(key, name, 0, winreg.REG_SZ, policy)
+        try:
+            yield
+        finally:
+            if previous is None:
+                winreg.DeleteValue(key, name)
+            else:
+                winreg.SetValueEx(key, name, 0, previous[1], previous[0])
+
+
+def installed_shortcut_id():
+    command = r'''
+        $shell = New-Object -ComObject WScript.Shell
+        $directories = @([Environment]::GetFolderPath('DesktopDirectory'), [Environment]::GetFolderPath('StartMenu'))
+        Get-ChildItem -Path $directories -Filter '*WAARWI*.lnk' -Recurse -ErrorAction SilentlyContinue |
+            ForEach-Object { $shell.CreateShortcut($_.FullName).Arguments }
+    '''
+    deadline = time.monotonic() + 55
+    while time.monotonic() < deadline:
+        process = subprocess.run(['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', command],
+                                 capture_output=True, text=True, timeout=8)
+        app_id = re.search(r'--app-id[= ]+"?([a-p]{32})', process.stdout)
+        if app_id:
+            return app_id[1]
+        time.sleep(2)
+    raise AssertionError('Aucun raccourci Waarwi créé par Chrome sous Windows')
+
+
+def find_app_page(context, first_page):
+    for _ in range(72):
         for page in context.pages:
             if page is first_page or page.is_closed():
                 continue
-            if target_id:
-                session = context.new_cdp_session(page)
-                try:
-                    if session.send('Target.getTargetInfo')['targetInfo']['targetId'] == target_id:
-                        return page
-                finally:
-                    session.detach()
-            elif urlsplit(page.url).hostname == HOST:
+            if urlsplit(page.url).hostname == HOST:
                 return page
         first_page.wait_for_timeout(250)
     raise AssertionError('La fenêtre de la PWA installée n’a pas été détectée')
@@ -217,6 +287,8 @@ def check_layout_widths(page):
             assert page.evaluate(
                 "() => document.body.scrollWidth <= innerWidth && document.documentElement.scrollWidth <= innerWidth"
             ), (width, theme, 'défilement horizontal du document')
+            if width in (390, 820, 1920):
+                check_catalog_label(page, width)
         print(f'PWA installée en mode {theme}. Huit largeurs vérifiées', flush=True)
 
 
@@ -227,11 +299,11 @@ def main():
                          for var in ('ProgramFiles', 'ProgramFiles(x86)')]
     chrome = next((candidate for candidate in chrome_candidates if candidate.is_file()), None)
     assert chrome, 'Chrome complet introuvable sur le poste Windows'
-    with tempfile.TemporaryDirectory(prefix='waarwi-pwa-win-') as directory, sync_playwright() as playwright:
+    with temporary_install_policy(), tempfile.TemporaryDirectory(prefix='waarwi-pwa-win-',
+            ignore_cleanup_errors=True) as directory, sync_playwright() as playwright:
         profile_dir = Path(directory)
         process = subprocess.Popen([str(chrome), '--user-data-dir=' + str(profile_dir),
                                     '--remote-debugging-port=0', '--remote-debugging-address=127.0.0.1',
-                                    '--enable-devtools-pwa-handler',
                                     '--no-first-run', '--no-default-browser-check', '--disable-background-networking',
                                     '--lang=fr-FR', 'about:blank'])
         try:
@@ -258,11 +330,12 @@ def main():
             first_page.goto(PREVIEW, wait_until='load')
             first_page.locator('.neo-shell').wait_for()
             first_page.wait_for_function("""async () => !!(await navigator.serviceWorker.ready).active""")
-            control = context.new_cdp_session(first_page)
-            print(control.send('Browser.getVersion')['product'], flush=True)
-            control.send('PWA.install', {'manifestId': PREVIEW, 'installUrlOrBundleUrl': PREVIEW})
-            launched = control.send('PWA.launch', {'manifestId': PREVIEW})
-            app_page = find_app_page(context, first_page, launched.get('targetId'))
+            print(f'Chrome {browser.version} sous Windows. Recherche de la PWA installée', flush=True)
+            app_id = installed_shortcut_id()
+            print('Raccourci de la PWA confirmé sous Windows', flush=True)
+            subprocess.Popen([str(chrome), '--user-data-dir=' + str(profile_dir),
+                              '--profile-directory=Default', '--app-id=' + app_id])
+            app_page = find_app_page(context, first_page)
             check_installed_app(app_page)
             check_layout_widths(app_page)
             browser.close()
