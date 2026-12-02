@@ -172,24 +172,28 @@ def check_installed_app(page):
         return Math.abs(cash.height - activity.height) < 1;
     }"""), 'Cartes Activités et Mouvements de caisse de hauteurs différentes'
 
+    page.set_viewport_size({'width': 1280, 'height': 900})
     open_section(page, 'Journal des ventes')
     sales_window = page.get_by_role('region', name='Journal des ventes', exact=True)
-    sales_window.locator('.waarwi-sales-table tbody tr').wait_for()
+    sales_window.get_by_text('V-000200', exact=True).last.wait_for()
     sales_window.get_by_role('button', name='Répartir les fenêtres', exact=True).click()
     sales_window.locator('.waarwi-sales-list button').wait_for()
+    sales_window.locator('.cursor-w-resize').wait_for()
     actual_width = sales_window.bounding_box()['width']
-    handle = sales_window.locator('.cursor-e-resize').bounding_box()
+    handle = sales_window.locator('.cursor-w-resize').bounding_box()
     x, y = handle['x'] + handle['width'] / 2, handle['y'] + 80
     page.mouse.move(x, y)
     page.mouse.down()
-    page.mouse.move(x + 420 - actual_width, y, steps=4)
+    page.mouse.move(x + actual_width - 420, y, steps=6)
     page.mouse.up()
-    assert abs(sales_window.bounding_box()['width'] - 420) <= 5
+    page.wait_for_function("""() => Math.abs(document.querySelector('[data-management-window][aria-label="Journal des ventes"]')
+        .getBoundingClientRect().width - 420) <= 5""", timeout=4000)
     assert sales_window.locator('.management-window-content').evaluate("el => el.scrollWidth <= el.clientWidth + 1")
     sales_window.get_by_role('button', name='Fermer', exact=True).click()
     sales_window.wait_for(state='detached')
     print('Journal des ventes et tableau de bord contrôlés en mode multi-fenêtre avec redimensionnement', flush=True)
 
+    page.set_viewport_size({'width': 1536, 'height': 960})
     dashboard.get_by_role('button', name='Réduire', exact=True).click()
 
     open_section(page, 'Articles')
