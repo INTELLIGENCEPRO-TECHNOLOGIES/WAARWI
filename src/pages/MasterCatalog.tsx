@@ -9,6 +9,7 @@ import { Modal } from '../components/Modal';
 import { EmptyState } from '../components/EmptyState';
 import { SearchableSelect } from '../components/SearchableSelect';
 import { PageSearch } from '../components/PageSearch';
+import { ResizableHeading, ResizableTable, type TableColumn } from '../components/ResizableTable';
 import { MobileCatalogProduct, MobileCatalogViewSwitch, type CatalogView } from './MobileCatalogView';
 import './ArticleCatalog.css';
 
@@ -24,6 +25,16 @@ type Item = {
   is_active: boolean;
 };
 type FilterStatus = 'all' | 'imported' | 'available';
+
+const catalogColumns: TableColumn[] = [
+  { id: 'selection', width: '2.5rem' },
+  { id: 'name', width: 'min(13rem, 75cqi)', minWidth: 150 },
+  { id: 'brand', width: '6rem', minWidth: 76 },
+  { id: 'manufacturer', width: '7.5rem', minWidth: 88 },
+  { id: 'purchase', width: '7.5rem', minWidth: 118 },
+  { id: 'sale', width: '7.5rem', minWidth: 118 },
+  { id: 'unit', width: '4.5rem' },
+];
 
 export function MasterCatalog() {
   const { tenant, currentSite, sites } = useApp();
@@ -453,16 +464,18 @@ export function MasterCatalog() {
               );
             })}
           </div>
-          <div className="hidden md:block waarwi-table-scroll"><table className="master-catalog-table" aria-label="Articles du catalogue maître">
+          <div className="hidden md:block waarwi-table-scroll waarwi-resizable-table-scroll">
+          <ResizableTable preferenceKey="master-catalog" primaryColumn="name" columns={catalogColumns}
+            className="master-catalog-table" aria-label="Articles du catalogue maître">
             <thead>
               <tr>
-                <th scope="col"><span className="sr-only">Sélection</span></th>
-                <th scope="col">Désignation</th>
-                <th scope="col">Marque</th>
-                <th scope="col">Référence fabricant</th>
-                <th scope="col" className="master-catalog-number">Achat</th>
-                <th scope="col" className="master-catalog-number">Vente</th>
-                <th scope="col">Unité</th>
+                <ResizableHeading column="selection"><span className="sr-only">Sélection</span></ResizableHeading>
+                <ResizableHeading column="name" label="Désignation" />
+                <ResizableHeading column="brand" label="Marque" />
+                <ResizableHeading column="manufacturer" label="Référence fabricant" />
+                <ResizableHeading column="purchase" label="Achat" className="master-catalog-number" />
+                <ResizableHeading column="sale" label="Vente" className="master-catalog-number" />
+                <ResizableHeading column="unit" label="Unité" />
               </tr>
             </thead>
             <tbody>
@@ -487,7 +500,7 @@ export function MasterCatalog() {
                 );
               })}
             </tbody>
-          </table></div>
+          </ResizableTable></div>
           {totalPages > 1 && (
             <div className="article-pagination">
               <span className="article-muted num">{page * PAGE_SIZE + 1}–{Math.min((page + 1) * PAGE_SIZE, filtered.length)} sur {filtered.length}</span>
