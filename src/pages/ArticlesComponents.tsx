@@ -674,8 +674,8 @@ const editColumns: (TableColumn & { id: ColumnKey | 'selection' | 'name' | 'acti
   { id: 'unit', width: '4.5rem' },
   { id: 'sale_price', width: 'max(146px, 8.25rem)', minWidth: 136 },
   { id: 'purchase_price', width: 'max(146px, 8.25rem)', minWidth: 136, compactHidden: true },
-  { id: 'stock', width: '4rem' },
-  { id: 'actions', width: 'max(94px, 5.25rem)' },
+  { id: 'stock', width: 'max(88px, 4.75rem)', minWidth: 88 },
+  { id: 'actions', width: 'max(112px, 6.25rem)' },
 ];
 
 function useColumnPrefs(): [Set<ColumnKey>, (k: ColumnKey) => void] {
