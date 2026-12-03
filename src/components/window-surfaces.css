@@ -75,6 +75,29 @@ body[data-waarwi-scroll-lock] {
   white-space: nowrap;
 }
 
+.waarwi-window-caption {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: .6rem;
+  min-inline-size: 0;
+}
+
+.waarwi-window-caption > .waarwi-window-title {
+  flex: none;
+}
+
+.waarwi-window-title-detail {
+  min-inline-size: 0;
+  border-inline-start: 1px solid var(--w-separator);
+  padding-inline-start: .6rem;
+  color: var(--w-text-sec);
+  font-size: .8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .waarwi-window-button {
   display: grid;
   flex: none;

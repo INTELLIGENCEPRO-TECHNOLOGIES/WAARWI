@@ -1,4 +1,4 @@
-import { CheckSquare, ChevronRight, LayoutGrid, List, Package, Square } from 'lucide-react';
+import { LayoutGrid, List } from 'lucide-react';
 import { formatFCFA } from '../lib/format';
 
 export type CatalogView = 'list' | 'cards';
@@ -16,30 +16,21 @@ export function MobileCatalogViewSwitch({ view, onChange }: { view: CatalogView;
   );
 }
 
-export function MobileCatalogProduct({ name, price, image, status, view, selected, onClick }: {
+export function MobileCatalogProduct({ name, price, status, selected, onClick }: {
   name: string;
   price: number;
-  image?: string;
   status?: string;
-  view: CatalogView;
   selected?: boolean;
   onClick: () => void;
 }) {
-  const Icon = selected === undefined ? ChevronRight : selected ? CheckSquare : Square;
   return (
     <button type="button" className="catalog-mobile-product" onClick={onClick}
       aria-pressed={selected} aria-haspopup={selected === undefined ? 'dialog' : undefined}>
-      {view === 'cards' && (
-        <span className="catalog-mobile-image" aria-hidden="true">
-          {image ? <img src={image} alt="" loading="lazy" decoding="async" /> : <Package size={22} />}
-        </span>
-      )}
       <span className="catalog-mobile-name">
         <strong>{name}</strong>
         {status && <small>{status}</small>}
       </span>
       <strong className="num article-money catalog-mobile-price">{formatFCFA(price)}</strong>
-      <Icon size={16} className="catalog-mobile-product-icon" aria-hidden="true" />
     </button>
   );
 }

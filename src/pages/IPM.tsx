@@ -1,12 +1,13 @@
 import { useRealtimeTick } from '../lib/useRealtimeData';
 import { useRealtimeRefresh } from '../lib/useRealtimeData';
 import { useEffect, useId, useMemo, useState } from 'react';
-import { HeartPulse, Building2, FileText, Users, Receipt, CreditCard, AlertTriangle, Search, Pencil as Edit2, Check, X, Loader2, Wallet, BarChart3, Ban, RefreshCw, Settings2, Printer } from 'lucide-react';
+import { HeartPulse, Building2, FileText, Users, Receipt, CreditCard, AlertTriangle, Pencil as Edit2, Check, X, Loader2, Wallet, BarChart3, Ban, RefreshCw, Settings2, Printer } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useApp } from '../context/AppContext';
 import { formatFCFA, formatDate } from '../lib/format';
 import { SearchableSelect } from '../components/SearchableSelect';
 import { Modal } from '../components/Modal';
+import { PageSearch } from '../components/PageSearch';
 
 type Section = 'dashboard' | 'organismes' | 'conventions' | 'beneficiaires' | 'bordereaux' | 'factures' | 'reglements' | 'rejets' | 'parametres';
 
@@ -59,7 +60,7 @@ export function IPM() {
 
   return (
     <div className="w-full min-w-0">
-      <h1 className="mb-3 text-lg font-bold tracking-tight text-[var(--w-text)]">IPM / Tiers payant</h1>
+      <h1 className="mb-3 text-lg font-bold waarwi-page-title tracking-tight text-[var(--w-text)]">IPM / Tiers payant</h1>
       <nav aria-label="Sections IPM" className="mb-4">
         <SearchableSelect ariaLabel="Section IPM" value={section} onChange={value => setSection(value as Section)}
           className="waarwi-ipm-select min-w-0 lg:hidden" options={SECTIONS.map(({ key, label }) => ({ value: key, label }))}
@@ -272,11 +273,7 @@ function IpmOrganismes({ tenantId }: { tenantId: string }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
-        <Search className="w-4 h-4 text-neutral-400 shrink-0" />
-        <div className="flex-1 min-w-0">
-          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher un organisme..." className="w-input-ul w-full text-sm py-1.5" />
-        </div>
-        {search && <button onClick={() => setSearch('')} className="shrink-0 p-1 text-neutral-400 hover:text-neutral-600"><X className="w-4 h-4" /></button>}
+        <PageSearch value={search} onChange={setSearch} placeholder="Rechercher un organisme" />
         <button onClick={openNew} className="shrink-0 p-1.5 text-neutral-500 hover:text-brand-700 transition-colors" title="Nouvel organisme">
           <Building2 className="w-4 h-4" />
         </button>
@@ -474,11 +471,7 @@ function IpmConventions({ tenantId }: { tenantId: string }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
-        <Search className="w-4 h-4 text-neutral-400 shrink-0" />
-        <div className="flex-1 min-w-0">
-          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher une convention..." className="w-input-ul w-full text-sm py-1.5" />
-        </div>
-        {search && <button onClick={() => setSearch('')} className="shrink-0 p-1 text-neutral-400 hover:text-neutral-600"><X className="w-4 h-4" /></button>}
+        <PageSearch value={search} onChange={setSearch} placeholder="Rechercher une convention" />
         <button onClick={openNew} disabled={organismes.length === 0} className="shrink-0 p-1.5 text-neutral-500 hover:text-brand-700 disabled:opacity-40 transition-colors" title="Nouvelle convention">
           <FileText className="w-4 h-4" />
         </button>
@@ -681,11 +674,7 @@ function IpmBeneficiaires({ tenantId }: { tenantId: string }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
-        <Search className="w-4 h-4 text-neutral-400 shrink-0" />
-        <div className="flex-1 min-w-0">
-          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher par nom, matricule..." className="w-input-ul w-full text-sm py-1.5" />
-        </div>
-        {search && <button onClick={() => setSearch('')} className="shrink-0 p-1 text-neutral-400 hover:text-neutral-600"><X className="w-4 h-4" /></button>}
+        <PageSearch value={search} onChange={setSearch} placeholder="Rechercher par nom, matricule" />
         <button onClick={openNew} disabled={organismes.length === 0} className="shrink-0 p-1.5 text-neutral-500 hover:text-brand-700 disabled:opacity-40 transition-colors" title="Nouveau bénéficiaire">
           <Users className="w-4 h-4" />
         </button>
@@ -1053,11 +1042,7 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;font-size:10px;co
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
-        <Search className="w-4 h-4 text-neutral-400 shrink-0" />
-        <div className="flex-1 min-w-0">
-          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher un bordereau..." className="w-input-ul w-full text-sm py-1.5" />
-        </div>
-        {search && <button onClick={() => setSearch('')} className="shrink-0 p-1 text-neutral-400 hover:text-neutral-600"><X className="w-4 h-4" /></button>}
+        <PageSearch value={search} onChange={setSearch} placeholder="Rechercher un bordereau" />
         <button onClick={() => setShowCreate(true)} className="shrink-0 p-1.5 text-neutral-500 hover:text-brand-700 transition-colors" title="Générer un bordereau">
           <Receipt className="w-4 h-4" />
         </button>
@@ -1516,11 +1501,7 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;font-size:10px;co
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
-        <Search className="w-4 h-4 text-neutral-400 shrink-0" />
-        <div className="flex-1 min-w-0">
-          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher une facture..." className="w-input-ul w-full text-sm py-1.5" />
-        </div>
-        {search && <button onClick={() => setSearch('')} className="shrink-0 p-1 text-neutral-400 hover:text-neutral-600"><X className="w-4 h-4" /></button>}
+        <PageSearch value={search} onChange={setSearch} placeholder="Rechercher une facture" />
         <button onClick={() => setShowCreate(true)} className="shrink-0 p-1.5 text-neutral-500 hover:text-brand-700 transition-colors" title="Nouvelle facture IPM">
           <CreditCard className="w-4 h-4" />
         </button>
@@ -1749,11 +1730,7 @@ function IpmReglements({ tenantId }: { tenantId: string }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
-        <Search className="w-4 h-4 text-neutral-400 shrink-0" />
-        <div className="flex-1 min-w-0">
-          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher un règlement..." className="w-input-ul w-full text-sm py-1.5" />
-        </div>
-        {search && <button onClick={() => setSearch('')} className="shrink-0 p-1 text-neutral-400 hover:text-neutral-600"><X className="w-4 h-4" /></button>}
+        <PageSearch value={search} onChange={setSearch} placeholder="Rechercher un règlement" />
         <button onClick={() => setShowCreate(true)} className="shrink-0 p-1.5 text-neutral-500 hover:text-brand-700 transition-colors" title="Enregistrer un règlement">
           <Wallet className="w-4 h-4" />
         </button>

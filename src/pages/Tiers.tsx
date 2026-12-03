@@ -1,6 +1,6 @@
 import { useRealtimeTick } from '../lib/useRealtimeData';
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
-import { Plus, Users, Truck, Loader2, CreditCard as Edit2, UserPlus, X, Calendar, FileText, Wallet, Info, ChevronRight, ChevronLeft, ShoppingBag, Check, Printer, Tag, Trash2, Download, Upload, Scale, RotateCcw, Search, TrendingUp } from 'lucide-react';
+import { Plus, Users, Truck, Loader2, CreditCard as Edit2, UserPlus, X, Calendar, FileText, Wallet, Info, ChevronRight, ChevronLeft, ShoppingBag, Check, Printer, Tag, Trash2, Download, Upload, Scale, RotateCcw, TrendingUp } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { getOperationalCashContext, missingSessionMessage } from '../lib/cashSession';
 import { fetchPrepayAvailable } from '../lib/customerCredit';
@@ -9,6 +9,7 @@ import { usePermissions } from '../lib/permissions';
 import { useToast } from '../context/ToastContext';
 import { Modal, ConfirmDialog } from '../components/Modal';
 import { EmptyState } from '../components/EmptyState';
+import { PageSearch } from '../components/PageSearch';
 import { SearchableSelect } from '../components/SearchableSelect';
 import { PremiumDateRangePicker } from '../components/PremiumDateRangePicker';
 import { formatFCFA, formatDate } from '../lib/format';
@@ -823,27 +824,20 @@ export function Tiers({ visible = true, onNavigate }: { visible?: boolean; onNav
     { k: 'suppliers', l: 'Fournisseurs', count: activeSupCount, Icon: Truck },
   ];
 
+  const updateSearch = (value: string) => {
+    setSearchInput(value);
+    if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
+    if (value === '') setSearch('');
+    else searchTimerRef.current = setTimeout(() => setSearch(value), 250);
+  };
+
   const pageContent = (
     <div className="flex flex-col h-full overflow-hidden">
       {/* ── Top bar ── */}
       <div className="shrink-0 bg-[var(--w-surface)] border-b border-[var(--w-separator-l)] px-3 sm:px-5 py-3 sm:py-4">
-        {/* Row 1: title + action buttons (desktop: all on one row) */}
-        <div className="neo-tier-toolbar flex items-center gap-2 sm:gap-3">
-          <h1 className="text-lg font-bold text-[var(--w-text)] leading-tight whitespace-nowrap">Tiers</h1>
-          {/* Search — hidden on mobile row 1, shown on desktop */}
-          <div className="w-page-search hidden sm:flex flex-1 min-w-0 items-center gap-1.5 px-1 py-1.5">
-            <Search className="w-4 h-4 text-[var(--w-text-disabled)] shrink-0" />
-            <input
-              value={searchInput}
-              onChange={e => { setSearchInput(e.target.value); if (searchTimerRef.current) clearTimeout(searchTimerRef.current); searchTimerRef.current = setTimeout(() => setSearch(e.target.value), 250); }}
-              placeholder="Rechercher"
-              className="flex-1 min-w-0 bg-transparent text-sm focus:outline-none placeholder:text-[var(--w-text-disabled)]"
-            />
-            {searchInput && (
-              <button onClick={() => { setSearchInput(''); setSearch(''); }} aria-label="Effacer la recherche" className="p-0.5 text-[var(--w-text-disabled)] hover:text-[var(--w-text-sec)]"><X className="w-3.5 h-3.5" /></button>
-            )}
-          </div>
-          <div className="neo-tier-toolbar-spacer flex-1 sm:hidden" />
+        {!isDesktop && <h1 className="mb-2 text-lg font-bold text-[var(--w-text)]">Tiers</h1>}
+        <div className="neo-tier-toolbar waarwi-toolbar">
+          <PageSearch value={searchInput} onChange={updateSearch} placeholder="Rechercher un tiers" />
           <button
             onClick={() => setStatusFilter(prev => prev === 'active' ? '' : 'active')}
             aria-pressed={statusFilter === 'active'}
@@ -864,19 +858,6 @@ export function Tiers({ visible = true, onNavigate }: { visible?: boolean; onNav
             <button onClick={openCustCreate} aria-label="Nouveau client" className={`neo-tier-toolbar-action inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold text-black hover:text-brand-700 hover:bg-neutral-100 transition-colors ${tab === 'suppliers' ? 'hidden' : ''}`}><UserPlus className="w-4 h-4" /><span className="hidden lg:inline">Nouveau client</span></button>
             <button onClick={openSupCreate} aria-label="Nouveau fournisseur" className={`neo-tier-toolbar-action inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold text-black hover:text-brand-700 hover:bg-neutral-100 transition-colors ${tab === 'customers' ? 'hidden' : ''}`}><Truck className="w-4 h-4" /><span className="hidden lg:inline">Nouveau fournisseur</span></button>
           </div>
-        </div>
-        {/* Row 2: search bar (mobile only) */}
-        <div className="w-page-search neo-tier-mobile-search sm:hidden mt-2 flex items-center gap-1.5">
-          <Search className="w-3.5 h-3.5 text-[var(--w-text-disabled)] shrink-0" />
-          <input
-            value={searchInput}
-            onChange={e => { setSearchInput(e.target.value); if (searchTimerRef.current) clearTimeout(searchTimerRef.current); searchTimerRef.current = setTimeout(() => setSearch(e.target.value), 250); }}
-            placeholder="Rechercher" aria-label="Rechercher"
-            className="flex-1 min-w-0 bg-transparent text-xs focus:outline-none placeholder:text-[var(--w-text-disabled)]"
-          />
-          {searchInput && (
-            <button onClick={() => { setSearchInput(''); setSearch(''); }} aria-label="Effacer la recherche" className="p-0.5 text-[var(--w-text-disabled)] hover:text-[var(--w-text-sec)]"><X className="w-3 h-3" /></button>
-          )}
         </div>
         {/* Row 3: filter tabs (mobile only, wrapping) */}
         <div className="neo-tab-strip neo-tier-mobile-tabs mt-2 flex items-center divide-x divide-[var(--w-separator)] lg:hidden">
