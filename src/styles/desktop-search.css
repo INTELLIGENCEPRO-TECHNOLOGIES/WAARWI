@@ -84,35 +84,67 @@
     block-size: var(--neo-pos-toolbar-control-height, 34px);
   }
 
-  /* Keep both groups on one row when the reduced sidebar leaves room after compacting the gaps. */
-  @container pos-toolbar (width < 55.75rem) or (74rem <= width < 88rem) {
-    .neo-shell[data-sidebar-collapsed] .pos-toolbar-desktop {
+  /* Toolbar density follows its available width, independently of application zoom. */
+  @container pos-toolbar (width < 1900px) {
+    .pos-toolbar-desktop {
       --pos-compact-gap: 7px;
       --pos-compact-padding: 10px;
     }
 
-    :root[data-waarwi-neomorphism] .neo-shell[data-sidebar-collapsed] :is(.pos-toolbar-desktop, .pos-toolbar-desktop > [role="group"]) {
+    :root[data-waarwi-neomorphism] :is(.pos-toolbar-desktop, .pos-toolbar-desktop > [role="group"]) {
       gap: var(--pos-compact-gap);
     }
 
-    .neo-shell[data-sidebar-collapsed] .pos-toolbar-desktop > [role="group"]:first-child {
+    .pos-toolbar-desktop > [role="group"]:first-child {
       flex-basis: min-content;
     }
 
-    .neo-shell[data-sidebar-collapsed] .pos-toolbar-desktop :is(.chip, .neo-pos-card-zoom .w-select-trigger) {
+    .pos-toolbar-desktop .waarwi-pos-search-slot {
+      min-inline-size: min(11rem, 15cqi);
+    }
+
+    :root[data-waarwi-neomorphism] .pos-toolbar-desktop :is(.chip, .neo-pos-card-zoom .w-select-trigger) {
       padding-inline: var(--pos-compact-padding);
       white-space: nowrap;
     }
 
-    .neo-shell[data-sidebar-collapsed] .pos-toolbar-desktop .chip.pr-7 {
+    :root[data-waarwi-neomorphism] .pos-toolbar-desktop .chip.pr-7 {
       padding-inline-end: calc(var(--pos-compact-padding) + 1.25rem);
     }
   }
 
-  @container pos-toolbar (width < 55.75rem) {
-    .neo-shell[data-sidebar-collapsed] .pos-toolbar-desktop {
+  @container pos-toolbar (width < 1332px) {
+    .pos-toolbar-desktop .pos-toolbar-depot > span {
+      display: none;
+    }
+  }
+
+  @container pos-toolbar (width < 1120px) {
+    .pos-toolbar-desktop {
       --pos-compact-gap: 6px;
       --pos-compact-padding: 8px;
+    }
+  }
+
+  @container pos-toolbar (width < 850px) {
+    .pos-toolbar-desktop .neo-pos-card-zoom {
+      max-inline-size: 22cqi;
+    }
+
+    .pos-toolbar-desktop:has(.pos-toolbar-depot):has(.neo-pos-card-zoom):has(.pos-toolbar-vehicle) > [role="group"]:first-child {
+      flex-basis: 100%;
+    }
+  }
+
+  @container pos-toolbar (width >= 1440px) {
+    .pos-toolbar-desktop > [role="group"]:first-child .pos-toolbar-label {
+      display: inline;
+    }
+  }
+
+  @container pos-toolbar (width >= 1800px) {
+    .pos-toolbar-desktop .pos-toolbar-label {
+      display: inline;
     }
   }
 

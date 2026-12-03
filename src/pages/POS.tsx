@@ -2559,7 +2559,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
                 searchable={false} clearable={false} />
             )}
             {autoMode && (
-              <button onClick={() => setVehiclePickerOpen(true)} className="chip" title="Par véhicule">
+              <button onClick={() => setVehiclePickerOpen(true)} className="chip pos-toolbar-vehicle" title="Par véhicule">
                 <Car className="w-3.5 h-3.5 text-brand-700" /><span className="pos-toolbar-label">Véhicule</span>
               </button>
             )}

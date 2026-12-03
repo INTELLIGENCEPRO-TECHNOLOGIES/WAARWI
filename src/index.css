@@ -691,12 +691,8 @@ p { line-height: 1.6; }
     container: pos-toolbar / inline-size;
   }
   .pos-toolbar-desktop .chip { height: 34px; }
-  .pos-toolbar-depot { max-width: 8.5rem; }
+  .pos-toolbar-depot { max-width: 128px; }
   .pos-toolbar-label { display: none; }
-  @container pos-toolbar (min-width: 74rem) {
-    .pos-toolbar-depot { max-width: 10rem; }
-    .pos-toolbar-label { display: inline; }
-  }
   .pos-touch-control {
     @apply inline-flex min-h-11 min-w-11 items-center justify-center;
   }

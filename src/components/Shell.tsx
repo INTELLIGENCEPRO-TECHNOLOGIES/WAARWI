@@ -740,7 +740,7 @@ export function Shell({ route, onRoute, children, onOpenSubscription, viewport }
   );
   return (
     <QuickActionProvider onNavigate={(r) => { onRoute(r as Route); setMobileOpen(false); }}>
-    <div data-responsive-management={responsivePage || undefined} data-tablet-rail={tabletRail || undefined} data-sidebar-collapsed={isPOS && viewport === 'desktop' && sidebarCollapsed || undefined} data-pos-cart-active={isPOS && posCartCount > 0 || undefined} className={`neo-shell flex flex-col overflow-hidden ${isPlatformAdmin ? 'h-[100dvh] bg-[var(--w-bg)]' : isAccounting ? 'h-[100dvh] min-h-0 bg-white lg:h-screen lg:min-h-screen' : 'min-h-screen h-screen bg-white'}`}>
+    <div data-responsive-management={responsivePage || undefined} data-tablet-rail={tabletRail || undefined} data-pos-cart-active={isPOS && posCartCount > 0 || undefined} className={`neo-shell flex flex-col overflow-hidden ${isPlatformAdmin ? 'h-[100dvh] bg-[var(--w-bg)]' : isAccounting ? 'h-[100dvh] min-h-0 bg-white lg:h-screen lg:min-h-screen' : 'min-h-screen h-screen bg-white'}`}>
       {/* Desktop header */}
       <header
         className={`neo-shell-header ${isPlatformAdmin ? 'hidden' : 'hidden lg:flex'} items-center h-[56px] border-b ${isPOS ? 'pos-header-sep' : 'border-neutral-200'} bg-white sticky top-0 z-30 flex-shrink-0`}
