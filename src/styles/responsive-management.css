@@ -142,13 +142,22 @@
   font-synthesis-weight: none;
 }
 
+@media screen {
+  html { font-size: calc(var(--w-app-base-font-size, 100%) * var(--w-app-scale, 1)); }
+}
+
+@media (pointer: coarse) {
+  .waarwi-app-zoom > div { gap: 8px; }
+  .waarwi-app-zoom .waarwi-window-button { min-inline-size: 44px; min-block-size: 44px; }
+}
+
 @media screen and (max-width: 1023.98px) {
   [data-responsive-management] { font-weight: 450; }
 }
 
 @media screen and (min-width: 640px) {
   html:has([data-responsive-management]) {
-    font-size: clamp(15px, 0.85rem + 0.35vw, 18px);
+    --w-app-base-font-size: clamp(15px, 0.85rem + 0.35vw, 18px);
   }
 
   [data-responsive-management] {

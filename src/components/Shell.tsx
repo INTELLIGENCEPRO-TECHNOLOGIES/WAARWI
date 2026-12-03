@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { QuickActionsPanel } from './QuickActionsPanel';
 import { QuickActionProvider } from '../context/QuickActionContext';
 import { CompactThemeToggle } from './ThemeToggle';
+import { AppZoomControl } from './AppZoom';
 import SubscriptionStatus from './SubscriptionStatus';
 import { SubscriptionPaymentButton } from './SubscriptionPaymentPanel';
 import { WindowTaskbar } from './DesktopWindow';
@@ -826,6 +827,7 @@ export function Shell({ route, onRoute, children, onOpenSubscription, viewport }
                       <Settings className="w-4 h-4 text-neutral-400" /> {t('nav.settings')}
                     </button>
                     <CompactThemeToggle />
+                    <AppZoomControl />
                     <button onClick={signOut} className="w-full text-left px-3 py-2 text-sm hover:bg-red-50 text-red-600 flex items-center gap-2 transition-colors">
                       <LogOut className="w-4 h-4" /> Déconnexion
                     </button>
@@ -1148,6 +1150,7 @@ export function Shell({ route, onRoute, children, onOpenSubscription, viewport }
                     <Settings className="w-4 h-4 text-neutral-400" /> Paramètres
                   </button>
                   <CompactThemeToggle />
+                  <AppZoomControl />
                   <button onClick={signOut} className="w-full text-left px-3 py-2 text-sm hover:bg-red-50 text-red-600 flex items-center gap-2 transition-colors">
                     <LogOut className="w-4 h-4" /> Déconnexion
                   </button>

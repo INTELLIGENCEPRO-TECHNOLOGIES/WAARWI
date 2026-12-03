@@ -65,6 +65,7 @@ import { VehicleArticlePicker } from '../components/VehicleArticlePicker';
 
 import { isAutoParts } from '../lib/types';
 import { desktopAutoFocus } from '../lib/device';
+import { useManagementViewport } from '../lib/useManagementViewport';
 import { buildPrintTenantForSite, type PrintTenant } from '../lib/print';
 import type { CartItem, PaymentMethod, Customer, CashSession, SalePayment } from '../lib/types';
 import { peekNavContext, consumeNavContext } from '../lib/navHighlight';
@@ -93,6 +94,22 @@ import { type SalesRepresentative, type RepCommissionSettings, DEFAULT_REP_SETTI
 import { fetchPosArticlesById, fetchPosCatalog, type PosArticle as ArticleLite, type PosArticleTier } from '../lib/posCatalog';
 
 const noScores: Record<string, number> = {};
+const cardZoomStorageKey = 'waarwi:pos-card-zoom';
+const cardZoomOptions = [
+  { value: 'compact', label: 'Zoom compact' },
+  { value: 'standard', label: 'Zoom standard' },
+  { value: 'large', label: 'Zoom agrandi' },
+];
+
+function readCardZoom() {
+  try {
+    const saved = localStorage.getItem(cardZoomStorageKey);
+    return cardZoomOptions.find(option => option.value === saved)?.value ?? 'standard';
+  } catch {
+    return 'standard';
+  }
+}
+
 const WEB_ORDER_STATUS_LABELS: Record<string, string> = {
   nouvelle: 'Nouvelle',
   confirmee: 'Confirmée',
@@ -794,6 +811,7 @@ function POSLandingResume({
 
 export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?: (route: string) => void }) {
   const { tenant, currentSite, sites, depots, profile, setPosCart, posCartOpen, refData, onDataChange, setCurrentSite } = useApp();
+  const desktop = useManagementViewport() === 'desktop';
   const { can, loading: permsLoading, error: permsError } = usePermissions();
   const permsPending = permsPendingMessage(permsLoading, permsError);
   const enabledModules: string[] = Array.isArray((tenant as any)?.enabled_modules)
@@ -864,6 +882,12 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
   const [categoryId, setCategoryId] = useState<string>('');
   const [categoryPickerOpen, setCategoryPickerOpen] = useState(false);
   const [articleView, setArticleView] = useState<'grid' | 'list'>('grid');
+  const [cardZoom, setCardZoom] = useState(readCardZoom);
+
+  const changeCardZoom = (value: string) => {
+    setCardZoom(value);
+    try { localStorage.setItem(cardZoomStorageKey, value); } catch { /* The current view still uses the chosen zoom. */ }
+  };
 
   // Cart
   const [search, setSearch] = useState('');
@@ -2526,6 +2550,11 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
               {articleView === 'grid' ? <List className="w-3.5 h-3.5" /> : <LayoutGrid className="w-3.5 h-3.5" />}
               <span className="pos-toolbar-label">{articleView === 'grid' ? 'Liste' : 'Grille'}</span>
             </button>
+            {desktop && articleView === 'grid' && (
+              <SearchableSelect options={cardZoomOptions} value={cardZoom} onChange={changeCardZoom}
+                ariaLabel="Zoom des cartes produits" className="neo-pos-card-zoom shrink-0"
+                searchable={false} clearable={false} />
+            )}
             {autoMode && (
               <button onClick={() => setVehiclePickerOpen(true)} className="chip" title="Par véhicule">
                 <Car className="w-3.5 h-3.5 text-brand-700" /><span className="pos-toolbar-label">Véhicule</span>
@@ -2696,14 +2725,14 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
                 </div>
               </div>
             ) : articleView === 'grid' ? (
-              <div className="neo-pos-catalogue-grid grid grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-2 sm:gap-2.5 w-full justify-center">
+              <div className="neo-pos-catalogue-grid grid grid-cols-2 gap-2 sm:gap-2.5 w-full" data-card-zoom={desktop ? cardZoom : undefined}>
                 {filtered.map(a => {
                   const allowNeg = !!(currentSite as any)?.allow_negative_stock;
                   const tracked = tracksStock(a);
                   const out = !allowNeg && tracked && a.stock_available <= 0;
                   const low = tracked && a.stock_available > 0 && a.stock_available <= 3;
                   return (
-                    <button key={a.id} onClick={() => addToCart(a)} disabled={out}
+                    <button key={a.id} onClick={() => addToCart(a)} disabled={out} title={desktop ? a.name : undefined}
                       className="product-card disabled:cursor-not-allowed"
                     >
                       <div className="neo-pos-product-image relative aspect-[4/3] overflow-hidden">
@@ -2745,7 +2774,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
                           {stockLabel}
                         </span>
                         <span className="w-px h-4 bg-neutral-200 shrink-0" />
-                        <span className="flex-1 min-w-0 text-[0.75rem] font-semibold text-neutral-900 truncate">{a.name}</span>
+                        <span className="flex-1 min-w-0 text-[0.75rem] font-semibold text-neutral-900 leading-snug [overflow-wrap:anywhere]">{a.name}</span>
                         <span className="w-px h-4 bg-neutral-200 shrink-0" />
                         <span className="text-[0.75rem] font-bold text-neutral-900 num shrink-0 tabular-nums">{formatFCFA(a.sale_price)}</span>
                       </div>

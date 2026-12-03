@@ -86,14 +86,10 @@
     padding-inline: var(--neo-icon-gap);
   }
 
-  :root[data-waarwi-neomorphism] .article-guide .waarwi-window-button,
   :root[data-waarwi-neomorphism] .article-category-row {
     min-block-size: var(--neo-icon-height);
   }
 
-  :root[data-waarwi-neomorphism] .article-guide .waarwi-window-button {
-    min-inline-size: var(--neo-icon-height);
-  }
 }
 
 @media screen and (max-width: 767px) {
