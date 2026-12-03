@@ -302,7 +302,7 @@ def check_installed_app(page):
     name_field = page.get_by_role('textbox', name=f'Désignation de {long_article_name}', exact=True)
     name_field.wait_for()
     assert name_field.input_value() == long_article_name
-    assert name_field.evaluate('el => el.scrollHeight <= el.clientHeight + 1 && el.clientHeight >= 36')
+    assert name_field.evaluate('el => el.scrollHeight <= el.clientHeight + 1 && el.clientWidth >= 180')
     short = page.get_by_role('textbox', name=f'Désignation de {short_article_name}', exact=True)
     price = page.get_by_role('spinbutton', name=f'Prix de vente de {short_article_name}', exact=True)
     assert price.input_value() == '150000'
@@ -324,7 +324,7 @@ def check_installed_app(page):
         };
         return Math.abs(top + parseFloat(s.lineHeight) / 2 - field.height / 2) < 1.5 &&
             Math.abs(center(el) - center(row.querySelector('.article-list-price'))) < 1.5 &&
-            Math.abs(center(el) - center(row.querySelector('.article-service-badge'))) < 1.5;
+            Math.abs(center(el) - center([...row.querySelectorAll('.article-service-badge, .article-stock-compact-service')].find(node => node.getClientRects().length))) < 1.5;
     }"""), 'Désignation et badge Service centrés avec le champ de prix'
     assert page.locator('.waarwi-article-edit-table').evaluate("""table =>
         ['Stock', 'Actions'].every(label => {
