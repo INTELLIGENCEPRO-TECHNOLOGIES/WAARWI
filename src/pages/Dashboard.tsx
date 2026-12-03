@@ -6,6 +6,9 @@ import { formatFCFA, formatCompactFCFA, formatDateTime } from '../lib/format';
 import { setNavContext, type NavContext } from '../lib/navHighlight';
 import { isSaleSettlementIncome } from '../lib/cashMovements';
 import { getOperationalCashContext } from '../lib/cashSession';
+import { useManagementViewport } from '../lib/useManagementViewport';
+import { useDashboardWeek } from '../lib/useDashboardWeek';
+import { DashboardPhone } from './DashboardPhone';
 import SubscriptionStatus from '../components/SubscriptionStatus';
 import { Modal } from '../components/Modal';
 import { DesktopSitePicker } from '../components/SitePicker';
@@ -30,7 +33,7 @@ type ActivityItem = {
   highlightId?: string;
 };
 
-type Stats = {
+export type Stats = {
   todaySales: number;
   todayCollected: number;
   todayDirectCash: number;
@@ -106,15 +109,9 @@ export function Dashboard({ onNavigate, onOpenSubscription }: {
   const [loadIssue, setLoadIssue] = useState<{ key: string; blocks: string[] } | null>(null);
   const stats = snapshot?.key === cacheKey ? snapshot.stats : null;
   const shopInfo = snapshot?.key === cacheKey ? snapshot.shopInfo : null;
-  const [desktop, setDesktop] = useState(() => window.matchMedia('(min-width: 1024px)').matches);
-
-  useEffect(() => {
-    const media = window.matchMedia('(min-width: 1024px)');
-    const sync = () => setDesktop(media.matches);
-    media.addEventListener('change', sync);
-    sync();
-    return () => media.removeEventListener('change', sync);
-  }, []);
+  const viewport = useManagementViewport();
+  const desktop = viewport === 'desktop';
+  const phone = viewport === 'mobile';
 
   const [refreshTick, setRefreshTick] = useState(0);
   const refreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -148,6 +145,9 @@ export function Dashboard({ onNavigate, onOpenSubscription }: {
     });
   };
   const { can } = usePermissions();
+  const canViewStats = can('view_dashboard_stats');
+  const timezone = (tenant as { settings?: { timezone?: string } } | null)?.settings?.timezone;
+  const week = useDashboardWeek(currentSite?.id, timezone, refreshTick, phone && canViewStats);
 
   const [showPeriodMenu, setShowPeriodMenu] = useState(false);
   const periodOptions = [
@@ -228,7 +228,9 @@ export function Dashboard({ onNavigate, onOpenSubscription }: {
         movementsQuery.lt('created_at', end);
       }
       const periodFromDate = periodStart.toISOString().slice(0, 10);
-      const periodToDate = (periodEnd || new Date()).toISOString().slice(0, 10);
+      // The dashboard's invoice and cash filters end at midnight exclusively, while the RPC includes its last date.
+      const periodLastDate = phone && periodEnd ? new Date(periodEnd.getTime() - 1) : (periodEnd || new Date());
+      const periodToDate = periodLastDate.toISOString().slice(0, 10);
       const [sales, financial, payments, movements] = await Promise.all([
         salesQuery.abortSignal(signal),
         supabase.rpc('get_financial_summary', { p_site_id: siteId, p_from: periodFromDate, p_to: periodToDate }).abortSignal(signal),
@@ -597,7 +599,7 @@ export function Dashboard({ onNavigate, onOpenSubscription }: {
       ]);
     })().catch(cause => reportIssue('indicateurs principaux', cause));
     return () => controller.abort();
-  }, [tenant, currentSite?.id, profile?.id, refreshTick, period, cacheKey, desktop]);
+  }, [tenant, currentSite?.id, profile?.id, refreshTick, period, cacheKey, desktop, phone]);
 
   const nav = (route: string, ctx?: NavContext) => {
     setNavContext(ctx || null);
@@ -607,10 +609,10 @@ export function Dashboard({ onNavigate, onOpenSubscription }: {
   const issues = loadIssue?.key === cacheKey ? loadIssue.blocks : [];
   if (!stats) {
     return (
-      <section className="neo-dashboard-placeholder px-4 py-5">
+      <section className={phone ? 'dashboard-phone-loading' : 'neo-dashboard-placeholder px-4 py-5'} aria-busy={issues.length === 0}>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="waarwi-inline-page-title text-lg font-semibold text-[var(--w-text)]">Tableau de bord</h1>
-          {onOpenSubscription && <SubscriptionPaymentButton onClick={onOpenSubscription} />}
+          <h1 className={phone ? 'sr-only' : 'waarwi-inline-page-title text-lg font-semibold text-[var(--w-text)]'}>Tableau de bord</h1>
+          {!phone && onOpenSubscription && <SubscriptionPaymentButton onClick={onOpenSubscription} />}
         </div>
         {issues.length > 0 ? (
           <p role="alert" className="mt-2 text-sm text-[var(--w-text-muted)]">
@@ -618,8 +620,9 @@ export function Dashboard({ onNavigate, onOpenSubscription }: {
             <button className="underline" onClick={() => setRefreshTick(tick => tick + 1)}>Réessayer</button>
           </p>
         ) : (
-          <p role="status" className="mt-2 text-xs text-[var(--w-text-muted)]">Chargement des indicateurs…</p>
+          <p role="status" className={phone ? 'sr-only' : 'mt-2 text-xs text-[var(--w-text-muted)]'}>Chargement des indicateurs…</p>
         )}
+        {phone && !issues.length && <><div aria-hidden="true" /><div aria-hidden="true" /><div aria-hidden="true" /></>}
       </section>
     );
   }
@@ -636,10 +639,14 @@ export function Dashboard({ onNavigate, onOpenSubscription }: {
           <button className="underline" onClick={() => setRefreshTick(tick => tick + 1)}>Réessayer</button>
         </p>
       )}
-      {!desktop ? <div className="space-y-2.5">
+      {!desktop ? <div className={phone ? 'dashboard-phone-content' : 'space-y-2.5'}>
         <MobileDashboard
           stats={stats}
           shopInfo={shopInfo}
+          phone={phone}
+          canViewStats={canViewStats}
+          timezone={timezone}
+          week={week}
           marginPct={marginPct}
           dayMarginPct={dayMarginPct}
           nav={nav}
@@ -680,7 +687,7 @@ export function Dashboard({ onNavigate, onOpenSubscription }: {
  *  MOBILE DASHBOARD — Ultra-compact Premium Fintech 2026
  * ════════════════════════════════════════════════════════════════════════════ */
 function MobileDashboard({
-  stats, shopInfo, marginPct, dayMarginPct, nav, onOpenSubscription,
+  stats, shopInfo, marginPct, dayMarginPct, nav, onOpenSubscription, phone, week, canViewStats, timezone,
   balanceHidden, toggleBalanceHidden, canViewMargin,
   viewMode, toggleViewMode, period, setPeriod, periodLabel, periodOptions, showPeriodMenu, setShowPeriodMenu,
 }: any) {
@@ -852,7 +859,33 @@ function MobileDashboard({
   }, [stats.webNew]);
 
   return (
-    <div className="dashboard-compact space-y-0 animate-fade-in pb-16 sm:pb-2">
+    <div className={phone ? 'dashboard-phone-content' : 'dashboard-compact space-y-0 animate-fade-in pb-16 sm:pb-2'}>
+      {phone ? (
+        <DashboardPhone
+          stats={stats}
+          subscription={subInfo}
+          stores={sites}
+          activeSiteId={currentSite?.id}
+          storeStats={multiSiteStats}
+          onSelectStore={setCurrentSite}
+          canViewStats={canViewStats}
+          canViewMargin={canViewMargin}
+          balanceHidden={balanceHidden}
+          onToggleBalance={toggleBalanceHidden}
+          week={week}
+          timezone={timezone}
+          view={viewMode}
+          onChangeView={toggleViewMode}
+          period={period}
+          periodLabel={periodLabel}
+          periodOptions={periodOptions}
+          onChangePeriod={setPeriod}
+          onOpenSubscription={onOpenSubscription}
+          onShareShop={shopUrl && shopInfo?.isActive ? () => setShareOpen(true) : undefined}
+          nav={nav}
+        />
+      ) : <>
+
 
       {/* ── SUBSCRIPTION INFO (discrete) ── */}
       <div className="dashboard-compact-subscription col-span-full flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 px-1">
@@ -1332,6 +1365,8 @@ function MobileDashboard({
       </div>
 
 
+
+      </>}
 
       {/* ── SHARE SHOP MODAL ── */}
       {shareOpen && (
