@@ -35,6 +35,10 @@ articles = [dict(id=f'ffffffff-0000-4000-8000-{n:012}', tenant_id=TENANT, name=f
             for n, name in enumerate(['Filtre à huile','Kit frein avant','Courroie','Filtre à air','Plaquettes','Bougie','Ampoule','Pompe'], 101)]
 long_article_name = 'Kit complet de distribution renforcée avec pompe à eau pour véhicule utilitaire diesel'
 articles[0].update(name=long_article_name, sale_price=225000)
+short_article_name = 'Pose'
+articles[1].update(name=short_article_name, track_stock=False, sale_price=150000)
+profile['full_name'] = 'Responsable des opérations et de l’administration commerciale de recette'
+sites[0]['name'] = 'Magasin principal de la direction régionale de Kaolack – Dépôt et showroom'
 sales = [dict(id='ffffffff-0000-4000-8000-000000000200', site_id=STORE, user_id=PROFILE, tenant_id=TENANT,
               status='paid', sale_number='V-000200', total=1250000, amount_paid=1250000, paid_amount=1250000,
               created_at=NOW, accounting_status='accounted', customers={'name':'Client de recette'}, sale_payments=[])]
@@ -143,6 +147,40 @@ def check_catalog_label(page, width):
         page.locator('.float-sidebar-panel').wait_for(state='hidden')
 
 
+def check_dashboard_toolbar(page):
+    page.set_viewport_size({'width': 1280, 'height': 900})
+    toolbar = page.locator('.dashboard-toolbar:visible')
+    profile_button = toolbar.locator('.dashboard-toolbar-profile > button')
+    profile_button.click()
+    zoom = toolbar.get_by_role('group', name='Zoom de l’interface', exact=True)
+    increase = zoom.get_by_role('button', name='Augmenter le zoom', exact=True)
+    increase.click()
+    increase.click()
+    zoom.get_by_text('120 %', exact=True).wait_for()
+    assert toolbar.evaluate("""bar => {
+        const center = el => {
+            const box = el.getBoundingClientRect();
+            return box.top + box.height / 2;
+        };
+        const row = [...bar.querySelectorAll('.dashboard-toolbar-controls button[aria-pressed], .neo-desktop-site-trigger, .dashboard-toolbar-profile > button')].map(center);
+        const within = (line, box) => line.left >= box.left - 1 && line.right <= box.right + 1;
+        return row.length === 4 && Math.max(...row) - Math.min(...row) < 2 &&
+            document.querySelector('.sidebar-aside').getBoundingClientRect().width >= 240 &&
+            ['.dashboard-toolbar-site-name', '.dashboard-toolbar-user-name'].every(selector => {
+                const el = bar.querySelector(selector);
+                const range = document.createRange();
+                range.selectNodeContents(el);
+                return [...range.getClientRects()].every(line =>
+                    within(line, el.getBoundingClientRect()) && within(line, bar.getBoundingClientRect()));
+            });
+    }"""), 'Période, Session, magasin et profil sur la même rangée avec le menu ouvert'
+    zoom.get_by_role('button', name=re.compile('Rétablir à 100')).click()
+    scrim = toolbar.locator('.dashboard-profile-panel').locator('xpath=preceding-sibling::div[1]')
+    box = scrim.bounding_box()
+    scrim.click(position={'x': box['width'] * .6, 'y': box['height'] * .5})
+    print('Barre du tableau de bord alignée à 1280 px et 120 %, menu vertical déplié', flush=True)
+
+
 def check_installed_app(page):
     page.bring_to_front()
     page.wait_for_function(
@@ -176,7 +214,7 @@ def check_installed_app(page):
         return Math.abs(cash.height - activity.height) < 1;
     }"""), 'Cartes Activités et Mouvements de caisse de hauteurs différentes'
 
-    page.set_viewport_size({'width': 1280, 'height': 900})
+    check_dashboard_toolbar(page)
     open_section(page, 'Journal des ventes')
     sales_window = page.get_by_role('region', name='Journal des ventes', exact=True)
     sales_window.get_by_text('V-000200', exact=True).last.wait_for()
@@ -259,8 +297,32 @@ def check_installed_app(page):
     name_field.wait_for()
     assert name_field.input_value() == long_article_name
     assert name_field.evaluate('el => el.scrollHeight <= el.clientHeight + 1 && el.clientHeight >= 36')
+    short = page.get_by_role('textbox', name=f'Désignation de {short_article_name}', exact=True)
+    price = page.get_by_role('spinbutton', name=f'Prix de vente de {short_article_name}', exact=True)
+    assert price.input_value() == '150000'
+    resize = page.get_by_role('button', name='Redimensionner la colonne Prix de vente', exact=True)
+    width = resize.evaluate('el => el.parentElement.getBoundingClientRect().width')
+    resize.press('ArrowRight')
+    page.wait_for_function("""width => {
+        const handle = document.querySelector('button[aria-label="Redimensionner la colonne Prix de vente"]');
+        return handle.parentElement.getBoundingClientRect().width > width + 10;
+    }""", arg=width)
+    assert short.evaluate("""el => {
+        const s = getComputedStyle(el);
+        const field = el.getBoundingClientRect();
+        const top = parseFloat(s.paddingTop) + parseFloat(s.borderTopWidth);
+        const row = el.closest('tr');
+        const center = e => {
+            const box = e.getBoundingClientRect();
+            return box.top + box.height / 2;
+        };
+        return Math.abs(top + parseFloat(s.lineHeight) / 2 - field.height / 2) < 1.5 &&
+            Math.abs(center(el) - center(row.querySelector('.article-list-price'))) < 1.5 &&
+            Math.abs(center(el) - center(row.querySelector('.article-service-badge'))) < 1.5;
+    }"""), 'Désignation et badge Service centrés avec le champ de prix'
+    resize.press('Home')
     assert not page.locator('.article-guide:visible').count()
-    print('Désignation complète et éditable dans la liste Articles à 820 px', flush=True)
+    print('Désignation centrée, prix 150000 et redimensionnement contrôlés à 820 px', flush=True)
 
     page.set_viewport_size({'width': 1440, 'height': 900})
     open_section(page, 'Caisse')
