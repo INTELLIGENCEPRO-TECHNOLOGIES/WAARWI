@@ -9,6 +9,7 @@ import { getOperationalCashContext } from '../lib/cashSession';
 import SubscriptionStatus from '../components/SubscriptionStatus';
 import { Modal } from '../components/Modal';
 import { DesktopSitePicker } from '../components/SitePicker';
+import { AppZoomControl } from '../components/AppZoom';
 import { SubscriptionPaymentButton } from '../components/SubscriptionPaymentPanel';
 import { TrendingUp, AlertTriangle, Package, Loader2, Users, FileText, ExternalLink, Globe, ShoppingCart, ChevronRight, Calendar, CheckCircle, Clock, Receipt, Wallet, ArrowUpRight, ArrowUpLeft, CreditCard, Truck, Activity, Eye, EyeOff, X, Share2, Copy, Check as CheckIcon, MessageCircle, ClipboardList, Coins, ArrowDownCircle, ArrowUpCircle, ArrowRightLeft, BarChart3, Store, Network, Award, ChevronDown, Monitor, LogOut } from 'lucide-react';
 
@@ -1789,6 +1790,7 @@ function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, s
                 <button onClick={() => { setUserOpen(false); nav('settings'); }} className="w-full text-left px-3 py-2 text-sm hover:bg-[var(--w-hover)] flex items-center gap-2 transition-colors">
                   <Monitor className="w-4 h-4 text-[var(--w-text-muted)]" /> Paramètres
                 </button>
+                <AppZoomControl />
                 <button onClick={() => { setUserOpen(false); signOut(); }} className="w-full text-left px-3 py-2 text-sm hover:bg-[var(--w-hover)] text-[var(--w-error)] flex items-center gap-2 transition-colors">
                   <LogOut className="w-4 h-4" /> Déconnexion
                 </button>

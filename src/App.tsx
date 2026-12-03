@@ -420,7 +420,7 @@ function Inner() {
           onNavigate={navigateFromShell}
           views={{
             dashboard: <Dashboard onNavigate={r => setRoute(r as Route)} onOpenSubscription={onOpenSubscription} />,
-            articles: <Articles onNavigate={r => setRoute(r as Route)} />,
+            articles: <Articles />,
             master_catalog: <MasterCatalog />,
             stock: <Stock />,
             sales: <Sales onNavigate={r => setRoute(r as Route)} />,

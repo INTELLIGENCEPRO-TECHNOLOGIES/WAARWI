@@ -19,13 +19,14 @@ import './styles/responsive-management.css';
 import i18n from './i18n';
 import { LocaleProvider } from './context/LocaleContext';
 import { ThemeProvider } from './context/ThemeContext';
+import { AppZoomProvider } from './components/AppZoom';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ThemeProvider>
       <I18nextProvider i18n={i18n}>
         <LocaleProvider>
-          <App />
+          <AppZoomProvider><App /></AppZoomProvider>
         </LocaleProvider>
       </I18nextProvider>
     </ThemeProvider>

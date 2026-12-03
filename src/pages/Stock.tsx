@@ -1,7 +1,7 @@
 import { useManagementNavigation } from '../context/ManagementNavigationContext';
 import { useRealtimeTick } from '../lib/useRealtimeData';
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
-import { Boxes, Plus, Minus, Loader2, AlertTriangle, ArrowRightLeft, ClipboardList, ArrowDownCircle, ArrowUpCircle, X, TrendingDown, History, Calendar, BookOpen, PackageOpen, Clock, LayoutGrid, List, Check, Save, Printer, Info, Scroll, ChevronUp, ChevronDown, Trash2, MapPin, Filter, ChevronLeft, ChevronRight, RefreshCw, ArrowRight, Lightbulb } from 'lucide-react';
+import { Boxes, Plus, Minus, Loader2, AlertTriangle, ArrowRightLeft, ClipboardList, ArrowDownCircle, ArrowUpCircle, X, TrendingDown, History, Calendar, BookOpen, PackageOpen, Clock, LayoutGrid, List, Check, Save, Printer, Info, Scroll, ChevronUp, ChevronDown, Trash2, MapPin, Filter, ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react';
 import { CategoryPickerModal } from './ArticlesComponents';
 import { PageSearch } from '../components/PageSearch';
 import { MoreMenu } from '../components/MoreMenu';
@@ -111,14 +111,6 @@ export function Stock() {
   const [listTransferTarget, setListTransferTarget] = useState('');
   const [listSourceSite, setListSourceSite] = useState('');
   const listSourceInitialized = useRef(false);
-  const guideKey = tenant ? `waarwi:stock_guide_dismissed:${tenant.id}` : '';
-  const [guideDismissed, setGuideDismissed] = useState<boolean>(() => {
-    try { return guideKey ? localStorage.getItem(guideKey) === '1' : false; } catch { return false; }
-  });
-  const [guideStep, setGuideStep] = useState(0);
-  const dismissGuide = () => { setGuideDismissed(true); try { if (guideKey) localStorage.setItem(guideKey, '1'); } catch {} };
-  const reopenGuide = () => { setGuideDismissed(false); setGuideStep(0); try { if (guideKey) localStorage.removeItem(guideKey); } catch {} };
-
   const [adjOpen, setAdjOpen] = useState(false);
   const [adjRow, setAdjRow] = useState<Row | null>(null);
   const [adjMode, setAdjMode] = useState<AdjustMode>('in');
@@ -947,7 +939,6 @@ export function Stock() {
               { icon: <History className="w-4 h-4" />, label: 'Historique des mouvements', onClick: () => { if (viewMode === 'list') saveBulkRef.current?.(); setTab('movements'); } },
               { icon: <BookOpen className="w-4 h-4" />, label: "Livre d'inventaire", onClick: () => { if (viewMode === 'list') saveBulkRef.current?.(); printInventoryBook(); } },
               { icon: <PackageOpen className="w-4 h-4" />, label: 'Voir les lots', onClick: () => { if (viewMode === 'list') saveBulkRef.current?.(); setTab(t => t === 'lots' ? 'stocks' : 'lots'); }, hidden: stockMethod !== 'lot' },
-              { icon: <Info className="w-4 h-4" />, label: 'Guide', onClick: reopenGuide },
             ]} />
           )}
           {can('manage_stock') && tab !== 'stocks' && (
@@ -1126,16 +1117,6 @@ export function Stock() {
           </div>
         )}
       </div>
-
-      {/* Inline stepped guide */}
-      {tab === 'stocks' && !guideDismissed && (
-        <StockGuide step={guideStep} onStep={setGuideStep} onDismiss={dismissGuide} />
-      )}
-      {tab === 'stocks' && guideDismissed && (
-        <button onClick={reopenGuide} className="inline-flex items-center gap-1.5 text-[0.6875rem] font-semibold text-slate-500 hover:text-brand-700 transition-colors px-1 mt-1">
-          <Lightbulb className="w-3.5 h-3.5" />Revoir le guide de gestion du stock
-        </button>
-      )}
 
       {tab === 'stocks' ? (
         (!initialLoaded && loading) ? (
@@ -2615,51 +2596,6 @@ function StockListEditView({ filtered, listEditMode, listEdits, setListEdits, li
             </div>
           )}
         </div>
-    </div>
-  );
-}
-
-/* ════════════════════════════════════════════════════════════════════════════
- *  STOCK GUIDE — Inline stepped banner (same style as MasterCatalogGuide)
- * ════════════════════════════════════════════════════════════════════════════ */
-const STOCK_GUIDE_STEPS: { title: string; desc: string; icon: typeof ArrowDownCircle }[] = [
-  { title: 'Entrée de stock', desc: 'Enregistre une réception de marchandise (achat, retour fournisseur, production). Le stock de l\'article augmente de la quantité saisie.', icon: ArrowDownCircle },
-  { title: 'Sortie de stock', desc: 'Enregistre une sortie manuelle (perte, casse, don, consommation interne). Le stock diminue de la quantité saisie. Les ventes déduisent automatiquement le stock.', icon: ArrowUpCircle },
-  { title: 'Transfert', desc: 'Déplace une quantité d\'un dépôt/site vers un autre. Le stock sort du site d\'origine et entre dans le site de destination.', icon: ArrowRightLeft },
-  { title: 'Inventaire', desc: 'Permet de corriger le stock réel après un comptage physique. Vous saisissez la quantité réellement comptée et le système calcule l\'écart.', icon: ClipboardList },
-  { title: 'Livre d\'inventaire', desc: 'Génère un document imprimable A4 listant tous les articles en stock avec leurs quantités, emplacements et valeurs.', icon: BookOpen },
-  { title: 'Vue liste éditable', desc: 'Basculez en vue liste pour saisir rapidement des entrées, sorties ou inventaires en masse. Validez toutes les modifications en une seule fois.', icon: List },
-  { title: 'Historique des mouvements', desc: 'Consultez la trace chronologique de toutes les opérations de stock. Filtrable par période, imprimable en A4 ou ticket 80mm.', icon: History },
-  { title: 'Impression mouvement', desc: 'Chaque mouvement dispose de deux formats d\'impression : A4 (bon professionnel) et 80mm (ticket thermique compact).', icon: Printer },
-];
-
-function StockGuide({ step, onStep, onDismiss }: { step: number; onStep: (s: number) => void; onDismiss: () => void }) {
-  const steps = STOCK_GUIDE_STEPS;
-  const s = steps[step] || steps[0];
-  const Icon = s.icon;
-  return (
-    <div className="relative py-3 border-b border-neutral-100 animate-fade-in">
-      <button onClick={onDismiss} className="absolute top-3 right-0 p-1 text-neutral-400 hover:text-neutral-600 transition-colors"><X className="w-4 h-4" /></button>
-      <div className="flex items-start gap-3">
-        <Icon className="w-5 h-5 text-brand-700 shrink-0 mt-0.5" />
-        <div className="flex-1 min-w-0 pr-6">
-          <h4 className="text-sm font-bold text-neutral-900">{s.title}</h4>
-          <p className="text-xs text-neutral-500 mt-0.5">{s.desc}</p>
-          <div className="flex items-center gap-2 mt-3">
-            {steps.map((_, i) => <span key={i} className={`w-1.5 h-1.5 rounded-full transition-all ${i === step ? 'bg-brand-600 w-4' : 'bg-neutral-200'}`} />)}
-            <div className="flex-1" />
-            {step < steps.length - 1 ? (
-              <button onClick={() => onStep(step + 1)} className="inline-flex items-center gap-1 text-[0.6875rem] font-bold text-brand-700 hover:text-brand-800 transition-colors">
-                Suivant <ArrowRight className="w-3 h-3" />
-              </button>
-            ) : (
-              <button onClick={onDismiss} className="inline-flex items-center gap-1 text-[0.6875rem] font-bold text-brand-700 hover:text-brand-800 transition-colors">
-                Compris <Check className="w-3 h-3" />
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

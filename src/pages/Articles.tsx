@@ -1,7 +1,7 @@
 import { useManagementNavigation } from '../context/ManagementNavigationContext';
 import { useRealtimeTick } from '../lib/useRealtimeData';
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
-import { Package, Trash2, Loader2, X, Car, DollarSign, Boxes, Info, Pencil, Filter, ChevronDown, ChevronUp, Upload, Camera, CheckSquare, Square, Lightbulb, Download, AlertTriangle, List, LayoutGrid, Save, MoreHorizontal, Check, ChevronLeft, ChevronRight, RefreshCw, PackagePlus } from 'lucide-react';
+import { Package, Trash2, Loader2, X, Car, DollarSign, Boxes, Info, Pencil, Filter, ChevronDown, ChevronUp, Upload, Camera, CheckSquare, Square, Download, AlertTriangle, List, LayoutGrid, Save, MoreHorizontal, Check, ChevronLeft, ChevronRight, RefreshCw, PackagePlus } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useApp } from '../context/AppContext';
 import { usePermissions } from '../lib/permissions';
@@ -14,7 +14,7 @@ import { PageSearch } from '../components/PageSearch';
 import { SearchableSelect } from '../components/SearchableSelect';
 import type { Article, Category, VehicleBrand } from '../lib/types';
 import { isAutoParts } from '../lib/types';
-import { CategoryPickerModal, MasterCatalogGuide, DesktopListView, FullScreenArticleEdit, MobileArticleEdit } from './ArticlesComponents';
+import { CategoryPickerModal, DesktopListView, FullScreenArticleEdit, MobileArticleEdit } from './ArticlesComponents';
 import { MobileCatalogProduct, MobileCatalogViewSwitch, type CatalogView } from './MobileCatalogView';
 
 type Form = Partial<Article> & { stock_init?: number };
@@ -36,7 +36,7 @@ const bulkActions = [
   { value: 'deactivate', label: 'Mettre en sommeil' },
 ];
 
-export function Articles({ onNavigate }: { onNavigate?: (route: string) => void } = {}) {
+export function Articles() {
   const navigation = useManagementNavigation();
   const { tenant, currentSite, sites, depots, refData } = useApp();
   const dataTick = useRealtimeTick(['articles', 'part_categories', 'stock_levels', 'stock_lots', 'article_pricing_tiers', 'vehicle_brands', 'vehicle_models', 'article_compatibilities']);
@@ -796,16 +796,6 @@ export function Articles({ onNavigate }: { onNavigate?: (route: string) => void 
 
   const resetImport = () => { setImportRows([]); setImportFilename(''); setImportResult(null); };
 
-  // ── Guide catalogue maître ──
-  const guideKey = tenant ? `waarwi:articles_guide_dismissed:${tenant.id}` : '';
-  const [guideDismissed, setGuideDismissed] = useState<boolean>(() => {
-    try { return guideKey ? localStorage.getItem(guideKey) === '1' : false; } catch { return false; }
-  });
-  const [guideStep, setGuideStep] = useState(0);
-  const dismissGuide = () => { setGuideDismissed(true); try { if (guideKey) localStorage.setItem(guideKey, '1'); } catch {} };
-  const reopenGuide = () => { setGuideDismissed(false); setGuideStep(0); try { if (guideKey) localStorage.removeItem(guideKey); } catch {} };
-  const goToMasterCatalog = () => { onNavigate?.('master_catalog'); };
-
   const TABS: { k: TabKey; l: string; icon: any }[] = [
     { k: 'infos', l: 'Informations', icon: Info },
     { k: 'prix', l: 'Prix', icon: DollarSign },
@@ -869,14 +859,6 @@ export function Articles({ onNavigate }: { onNavigate?: (route: string) => void 
           </button>
         </div>
       </header>
-
-      {/* ── Guide interactif ─────────────────────── */}
-      {!guideDismissed && <MasterCatalogGuide step={guideStep} articleCount={totalCount} onStep={setGuideStep} onDismiss={dismissGuide} onGo={goToMasterCatalog} />}
-      {guideDismissed && (
-        <button onClick={reopenGuide} className="btn-ghost article-button">
-          <Lightbulb className="w-3.5 h-3.5" />Revoir le guide d'ajout depuis le catalogue maître
-        </button>
-      )}
 
       {/* ── Barre de sélection en masse ────── */}
       {selectionMode && (

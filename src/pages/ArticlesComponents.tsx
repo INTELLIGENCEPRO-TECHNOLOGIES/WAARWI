@@ -1,5 +1,5 @@
 import { useState, useRef, useMemo, useEffect, useId, ReactNode } from 'react';
-import { Package, Trash2, X, Plus, Search, ChevronDown, ChevronUp, ChevronRight, CheckSquare, Square, Pencil, ArrowRight, Camera, Loader2, ArrowLeft, ArrowRight as ArrowRightIcon, Info, Tags, Boxes, Car, CheckCircle2, Percent, Settings2, Eye, EyeOff } from 'lucide-react';
+import { Package, Trash2, X, Plus, Search, ChevronDown, ChevronUp, ChevronRight, CheckSquare, Square, Pencil, Camera, Loader2, ArrowLeft, ArrowRight as ArrowRightIcon, Info, Tags, Boxes, Car, CheckCircle2, Percent, Settings2, Eye, EyeOff } from 'lucide-react';
 import type { Article, Category, VehicleBrand } from '../lib/types';
 import { DocPanel, Modal } from '../components/Modal';
 import { PageSearch } from '../components/PageSearch';
@@ -99,34 +99,6 @@ export function PriceInput({ value, onChange, placeholder }: { value: number | '
       min="0"
     />
     </>
-  );
-}
-
-// ── ArticleCard (mobile) ───────────────────────────────────
-
-export function MasterCatalogGuide({ step, articleCount: _articleCount, onStep, onDismiss, onGo }: {
-  step: number; articleCount: number; onStep: (s: number) => void; onDismiss: () => void; onGo: () => void;
-}) {
-  const steps = [
-    { title: 'Ajouter des articles', detail: 'Créez un article ou reprenez ses références dans le catalogue maître.' },
-    { title: 'Choisir dans le catalogue maître', detail: 'Sélectionnez les références utiles puis vérifiez les prix après l’import.' },
-    { title: 'Importer depuis Excel', detail: 'Téléchargez le modèle depuis le bouton Excel puis importez votre fichier rempli.' },
-  ];
-  const current = steps[step];
-
-  return (
-    <aside className="article-guide">
-      <div>
-        <h2>{current.title}</h2>
-        <p>{current.detail}</p>
-      </div>
-      <button type="button" onClick={onDismiss} className="waarwi-window-button" aria-label="Masquer le guide">
-        <X size={16} aria-hidden="true" />
-      </button>
-      <button type="button" onClick={step < steps.length - 1 ? () => onStep(step + 1) : onGo} className="btn-ghost article-button">
-        {step < steps.length - 1 ? 'Suivant' : 'Ouvrir le catalogue maître'} <ArrowRight size={14} aria-hidden="true" />
-      </button>
-    </aside>
   );
 }
 
@@ -777,11 +749,11 @@ export function DesktopListView({ articles, categoryMap: _categoryMap, stockMap,
                   <button onClick={onSelectAll} className="text-brand-700">{allSelected ? <CheckSquare className="w-3.5 h-3.5" /> : <Square className="w-3.5 h-3.5" />}</button>
                 </th>
               )}
-              <th className="px-2 py-2.5 text-left font-semibold min-w-[280px] bg-[var(--w-surface-el)] cursor-pointer select-none hover:text-brand-700 transition-colors" onClick={() => onSort?.('name')}>
+              <th className="article-designation-column px-2 py-2.5 text-left font-semibold bg-[var(--w-surface-el)] cursor-pointer select-none hover:text-brand-700 transition-colors" onClick={() => onSort?.('name')}>
                 <span className="inline-flex items-center gap-1">Désignation <SortIcon col="name" /></span>
               </th>
               {showCol('internal_ref') && (
-                <th className="px-2 py-2.5 text-left font-semibold min-w-[110px] bg-[var(--w-surface-el)] cursor-pointer select-none hover:text-brand-700 transition-colors" onClick={() => onSort?.('ref')}>
+                <th className="article-secondary-column px-2 py-2.5 text-left font-semibold min-w-[110px] bg-[var(--w-surface-el)] cursor-pointer select-none hover:text-brand-700 transition-colors" onClick={() => onSort?.('ref')}>
                   <span className="inline-flex items-center gap-1">Réf. interne <SortIcon col="ref" /></span>
                 </th>
               )}
@@ -836,6 +808,7 @@ export function DesktopListView({ articles, categoryMap: _categoryMap, stockMap,
           <tbody className="divide-y divide-[var(--w-separator-l)]">
             {articles.map(a => {
               const edited = listEdits.has(a.id);
+              const designation = getVal(a, 'name') || '';
               const qty = stockMap[a.id] || 0;
               const tracksStock = (a as any).track_stock !== false;
               const mStatus = tracksStock ? stockStatus(qty, Number(a.stock_min || 0)) : { badge: 'text-slate-400', dot: 'bg-slate-300', label: 'Service' };
@@ -848,14 +821,18 @@ export function DesktopListView({ articles, categoryMap: _categoryMap, stockMap,
                   )}
                   <td className="px-2 py-1.5">
                     <div className="flex items-center gap-1.5">
-                      <input value={getVal(a, 'name') || ''} onChange={e => onUpdateEdit(a.id, 'name', e.target.value)}
-                        title={getVal(a, 'name') || ''}
-                        className="w-input-ul flex-1 min-w-0 text-xs font-semibold text-slate-900" />
+                      <div className="article-designation-field flex-1 min-w-0 text-xs font-semibold" data-designation={designation}>
+                        <textarea rows={1} value={designation} aria-label={`Désignation de ${a.name}`}
+                          onChange={e => onUpdateEdit(a.id, 'name', e.target.value.replace(/[\r\n]+/g, ' '))}
+                          onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) e.preventDefault(); }}
+                          className="w-textarea-ul px-1 py-1 text-xs font-semibold" />
+                      </div>
                       {!tracksStock && <span className="shrink-0 text-[0.5rem] font-bold text-[var(--w-text-muted)] whitespace-nowrap">Service</span>}
                     </div>
-                    {(showCol('oem_ref') || showCol('purchase_price')) && (
+                    {(showCol('internal_ref') || showCol('oem_ref') || showCol('purchase_price')) && (
                       <details className="article-table-detail">
                         <summary aria-label={`Détails de ${a.name}`}><ChevronDown size={16} aria-hidden="true" /></summary>
+                        {showCol('internal_ref') && <span className="block break-all text-[var(--w-text-sec)]">Réf. interne {a.internal_ref || '—'}</span>}
                         {showCol('oem_ref') && <span className="block break-all text-[var(--w-text-sec)]">Réf. OEM {a.oem_ref || '—'}</span>}
                         {showCol('purchase_price') && (
                           <label className="grid gap-2">Prix d’achat
@@ -867,7 +844,7 @@ export function DesktopListView({ articles, categoryMap: _categoryMap, stockMap,
                     )}
                   </td>
                   {showCol('internal_ref') && (
-                    <td className="px-2 py-1.5">
+                    <td className="article-secondary-column px-2 py-1.5">
                       <span className="text-xs font-mono text-slate-500 truncate block" title={a.internal_ref || ''}>{a.internal_ref || '—'}</span>
                     </td>
                   )}
