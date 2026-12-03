@@ -63,6 +63,12 @@ rpc = {
     'rpc_paginated_invoices':dict(rows=[dict(sales[0], customer_name='Client de recette avec un libellé long')],
                                  total_count=1, totals=dict(sum_total=1250000,sum_paid=1250000)),
 }
+rpc['get_vault_report'] = dict(vault_id=STORE,balance=250000,total_in=250000,total_out=0,
+    previous_balance=0,prior_balance=0,total_count=0,breakdown=[],movements=[])
+rpc['rpc_paginated_supplier_orders'] = dict(rows=[dict(id=STORE, order_number='BC-0001', status='sent',
+    total=150000,paid=25000,supplier_id=PROFILE,supplier_name='Fournisseur de recette',created_at=NOW)],
+    filtered_count=1,all_count=1,status_counts={'sent':1},payment_counts={'partial':1})
+
 user = dict(id=PROFILE, email=profile['email'], aud='authenticated', role='authenticated', app_metadata={}, user_metadata={})
 enc = lambda obj: base64.urlsafe_b64encode(json.dumps(obj).encode()).decode().rstrip('=')
 token = '.'.join([enc({'alg':'HS256'}),enc(dict(sub=PROFILE,role='authenticated',exp=EXPIRES)), 'fixture'])
@@ -467,6 +473,36 @@ def check_layout_widths(page):
         print(f'PWA installée en mode {theme}. Huit largeurs vérifiées', flush=True)
 
 
+def check_polished_controls(page):
+    page.set_viewport_size({'width': 1280, 'height': 950})
+    open_section(page, 'Coffre')
+    coffre = page.get_by_role('region', name='Coffre', exact=True)
+    toolbar = coffre.locator('.waarwi-vault-toolbar')
+    toolbar.get_by_role('button', name='Imprimer', exact=True).wait_for()
+    assert coffre.locator('.waarwi-window-title-detail').inner_text() == sites[0]['name']
+    assert not coffre.locator('h1:visible').count()
+    assert toolbar.evaluate("""el=>{
+        const bounds=el.getBoundingClientRect();
+        const buttons=[...el.querySelectorAll('button')].map(b=>b.getBoundingClientRect());
+        return buttons.length===7 && buttons.every(r=>r.left>=bounds.left-1 && r.right<=bounds.right+1) &&
+            new Set(buttons.map(r=>Math.round(r.top+r.height/2))).size===1;
+    }""")
+    open_section(page, 'Achats')
+    achats = page.get_by_role('region', name='Achats', exact=True)
+    field = achats.get_by_role('searchbox')
+    field.click()
+    assert field.evaluate("""el=>[el,el.parentElement].every(e=>getComputedStyle(e).outlineStyle==='none') &&
+                               el.parentElement.getBoundingClientRect().width<290""")
+    button = achats.get_by_role('button', name='Nouvelle commande', exact=True)
+    assert button.evaluate("el=>getComputedStyle(el).boxShadow!=='none'")
+    badge = achats.locator('.waarwi-purchase-badge:visible').first
+    assert badge.evaluate("""el=>{
+        const s=getComputedStyle(el);
+        return s.boxShadow!=='none' && parseFloat(s.borderTopLeftRadius)<el.getBoundingClientRect().height/2;
+    }""")
+    print('Coffre sur une ligne et Achats avec recherche compacte, boutons et badges en relief', flush=True)
+
+
 def main():
     assert os.name == 'nt', 'Ce test exige une installation Windows'
     refs = detect_project()
@@ -515,6 +551,7 @@ def main():
                 assert app_page, 'La fenêtre installée par stratégie Windows est introuvable'
                 check_installed_app(app_page)
                 check_layout_widths(app_page)
+                check_polished_controls(app_page)
         else:
             try:
                 print('Installation de la PWA enregistrée par Chrome', flush=True)
@@ -527,6 +564,7 @@ def main():
                 assert app_page, 'La fenêtre installée par Chrome est introuvable'
                 check_installed_app(app_page)
                 check_layout_widths(app_page)
+                check_polished_controls(app_page)
             finally:
                 control.send('PWA.uninstall', {'manifestId': PREVIEW})
         context.close()
