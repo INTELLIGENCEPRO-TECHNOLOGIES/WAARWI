@@ -268,6 +268,7 @@ export function Shell({ route, onRoute, children, onOpenSubscription, viewport }
   const isPOS = route === 'pos';
   const isTiers = route === 'tiers';
   const isDashboard = route === 'dashboard';
+  const isPhoneDashboard = isDashboard && viewport === 'mobile';
   const isPlatformAdmin = route === 'platform_admin';
   const windowPage = route === 'billing' || (viewport === 'desktop' && (isTiers || isAccounting || route === 'supplier_orders'));
   const responsivePage = !windowPage && !isPlatformAdmin;
@@ -738,9 +739,38 @@ export function Shell({ route, onRoute, children, onOpenSubscription, viewport }
       )}
     </nav>
   );
+  const mobileMenuButton = (
+    <button
+      type="button"
+      onClick={() => setMobileOpen(true)}
+      className={`neo-shell-mobile-menu lg:hidden flex items-center justify-center ${isPhoneDashboard ? 'dashboard-phone-menu shrink-0' : 'fixed z-40 transition-all active:scale-90'}`}
+      aria-expanded={mobileOpen}
+      style={isPhoneDashboard ? undefined : {
+        top: isAccounting ? 'env(safe-area-inset-top)' : 'calc(env(safe-area-inset-top) + 14px)',
+        left: '12px',
+        height: '48px',
+        borderRadius: '0',
+        background: 'transparent',
+        border: 'none',
+        boxShadow: 'none',
+        paddingLeft: '0',
+        paddingRight: '0',
+        gap: '8px',
+      }}
+      aria-label="Menu"
+    >
+      <Menu className="w-5 h-5 text-neutral-800 shrink-0" strokeWidth={2.2} aria-hidden="true" />
+      {brandLogo ? (
+        <img src={brandLogo} alt="" className="h-8 w-8 object-contain rounded" />
+      ) : (
+        <img src="/newlogo.png" alt="" className="h-5 w-auto max-w-[48px] object-contain w-platform-logo" />
+      )}
+    </button>
+  );
+
   return (
     <QuickActionProvider onNavigate={(r) => { onRoute(r as Route); setMobileOpen(false); }}>
-    <div data-responsive-management={responsivePage || undefined} data-tablet-rail={tabletRail || undefined} data-pos-cart-active={isPOS && posCartCount > 0 || undefined} className={`neo-shell flex flex-col overflow-hidden ${isPlatformAdmin ? 'h-[100dvh] bg-[var(--w-bg)]' : isAccounting ? 'h-[100dvh] min-h-0 bg-white lg:h-screen lg:min-h-screen' : 'min-h-screen h-screen bg-white'}`}>
+    <div data-mobile-dashboard={isPhoneDashboard || undefined} data-responsive-management={responsivePage || undefined} data-tablet-rail={tabletRail || undefined} data-pos-cart-active={isPOS && posCartCount > 0 || undefined} className={`neo-shell flex flex-col overflow-hidden ${isPhoneDashboard ? 'min-h-0' : isPlatformAdmin ? 'h-[100dvh] bg-[var(--w-bg)]' : isAccounting ? 'h-[100dvh] min-h-0 bg-white lg:h-screen lg:min-h-screen' : 'min-h-screen h-screen bg-white'}`}>
       {/* Desktop header */}
       <header
         className={`neo-shell-header ${isPlatformAdmin ? 'hidden' : 'hidden lg:flex'} items-center h-[56px] border-b ${isPOS ? 'pos-header-sep' : 'border-neutral-200'} bg-white sticky top-0 z-30 flex-shrink-0`}
@@ -1059,38 +1089,12 @@ export function Shell({ route, onRoute, children, onOpenSubscription, viewport }
         onTouchEnd={onMainTouchEnd}
       >
         {/* Floating mobile hamburger with logo */}
-        {!isPlatformAdmin && (
-        <button
-          onClick={() => setMobileOpen(true)}
-          className="neo-shell-mobile-menu lg:hidden fixed z-40 flex items-center justify-center transition-all active:scale-90"
-          aria-expanded={mobileOpen}
-          style={{
-            top: isAccounting ? 'env(safe-area-inset-top)' : 'calc(env(safe-area-inset-top) + 14px)',
-            left: '12px',
-            height: '48px',
-            borderRadius: '0',
-            background: 'transparent',
-            border: 'none',
-            boxShadow: 'none',
-            paddingLeft: '0',
-            paddingRight: '0',
-            gap: '8px',
-          }}
-          aria-label="Menu"
-        >
-          <Menu className="w-5 h-5 text-neutral-800 shrink-0" strokeWidth={2.2} />
-          {brandLogo ? (
-            <img src={brandLogo} alt="" className="h-8 w-8 object-contain rounded" />
-          ) : (
-            <img src="/newlogo.png" alt="" className="h-5 w-auto max-w-[48px] object-contain w-platform-logo" />
-          )}
-        </button>
-        )}
+        {!isPlatformAdmin && !isPhoneDashboard && mobileMenuButton}
 
         {/* Mobile header */}
         <header
-          className={`neo-shell-header ${isPlatformAdmin ? 'hidden' : 'lg:hidden'} sticky top-0 z-30 flex items-center border-b border-neutral-200 bg-white`}
-          style={{
+          className={`neo-shell-header ${isPlatformAdmin ? 'hidden' : 'lg:hidden'} sticky top-0 z-30 flex items-center border-b border-neutral-200 bg-white${isPhoneDashboard ? ' dashboard-phone-header shrink-0' : ''}`}
+          style={isPhoneDashboard ? undefined : {
             paddingTop: isAccounting ? 'env(safe-area-inset-top)' : 'calc(env(safe-area-inset-top) + 12px)',
             paddingBottom: isAccounting ? '0' : '12px',
             paddingLeft: '108px',
@@ -1098,9 +1102,10 @@ export function Shell({ route, onRoute, children, onOpenSubscription, viewport }
             minHeight: isAccounting ? 'calc(48px + env(safe-area-inset-top))' : 'calc(76px + env(safe-area-inset-top))',
           }}
         >
-          <div className="flex-1 min-w-0 px-2">
-            <div className="font-bold tracking-tight text-neutral-900 text-[0.8125rem] leading-[1.2]"
-              style={{
+          {isPhoneDashboard && mobileMenuButton}
+          <div className={`flex-1 min-w-0 ${isPhoneDashboard ? 'dashboard-phone-brand' : 'px-2'}`}>
+            <div className={`font-bold tracking-tight text-neutral-900 text-[0.8125rem] leading-[1.2]${isPhoneDashboard ? ' dashboard-phone-company' : ''}`}
+              style={isPhoneDashboard ? undefined : {
                 display: '-webkit-box',
                 WebkitLineClamp: 2,
                 WebkitBoxOrient: 'vertical',
@@ -1124,6 +1129,7 @@ export function Shell({ route, onRoute, children, onOpenSubscription, viewport }
           {newOrdersCount > 0 && (
             <button
               onClick={() => onRoute('online_orders')}
+              aria-label={isPhoneDashboard ? `Commandes en ligne (${newOrdersCount})` : undefined}
               className="neo-shell-icon relative w-9 h-9 rounded-lg border border-neutral-200 flex items-center justify-center hover:bg-neutral-50 transition-colors"
             >
               <Bell className="w-4 h-4 text-neutral-700" />
@@ -1136,7 +1142,8 @@ export function Shell({ route, onRoute, children, onOpenSubscription, viewport }
             <button
               onClick={() => setUserOpen(v => !v)}
               aria-expanded={userOpen}
-              className="neo-shell-avatar w-10 h-10 rounded-full bg-neutral-900 flex items-center justify-center text-white text-[0.8125rem] font-bold"
+              aria-label={isPhoneDashboard ? 'Menu du compte' : undefined}
+              className={`neo-shell-avatar w-10 h-10 rounded-full bg-neutral-900 flex items-center justify-center text-white text-[0.8125rem] font-bold${isPhoneDashboard ? ' dashboard-phone-avatar' : ''}`}
             >
               {(profile?.full_name || profile?.email || '?').charAt(0).toUpperCase()}
             </button>
@@ -1182,7 +1189,7 @@ export function Shell({ route, onRoute, children, onOpenSubscription, viewport }
           ) : isPlatformAdmin ? (
             <div className="flex-1 min-h-0">{children}</div>
           ) : isDashboard ? (
-            <PageContainer className="dashboard-with-shell-header flex-1 min-h-0 max-sm:px-1 pt-3 pb-[100px] sm:pb-4 lg:pt-0 lg:pb-0">{children}</PageContainer>
+            <PageContainer className={isPhoneDashboard ? 'dashboard-phone-frame flex flex-1 min-h-0 flex-col' : 'dashboard-with-shell-header flex-1 min-h-0 max-sm:px-1 pt-3 pb-[100px] sm:pb-4 lg:pt-0 lg:pb-0'}>{children}</PageContainer>
           ) : responsivePage ? (
             <PageContainer className="max-sm:px-3 pt-3 sm:pt-4 lg:pt-6 pb-[72px] sm:pb-8">{children}</PageContainer>
           ) : (
@@ -1192,7 +1199,7 @@ export function Shell({ route, onRoute, children, onOpenSubscription, viewport }
 
         {/* Bottom nav */}
         {!isAccounting && !isPlatformAdmin && !tabletRail && !(isPOS && posCartOpen) && (
-        <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 pointer-events-none" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+        <nav className={`lg:hidden z-40 pointer-events-none ${isPhoneDashboard ? 'dashboard-phone-nav relative shrink-0' : 'fixed bottom-0 inset-x-0'}`} aria-label={isPhoneDashboard ? 'Navigation principale' : undefined} style={isPhoneDashboard ? undefined : { paddingBottom: 'env(safe-area-inset-bottom)' }}>
           <div className="pointer-events-auto">
             <div className="neo-bottom-nav relative flex items-center justify-around h-[52px] bg-[var(--w-surface)] border-t border-neutral-200">
               <div className="absolute top-0 inset-x-0 h-px bg-neutral-100" />
@@ -1201,6 +1208,7 @@ export function Shell({ route, onRoute, children, onOpenSubscription, viewport }
                 const mid = Math.floor(tabs.length / 2);
                 const left = tabs.slice(0, mid);
                 const right = tabs.slice(mid);
+                const tabClassName = `neo-bottom-nav-item relative flex flex-col items-center justify-center gap-[2px] min-w-0 flex-1 h-full${isPhoneDashboard ? '' : ' transition-all duration-150 active:scale-[0.88]'}`;
                 return (
                   <>
                     {left.map(tab => {
@@ -1212,7 +1220,7 @@ export function Shell({ route, onRoute, children, onOpenSubscription, viewport }
                           key={tab.key}
                           onClick={() => onRoute(tab.key)}
                           aria-current={active ? 'page' : undefined}
-                          className="neo-bottom-nav-item relative flex flex-col items-center justify-center gap-[2px] transition-all duration-150 active:scale-[0.88] min-w-0 flex-1 h-full"
+                          className={tabClassName}
                         >
                           <div className="relative flex items-center justify-center">
                             <Icon className={`w-[17px] h-[17px] ${active ? 'text-neutral-900' : 'text-neutral-400'}`} strokeWidth={active ? 2.2 : 1.8} />
@@ -1227,7 +1235,7 @@ export function Shell({ route, onRoute, children, onOpenSubscription, viewport }
                         </button>
                       );
                     })}
-                    <div className="w-[72px] shrink-0" />
+                    <div className={`w-[72px] shrink-0${isPhoneDashboard ? ' dashboard-phone-nav-gap' : ''}`} aria-hidden="true" />
                     {right.map(tab => {
                       const Icon = tab.icon;
                       const active = route === tab.key;
@@ -1237,7 +1245,7 @@ export function Shell({ route, onRoute, children, onOpenSubscription, viewport }
                           key={tab.key}
                           onClick={() => onRoute(tab.key)}
                           aria-current={active ? 'page' : undefined}
-                          className="neo-bottom-nav-item relative flex flex-col items-center justify-center gap-[2px] transition-all duration-150 active:scale-[0.88] min-w-0 flex-1 h-full"
+                          className={tabClassName}
                         >
                           <div className="relative flex items-center justify-center">
                             <Icon className={`w-[17px] h-[17px] ${active ? 'text-neutral-900' : 'text-neutral-400'}`} strokeWidth={active ? 2.2 : 1.8} />
@@ -1289,8 +1297,9 @@ export function Shell({ route, onRoute, children, onOpenSubscription, viewport }
           <button
             onClick={() => setFabOpen(v => !v)}
             aria-label="Actions rapides"
-            className={`neo-quick-fab lg:hidden fixed z-[45] left-1/2 flex items-center justify-center transition-all duration-200 active:scale-90 ${!fabOpen ? 'quick-action-pulse' : ''}`}
-            style={{
+            aria-expanded={isPhoneDashboard ? fabOpen : undefined}
+            className={`neo-quick-fab lg:hidden fixed z-[45] left-1/2 flex items-center justify-center ${isPhoneDashboard ? 'dashboard-phone-fab' : `transition-all duration-200 active:scale-90 ${!fabOpen ? 'quick-action-pulse' : ''}`}`}
+            style={isPhoneDashboard ? undefined : {
               bottom: 'calc(env(safe-area-inset-bottom) + 26px)',
               transform: `translateX(-50%) ${fabOpen ? 'rotate(135deg)' : 'rotate(0deg)'}`,
               width: '48px',
