@@ -1,5 +1,6 @@
 import { useManagementNavigation } from '../context/ManagementNavigationContext';
 import { useManagementViewport } from '../lib/useManagementViewport';
+import { useTheme } from '../context/ThemeContext';
 import { useRealtimeTick } from '../lib/useRealtimeData';
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { Package, Trash2, Loader2, X, Car, DollarSign, Boxes, Info, Pencil, Filter, ChevronDown, ChevronUp, Upload, Camera, CheckSquare, Square, Download, AlertTriangle, List, LayoutGrid, Save, MoreHorizontal, Check, ChevronLeft, ChevronRight, RefreshCw, PackagePlus } from 'lucide-react';
@@ -49,6 +50,7 @@ const bulkActions = [
 
 export function Articles() {
   const desktop = useManagementViewport() === 'desktop';
+  const { resolved: theme } = useTheme();
   const navigation = useManagementNavigation();
   const { tenant, currentSite, sites, depots, refData } = useApp();
   const dataTick = useRealtimeTick(['articles', 'part_categories', 'stock_levels', 'stock_lots', 'article_pricing_tiers', 'vehicle_brands', 'vehicle_models', 'article_compatibilities']);
@@ -844,7 +846,7 @@ export function Articles() {
   const articleViewLabel = viewMode === 'list' ? 'Liste de consultation' : 'Édition en liste';
   const searchField = (<PageSearch value={searchInput} onChange={handleSearchInput} placeholder="Référence ou désignation…" />);
   const newArticleButton = (
-    <button type="button" onClick={openCreate} title={desktop ? "Nouvel article" : undefined} aria-label={desktop ? "Nouvel article" : undefined} className="btn-primary article-button catalog-desktop-only">
+    <button type="button" onClick={openCreate} title={desktop ? "Nouvel article" : undefined} aria-label={desktop ? "Nouvel article" : undefined} className={`${desktop && theme === 'dark' ? 'btn-secondary' : 'btn-primary'} article-button catalog-desktop-only`}>
       <PackagePlus size={16} aria-hidden="true" />{desktop ? <span className="waarwi-compact-toolbar-label">Nouvel article</span> : "Nouvel article"}
     </button>
   );
@@ -876,7 +878,7 @@ export function Articles() {
           <div className="waarwi-desktop-toolbar waarwi-desktop-article-toolbar">
             <div className="waarwi-desktop-toolbar-group">{searchField}</div>
             <div role="group" aria-label="Actions du catalogue" className="waarwi-desktop-toolbar-group">{articleActions}</div>
-            <div className="waarwi-desktop-toolbar-group">{newArticleButton}</div>
+            <div className="waarwi-desktop-toolbar-group waarwi-article-create-command">{newArticleButton}</div>
           </div>
         ) : (
           <>

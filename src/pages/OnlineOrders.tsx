@@ -380,7 +380,7 @@ export function OnlineOrders() {
       ) : (
         <div className={`divide-y divide-neutral-100 ${flashList ? 'waarwi-flash waarwi-flash-scroll' : ''}`}>
           {/* Thin header row */}
-          <div className="waarwi-order-columns hidden items-center gap-2 pb-1.5 text-xs font-medium text-neutral-500 sm:flex">
+          <div className="waarwi-list-heading waarwi-order-columns hidden items-center gap-2 pb-1.5 text-xs font-medium text-neutral-500 sm:flex">
             <span className="w-20 shrink-0">N°</span>
             <span className="flex-1 min-w-0">Client</span>
             <span className="hidden sm:block w-20 shrink-0 text-right">Statut</span>

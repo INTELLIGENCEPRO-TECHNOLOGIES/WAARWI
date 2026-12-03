@@ -280,4 +280,11 @@
       flex: none;
     }
   }
+
+  @media (min-width: 1024px) {
+    :root[data-waarwi-neomorphism] .neo-billing-toolbar .neo-billing-stock-source .w-select-trigger {
+      background: var(--w-surface);
+      box-shadow: var(--neo-shadow-raised);
+    }
+  }
 }

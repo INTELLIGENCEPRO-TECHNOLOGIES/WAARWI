@@ -1,5 +1,6 @@
 import { useRealtimeRefresh, useRealtimeTick } from '../lib/useRealtimeData';
 import { useManagementViewport } from '../lib/useManagementViewport';
+import { useTheme } from '../context/ThemeContext';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Loader2, Package, Check, Download, X, Filter, CheckCircle2, RefreshCw, ChevronLeft, ChevronRight, CheckSquare } from 'lucide-react';
 import { supabase } from '../lib/supabase';
@@ -39,6 +40,7 @@ const catalogColumns: TableColumn[] = [
 
 export function MasterCatalog() {
   const desktop = useManagementViewport() === 'desktop';
+  const { resolved: theme } = useTheme();
   const { tenant, currentSite, sites } = useApp();
   const { success, error: toastError } = useToast();
   const sharedArticles = (tenant as any)?.settings?.shared_articles !== false;
@@ -391,12 +393,12 @@ export function MasterCatalog() {
   const importLabel = selected.size ? 'Importer la sélection' : 'Importer le catalogue';
   const filterLabel = activeFilterCount > 0 ? `Filtres (${activeFilterCount})` : 'Filtres';
   const refreshCommand = (
-    <button type="button" onClick={() => refreshImportedIds()} disabled={refreshing} className="btn-secondary article-button master-catalog-refresh" aria-label="Actualiser le statut des articles importés" title={desktop ? "Actualiser" : undefined}>
+    <button type="button" onClick={() => refreshImportedIds()} disabled={refreshing} className="btn-secondary article-button master-catalog-refresh waarwi-desktop-refresh" aria-label="Actualiser le statut des articles importés" title={desktop ? "Actualiser" : undefined}>
       <RefreshCw size={15} aria-hidden="true" className={refreshing ? 'animate-spin' : ''} />
     </button>
   );
   const importCommand = (
-    <button type="button" disabled={importing} onClick={openImport} title={desktop ? importLabel : undefined} aria-label={desktop ? importLabel : undefined} className="btn-primary article-button catalog-desktop-only">
+    <button type="button" disabled={importing} onClick={openImport} title={desktop ? importLabel : undefined} aria-label={desktop ? importLabel : undefined} className={`${desktop && theme === 'dark' ? 'btn-secondary' : 'btn-primary'} article-button catalog-desktop-only`}>
       {importing ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <Download size={15} aria-hidden="true" />}
       {desktop ? <span className="waarwi-compact-toolbar-label">{importLabel}</span> : importLabel}
     </button>

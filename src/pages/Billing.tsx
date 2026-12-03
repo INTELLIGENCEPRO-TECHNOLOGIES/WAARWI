@@ -2220,7 +2220,7 @@ export function Billing({ visible = true, onNavigate }: { visible?: boolean; onN
                   })}
                 </div>
                 <div className="hidden md:block">
-                  <div style={{ top: stickyTop }} className="sticky z-10 bg-[var(--w-surface)] flex items-center gap-3 px-2 py-1.5 border-b border-slate-200 text-xs font-semibold text-[var(--w-text-secondary)]">
+                  <div style={{ top: stickyTop }} className="waarwi-list-heading sticky z-10 bg-[var(--w-surface)] flex items-center gap-3 px-2 py-1.5 border-b border-slate-200 text-xs font-semibold text-[var(--w-text-secondary)]">
                     <span className="shrink-0 w-[6.5rem]">N° Devis</span>
                     <span className="shrink-0 hidden billing-extra w-24">Date</span>
                     <span className="flex-1 min-w-0">Client</span>
@@ -2290,7 +2290,7 @@ export function Billing({ visible = true, onNavigate }: { visible?: boolean; onN
                   })}
                 </div>
                 <div className="hidden md:block">
-                  <div style={{ top: stickyTop }} className="sticky z-10 bg-[var(--w-surface)] flex items-center gap-3 px-2 py-1.5 border-b border-slate-200 text-xs font-semibold text-[var(--w-text-secondary)]">
+                  <div style={{ top: stickyTop }} className="waarwi-list-heading sticky z-10 bg-[var(--w-surface)] flex items-center gap-3 px-2 py-1.5 border-b border-slate-200 text-xs font-semibold text-[var(--w-text-secondary)]">
                     <span className="shrink-0 w-[6.5rem]">N° Facture</span>
                     <span className="shrink-0 hidden billing-extra w-[7.5rem]">Date</span>
                     <span className="flex-1 min-w-0">Client</span>
@@ -2373,7 +2373,7 @@ export function Billing({ visible = true, onNavigate }: { visible?: boolean; onN
                   })}
                 </div>
                 <div className="hidden md:block">
-                  <div style={{ top: stickyTop }} className="sticky z-10 bg-[var(--w-surface)] flex items-center gap-3 px-2 py-1.5 border-b border-slate-200 text-xs font-semibold text-[var(--w-text-secondary)]">
+                  <div style={{ top: stickyTop }} className="waarwi-list-heading sticky z-10 bg-[var(--w-surface)] flex items-center gap-3 px-2 py-1.5 border-b border-slate-200 text-xs font-semibold text-[var(--w-text-secondary)]">
                     <span className="shrink-0 w-[6.5rem]">N° Document</span>
                     <span className="shrink-0 hidden billing-extra w-[7.5rem]">Date</span>
                     <span className="flex-1 min-w-0">Client</span>

@@ -353,7 +353,7 @@ export function Representatives() {
           {canManage && (
             <button type="button" onClick={openCreate} className="btn-primary rep-button" aria-label="Nouveau représentant">
               <Plus size={16} aria-hidden="true" />
-              Nouveau
+              <span className="rep-new-label">Nouveau</span>
             </button>
           )}
         </div>

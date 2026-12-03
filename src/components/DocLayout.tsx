@@ -279,7 +279,7 @@ export function DocItems({ items, showReceived = false, qtyLabel = 'Qté' }: Doc
 
       {/* ── DESKTOP TABLE (≥ md) ────────────────────────────────────────── */}
       <div className="hidden md:block rounded-xl border border-neutral-200 overflow-hidden">
-        <table className="w-full text-sm table-fixed">
+        <table className="w-full text-sm table-fixed" data-document-items>
           <thead className="bg-neutral-50 border-b border-neutral-200">
             <tr>
               <th className="px-4 py-3 text-left text-[10px] font-bold uppercase tracking-wider text-neutral-500 w-[52%]">Article</th>

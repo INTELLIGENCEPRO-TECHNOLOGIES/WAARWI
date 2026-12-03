@@ -1,3 +1,16 @@
+@media screen and (min-width: 1024px) {
+  :root[data-waarwi-neomorphism] .neo-shell :where(
+    thead,
+    thead > tr,
+    thead > tr > :is(th, td),
+    .waarwi-list-heading,
+    .pa-list-head,
+    [role="row"]:has(> [role="columnheader"])
+  ):not(:where(.print-preview, .print-preview *, [data-print], [data-print] *, [data-document-items] *)) {
+    background-color: var(--w-surface) !important;
+  }
+}
+
 @media screen {
   /* Controls with older utility classes share the workspace surfaces and status palette. */
   :root[data-waarwi-neomorphism] :is(input[type="checkbox"], input[type="radio"], input[type="range"]) {

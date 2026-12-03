@@ -66,6 +66,37 @@
   content: "";
 }
 
+@media (min-width: 1024px) {
+  [data-management-window] .rep-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  [data-management-window] .rep-header-top {
+    justify-content: flex-end;
+    grid-area: 1 / 2;
+  }
+
+  [data-management-window] .rep-header .rep-tabs {
+    grid-area: 1 / 1;
+    min-inline-size: 0;
+    gap: clamp(.45rem, 2cqi, 1.3rem);
+    padding-block: 0;
+  }
+
+  @container representatives (max-width: 24rem) {
+    [data-management-window] .rep-page .rep-header :is(.rep-tabs > button, .rep-button) {
+      padding-inline: .5rem;
+    }
+  }
+
+  @container representatives (max-width: 16rem) {
+    [data-management-window] .rep-header .rep-new-label {
+      display: none;
+    }
+  }
+}
+
 .rep-section {
   display: grid;
   gap: .75rem;

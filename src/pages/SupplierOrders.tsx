@@ -130,7 +130,6 @@ export function SupplierOrders({ visible = true, onNavigate }: { visible?: boole
   const [filteredCount, setFilteredCount] = useState(0);
   const [allCount, setAllCount] = useState(0);
   const [serverStatusCounts, setServerStatusCounts] = useState<Record<string, number>>({});
-  const [serverPending, setServerPending] = useState<{ pending_count: number; pending_total: number }>({ pending_count: 0, pending_total: 0 });
   const [statusFilter, setStatusFilter] = useState('');
   const [paymentFilter, setPaymentFilter] = useState<'' | SupplierPaymentState>('');
   const [serverPaymentCounts, setServerPaymentCounts] = useState<Record<string, number>>({});
@@ -347,7 +346,7 @@ export function SupplierOrders({ visible = true, onNavigate }: { visible?: boole
     if (rpcErr || !data) {
       setLoadError(rpcErr?.message || 'Impossible de charger les commandes');
       setList([]); setFilteredCount(0); setAllCount(0);
-      setServerStatusCounts({}); setServerPaymentCounts({}); setServerPending({ pending_count: 0, pending_total: 0 });
+      setServerStatusCounts({}); setServerPaymentCounts({});
       setLoading(false); setRefreshing(false);
       return;
     }
@@ -369,7 +368,6 @@ export function SupplierOrders({ visible = true, onNavigate }: { visible?: boole
     const filtered = Number(data.filtered_count) || 0;
     const lastPage = Math.max(1, Math.ceil(filtered / PAGE_SIZE));
     if (page > lastPage) setPage(lastPage);
-    setServerPending(data.pending || { pending_count: 0, pending_total: 0 });
     setLoadError(null);
     setLoading(false); setRefreshing(false);
   }, [tenant?.id, currentSite?.id, page, debouncedSearch, statusFilter, paymentFilter]);
@@ -489,7 +487,6 @@ export function SupplierOrders({ visible = true, onNavigate }: { visible?: boole
     for (const [k, v] of Object.entries(serverStatusCounts)) c[k] = Number(v) || 0;
     return c;
   }, [allCount, serverStatusCounts]);
-  const totalPending = serverPending.pending_total;
   const totalPages = Math.max(1, Math.ceil(filteredCount / PAGE_SIZE));
 
   // ── Editor helpers ──────────────────────────────────────────────
@@ -906,8 +903,7 @@ export function SupplierOrders({ visible = true, onNavigate }: { visible?: boole
           </button>
         </div>
 
-        {/* Desktop: single compact toolbar row – search, refresh, action */}
-        <div className="neo-purchase-toolbar hidden md:flex items-end gap-6">
+        <div className="neo-purchase-toolbar hidden md:flex items-end gap-6 lg:items-center">
           <div className="relative flex-1 min-w-0">
             <div className="waarwi-purchase-search contents" data-desktop-search>
               <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-neutral-400 pointer-events-none" />
@@ -924,19 +920,9 @@ export function SupplierOrders({ visible = true, onNavigate }: { visible?: boole
               )}
             </div>
           </div>
-          {(serverPending.pending_count > 0 || totalPending > 0) && (
-            <div className="shrink-0 hidden lg:inline-flex items-center gap-3 pb-1.5 text-[0.6875rem] font-semibold">
-              {serverPending.pending_count > 0 && (
-                <span className="text-amber-600 num">{serverPending.pending_count} en attente</span>
-              )}
-              {totalPending > 0 && (
-                <span className="text-brand-700 num">{formatFCFA(totalPending)} à recevoir</span>
-              )}
-            </div>
-          )}
           <button
             onClick={() => load(true)}
-            className="shrink-0 inline-flex items-center justify-center pb-1.5 text-neutral-500 hover:text-neutral-800 transition-colors"
+            className="shrink-0 inline-flex items-center justify-center pb-1.5 text-neutral-500 hover:text-neutral-800 transition-colors lg:hidden"
             title="Rafraîchir"
           >
             <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
@@ -946,6 +932,11 @@ export function SupplierOrders({ visible = true, onNavigate }: { visible?: boole
             className={`shrink-0 inline-flex items-center gap-1.5 pb-1.5 font-semibold text-neutral-700 hover:text-brand-700 transition-colors ${isDesktop ? 'neo-billing-action text-sm' : 'text-xs'}`}
           >
             <ClipboardList className="w-4 h-4" /><span>Nouvelle commande</span>
+          </button>
+          <button type="button" onClick={() => load(true)} disabled={refreshing}
+            className="btn-secondary waarwi-desktop-refresh hidden lg:inline-flex"
+            aria-label="Actualiser les commandes" title="Actualiser">
+            <RefreshCw size={15} aria-hidden="true" className={refreshing ? 'animate-spin' : ''} />
           </button>
         </div>
 
@@ -1034,7 +1025,7 @@ export function SupplierOrders({ visible = true, onNavigate }: { visible?: boole
       ) : (
         <div className={flashList ? 'waarwi-flash waarwi-flash-scroll' : ''}>
           {/* Desktop table header */}
-          <div style={{ top: stickyTop }} className={`${ROW_GRID} sticky z-[5] mt-5 h-10 border-y border-neutral-200 bg-neutral-50 text-[0.625rem] font-bold text-neutral-500 uppercase tracking-wider whitespace-nowrap`}>
+          <div style={{ top: stickyTop }} className={`${ROW_GRID} w-thead waarwi-list-heading sticky z-[5] mt-5 h-10 border-y border-neutral-200 text-[0.625rem] font-bold text-neutral-500 uppercase tracking-wider whitespace-nowrap`}>
             <div>N° Cde</div>
             <div>Fournisseur</div>
             <div>Statut</div>
