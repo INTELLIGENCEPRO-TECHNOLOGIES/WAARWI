@@ -27,13 +27,13 @@ type Item = {
 type FilterStatus = 'all' | 'imported' | 'available';
 
 const catalogColumns: TableColumn[] = [
-  { id: 'selection', width: '2.5rem' },
-  { id: 'name', width: 'min(13rem, 75cqi)', minWidth: 150 },
-  { id: 'brand', width: '6rem', minWidth: 76 },
-  { id: 'manufacturer', width: '7.5rem', minWidth: 88 },
-  { id: 'purchase', width: '7.5rem', minWidth: 118 },
-  { id: 'sale', width: '7.5rem', minWidth: 118 },
-  { id: 'unit', width: '4.5rem' },
+  { id: 'selection', width: 2.5 },
+  { id: 'name', width: 13, minWidth: 150 },
+  { id: 'brand', width: 6, minWidth: 76 },
+  { id: 'manufacturer', width: 7.5, minWidth: 88 },
+  { id: 'purchase', width: 7.5, minWidth: 118 },
+  { id: 'sale', width: 7.5, minWidth: 118 },
+  { id: 'unit', width: 4.5, minWidth: 62 },
 ];
 
 export function MasterCatalog() {
@@ -374,7 +374,7 @@ export function MasterCatalog() {
   if (loading || !catalog) {
     return (
       <div className="article-page">
-        <header className="article-page-header"><div className="article-page-title"><h1>Catalogue maître</h1></div></header>
+        <header className="article-page-header"><div className="article-page-title"><h1 className="waarwi-page-title">Catalogue maître</h1></div></header>
         {loading ? (
           <div className="article-status-line mt-3" role="status"><Loader2 size={16} className="animate-spin" aria-hidden="true" />Chargement du catalogue…</div>
         ) : (
@@ -389,29 +389,29 @@ export function MasterCatalog() {
   return (
     <div className="article-page master-catalog-page space-y-3">
       <header className="article-page-header">
-        <div className="article-page-title">
-          <h1>Catalogue maître</h1>
-          <button type="button" onClick={() => refreshImportedIds()} disabled={refreshing} className="btn-secondary article-button master-catalog-refresh" aria-label="Actualiser le statut des articles importés">
-            <RefreshCw size={15} aria-hidden="true" className={refreshing ? 'animate-spin' : ''} />
-          </button>
-          <button type="button" disabled={importing} onClick={openImport} className="btn-primary article-button catalog-desktop-only">
-            {importing ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <Download size={15} aria-hidden="true" />}
-            {selected.size ? 'Importer la sélection' : 'Importer le catalogue'}
-          </button>
-        </div>
-        <PageSearch value={searchInput} onChange={handleSearchInput} placeholder="Rechercher un article…"
-          rightSlot={<button type="button" className="btn-secondary article-button catalog-desktop-only" onClick={() => setFiltersOpen(true)}>
-            <Filter size={15} aria-hidden="true" />Filtres{activeFilterCount > 0 && <span className="num">({activeFilterCount})</span>}
-          </button>}
-        />
-        <div role="group" aria-label="Actions du catalogue" className="master-catalog-mobile-actions">
-          <button type="button" className="btn-secondary article-button" onClick={() => setFiltersOpen(true)}>
-            <Filter size={15} aria-hidden="true" /><span>Filtres{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}</span>
-          </button>
-          <button type="button" disabled={importing} onClick={openImport} className="btn-primary article-button">
-            {importing ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <Download size={15} aria-hidden="true" />}
-            <span>{selected.size ? 'Importer la sélection' : 'Importer le catalogue'}</span>
-          </button>
+        <h1 className="waarwi-page-title article-heading">Catalogue maître</h1>
+        <div className="waarwi-toolbar article-command-bar">
+          <div className="waarwi-toolbar-group">
+            <PageSearch value={searchInput} onChange={handleSearchInput} placeholder="Rechercher un article" />
+          </div>
+          <div className="waarwi-toolbar-group">
+            <button type="button" disabled={importing} onClick={openImport} className="btn-primary article-button">
+              {importing ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <Download size={15} aria-hidden="true" />}
+              <span>{selected.size ? 'Importer la sélection' : 'Importer le catalogue'}</span>
+            </button>
+          </div>
+          <div className="waarwi-toolbar-group">
+            <button type="button" className="btn-secondary article-button" onClick={() => setFiltersOpen(true)}>
+              <Filter size={15} aria-hidden="true" /><span>Filtres{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}</span>
+            </button>
+          </div>
+          <div className="waarwi-toolbar-group">
+            <button type="button" onClick={() => refreshImportedIds()} disabled={refreshing} className="btn-secondary article-button master-catalog-refresh"
+              aria-label="Actualiser le statut des articles importés" title="Actualiser">
+              <RefreshCw size={15} aria-hidden="true" className={refreshing ? 'animate-spin' : ''} />
+              <span>Actualiser</span>
+            </button>
+          </div>
         </div>
         <div className="article-toolbar article-muted">
           <span className="num">{filtered.length} / {items.length} articles</span>
@@ -454,10 +454,9 @@ export function MasterCatalog() {
               const isSelected = selected.has(item.id);
               return (
                 <div key={item.id} className="master-catalog-mobile-row" data-selected={isSelected}>
-                  <MobileCatalogProduct name={item.designation} price={item.sale_price} image={item.image_url}
-                    status={imported ? 'Déjà importé' : undefined} view={mobileView} onClick={() => setDetailId(item.id)} />
-                  {imported ? <span className="master-catalog-mobile-check master-catalog-mobile-imported" aria-hidden="true"><CheckCircle2 size={17} /></span>
-                    : <label className="master-catalog-mobile-check">
+                  <MobileCatalogProduct name={item.designation} price={item.sale_price}
+                    status={imported ? 'Déjà importé' : undefined} onClick={() => setDetailId(item.id)} />
+                  {!imported && <label className="master-catalog-mobile-check">
                       <input type="checkbox" checked={isSelected} onChange={() => toggleSelect(item.id)} aria-label={`Sélectionner ${item.designation}`} />
                     </label>}
                 </div>
@@ -483,19 +482,19 @@ export function MasterCatalog() {
                 const imported = importedIds.has(item.id);
                 return (
                   <tr key={item.id} data-selected={selected.has(item.id)}>
-                    <td className="master-catalog-check">
+                    <td className="master-catalog-check" data-column-selection>
                       {imported ? <CheckCircle2 size={17} title="Déjà importé" />
                         : <input type="checkbox" checked={selected.has(item.id)} onChange={() => toggleSelect(item.id)} aria-label={`Sélectionner ${item.designation}`} />}
                     </td>
-                    <th scope="row" className="master-catalog-name">
+                    <th scope="row" className="master-catalog-name" data-column-main>
                       <strong>{item.designation}</strong>
                       {imported && <small>Déjà importé</small>}
                     </th>
-                    <td><span className="master-cell-label" aria-hidden="true">Marque</span>{item.brand || '—'}</td>
-                    <td><span className="master-cell-label" aria-hidden="true">Référence fabricant</span>{item.manufacturer_ref || '—'}</td>
-                    <td className="master-catalog-number"><span className="master-cell-label" aria-hidden="true">Achat</span><span className="num article-money">{formatFCFA(item.purchase_price)}</span></td>
-                    <td className="master-catalog-number"><span className="master-cell-label" aria-hidden="true">Vente</span><span className="num article-money">{formatFCFA(item.sale_price)}</span></td>
-                    <td><span className="master-cell-label" aria-hidden="true">Unité</span>{item.unit || '—'}</td>
+                    <td data-column-label="Marque">{item.brand || '—'}</td>
+                    <td data-column-label="Référence fabricant">{item.manufacturer_ref || '—'}</td>
+                    <td className="master-catalog-number" data-column-label="Achat"><span className="num article-money">{formatFCFA(item.purchase_price)}</span></td>
+                    <td className="master-catalog-number" data-column-label="Vente"><span className="num article-money">{formatFCFA(item.sale_price)}</span></td>
+                    <td data-column-label="Unité">{item.unit || '—'}</td>
                   </tr>
                 );
               })}

@@ -1,7 +1,7 @@
 import { useRealtimeTick } from '../lib/useRealtimeData';
 import { useEffect, useMemo, useState, useRef, useCallback } from 'react';
 import {
-  ShoppingBag, Loader2, Search, RefreshCw, ClipboardList,
+  ShoppingBag, Loader2, RefreshCw, ClipboardList,
   CheckCircle, Truck, X, Calendar,
   User, MessageCircle, Link2,
   Printer, Pencil, Ban, ChevronLeft, ChevronRight, AlertTriangle, Trash2, Wallet,
@@ -18,6 +18,7 @@ import { formatFCFA, formatDate } from '../lib/format';
 import { printDocumentA4, buildPrintTenantForSite, type PrintTenant } from '../lib/print';
 import { consumeNavContext } from '../lib/navHighlight';
 import { MobileBillingWizard } from '../components/MobileBillingWizard';
+import { PageSearch } from '../components/PageSearch';
 import { DesktopWindow } from '../components/DesktopWindow';
 import { useWindowManager } from '../context/WindowManagerContext';
 import { SupplierOrderInstance, type SupplierOrderWindowDescriptor } from '../components/supplier/SupplierOrderInstance';
@@ -68,10 +69,8 @@ const PAYMENT_FILTERS: { key: '' | SupplierPaymentState; label: string }[] = [
   { key: 'partial', label: 'Partiellement payées' },
 ];
 
-const ROW_GRID = 'hidden lg:grid items-center gap-x-5 xl:gap-x-8 2xl:gap-x-6 px-4 xl:px-8 '
-  + 'lg:grid-cols-[92px_minmax(120px,1fr)_80px_132px_140px_88px] '
-  + '2xl:grid-cols-[108px_minmax(160px,1fr)_88px_96px_140px_128px_148px_196px]';
-const WIDE_ONLY = 'hidden 2xl:block';
+const ROW_GRID = 'waarwi-purchase-grid items-center px-3 sm:px-4';
+const WIDE_ONLY = 'waarwi-purchase-extra';
 
 const SUPPLIER_ORDERS_PAGE_ID = 'supplier-orders-page';
 const SUPPLIER_ORDERS_GROUP = 'supplier-orders';
@@ -864,7 +863,7 @@ export function SupplierOrders({ visible = true, onNavigate }: { visible?: boole
   // ─── Render ────────────────────────────────────────────────────
 
   const pageContent = (
-    <div className="space-y-3 pb-6">
+    <div className="waarwi-purchases space-y-3 pb-6">
       {isDesktop && pendingRecovery && pendingRecovery.length > 0 && (
         <div className="mb-3 px-3 py-2.5 rounded-lg bg-amber-50 border border-amber-200 flex items-start gap-2 text-xs text-amber-900">
           <RotateCcw className="w-3.5 h-3.5 shrink-0 mt-0.5" />
@@ -881,71 +880,29 @@ export function SupplierOrders({ visible = true, onNavigate }: { visible?: boole
         </div>
       )}
       {/* ═══ Header ═══ */}
-      <div ref={stickyTopRef} className={`sticky top-0 z-10 pb-3 bg-white space-y-3 border-b border-neutral-100 ${isDesktop ? 'px-4 xl:px-8 pt-4' : 'waarwi-page-header-bleed -mx-3 px-3 pt-4 -mt-3 sm:-mt-4'}`}>
-        <h1 className="hidden text-lg font-semibold text-[var(--w-text)] md:block lg:hidden">Achats</h1>
-        {/* Mobile: title + right-aligned action button (unchanged) */}
-        <div className="md:hidden flex items-start justify-between">
-          <h1 className="text-lg font-bold text-neutral-900 leading-tight">Achats</h1>
-          <button onClick={openCreate} className="shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-700 hover:text-brand-700 transition-colors">
-            <ClipboardList className="w-4 h-4" /><span className="hidden sm:inline">Nouvelle commande</span>
-          </button>
-        </div>
-
-        {/* Mobile: search row (unchanged) */}
-        <div className="md:hidden flex items-center gap-2">
-          <div className="flex-1 min-w-0 relative">
-            <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-neutral-400 pointer-events-none" />
-            <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher une commande…"
-              className="w-input-ul w-full text-sm py-1.5 pl-5" />
-          </div>
-          {search && <button onClick={() => setSearch('')} className="shrink-0 p-1 text-neutral-400 hover:text-neutral-600"><X className="w-4 h-4" /></button>}
-          <button onClick={() => load(true)} className="shrink-0 p-1.5 text-neutral-400 hover:text-neutral-600 transition" title="Rafraîchir">
-            <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
-          </button>
-        </div>
-
-        {/* Desktop: single compact toolbar row – search, refresh, action */}
-        <div className="hidden md:flex items-end gap-6">
-          <div className="relative flex-1 min-w-0">
-            <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-neutral-400 pointer-events-none" />
-            <input
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder="N° commande, fournisseur ou référence…"
-              className="w-input-ul w-full text-sm py-1.5 pl-5 pr-6"
-            />
-            {search && (
-              <button onClick={() => setSearch('')} className="absolute right-0 top-1/2 -translate-y-1/2 p-1 text-neutral-400 hover:text-neutral-600 transition-colors">
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
+      <div ref={stickyTopRef} className={`sticky top-0 z-10 pb-3 bg-[var(--w-surface)] space-y-3 border-b border-[var(--w-separator)] ${isDesktop ? 'px-4 xl:px-8 pt-4' : 'waarwi-page-header-bleed -mx-3 px-3 pt-4 -mt-3 sm:-mt-4'}`}>
+        {!isDesktop && <h1 className="text-lg font-bold text-[var(--w-text)] leading-tight">Achats</h1>}
+        <div className="waarwi-toolbar waarwi-purchase-toolbar">
+          <div className="waarwi-toolbar-group">
+            <PageSearch value={search} onChange={setSearch} placeholder="Rechercher un achat" label="Rechercher par numéro de commande, fournisseur ou référence" />
           </div>
           {(serverPending.pending_count > 0 || totalPending > 0) && (
-            <div className="shrink-0 hidden lg:inline-flex items-center gap-3 pb-1.5 text-[0.6875rem] font-semibold">
-              {serverPending.pending_count > 0 && (
-                <span className="text-amber-600 num">{serverPending.pending_count} en attente</span>
-              )}
-              {totalPending > 0 && (
-                <span className="text-brand-700 num">{formatFCFA(totalPending)} à recevoir</span>
-              )}
+            <div className="waarwi-toolbar-group text-xs font-semibold">
+              {serverPending.pending_count > 0 && <span className="text-[var(--w-warning)] num">{serverPending.pending_count} en attente</span>}
+              {totalPending > 0 && <span className="text-[var(--w-text-sec)] num">{formatFCFA(totalPending)} à recevoir</span>}
             </div>
           )}
-          <button
-            onClick={() => load(true)}
-            className="shrink-0 inline-flex items-center justify-center pb-1.5 text-neutral-500 hover:text-neutral-800 transition-colors"
-            title="Rafraîchir"
-          >
-            <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
-          </button>
-          <button
-            onClick={openCreate}
-            className="shrink-0 inline-flex items-center gap-1.5 pb-1.5 text-xs font-semibold text-neutral-700 hover:text-brand-700 transition-colors"
-          >
-            <ClipboardList className="w-4 h-4" /><span>Nouvelle commande</span>
-          </button>
+          <div className="waarwi-toolbar-group">
+            <button type="button" onClick={() => load(true)} className="neo-billing-action btn-secondary text-xs" aria-label="Actualiser" title="Actualiser">
+              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} aria-hidden="true" />
+            </button>
+            <button type="button" onClick={openCreate} className="neo-billing-action btn-secondary text-xs">
+              <ClipboardList className="w-4 h-4" aria-hidden="true" />Nouvelle commande
+            </button>
+          </div>
         </div>
 
-        <div className="flex items-baseline gap-4 overflow-x-auto no-scrollbar whitespace-nowrap text-xs" role="group" aria-label="Filtre de règlement">
+        <div className="waarwi-toolbar text-xs" role="group" aria-label="Filtre de règlement">
           <span className="shrink-0 text-[0.625rem] uppercase font-semibold tracking-wide text-neutral-400">Règlement</span>
           {PAYMENT_FILTERS.map(f => {
             const active = paymentFilter === f.key;
@@ -955,53 +912,32 @@ export function SupplierOrders({ visible = true, onNavigate }: { visible?: boole
                 key={f.key || 'all'}
                 onClick={() => setPaymentFilter(f.key)}
                 aria-pressed={active}
-                className={`shrink-0 pb-1 border-b-2 transition-colors ${active ? 'border-neutral-900 text-neutral-900 font-semibold' : 'border-transparent text-neutral-500 hover:text-neutral-800'}`}
+                className="btn-ghost text-xs flex items-center gap-2"
               >
-                {f.label}{count !== null && <span className="num ml-1 text-neutral-400">{count}</span>}
+                {f.label}{count !== null && <span className="waarwi-purchase-badge num">{count}</span>}
               </button>
             );
           })}
         </div>
 
-        {/* Mobile: centered tabs with dividers, no counts/badges */}
-        <div className="md:hidden flex items-stretch text-[0.8125rem] font-bold overflow-x-auto no-scrollbar">
-          {FILTERS.map((f, i) => {
-            const active = statusFilter === f.key;
-            return (
-              <div key={f.key} className="flex items-stretch shrink-0 min-w-[80px]">
-                {i > 0 && <div className="w-px bg-neutral-200 shrink-0" />}
-                <button
-                  onClick={() => setStatusFilter(f.key)}
-                  className={`flex-1 flex items-center justify-center py-2 px-3 transition-all ${
-                    active
-                      ? 'text-neutral-900 bg-neutral-100/80 border-b-2 border-neutral-900 font-bold'
-                      : 'text-neutral-400 hover:text-neutral-600 border-b-2 border-transparent'
-                  }`}
-                >
-                  {f.label}
-                </button>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Desktop: bigger, more impactful tab bar with counts */}
-        <div className="hidden md:flex items-center gap-1 border-b border-neutral-200 -mb-3 overflow-x-auto no-scrollbar whitespace-nowrap">
+        <div className="neo-tab-strip waarwi-purchase-tabs flex flex-wrap items-center gap-1 -mb-3" role="group" aria-label="Statut des achats">
           {FILTERS.map(f => {
             const active = statusFilter === f.key;
             const count = counts[f.key] || 0;
             return (
               <button
                 key={f.key}
+                type="button"
                 onClick={() => setStatusFilter(f.key)}
-                className={`group shrink-0 inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px transition-colors ${
+                aria-pressed={active}
+                className={`neo-tab-button inline-flex items-center gap-2 px-3 py-2.5 text-sm font-semibold border-b-2 transition-colors ${
                   active
-                    ? 'text-neutral-900 border-neutral-900'
-                    : 'text-neutral-500 border-transparent hover:text-neutral-800 hover:border-neutral-200'
+                    ? 'text-[var(--w-text)] border-[var(--w-text)]'
+                    : 'text-[var(--w-text-sec)] border-transparent hover:text-[var(--w-text)]'
                 }`}
               >
                 <span>{f.label}</span>
-                <span className={`num text-[0.6875rem] px-1.5 py-0.5 rounded-full min-w-[22px] text-center ${active ? 'bg-neutral-900 text-white' : 'bg-neutral-100 text-neutral-500 group-hover:bg-neutral-200'}`}>{count}</span>
+                <span className="waarwi-purchase-badge num">{count}</span>
               </button>
             );
           })}
@@ -1030,7 +966,7 @@ export function SupplierOrders({ visible = true, onNavigate }: { visible?: boole
       ) : (
         <div className={flashList ? 'waarwi-flash waarwi-flash-scroll' : ''}>
           {/* Desktop table header */}
-          <div style={{ top: stickyTop }} className={`${ROW_GRID} sticky z-[5] mt-5 h-10 border-y border-neutral-200 bg-neutral-50 text-[0.625rem] font-bold text-neutral-500 uppercase tracking-wider whitespace-nowrap`}>
+          <div style={{ top: stickyTop }} className={`${ROW_GRID} sticky z-[5] mt-5 h-10 border-y border-[var(--w-separator)] bg-[var(--w-surface-el)] text-[0.625rem] font-bold text-[var(--w-text-sec)] uppercase tracking-wider whitespace-nowrap`}>
             <div>N° Cde</div>
             <div>Fournisseur</div>
             <div>Statut</div>
@@ -1040,7 +976,7 @@ export function SupplierOrders({ visible = true, onNavigate }: { visible?: boole
             <div className="text-right">Reste à payer</div>
             <div className="text-right pr-1">Actions</div>
           </div>
-          <div className="divide-y divide-neutral-100">
+          <div className="divide-y divide-[var(--w-separator)]">
             {filtered.map(o => {
               const stColor = STATUS_COLORS[o.status] || 'text-slate-500';
               const stLabel = STATUS_LABELS[o.status] || o.status;
@@ -1055,55 +991,55 @@ export function SupplierOrders({ visible = true, onNavigate }: { visible?: boole
                   key={o.id}
                   data-row-id={o.id}
                   onClick={() => openDetail(o)}
-                  className="group cursor-pointer transition hover:bg-neutral-50/60"
+                  className="group cursor-pointer transition hover:bg-[var(--w-hover)]"
                 >
                   {/* Desktop: single row */}
                   <div className={`${ROW_GRID} min-h-[52px] py-2`}>
                     <div className="text-[0.8125rem] font-semibold text-neutral-800 truncate">{o.order_number}</div>
                     <div className="min-w-0 text-[0.8125rem] text-neutral-700 truncate" title={o.suppliers?.name || undefined}>{o.suppliers?.name || '—'}</div>
-                    <div className="truncate"><span className={`text-[0.6875rem] font-semibold whitespace-nowrap ${stColor}`}>{stLabel}</span></div>
+                    <div className="truncate"><span className={`waarwi-purchase-badge ${stColor}`}>{stLabel}</span></div>
                     <div className={`${WIDE_ONLY} text-right text-xs text-neutral-500 num whitespace-nowrap`}>{formatDate(o.created_at)}</div>
                     <div className="text-right text-sm font-extrabold text-neutral-900 num whitespace-nowrap">{formatFCFA(o.total)}</div>
                     <div className={`${WIDE_ONLY} text-right text-xs text-neutral-600 num whitespace-nowrap`}>{formatFCFA(o.paid)}</div>
                     <div className="text-right leading-tight">
                       <div className="text-[0.8125rem] font-semibold text-neutral-900 num whitespace-nowrap">{o.status === 'cancelled' ? '—' : formatFCFA(remaining)}</div>
-                      <div className={`mt-0.5 text-[0.625rem] font-semibold whitespace-nowrap ${payColor}`}>{payLabel}</div>
+                      <div className={`waarwi-purchase-badge mt-1 ${payColor}`}>{payLabel}</div>
                     </div>
                     <div className="flex items-center justify-end gap-0.5">
-                      <div className="hidden 2xl:flex items-center gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
-                      <button onClick={e => { e.stopPropagation(); sendWhatsAppFor(o); }} className="p-1.5 rounded-lg hover:bg-[var(--w-hover)] text-[#25D366] transition" title="WhatsApp"><MessageCircle className="w-3.5 h-3.5" /></button>
-                      <button onClick={e => { e.stopPropagation(); copyLinkFor(o); }} className="p-1.5 rounded-lg hover:bg-[var(--w-hover)] text-[var(--w-text-secondary)] transition" title="Copier le lien"><Link2 className="w-3.5 h-3.5" /></button>
-                      {o.status === 'draft' && <button onClick={e => { e.stopPropagation(); changeStatus(o, 'sent'); }} className="p-1.5 rounded-lg hover:bg-[var(--w-hover)] text-[var(--w-text-secondary)] transition" title="Marquer envoyée"><CheckCircle className="w-3.5 h-3.5" /></button>}
-                      {canReceive && <button onClick={e => { e.stopPropagation(); openOrderReceive(o); }} className="p-1.5 rounded-lg hover:bg-[var(--w-hover)] text-emerald-500 transition" title="Réceptionner"><Truck className="w-3.5 h-3.5" /></button>}
-                      {canDelete && <button onClick={e => { e.stopPropagation(); setToDelete(o); }} className="p-1.5 rounded-lg hover:bg-red-50 text-red-500 transition" title="Supprimer"><Trash2 className="w-3.5 h-3.5" /></button>}
+                      <div className="waarwi-purchase-extra items-center gap-1">
+                      <button onClick={e => { e.stopPropagation(); sendWhatsAppFor(o); }} className="neo-document-control waarwi-purchase-icon p-1.5 rounded-lg hover:bg-[var(--w-hover)] text-[#25D366] transition" title="WhatsApp"><MessageCircle className="w-3.5 h-3.5" /></button>
+                      <button onClick={e => { e.stopPropagation(); copyLinkFor(o); }} className="neo-document-control waarwi-purchase-icon p-1.5 rounded-lg hover:bg-[var(--w-hover)] text-[var(--w-text-secondary)] transition" title="Copier le lien"><Link2 className="w-3.5 h-3.5" /></button>
+                      {o.status === 'draft' && <button onClick={e => { e.stopPropagation(); changeStatus(o, 'sent'); }} className="neo-document-control waarwi-purchase-icon p-1.5 rounded-lg hover:bg-[var(--w-hover)] text-[var(--w-text-secondary)] transition" title="Marquer envoyée"><CheckCircle className="w-3.5 h-3.5" /></button>}
+                      {canReceive && <button onClick={e => { e.stopPropagation(); openOrderReceive(o); }} className="neo-document-control waarwi-purchase-icon p-1.5 rounded-lg hover:bg-[var(--w-hover)] text-emerald-500 transition" title="Réceptionner"><Truck className="w-3.5 h-3.5" /></button>}
+                      {canDelete && <button onClick={e => { e.stopPropagation(); setToDelete(o); }} className="neo-document-control waarwi-purchase-icon p-1.5 rounded-lg hover:bg-red-50 text-red-500 transition" title="Supprimer"><Trash2 className="w-3.5 h-3.5" /></button>}
                       </div>
                       {showPay && (
-                        <button onClick={e => { e.stopPropagation(); setToPay(o); }} className="ml-1 inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-semibold text-neutral-900 hover:bg-[var(--w-hover)] transition" title={`Régler ${formatFCFA(remaining)}`}>
+                        <button onClick={e => { e.stopPropagation(); setToPay(o); }} className="neo-document-control waarwi-purchase-icon ml-1 inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-semibold text-neutral-900 hover:bg-[var(--w-hover)] transition" title={`Régler ${formatFCFA(remaining)}`}>
                           <Wallet className="w-3.5 h-3.5" />Régler
                         </button>
                       )}
                     </div>
                   </div>
                   {/* Mobile: 3-line layout */}
-                  <div className="lg:hidden px-1 py-2.5">
+                  <div className="waarwi-purchase-cards px-1 py-2.5">
                     {/* Line 1: supplier only */}
                     <div className="text-xs font-medium text-neutral-700 truncate">{o.suppliers?.name || '—'}</div>
                     {/* Line 2: order#, date, status */}
                     <div className="flex items-center gap-2 mt-0.5">
                       <span className="text-[0.8125rem] font-semibold text-neutral-900 shrink-0">{o.order_number}</span>
-                      <span className={`text-[0.625rem] font-semibold ${stColor} shrink-0`}>{stLabel}</span>
+                      <span className={`waarwi-purchase-badge ${stColor}`}>{stLabel}</span>
                       <span className="text-xs text-neutral-400 shrink-0">{formatDate(o.created_at)}</span>
                     </div>
                     {/* Line 3: icon buttons + amount */}
                     <div className="flex items-center gap-1 mt-1.5">
-                      <button onClick={e => { e.stopPropagation(); sendWhatsAppFor(o); }} className="p-1.5 rounded-md hover:bg-[var(--w-hover)] text-[#25D366] transition" title="WhatsApp"><MessageCircle className="w-4 h-4" /></button>
-                      <button onClick={e => { e.stopPropagation(); copyLinkFor(o); }} className="p-1.5 rounded-md hover:bg-[var(--w-hover)] text-[var(--w-text-muted)] transition" title="Copier le lien"><Link2 className="w-4 h-4" /></button>
-                      {o.status === 'draft' && <button onClick={e => { e.stopPropagation(); changeStatus(o, 'sent'); }} className="p-1.5 rounded-md hover:bg-[var(--w-hover)] text-[var(--w-text-muted)] transition" title="Marquer envoyée"><CheckCircle className="w-4 h-4" /></button>}
-                      {canReceive && <button onClick={e => { e.stopPropagation(); openOrderReceive(o); }} className="p-1.5 rounded-md hover:bg-[var(--w-hover)] text-emerald-500 transition" title="Réceptionner"><Truck className="w-4 h-4" /></button>}
-                      {canDelete && <button onClick={e => { e.stopPropagation(); setToDelete(o); }} className="p-1.5 rounded-md hover:bg-red-50 text-red-500 transition" title="Supprimer"><Trash2 className="w-4 h-4" /></button>}
+                      <button onClick={e => { e.stopPropagation(); sendWhatsAppFor(o); }} className="neo-document-control waarwi-purchase-icon p-1.5 rounded-md hover:bg-[var(--w-hover)] text-[#25D366] transition" title="WhatsApp"><MessageCircle className="w-4 h-4" /></button>
+                      <button onClick={e => { e.stopPropagation(); copyLinkFor(o); }} className="neo-document-control waarwi-purchase-icon p-1.5 rounded-md hover:bg-[var(--w-hover)] text-[var(--w-text-muted)] transition" title="Copier le lien"><Link2 className="w-4 h-4" /></button>
+                      {o.status === 'draft' && <button onClick={e => { e.stopPropagation(); changeStatus(o, 'sent'); }} className="neo-document-control waarwi-purchase-icon p-1.5 rounded-md hover:bg-[var(--w-hover)] text-[var(--w-text-muted)] transition" title="Marquer envoyée"><CheckCircle className="w-4 h-4" /></button>}
+                      {canReceive && <button onClick={e => { e.stopPropagation(); openOrderReceive(o); }} className="neo-document-control waarwi-purchase-icon p-1.5 rounded-md hover:bg-[var(--w-hover)] text-emerald-500 transition" title="Réceptionner"><Truck className="w-4 h-4" /></button>}
+                      {canDelete && <button onClick={e => { e.stopPropagation(); setToDelete(o); }} className="neo-document-control waarwi-purchase-icon p-1.5 rounded-md hover:bg-red-50 text-red-500 transition" title="Supprimer"><Trash2 className="w-4 h-4" /></button>}
                       <div className="flex-1" />
                       {showPay && (
-                        <button onClick={e => { e.stopPropagation(); setToPay(o); }} className="inline-flex items-center gap-1 min-h-[36px] px-2.5 rounded-md text-xs font-semibold text-neutral-900 active:bg-[var(--w-hover)] hover:bg-[var(--w-hover)] transition shrink-0" aria-label={`Régler ${formatFCFA(remaining)}`}>
+                        <button onClick={e => { e.stopPropagation(); setToPay(o); }} className="neo-document-control waarwi-purchase-icon inline-flex items-center gap-1 min-h-[36px] px-2.5 rounded-md text-xs font-semibold text-neutral-900 active:bg-[var(--w-hover)] hover:bg-[var(--w-hover)] transition shrink-0" aria-label={`Régler ${formatFCFA(remaining)}`}>
                           <Wallet className="w-4 h-4" />Régler
                         </button>
                       )}

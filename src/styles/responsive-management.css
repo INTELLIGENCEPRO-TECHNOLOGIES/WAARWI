@@ -1,4 +1,186 @@
 /* The management layout shares one gutter so sticky toolbars align with their page. */
+:root {
+  --w-page-search-width: 12.5rem;
+}
+
+.w-page-search {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1rem minmax(0, max-content);
+  align-items: center;
+  gap: .5rem;
+  inline-size: max-content;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 2.25rem;
+  padding-inline: .75rem;
+  border-block-end: 1px solid var(--w-separator);
+  font-size: max(16px, var(--w-type-sm, .875rem));
+}
+
+.w-page-search::before {
+  grid-area: 1 / 2;
+  content: "Rechercher un article";
+  white-space: nowrap;
+  visibility: hidden;
+  padding-inline-end: .3rem;
+}
+
+[data-tablet-rail] .w-page-search {
+  font-size: max(1rem, var(--w-type-base));
+}
+
+.w-page-search > svg { grid-area: 1 / 1; }
+
+:is(.neo-billing-search, .pos-search, .neo-pos-mobile-search, .pa-search) {
+  max-inline-size: min(100%, var(--w-page-search-width));
+}
+
+.w-page-search > input {
+  grid-area: 1 / 2;
+  position: absolute;
+  inset: 0;
+  appearance: none;
+  inline-size: 100%;
+  block-size: 100%;
+  outline: none;
+  font: inherit;
+}
+
+.w-page-search > button {
+  position: absolute;
+  inset-inline-end: var(--neo-compact-inset, .25rem);
+}
+
+.w-page-search:has(> button) > input {
+  padding-inline-end: 1.75rem;
+}
+
+.w-page-search > input::-webkit-search-cancel-button {
+  display: none;
+}
+
+:is(.w-page-search, .neo-billing-search, .neo-cash-search, .pos-search, .neo-pos-mobile-search, .neo-shell-search, .pa-search, .w-select-search):focus-within {
+  outline: none !important;
+}
+
+:is(
+  .w-page-search, .neo-billing-search, .neo-cash-search, .pos-search,
+  .neo-pos-mobile-search, .neo-shell-search, .pa-search, .w-select-search
+) input:focus,
+input.w-compact-search:focus {
+  outline: none !important;
+  box-shadow: none !important;
+  border-radius: inherit;
+}
+
+input.w-compact-search {
+  inline-size: var(--w-page-search-width);
+  max-inline-size: min(100%, var(--w-page-search-width));
+}
+
+:root[data-waarwi-neomorphism] :is(.neo-billing-search, .neo-cash-search) input.w-input-ul:focus,
+:root[data-waarwi-neomorphism] :is(input.input, input.w-input-ul).w-compact-search:focus {
+  outline: none !important;
+  box-shadow: var(--neo-shadow-inset) !important;
+}
+
+.waarwi-toolbar,
+.waarwi-toolbar-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem var(--neo-gap, .75rem);
+  min-inline-size: 0;
+}
+
+.waarwi-toolbar-group {
+  max-inline-size: 100%;
+}
+
+.waarwi-toolbar-group + .waarwi-toolbar-group {
+  border-inline-start: 1px solid var(--w-separator);
+  padding-inline-start: var(--neo-gap, .75rem);
+}
+
+.waarwi-sales-search {
+  justify-content: space-between;
+}
+
+.waarwi-stock-quick-actions {
+  display: none;
+}
+
+.waarwi-purchases {
+  container: purchases / inline-size;
+}
+
+.waarwi-purchase-grid,
+.waarwi-purchase-extra {
+  display: none;
+}
+
+.waarwi-purchase-badge {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 1.25rem;
+  padding: .15rem .45rem;
+  border-radius: calc(var(--neo-radius, 8px) / 2);
+  background: var(--w-surface);
+  box-shadow: var(--neo-shadow-inset);
+  font-weight: 600;
+  font-size: .6875rem;
+  white-space: nowrap;
+}
+
+.waarwi-purchase-tabs .waarwi-purchase-badge {
+  color: var(--w-text-sec);
+}
+
+:root[data-waarwi-neomorphism] .waarwi-purchase-icon {
+  display: inline-flex;
+  align-items: center;
+  min-inline-size: var(--neo-compact-height);
+  min-block-size: var(--neo-compact-height);
+  justify-content: center;
+  padding-inline: .4rem;
+}
+
+@container purchases (width >= 48rem) {
+  .waarwi-purchase-grid {
+    display: grid;
+    grid-template-columns: 5.4rem minmax(0, 1fr) 6.5rem 7rem 8.5rem 5rem;
+    gap: .75rem;
+  }
+
+  .waarwi-purchase-cards { display: none; }
+}
+
+@container purchases (width >= 74rem) {
+  .waarwi-purchase-grid {
+    grid-template-columns: 5.4rem minmax(0, 1fr) 6.5rem 6rem 7rem 7rem 8.5rem 13rem;
+  }
+
+  .waarwi-purchase-extra { display: block; }
+  .waarwi-purchase-extra.items-center { display: flex; }
+}
+
+@media (min-width: 768px) {
+  .waarwi-stock-quick-actions { display: flex; }
+}
+
+.management-window-content .waarwi-page-title {
+  display: none !important;
+}
+
+.management-window-content .waarwi-stock-heading:not(:has(p:not(.waarwi-page-title))) {
+  display: none;
+}
+
+.management-window-page:has(> .article-page) {
+  padding-block-start: .75rem;
+}
+
 .waarwi-page-container--nested {
   padding-inline: 0;
 }
@@ -24,7 +206,25 @@
   padding-block-start: 0;
 }
 
-.management-window-page .dashboard-toolbar { padding-inline: 0; }
+.management-window-page .dashboard-toolbar {
+  padding-inline: 0;
+  grid-template-columns: max-content max-content minmax(0, 1fr);
+  grid-template-areas: "controls subscription account";
+}
+
+@container dashboard-layout (max-width: 69rem) {
+  .management-window-page .dashboard-toolbar {
+    grid-template-columns: max-content minmax(0, 1fr);
+    grid-template-areas: "subscription subscription" "controls account";
+  }
+}
+
+@container dashboard-layout (max-width: 29rem) {
+  .management-window-page .dashboard-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "controls" "account" "subscription";
+  }
+}
 
 .dashboard-grid {
   --w-type-xs: max(13px, 0.75rem);

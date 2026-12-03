@@ -1,20 +1,22 @@
-import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type TableHTMLAttributes, type ThHTMLAttributes } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type TableHTMLAttributes, type ThHTMLAttributes } from 'react';
 import './resizable-table.css';
 
 export type TableColumn = {
   id: string;
-  width: string;
+  width: number;
+  widthFloor?: number;
   minWidth?: number;
   compactHidden?: boolean;
 };
 
 type Widths = Record<string, number>;
 type Resize = { column: string; width: number };
-type HeadingLayout = { width?: string; minWidth: number };
-const maxWidth = 1600;
+type HeadingLayout = { width: number; minimum: number; maximum: number };
+type TableSpace = { width: number; rem: number; compact: boolean };
 
 const ResizeContext = createContext<{
   headings: Record<string, HeadingLayout>;
+  stacked: boolean;
   resize: Resize | null;
   preview: (resize: Resize | null) => void;
   save: (column: string, width?: number) => void;
@@ -23,55 +25,92 @@ const ResizeContext = createContext<{
 function readWidths(storageKey: string): Widths {
   try {
     const stored = JSON.parse(localStorage.getItem(storageKey) || '{}') as Widths;
-    return Object.fromEntries(Object.entries(stored).filter(([, width]) => Number.isFinite(width) && width > 0 && width <= maxWidth));
+    return Object.fromEntries(Object.entries(stored).filter(([, width]) => Number.isFinite(width) && width > 0));
   } catch {
     return {};
   }
 }
 
-export function ResizableTable({ preferenceKey, primaryColumn, columns, className = '', style, children, ...props }:
+function fitColumns(columns: TableColumn[], space: TableSpace, primaryColumn: string, saved: Widths, resize: Resize | null) {
+  const visible = columns.filter(column => !space.compact || !column.compactHidden).map(column => {
+    const preferred = Math.max(column.width * space.rem, column.widthFloor ?? 0);
+    const minimum = Math.ceil(column.minWidth ?? preferred);
+    return { ...column, preferred, minimum };
+  });
+  const minimumTotal = visible.reduce((sum, column) => sum + column.minimum, 0);
+  const available = space.width - minimumTotal;
+  if (available < 0) return { stacked: true, headings: {} };
+
+  const activeId = resize?.column ?? Object.keys(saved).reverse().find(id => visible.some(column => column.id === id));
+  const active = visible.find(column => column.id === activeId);
+  const activeExtra = active ? Math.min(available, Math.max(0, (resize?.width ?? saved[active.id]) - active.minimum)) : 0;
+  const remaining = available - activeExtra;
+  const extra = (column: typeof visible[number]) =>
+    column.minWidth === undefined ? 0 : Math.max(0, (saved[column.id] ?? column.preferred) - column.minimum);
+  const otherExtra = visible.filter(column => column !== active).reduce((sum, column) => sum + extra(column), 0);
+  const scale = otherExtra > remaining ? remaining / otherExtra : 1;
+  const fillColumn = visible.find(column => column.id === primaryColumn && column !== active)
+    ?? visible.find(column => column !== active && column.minWidth !== undefined)
+    ?? active;
+  const headings = Object.fromEntries(visible.map(column => [column.id, {
+    width: column.minimum + (column === active ? activeExtra : extra(column) * scale)
+      + (column === fillColumn ? Math.max(0, remaining - otherExtra) : 0),
+    minimum: column.minimum,
+    maximum: column.minimum + available,
+  }]));
+  return { stacked: false, headings };
+}
+
+export function ResizableTable({ preferenceKey, primaryColumn, columns, className = '', children, ...props }:
   TableHTMLAttributes<HTMLTableElement> & { preferenceKey: string; primaryColumn: string; columns: TableColumn[] }) {
   const storageKey = `waarwi:table-widths:${preferenceKey}`;
+  const table = useRef<HTMLTableElement>(null);
   const [widths, setWidths] = useState(() => readWidths(storageKey));
   const [resize, preview] = useState<Resize | null>(null);
-  const chosenWidth = (column: string) => resize?.column === column ? resize.width : widths[column];
-  const fixedPrimary = chosenWidth(primaryColumn) !== undefined;
-  const headings: Record<string, HeadingLayout> = {};
-  const fullWidths: string[] = [];
-  const compactWidths: string[] = [];
+  const [space, setSpace] = useState<TableSpace | null>(null);
 
-  for (const column of columns) {
-    const chosen = chosenWidth(column.id);
-    const primary = column.id === primaryColumn;
-    const minWidth = column.minWidth ?? 64;
-    const manualWidth = `${Math.max(chosen ?? minWidth, minWidth)}px`;
-    const size = chosen === undefined ? column.width : primary ? `min(${manualWidth}, 100cqi)` : manualWidth;
-    headings[column.id] = { width: primary && !fixedPrimary ? undefined : size, minWidth };
-    fullWidths.push(size);
-    if (!column.compactHidden) compactWidths.push(size);
-  }
+  useLayoutEffect(() => {
+    const element = table.current;
+    const viewport = element?.parentElement;
+    if (!element || !viewport) return;
+
+    const measure = () => {
+      const width = viewport.clientWidth;
+      if (width === 0) return;
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const compact = getComputedStyle(element).getPropertyValue('--w-resizable-compact').trim() === '1';
+      setSpace(previous => previous?.width === width && previous.rem === rem && previous.compact === compact
+        ? previous : { width, rem, compact });
+    };
+    measure();
+    const resizeObserver = new ResizeObserver(measure);
+    resizeObserver.observe(viewport);
+    const zoomObserver = new MutationObserver(measure);
+    zoomObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+    return () => {
+      resizeObserver.disconnect();
+      zoomObserver.disconnect();
+    };
+  }, []);
+
+  const { headings, stacked } = space ? fitColumns(columns, space, primaryColumn, widths, resize) : { headings: {}, stacked: false };
 
   const save = (column: string, width?: number) => {
     setWidths(previous => {
       const next = { ...previous };
-      if (width === undefined) delete next[column];
-      else next[column] = width;
+      delete next[column];
+      if (width !== undefined) next[column] = width;
       return next;
     });
   };
 
   useEffect(() => {
-    try { localStorage.setItem(storageKey, JSON.stringify(widths)); } catch { /* The chosen widths still apply in this view. */ }
+    try { localStorage.setItem(storageKey, JSON.stringify(widths)); } catch { /* Storage can be unavailable. */ }
   }, [storageKey, widths]);
 
   return (
-    <ResizeContext.Provider value={{ headings, resize, preview, save }}>
-      <table {...props} className={`waarwi-resizable-table ${className}`} style={{
-        ...style,
-        '--w-table-width': `calc(${fullWidths.join(' + ')})`,
-        '--w-table-compact-width': `calc(${compactWidths.join(' + ')})`,
-        inlineSize: fixedPrimary ? 'var(--w-table-effective-width)' : 'max(100%, var(--w-table-effective-width))',
-      } as CSSProperties}>
+    <ResizeContext.Provider value={{ headings, stacked, resize, preview, save }}>
+      <table {...props} role="table" ref={table} data-stacked={stacked || undefined} className={`waarwi-resizable-table ${className}`}>
         {children}
       </table>
     </ResizeContext.Provider>
@@ -85,14 +124,14 @@ export function ResizableHeading({ column, label, children, style, className = '
   const layout = useContext(ResizeContext);
   const gesture = useRef<Gesture | null>(null);
   const heading = layout?.headings[column];
-  const canResize = Boolean(label && heading);
-  const limit = (width: number) => Math.round(Math.max(heading?.minWidth ?? 64, Math.min(maxWidth, width)));
+  const canResize = Boolean(label && heading && heading.maximum > heading.minimum && !layout?.stacked);
+  const limit = (width: number) => Math.max(heading?.minimum ?? 0, Math.min(heading?.maximum ?? width, Math.round(width)));
 
   return (
     <th {...props} scope="col" className={`waarwi-table-heading ${className}`} data-col={column}
       data-can-resize={canResize || undefined} style={{ ...style, inlineSize: heading?.width }}>
       {children ?? label}
-      {label && heading && layout && (
+      {canResize && label && layout && (
         <button type="button" className="waarwi-column-resizer" aria-label={`Redimensionner la colonne ${label}`}
           title="Glisser ou utiliser les flèches. Double-clic pour rétablir la largeur."
           data-resizing={layout.resize?.column === column || undefined}
@@ -101,8 +140,7 @@ export function ResizableHeading({ column, label, children, style, className = '
           onPointerDown={event => {
             const cell = event.currentTarget.parentElement;
             if (!cell || !event.isPrimary || event.button !== 0) return;
-            const start = cell.getBoundingClientRect().width;
-            gesture.current = { pointer: event.pointerId, x: event.clientX, start, direction: getComputedStyle(cell).direction === 'rtl' ? -1 : 1 };
+            gesture.current = { pointer: event.pointerId, x: event.clientX, start: cell.getBoundingClientRect().width, direction: getComputedStyle(cell).direction === 'rtl' ? -1 : 1 };
             event.currentTarget.focus({ preventScroll: true });
             event.currentTarget.setPointerCapture(event.pointerId);
           }}

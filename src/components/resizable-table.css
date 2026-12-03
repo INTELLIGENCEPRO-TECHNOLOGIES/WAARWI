@@ -2,12 +2,11 @@
   container-type: inline-size;
   min-inline-size: 0;
   max-inline-size: 100%;
-  overflow-x: auto;
-  overscroll-behavior-inline: contain;
+  overflow-x: hidden;
 }
 
 .waarwi-resizable-table {
-  --w-table-effective-width: var(--w-table-width);
+  inline-size: 100%;
   table-layout: fixed;
 }
 
@@ -21,7 +20,55 @@
 }
 
 @media (max-width: 767.98px) {
-  .waarwi-stock-list-table { --w-table-effective-width: var(--w-table-compact-width); }
+  .waarwi-stock-list-table { --w-resizable-compact: 1; }
+}
+
+.waarwi-resizable-table[data-stacked],
+.waarwi-resizable-table[data-stacked] > :is(thead, tbody) {
+  display: block;
+}
+
+.waarwi-resizable-table[data-stacked] > thead > tr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.master-catalog-table[data-stacked] > thead {
+  display: none;
+}
+
+.waarwi-resizable-table[data-stacked] > tbody > tr {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: .35rem .65rem;
+  padding: .75rem .5rem;
+  border-block-end: 1px solid var(--w-separator);
+}
+
+.waarwi-resizable-table[data-stacked] > tbody > tr > :is(th, td) {
+  min-inline-size: 0;
+  text-align: start;
+  padding: 0;
+  border: 0;
+}
+
+.waarwi-resizable-table[data-stacked] [data-column-main] {
+  grid-column: 1 / -1;
+}
+
+.waarwi-resizable-table[data-stacked] [data-column-actions] {
+  grid-column-end: -1;
+  justify-self: end;
+}
+
+.waarwi-resizable-table[data-stacked] [data-column-label]::before {
+  display: block;
+  margin-block-end: .15rem;
+  color: var(--w-text-sec);
+  font-size: .75rem;
+  content: attr(data-column-label);
 }
 
 .waarwi-table-heading[data-can-resize] {
