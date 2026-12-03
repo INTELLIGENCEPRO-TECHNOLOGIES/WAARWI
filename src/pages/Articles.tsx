@@ -841,7 +841,7 @@ export function Articles() {
     <div className="article-page space-y-3" data-unsaved-changes={listEditCount > 0 || undefined}>
       <header className="article-page-header">
         <h1 className="waarwi-page-title article-heading">Articles</h1>
-        <div className="waarwi-toolbar article-command-bar">
+        <div className="waarwi-toolbar article-command-bar article-list-command-bar">
           <div className="waarwi-toolbar-group">
             <PageSearch value={searchInput} onChange={handleSearchInput} placeholder="Rechercher un article" label="Rechercher par référence ou désignation" />
           </div>
@@ -851,7 +851,7 @@ export function Articles() {
               <span>{categoryFilter ? selectedCategoryName : 'Catégorie'}</span>
             </button>
           </div>
-          <div role="group" className="waarwi-toolbar-group" aria-label="Actions des articles">
+          <div role="group" className="waarwi-toolbar-group article-list-actions" aria-label="Actions des articles">
             <button type="button" onClick={toggleSelectionMode} aria-pressed={selectionMode} className="btn-secondary article-button">
               <CheckSquare size={15} aria-hidden="true" /><span>{selectionMode ? 'Quitter la sélection' : 'Sélectionner'}</span>
             </button>
@@ -865,8 +865,8 @@ export function Articles() {
             <button type="button" onClick={() => { if (!sharedArticles && currentSite) setImportTargetSite(currentSite.id); setImportExportOpen(true); }} className="btn-secondary article-button">
               <Download size={15} aria-hidden="true" /><span>Excel</span>
             </button>
-            <button type="button" onClick={openCreate} className="btn-primary article-button">
-              <PackagePlus size={16} aria-hidden="true" /><span>Nouvel article</span>
+            <button type="button" onClick={openCreate} className="btn-primary article-button" aria-label="Nouvel article">
+              <PackagePlus size={16} aria-hidden="true" /><span className="hidden sm:inline">Nouvel article</span><span className="sm:hidden">Nouveau</span>
             </button>
           </div>
         </div>
