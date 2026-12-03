@@ -1,3 +1,4 @@
+import { PageSearchInput } from './PageSearch';
 import { useEffect, useState, type ReactNode } from 'react';
 import {
   Plus, Pencil, Trash2, Loader2, Search, Download, Upload,
@@ -619,7 +620,7 @@ function ItemsTab({ catalogs, categories, selectedCatalogId, onSelectCatalog, on
         <CatalogSelect catalogs={catalogs} value={selectedCatalogId} onChange={id => { onSelectCatalog(id); setPage(0); }} />
         <label className="pa-search">
           <Search size={16} aria-hidden="true" />
-          <input value={search} onChange={event => setSearch(event.target.value)} aria-label="Rechercher un article de catalogue" placeholder="Désignation, marque ou référence" />
+          <PageSearchInput value={search} onChange={event => setSearch(event.target.value)} aria-label="Rechercher un article de catalogue" placeholder="Désignation, marque ou référence" />
         </label>
         <button type="button" onClick={openNew} className="pa-button" data-variant="primary"><Plus size={16} /> Nouvel article</button>
       </div>

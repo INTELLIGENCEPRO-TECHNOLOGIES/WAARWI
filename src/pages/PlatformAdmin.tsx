@@ -1,3 +1,4 @@
+import { PageSearchInput } from '../components/PageSearch';
 import { useRealtimeTick } from '../lib/useRealtimeData';
 import { useRealtimeRefresh } from '../lib/useRealtimeData';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -534,7 +535,7 @@ function TenantsSection({ onOpenSubscription }: { onOpenSubscription: (tenantId:
       <div className="pa-toolbar">
         <label className="pa-search">
           <Search size={16} aria-hidden="true" />
-          <input value={q} aria-label="Rechercher une entreprise" placeholder="Entreprise, contact ou domaine"
+          <PageSearchInput value={q} aria-label="Rechercher une entreprise" placeholder="Entreprise, contact ou domaine"
             onChange={event => { setQ(event.target.value); setPage(0); }} />
         </label>
         <SearchableSelect ariaLabel="Statut de l’entreprise" className="w-full min-w-0 sm:w-48" value={filter}
@@ -1593,7 +1594,7 @@ function SubscriptionsSection({ initialFilter, focusTenantId, onFocusConsumed }:
       <div className="pa-toolbar">
         <label className="pa-search">
           <Search size={16} aria-hidden="true" />
-          <input value={q} aria-label="Rechercher un abonnement" placeholder="Entreprise ou offre"
+          <PageSearchInput value={q} aria-label="Rechercher un abonnement" placeholder="Entreprise ou offre"
             onChange={event => { setQ(event.target.value); setPage(0); }} />
         </label>
         <SearchableSelect ariaLabel="Filtrer les abonnements" className="w-full min-w-0 sm:w-48" value={statusFilter}

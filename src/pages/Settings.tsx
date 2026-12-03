@@ -1,3 +1,4 @@
+import { PageSearchInput } from '../components/PageSearch';
 import { PageContainer } from '../components/PageContainer';
 import { useRealtimeTick } from '../lib/useRealtimeData';
 import { useRealtimeRefresh } from '../lib/useRealtimeData';
@@ -760,7 +761,7 @@ function SitesTab() {
           <div className="flex items-center gap-4 h-[52px] border-t border-b border-neutral-200">
             <div className="waarwi-desktop-search-frame flex items-center gap-2.5 flex-1 min-w-0 max-w-[500px]" data-desktop-search>
               <Search className="w-4 h-4 text-neutral-400 shrink-0" />
-              <input value={storeSearch} onChange={e => setStoreSearch(e.target.value)} placeholder="Rechercher un magasin..." className="w-full bg-transparent text-[0.8125rem] text-neutral-900 placeholder:text-neutral-400 outline-none" />
+              <PageSearchInput value={storeSearch} onChange={e => setStoreSearch(e.target.value)} placeholder="Rechercher un magasin..." className="w-full bg-transparent text-[0.8125rem] text-neutral-900 placeholder:text-neutral-400 outline-none" />
               {storeSearch && <button onClick={() => setStoreSearch('')} className="p-0.5 text-neutral-400 hover:text-neutral-600"><X className="w-3.5 h-3.5" /></button>}
             </div>
           </div>
@@ -874,7 +875,7 @@ function SitesTab() {
           <div className="flex items-center gap-4 h-[52px] border-t border-b border-neutral-200">
             <div className="waarwi-desktop-search-frame flex items-center gap-2.5 flex-1 min-w-0 max-w-[500px]" data-desktop-search>
               <Search className="w-4 h-4 text-neutral-400 shrink-0" />
-              <input value={depotSearch} onChange={e => setDepotSearch(e.target.value)} placeholder="Rechercher un dépôt..." className="w-full bg-transparent text-[0.8125rem] text-neutral-900 placeholder:text-neutral-400 outline-none" />
+              <PageSearchInput value={depotSearch} onChange={e => setDepotSearch(e.target.value)} placeholder="Rechercher un dépôt..." className="w-full bg-transparent text-[0.8125rem] text-neutral-900 placeholder:text-neutral-400 outline-none" />
               {depotSearch && <button onClick={() => setDepotSearch('')} className="p-0.5 text-neutral-400 hover:text-neutral-600"><X className="w-3.5 h-3.5" /></button>}
             </div>
           </div>

@@ -1,4 +1,5 @@
 import { PageContainer } from '../components/PageContainer';
+import { PageSearchInput } from '../components/PageSearch';
 import { useSalePrice } from '../lib/useSalePrice';
 import { formatVatAmount } from '../lib/salesVat';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
@@ -2494,7 +2495,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
             <div className="waarwi-pos-search-slot relative h-[34px] min-w-44 flex-1">
               <div className="pos-search flex items-center gap-2 px-2.5" data-desktop-search>
                 <Search className="w-4 h-4 text-[var(--w-text-muted)] shrink-0" />
-                <input
+                <PageSearchInput
                   value={search}
                   onChange={e => setSearch(e.target.value)}
                   placeholder="Rechercher…"

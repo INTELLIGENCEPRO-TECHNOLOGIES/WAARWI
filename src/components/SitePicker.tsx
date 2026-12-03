@@ -9,12 +9,13 @@ type SiteOptionsProps = {
   defaultSiteId: string | null;
   onSelect: (site: Site) => void;
   onSetDefault: (site: Site) => void;
+  compact?: boolean;
 };
 
-export function SiteOptions({ sites, activeSiteId, defaultSiteId, onSelect, onSetDefault }: SiteOptionsProps) {
+export function SiteOptions({ sites, activeSiteId, defaultSiteId, onSelect, onSetDefault, compact }: SiteOptionsProps) {
   const headingId = useId();
 
-  return (
+  const options = (
     <section className="neo-site-options" aria-labelledby={headingId}>
       <div className="neo-site-options-heading">
         <h2 id={headingId}>Point de vente</h2>
@@ -32,7 +33,7 @@ export function SiteOptions({ sites, activeSiteId, defaultSiteId, onSelect, onSe
                 aria-current={isActive ? 'true' : undefined}
                 onClick={() => onSelect(site)}
               >
-                <Store aria-hidden="true" className="neo-site-icon" />
+                {!compact && <Store aria-hidden="true" className="neo-site-icon" />}
                 <span className="neo-site-name">
                   {site.name}
                   {isActive && <span className="neo-site-active">Actif</span>}
@@ -55,9 +56,22 @@ export function SiteOptions({ sites, activeSiteId, defaultSiteId, onSelect, onSe
       </ul>
     </section>
   );
+
+  if (!compact) return options;
+
+  const activeSite = sites.find(site => site.id === activeSiteId);
+  return (
+    <details className="neo-site-compact">
+      <summary aria-label={activeSite ? `Magasin actif : ${activeSite.name}` : 'Choisir un magasin'}>
+        <span>{activeSite?.name || 'Choisir un magasin'}</span>
+        <ChevronDown aria-hidden="true" />
+      </summary>
+      {options}
+    </details>
+  );
 }
 
-type DesktopSitePickerProps = Omit<SiteOptionsProps, 'activeSiteId' | 'onSetDefault'> & {
+type DesktopSitePickerProps = Omit<SiteOptionsProps, 'activeSiteId' | 'onSetDefault' | 'compact'> & {
   activeSite: Site | null;
   onSetDefault: (site: Site) => boolean | void;
   dashboard?: boolean;

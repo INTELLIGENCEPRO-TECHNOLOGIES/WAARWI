@@ -31,6 +31,32 @@
     inline-size: 100%;
   }
 
+  .waarwi-desktop-catalog-toolbar {
+    --catalog-toolbar-padding: .625rem;
+    column-gap: .625rem;
+  }
+
+  .waarwi-desktop-catalog-toolbar > .waarwi-desktop-toolbar-group + .waarwi-desktop-toolbar-group {
+    padding-inline-start: .625rem;
+  }
+
+  .waarwi-catalog-selection {
+    flex-wrap: wrap;
+    gap: .375rem;
+  }
+
+  .waarwi-catalog-utilities {
+    flex: none;
+    margin-inline-start: auto;
+  }
+
+  :root[data-waarwi-neomorphism] .waarwi-desktop-catalog-toolbar :is(.waarwi-catalog-selection, .waarwi-catalog-utilities) :is(.article-button, .w-select-trigger),
+  .waarwi-desktop-catalog-toolbar :is(.waarwi-catalog-selection, .waarwi-catalog-utilities) :is(.article-button, .w-select-trigger) {
+    min-block-size: var(--neo-button-height, 44px);
+    padding-inline: var(--catalog-toolbar-padding);
+    white-space: nowrap;
+  }
+
   .waarwi-cash-history-scope,
   .waarwi-desktop-stock-query > .waarwi-stock-secondary-commands {
     flex-wrap: wrap;
@@ -111,6 +137,17 @@
     }
   }
 
+  @container management-window (width < 52rem) {
+    .waarwi-catalog-import .waarwi-compact-toolbar-label {
+      display: none;
+    }
+
+    :root[data-waarwi-neomorphism] .waarwi-catalog-import button.article-button,
+    .waarwi-catalog-import button.article-button {
+      padding-inline: var(--catalog-toolbar-padding);
+    }
+  }
+
   @container management-window (width < 46rem) {
     .waarwi-stock-secondary-commands .waarwi-compact-toolbar-label {
       display: none;
@@ -125,6 +162,21 @@
     .waarwi-desktop-cash-history-toolbar > .waarwi-cash-history-scope {
       padding-inline-start: 0;
       border-inline-start: 0;
+    }
+  }
+
+  @container management-window (width < 44rem) {
+    .waarwi-desktop-catalog-toolbar {
+      --catalog-toolbar-padding: .375rem;
+      column-gap: .5rem;
+    }
+
+    .waarwi-desktop-catalog-toolbar > .waarwi-desktop-toolbar-group + .waarwi-desktop-toolbar-group {
+      padding-inline-start: .5rem;
+    }
+
+    .waarwi-catalog-utilities .waarwi-compact-toolbar-label {
+      display: none;
     }
   }
 
@@ -151,13 +203,12 @@
   }
 
   @container management-window (width < 29rem) {
-    .waarwi-desktop-article-toolbar .waarwi-compact-toolbar-label,
-    .waarwi-desktop-catalog-toolbar .waarwi-compact-toolbar-label {
+    .waarwi-desktop-article-toolbar .waarwi-compact-toolbar-label {
       display: none;
     }
 
-    :root[data-waarwi-neomorphism] :is(.waarwi-desktop-article-toolbar, .waarwi-desktop-catalog-toolbar) button.article-button,
-    :is(.waarwi-desktop-article-toolbar, .waarwi-desktop-catalog-toolbar) button.article-button {
+    :root[data-waarwi-neomorphism] .waarwi-desktop-article-toolbar button.article-button,
+    .waarwi-desktop-article-toolbar button.article-button {
       padding-inline: .625rem;
     }
   }

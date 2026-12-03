@@ -1,3 +1,4 @@
+import { PageSearchInput } from './PageSearch';
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
 import { CalendarDays, Pencil, Plus, Save, Trash2 } from 'lucide-react';
 import { useAccountingWindowId, mayCloseAccountingWindow, useAccountingMobile, useAccountingWork } from '../context/AccountingWindowContext';
@@ -332,7 +333,7 @@ export function AccountingTemplateWorkspace({ tenantId, canManage, source }: {
   ) : (
     <section className="acc-fill space-y-3 min-w-0">
       <div className={mobile?'acc-mobile-command-bar':'acc-toolbar acc-fixed'}>
-        <input data-desktop-search className={mobile?'input acc-mobile-command-wide acc-mobile-search-input':'input min-w-0 flex-1 sm:max-w-xs'} aria-label="Rechercher un modèle" placeholder="Intitulé ou libellé…" value={query}
+        <PageSearchInput data-desktop-search className={mobile?'input acc-mobile-command-wide acc-mobile-search-input':'input min-w-0 flex-1 sm:max-w-xs'} aria-label="Rechercher un modèle" placeholder="Intitulé ou libellé…" value={query}
           onChange={event => setQuery(event.target.value)} />
         <SearchableSelect ariaLabel="Filtrer par journal" className={mobile?'acc-mobile-selection':'acc-toolbar-select w-52'} searchable={false} clearable={false} wrapLabels
           value={journalFilter} onChange={setJournalFilter} options={[

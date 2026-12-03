@@ -21,7 +21,7 @@ import { useToast } from '../context/ToastContext';
 import { Modal, ConfirmDialog } from '../components/Modal';
 import { PremiumDateRangePicker } from '../components/PremiumDateRangePicker';
 import { SearchableSelect } from '../components/SearchableSelect';
-import { PageSearch } from '../components/PageSearch';
+import { PageSearch, PageSearchInput } from '../components/PageSearch';
 import { DocumentTabs } from '../components/DocumentTabs';
 import { EmptyState } from '../components/EmptyState';
 import { VehicleArticlePicker } from '../components/VehicleArticlePicker';
@@ -2087,7 +2087,7 @@ export function Billing({ visible = true, onNavigate }: { visible?: boolean; onN
             <div className="waarwi-desktop-search-slot contents">
               <div className="neo-billing-search relative flex-1 min-w-0" data-desktop-search>
                 <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-neutral-400 pointer-events-none" />
-                <input
+                <PageSearchInput
                   value={search}
                   onChange={e => setSearch(e.target.value)}
                   placeholder={tab === 'invoices' ? 'N° facture, client ou montant…' : tab === 'quotes' ? 'N° devis, client ou montant…' : 'N°, client ou vente liée…'}

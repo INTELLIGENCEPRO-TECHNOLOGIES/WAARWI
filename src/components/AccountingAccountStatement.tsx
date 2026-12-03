@@ -1,3 +1,4 @@
+import { PageSearchInput } from './PageSearch';
 import { useEffect,useRef,useState } from 'react';
 import {useAccountingWindowId,mayCloseAccountingWindow,useAccountingWork} from '../context/AccountingWindowContext';
 import { supabase } from '../lib/supabase';
@@ -134,7 +135,7 @@ export function AccountingAccountStatement({tenantId,onView,initialAccount='',ca
    <div className="acc-toolbar"><button type="button" className="btn-secondary" aria-expanded={chooseAccount} onClick={()=>setChooseAccount(v=>!v)}><Search size={16}/>Choisir un compte</button><span className="text-xs text-neutral-500">{code||'Aucun compte sélectionné'}</span></div>
    {chooseAccount&&<div className="space-y-2">
    <form className="flex flex-wrap items-end gap-2" onSubmit={e=>{e.preventDefault();setSearchQuery({term:search,offset:0});}}>
-    <input data-desktop-search aria-label="Rechercher un compte" className="input flex-1 min-w-0" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Code ou intitulé"/>
+    <PageSearchInput data-desktop-search aria-label="Rechercher un compte" className="input flex-1 min-w-0" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Code ou intitulé"/>
     <button className="btn-secondary" disabled={accountBusy}>Rechercher</button>
    </form>
    {accountError&&<p role="alert" className="text-xs text-red-700">{accountError}</p>}

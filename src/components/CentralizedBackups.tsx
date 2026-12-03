@@ -1,3 +1,4 @@
+import { PageSearchInput } from './PageSearch';
 import { useCallback, useEffect, useState } from 'react';
 import { ChevronRight, Loader2, RefreshCw, Search } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
@@ -160,7 +161,7 @@ export function CentralizedBackups() {
           <div className="pa-toolbar">
             <label className="pa-search">
               <Search size={16} aria-hidden="true" />
-              <input aria-label="Rechercher une entreprise" placeholder="Rechercher une entreprise"
+              <PageSearchInput aria-label="Rechercher une entreprise" placeholder="Rechercher une entreprise"
                 value={query} onChange={event => setQuery(event.target.value)} />
             </label>
             <SearchableSelect className="min-w-48" ariaLabel="Filtrer les entreprises" value={filter} options={companyFilters}

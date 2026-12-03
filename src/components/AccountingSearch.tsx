@@ -10,6 +10,7 @@ import {AccountingTable,AccountingPagination,AccountingRowActions} from './Accou
 import {AccountingMobileActions,AccountingMobileFilters} from './AccountingMobileControls';
 import {sanitizeCsvValue} from '../lib/csvSanitize';
 import { SearchableSelect } from './SearchableSelect';
+import { PageSearchInput } from './PageSearch';
 type Filters={piece:string;description:string;reference:string;account:string;journal:string;from:string;to:string;min:string;max:string;status:string};
 type Row={id:string;entry_number:string;entry_date:string;journal_type:string;description:string|null;reference:string|null;total_debit:number;total_credit:number;source_type:string|null;status:string};
 const empty:Filters={piece:'',description:'',reference:'',account:'',journal:'',from:'',to:'',min:'',max:'',status:''};
@@ -45,7 +46,16 @@ export function AccountingSearch(){
  const reset=()=>{seq.current++;setFilters({...empty});setApplied(null);setRows([]);setPage(0);setTotal(0);setBusy(false);setError('');setContext(null);};
  const view=(r:Row,reverse=false)=>work?.openPiece({entryId:r.id,entryNumber:r.entry_number,reverse});
  const exportPage=()=>{const csv=[['Date','Pièce','Journal','Libellé','Référence','Débit','Crédit','Statut'],...rows.map(r=>[r.entry_date,r.entry_number,r.journal_type,r.description??'',r.reference??'',String(r.total_debit),String(r.total_credit),statusLabel(r.status)])].map(row=>row.map(v=>'"'+sanitizeCsvValue(v).replace(/"/g,'""')+'"').join(';')).join('\r\n');const url=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='recherche-ecritures-page-'+(page+1)+'.csv';a.click();URL.revokeObjectURL(url);};
- const field=(k:keyof Filters,label:string,props:{type?:string;placeholder?:string}={},draft=false)=><label className={(draft||mobile?'acc-mobile-field ':'')+'acc-search-field acc-search-'+k}><span>{label}</span><input data-desktop-search={k==='piece' ? true : undefined} className="input" value={(draft?filterDraft??filters:filters)[k]} onChange={e=>(draft?changeDraft:change)(k,e.target.value)} type={props.type??'text'} placeholder={props.placeholder} {...(props.type==='number'?{min:0,step:'0.01'}:{})}/></label>;
+ const field=(k:keyof Filters,label:string,props:{type?:string;placeholder?:string}={},draft=false)=>{
+  const isSearch = k === 'piece';
+  const Input = isSearch ? PageSearchInput : 'input';
+  return <label className={(draft||mobile?'acc-mobile-field ':'')+'acc-search-field acc-search-'+k}>
+   <span>{label}</span>
+   <Input data-desktop-search={isSearch || undefined} aria-label={isSearch ? label : undefined} className="input"
+    value={(draft?filterDraft??filters:filters)[k]} onChange={e=>(draft?changeDraft:change)(k,e.target.value)}
+    type={props.type??'text'} placeholder={props.placeholder} {...(props.type==='number'?{min:0,step:'0.01'}:{})}/>
+  </label>;
+ };
  const journals=[{value:'',label:'Tous les journaux'},...journalCatalog.rows.map(journal=>({value:journal.code,label:journal.code+' — '+journal.name+(journal.is_active?'':' (désactivé)')}))];
  const statuses=[{value:'',label:'Tous'},{value:'posted',label:'Validées'},{value:'draft',label:'Brouillons'},{value:'cancelled',label:'Annulées'}];
  const additionalFields=<>

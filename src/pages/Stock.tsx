@@ -3,7 +3,7 @@ import { useRealtimeTick } from '../lib/useRealtimeData';
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { Boxes, Plus, Minus, Loader2, AlertTriangle, ArrowRightLeft, ClipboardList, ArrowDownCircle, ArrowUpCircle, X, TrendingDown, History, Calendar, BookOpen, PackageOpen, Clock, LayoutGrid, List, Check, Save, Printer, Info, Scroll, ChevronUp, ChevronDown, Trash2, MapPin, Filter, ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react';
 import { CategoryPickerModal } from './ArticlesComponents';
-import { PageSearch } from '../components/PageSearch';
+import { PageSearch, PageSearchInput } from '../components/PageSearch';
 import { MoreMenu } from '../components/MoreMenu';
 import { supabase } from '../lib/supabase';
 import { useApp } from '../context/AppContext';
@@ -2171,7 +2171,7 @@ function LotsView({ lots, stockMethod }: { lots: LotRow[]; stockMethod: StockMet
 
       {/* Search */}
       <div className="flex items-center gap-2">
-        <input
+        <PageSearchInput
           data-desktop-search
           value={search}
           onChange={e => setSearch(e.target.value)}

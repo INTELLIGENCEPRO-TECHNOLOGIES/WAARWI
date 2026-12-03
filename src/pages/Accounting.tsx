@@ -1,3 +1,4 @@
+import { PageSearchInput } from '../components/PageSearch';
 import {useDocumentEditLease} from '../lib/useDocumentEditLease';
 import {DocumentEditLeaseBar} from '../components/DocumentEditLeaseBar';
 import {AccountingPeriodBooks} from '../components/AccountingPeriodBooks';
@@ -161,7 +162,7 @@ function PlanTab() {
   return (
     <div className="acc-fill space-y-3">
       {(!mobile||!open)&&<div className={mobile?'acc-mobile-command-bar':'acc-toolbar acc-fixed'}>
-        <input data-desktop-search aria-label="Rechercher un compte" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Code ou intitulé…" className={mobile?'input acc-mobile-command-wide acc-mobile-search-input':'input flex-1 min-w-0 sm:max-w-xs'}/>
+        <PageSearchInput data-desktop-search aria-label="Rechercher un compte" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Code ou intitulé…" className={mobile?'input acc-mobile-command-wide acc-mobile-search-input':'input flex-1 min-w-0 sm:max-w-xs'}/>
         <SearchableSelect ariaLabel="Classe" className={mobile?'acc-mobile-selection':'acc-toolbar-select w-40'} searchable={false} clearable={false} wrapLabels={mobile}
           value={classFilter} onChange={setClassFilter}
           options={[{value:'',label:'Toutes les classes'}, ...Array.from({length:8},(_,i)=>({value:String(i+1),label:'Classe '+(i+1)}))]}/>

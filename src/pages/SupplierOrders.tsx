@@ -1,3 +1,4 @@
+import { PageSearchInput } from '../components/PageSearch';
 import { useRealtimeTick } from '../lib/useRealtimeData';
 import { useEffect, useMemo, useState, useRef, useCallback } from 'react';
 import {
@@ -906,11 +907,11 @@ export function SupplierOrders({ visible = true, onNavigate }: { visible?: boole
         </div>
 
         {/* Desktop: single compact toolbar row – search, refresh, action */}
-        <div className="hidden md:flex items-end gap-6">
+        <div className="neo-purchase-toolbar hidden md:flex items-end gap-6">
           <div className="relative flex-1 min-w-0">
             <div className="waarwi-purchase-search contents" data-desktop-search>
               <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-neutral-400 pointer-events-none" />
-              <input
+              <PageSearchInput
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 placeholder="N° commande, fournisseur ou référence…"
@@ -942,7 +943,7 @@ export function SupplierOrders({ visible = true, onNavigate }: { visible?: boole
           </button>
           <button
             onClick={openCreate}
-            className="shrink-0 inline-flex items-center gap-1.5 pb-1.5 text-xs font-semibold text-neutral-700 hover:text-brand-700 transition-colors"
+            className={`shrink-0 inline-flex items-center gap-1.5 pb-1.5 font-semibold text-neutral-700 hover:text-brand-700 transition-colors ${isDesktop ? 'neo-billing-action text-sm' : 'text-xs'}`}
           >
             <ClipboardList className="w-4 h-4" /><span>Nouvelle commande</span>
           </button>

@@ -235,7 +235,7 @@
     flex: 0 1 auto;
   }
 
-  :root[data-waarwi-neomorphism] .neo-billing-toolbar .neo-billing-action {
+  :root[data-waarwi-neomorphism] :is(.neo-billing-toolbar, .neo-purchase-toolbar) .neo-billing-action {
     min-block-size: var(--neo-field-height);
     padding: 0 var(--neo-pad-x);
     border-radius: var(--neo-radius);
@@ -244,7 +244,7 @@
     box-shadow: var(--neo-shadow-raised);
   }
 
-  :root[data-waarwi-neomorphism] .neo-billing-toolbar .neo-billing-action:is([data-filter-active="true"], :active) {
+  :root[data-waarwi-neomorphism] :is(.neo-billing-toolbar, .neo-purchase-toolbar) .neo-billing-action:is([data-filter-active="true"], :active) {
     box-shadow: var(--neo-shadow-inset);
   }
 

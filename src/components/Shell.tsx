@@ -617,7 +617,8 @@ export function Shell({ route, onRoute, children, onOpenSubscription, viewport }
                 onChange={e => setNavSearch(e.target.value)}
                 onFocus={() => setSearchFocused(true)}
                 onBlur={() => { setTimeout(() => setSearchFocused(false), 150); if (!navSearch) setSearchExpanded(false); }}
-                placeholder={t('nav.search')}
+                aria-label={viewport === 'desktop' ? t('nav.search') : undefined}
+                placeholder={t(viewport === 'desktop' ? 'common.search' : 'nav.search')}
                 className={`neo-shell-search-input w-full pl-7 pr-6 py-1.5 text-[0.8125rem] outline-none bg-transparent border-0 transition-colors text-[var(--w-text)] placeholder:text-[var(--w-text-muted)]`}
               />
               {navSearch ? (
@@ -739,7 +740,7 @@ export function Shell({ route, onRoute, children, onOpenSubscription, viewport }
   );
   return (
     <QuickActionProvider onNavigate={(r) => { onRoute(r as Route); setMobileOpen(false); }}>
-    <div data-responsive-management={responsivePage || undefined} data-tablet-rail={tabletRail || undefined} data-sidebar-collapsed={isPOS && viewport === 'desktop' && sidebarCollapsed || undefined} className={`neo-shell flex flex-col overflow-hidden ${isPlatformAdmin ? 'h-[100dvh] bg-[var(--w-bg)]' : isAccounting ? 'h-[100dvh] min-h-0 bg-white lg:h-screen lg:min-h-screen' : 'min-h-screen h-screen bg-white'}`}>
+    <div data-responsive-management={responsivePage || undefined} data-tablet-rail={tabletRail || undefined} data-sidebar-collapsed={isPOS && viewport === 'desktop' && sidebarCollapsed || undefined} data-pos-cart-active={isPOS && posCartCount > 0 || undefined} className={`neo-shell flex flex-col overflow-hidden ${isPlatformAdmin ? 'h-[100dvh] bg-[var(--w-bg)]' : isAccounting ? 'h-[100dvh] min-h-0 bg-white lg:h-screen lg:min-h-screen' : 'min-h-screen h-screen bg-white'}`}>
       {/* Desktop header */}
       <header
         className={`neo-shell-header ${isPlatformAdmin ? 'hidden' : 'hidden lg:flex'} items-center h-[56px] border-b ${isPOS ? 'pos-header-sep' : 'border-neutral-200'} bg-white sticky top-0 z-30 flex-shrink-0`}
@@ -1033,6 +1034,7 @@ export function Shell({ route, onRoute, children, onOpenSubscription, viewport }
                       sites={sites}
                       activeSiteId={currentSite?.id}
                       defaultSiteId={effectiveDefaultSiteId}
+                      compact={viewport === 'mobile'}
                       onSelect={site => {
                         if (site.id !== currentSite?.id) setSiteConfirmPending({ site });
                         closeDrawer();
@@ -1312,7 +1314,7 @@ export function Shell({ route, onRoute, children, onOpenSubscription, viewport }
           <div className="neo-site-confirm relative" role="dialog" aria-modal="true" aria-labelledby="site-confirm-title" onKeyDown={(e) => { if (e.key === 'Escape') setSiteConfirmPending(null); }}>
             <div className="neo-site-confirm-body">
               <h3 id="site-confirm-title" className="neo-site-confirm-title">
-                <Monitor aria-hidden="true" className="neo-site-icon" />
+                {viewport !== 'mobile' && <Monitor aria-hidden="true" className="neo-site-icon" />}
                 Changer de magasin
               </h3>
               <div className="neo-site-confirm-stores">

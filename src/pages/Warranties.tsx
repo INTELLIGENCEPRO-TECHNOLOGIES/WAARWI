@@ -1,4 +1,6 @@
+import { PageSearchInput } from '../components/PageSearch';
 import { useRealtimeRefresh } from '../lib/useRealtimeData';
+import { useManagementViewport } from '../lib/useManagementViewport';
 import { useEffect, useState, useRef, useCallback } from 'react';
 import {
   Filter, RefreshCw, Printer, Download, Search,
@@ -13,6 +15,7 @@ import { printWarrantyCertificate, buildPrintTenantForSite, computeWarrantyExpir
 import { PremiumDateRangePicker } from '../components/PremiumDateRangePicker';
 import { SearchableSelect } from '../components/SearchableSelect';
 import { Modal } from '../components/Modal';
+import { ResizableHeading, ResizableTable, type TableColumn } from '../components/ResizableTable';
 
 type WarrantyEntry = {
   id: string;
@@ -36,6 +39,17 @@ type WarrantyEntry = {
   expiration_date?: string | null;
   items?: { name: string; quantity: number; unit_price: number }[];
 };
+
+const warrantyColumns: (TableColumn & { label: string })[] = [
+  { id: 'date', label: 'Date', width: '6.75rem', minWidth: 78 },
+  { id: 'invoice', label: 'Facture', width: '7rem', minWidth: 86 },
+  { id: 'customer', label: 'Client', width: 'min(18rem, 80cqi)', minWidth: 122 },
+  { id: 'imei', label: 'IMEI', width: '9.25rem', minWidth: 136 },
+  { id: 'warranty', label: 'Garantie', width: '6.75rem', minWidth: 74 },
+  { id: 'expiry', label: 'Expiration', width: '7.5rem', minWidth: 88 },
+  { id: 'status', label: 'Statut', width: '8rem', minWidth: 84 },
+  { id: 'actions', label: 'Actions', width: 'max(112px, 6.4rem)' },
+];
 
 const PAGE_SIZE = 50;
 
@@ -318,7 +332,7 @@ export function Warranties() {
             <div className="waarwi-desktop-search-frame contents" data-desktop-search>
               <Search className="w-4 h-4 text-neutral-400 shrink-0" />
               <div className="flex-1 min-w-0">
-                <input
+                <PageSearchInput
                   value={globalSearch}
                   onChange={e => setGlobalSearch(e.target.value)}
                   placeholder="Rechercher IMEI, facture, client, téléphone…"
@@ -456,76 +470,7 @@ export function Warranties() {
         {/* Desktop table */}
         {!loading && filtered.length > 0 && (
           <>
-            <div className="hidden md:block waarwi-table-scroll">
-              <table className="w-full text-left">
-                <thead>
-                  <tr className="border-b border-neutral-200">
-                    <th className="px-3 py-2.5 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-500">Date</th>
-                    <th className="px-3 py-2.5 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-500">Facture</th>
-                    <th className="px-3 py-2.5 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-500">Client</th>
-                    <th className="px-3 py-2.5 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-500">IMEI</th>
-                    <th className="px-3 py-2.5 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-500">Garantie</th>
-                    <th className="px-3 py-2.5 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-500">Expiration</th>
-                    <th className="px-3 py-2.5 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-500">Statut</th>
-                    <th className="px-3 py-2.5 text-[0.625rem] font-bold uppercase tracking-wider text-neutral-500 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-neutral-100">
-                  {filtered.map(entry => {
-                    const ws = (entry.warranty_status as WarrantyStatus) || getWarrantyStatus(entry.created_at, entry.warranty, entry.warranty_cancelled);
-                    const cfg = STATUS_CONFIG[ws];
-                    const Icon = cfg.icon;
-                    const expiry = getExpirationDate(entry.created_at, entry.warranty);
-                    const daysLeft = getDaysLeft(entry.created_at, entry.warranty);
-                    return (
-                      <tr key={entry.id} className="hover:bg-neutral-50/50 transition-colors">
-                        <td className="px-3 py-2.5 text-[0.75rem] text-neutral-700 tabular-nums">{new Date(entry.created_at).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: '2-digit' })}</td>
-                        <td className="px-3 py-2.5 text-[0.75rem] font-semibold text-neutral-900">{entry.sale_number}</td>
-                        <td className="px-3 py-2.5">
-                          <div className="text-[0.75rem] font-medium text-neutral-800 truncate max-w-[140px]">{entry.customer_name || '-'}</div>
-                          {entry.customer_phone && <div className="text-[0.625rem] text-neutral-400">{entry.customer_phone}</div>}
-                        </td>
-                        <td className="px-3 py-2.5 text-[0.75rem] font-mono text-neutral-800">{entry.imei || '-'}</td>
-                        <td className="px-3 py-2.5 text-[0.75rem] text-neutral-700">{entry.warranty || '-'}</td>
-                        <td className="px-3 py-2.5">
-                          {expiry ? (
-                            <div>
-                              <div className="text-[0.75rem] text-neutral-800 tabular-nums">{expiry}</div>
-                              {daysLeft !== null && daysLeft >= 0 && ws !== 'cancelled' && (
-                                <div className="text-[0.625rem] text-neutral-400">{daysLeft} jour{daysLeft !== 1 ? 's' : ''} restant{daysLeft !== 1 ? 's' : ''}</div>
-                              )}
-                            </div>
-                          ) : <span className="text-[0.75rem] text-neutral-400">-</span>}
-                        </td>
-                        <td className="px-3 py-2.5">
-                          <span className={`inline-flex items-center gap-1 whitespace-nowrap text-[0.625rem] font-semibold ${cfg.cls}`}>
-                            <Icon className="w-2.5 h-2.5 shrink-0" />
-                            {cfg.label}
-                          </span>
-                        </td>
-                        <td className="px-3 py-2.5 text-right">
-                          <div className="flex items-center justify-end gap-1">
-                            <button onClick={() => setDetailEntry(entry)} title="Voir détails" className="p-1.5 rounded-lg hover:bg-neutral-100 text-neutral-500 hover:text-neutral-800 transition-colors">
-                              <Eye className="w-3.5 h-3.5" />
-                            </button>
-                            {entry.warranty && (
-                              <button onClick={() => printCertificate(entry)} title="Imprimer fiche garantie" className="p-1.5 rounded-lg hover:bg-neutral-100 text-neutral-500 hover:text-neutral-800 transition-colors">
-                                <Printer className="w-3.5 h-3.5" />
-                              </button>
-                            )}
-                            {entry.imei && (
-                              <button onClick={() => copyImei(entry.imei!)} title="Copier IMEI" className="p-1.5 rounded-lg hover:bg-neutral-100 text-neutral-500 hover:text-neutral-800 transition-colors">
-                                <Copy className="w-3.5 h-3.5" />
-                              </button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+            <WarrantyTable entries={filtered} onOpen={setDetailEntry} onPrint={printCertificate} onCopyImei={copyImei} />
 
             {/* Pagination */}
             {totalPages > 1 && (
@@ -705,6 +650,93 @@ export function Warranties() {
             </div>
           </Modal>
         )}
+    </div>
+  );
+}
+
+function WarrantyTable({ entries, onOpen, onPrint, onCopyImei }: {
+  entries: WarrantyEntry[];
+  onOpen: (entry: WarrantyEntry) => void;
+  onPrint: (entry: WarrantyEntry) => void;
+  onCopyImei: (imei: string) => void;
+}) {
+  const desktop = useManagementViewport() === 'desktop';
+  const cellSpacing = desktop ? 'px-2 py-2.5' : 'px-3 py-2.5';
+  const content = (
+    <>
+      <thead>
+        <tr className="border-b border-neutral-200">
+          {warrantyColumns.map(({ id, label }) => {
+            const actions = id === 'actions';
+            const className = `${cellSpacing} text-[0.625rem] font-bold uppercase tracking-wider text-neutral-500${actions ? ' text-right' : ''}`;
+            return desktop
+              ? <ResizableHeading key={id} column={id} label={actions ? undefined : label} className={className}>{label}</ResizableHeading>
+              : <th key={id} className={className}>{label}</th>;
+          })}
+        </tr>
+      </thead>
+      <tbody className="divide-y divide-neutral-100">
+        {entries.map(entry => {
+          const ws = (entry.warranty_status as WarrantyStatus) || getWarrantyStatus(entry.created_at, entry.warranty, entry.warranty_cancelled);
+          const cfg = STATUS_CONFIG[ws];
+          const Icon = cfg.icon;
+          const expiry = getExpirationDate(entry.created_at, entry.warranty);
+          const daysLeft = getDaysLeft(entry.created_at, entry.warranty);
+          return (
+            <tr key={entry.id} className="hover:bg-neutral-50/50 transition-colors">
+              <td data-table-label={desktop ? "Date" : undefined} className={`${cellSpacing} text-[0.75rem] text-neutral-700 tabular-nums`}>{new Date(entry.created_at).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: '2-digit' })}</td>
+              <td data-table-label={desktop ? "Facture" : undefined} className={`${cellSpacing} text-[0.75rem] font-semibold text-neutral-900`}>{entry.sale_number}</td>
+              <td data-table-cell={desktop ? "main" : undefined} className={cellSpacing}>
+                <div className={`text-[0.75rem] font-medium text-neutral-800 ${desktop ? 'whitespace-normal [overflow-wrap:anywhere]' : 'truncate max-w-[140px]'}`}>{entry.customer_name || '-'}</div>
+                {entry.customer_phone && <div className="text-[0.625rem] text-neutral-400">{entry.customer_phone}</div>}
+              </td>
+              <td data-table-label={desktop ? "IMEI" : undefined} className={`${cellSpacing} text-[0.75rem] font-mono text-neutral-800`}>{entry.imei || '-'}</td>
+              <td data-table-label={desktop ? "Garantie" : undefined} className={`${cellSpacing} text-[0.75rem] text-neutral-700`}>{entry.warranty || '-'}</td>
+              <td data-table-label={desktop ? "Expiration" : undefined} className={cellSpacing}>
+                {expiry ? (
+                  <div>
+                    <div className="text-[0.75rem] text-neutral-800 tabular-nums">{expiry}</div>
+                    {daysLeft !== null && daysLeft >= 0 && ws !== 'cancelled' && (
+                      <div className="text-[0.625rem] text-neutral-400">{daysLeft} jour{daysLeft !== 1 ? 's' : ''} restant{daysLeft !== 1 ? 's' : ''}</div>
+                    )}
+                  </div>
+                ) : <span className="text-[0.75rem] text-neutral-400">-</span>}
+              </td>
+              <td data-table-label={desktop ? "Statut" : undefined} className={cellSpacing}>
+                <span className={`inline-flex items-center gap-1 text-[0.625rem] font-semibold ${desktop ? 'whitespace-normal' : 'whitespace-nowrap'} ${cfg.cls}`}>
+                  <Icon className="w-2.5 h-2.5 shrink-0" />
+                  {cfg.label}
+                </span>
+              </td>
+              <td data-table-cell={desktop ? "actions" : undefined} className={`${cellSpacing} text-right`}>
+                <div className="flex items-center justify-end gap-1">
+                  <button onClick={() => onOpen(entry)} title="Voir détails" className="p-1.5 rounded-lg hover:bg-neutral-100 text-neutral-500 hover:text-neutral-800 transition-colors">
+                    <Eye className="w-3.5 h-3.5" />
+                  </button>
+                  {entry.warranty && (
+                    <button onClick={() => onPrint(entry)} title="Imprimer fiche garantie" className="p-1.5 rounded-lg hover:bg-neutral-100 text-neutral-500 hover:text-neutral-800 transition-colors">
+                      <Printer className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                  {entry.imei && (
+                    <button onClick={() => onCopyImei(entry.imei!)} title="Copier IMEI" className="p-1.5 rounded-lg hover:bg-neutral-100 text-neutral-500 hover:text-neutral-800 transition-colors">
+                      <Copy className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </>
+  );
+
+  return (
+    <div className={`hidden md:block waarwi-table-scroll${desktop ? ' waarwi-resizable-table-scroll' : ''}`}>
+      {desktop
+        ? <ResizableTable preferenceKey="warranties" primaryColumn="customer" columns={warrantyColumns} className="w-full text-left" aria-label="Garanties et IMEI">{content}</ResizableTable>
+        : <table className="w-full text-left">{content}</table>}
     </div>
   );
 }

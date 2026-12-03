@@ -1,3 +1,4 @@
+import { PageSearchInput } from '../components/PageSearch';
 import { useRealtimeTick } from '../lib/useRealtimeData';
 import { useRealtimeRefresh } from '../lib/useRealtimeData';
 import { useEffect, useId, useMemo, useState } from 'react';
@@ -276,7 +277,7 @@ function IpmOrganismes({ tenantId }: { tenantId: string }) {
           <div className="waarwi-desktop-search-frame contents" data-desktop-search>
             <Search className="w-4 h-4 text-neutral-400 shrink-0" />
             <div className="flex-1 min-w-0">
-              <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher un organisme..." className="w-input-ul w-full text-sm py-1.5" />
+              <PageSearchInput value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher un organisme..." className="w-input-ul w-full text-sm py-1.5" />
             </div>
             {search && <button onClick={() => setSearch('')} className="shrink-0 p-1 text-neutral-400 hover:text-neutral-600"><X className="w-4 h-4" /></button>}
           </div>
@@ -482,7 +483,7 @@ function IpmConventions({ tenantId }: { tenantId: string }) {
           <div className="waarwi-desktop-search-frame contents" data-desktop-search>
             <Search className="w-4 h-4 text-neutral-400 shrink-0" />
             <div className="flex-1 min-w-0">
-              <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher une convention..." className="w-input-ul w-full text-sm py-1.5" />
+              <PageSearchInput value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher une convention..." className="w-input-ul w-full text-sm py-1.5" />
             </div>
             {search && <button onClick={() => setSearch('')} className="shrink-0 p-1 text-neutral-400 hover:text-neutral-600"><X className="w-4 h-4" /></button>}
           </div>
@@ -693,7 +694,7 @@ function IpmBeneficiaires({ tenantId }: { tenantId: string }) {
           <div className="waarwi-desktop-search-frame contents" data-desktop-search>
             <Search className="w-4 h-4 text-neutral-400 shrink-0" />
             <div className="flex-1 min-w-0">
-              <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher par nom, matricule..." className="w-input-ul w-full text-sm py-1.5" />
+              <PageSearchInput value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher par nom, matricule..." className="w-input-ul w-full text-sm py-1.5" />
             </div>
             {search && <button onClick={() => setSearch('')} className="shrink-0 p-1 text-neutral-400 hover:text-neutral-600"><X className="w-4 h-4" /></button>}
           </div>
@@ -1069,7 +1070,7 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;font-size:10px;co
           <div className="waarwi-desktop-search-frame contents" data-desktop-search>
             <Search className="w-4 h-4 text-neutral-400 shrink-0" />
             <div className="flex-1 min-w-0">
-              <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher un bordereau..." className="w-input-ul w-full text-sm py-1.5" />
+              <PageSearchInput value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher un bordereau..." className="w-input-ul w-full text-sm py-1.5" />
             </div>
             {search && <button onClick={() => setSearch('')} className="shrink-0 p-1 text-neutral-400 hover:text-neutral-600"><X className="w-4 h-4" /></button>}
           </div>
@@ -1536,7 +1537,7 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;font-size:10px;co
           <div className="waarwi-desktop-search-frame contents" data-desktop-search>
             <Search className="w-4 h-4 text-neutral-400 shrink-0" />
             <div className="flex-1 min-w-0">
-              <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher une facture..." className="w-input-ul w-full text-sm py-1.5" />
+              <PageSearchInput value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher une facture..." className="w-input-ul w-full text-sm py-1.5" />
             </div>
             {search && <button onClick={() => setSearch('')} className="shrink-0 p-1 text-neutral-400 hover:text-neutral-600"><X className="w-4 h-4" /></button>}
           </div>
@@ -1773,7 +1774,7 @@ function IpmReglements({ tenantId }: { tenantId: string }) {
           <div className="waarwi-desktop-search-frame contents" data-desktop-search>
             <Search className="w-4 h-4 text-neutral-400 shrink-0" />
             <div className="flex-1 min-w-0">
-              <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher un règlement..." className="w-input-ul w-full text-sm py-1.5" />
+              <PageSearchInput value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher un règlement..." className="w-input-ul w-full text-sm py-1.5" />
             </div>
             {search && <button onClick={() => setSearch('')} className="shrink-0 p-1 text-neutral-400 hover:text-neutral-600"><X className="w-4 h-4" /></button>}
           </div>

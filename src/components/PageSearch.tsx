@@ -1,4 +1,18 @@
 import { Search, X } from 'lucide-react';
+import type { ComponentPropsWithoutRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useManagementViewport } from '../lib/useManagementViewport';
+
+export function PageSearchInput({ placeholder, 'aria-label': ariaLabel, ...props }: ComponentPropsWithoutRef<'input'>) {
+  const { t } = useTranslation();
+  const desktop = useManagementViewport() === 'desktop';
+
+  return <input
+    {...props}
+    aria-label={ariaLabel ?? (desktop && !props['aria-labelledby'] ? placeholder : undefined)}
+    placeholder={desktop ? t('common.search') : placeholder}
+  />;
+}
 
 interface PageSearchProps {
   value: string;
@@ -14,7 +28,7 @@ export function PageSearch({ value, onChange, placeholder = 'Rechercher…', onF
     <div className="w-page-search flex min-w-0 items-center gap-2 border-b border-[var(--w-separator)] pb-1.5 focus-within:border-[var(--w-text-sec)]">
       <div className="waarwi-desktop-search-frame contents" data-desktop-search>
         <Search aria-hidden="true" className="h-4 w-4 shrink-0 text-[var(--w-text-muted)]" />
-        <input
+        <PageSearchInput
           aria-label={placeholder}
           value={value}
           onChange={event => onChange(event.target.value)}

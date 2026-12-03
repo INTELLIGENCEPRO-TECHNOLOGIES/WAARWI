@@ -1,3 +1,4 @@
+import { PageSearchInput } from './PageSearch';
 import { useRealtimeTick } from '../lib/useRealtimeData';
 import { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Loader2, RefreshCw, Search } from 'lucide-react';
@@ -133,7 +134,7 @@ export function AdminSubscriptionPayments() {
       <div className="pa-toolbar">
         <label className="pa-search">
           <Search size={16} aria-hidden="true" />
-          <input aria-label="Entreprise ou référence" placeholder="Entreprise ou référence"
+          <PageSearchInput aria-label="Entreprise ou référence" placeholder="Entreprise ou référence"
             value={search} onChange={event => { setSearch(event.target.value); setPage(0); }} />
         </label>
         <SearchableSelect ariaLabel="Statut" className="w-full min-w-0 sm:w-40" value={state}

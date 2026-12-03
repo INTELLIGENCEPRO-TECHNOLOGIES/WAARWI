@@ -406,6 +406,42 @@ export function MasterCatalog() {
       <Filter size={15} aria-hidden="true" />{desktop ? <span className="waarwi-compact-toolbar-label">Filtres</span> : "Filtres"}{activeFilterCount > 0 && <span className="num">({activeFilterCount})</span>}
     </button>
   );
+  const pageSelectionLabel = 'Sélectionner la page';
+  const allSelectionLabel = allFilteredSelected ? 'Désélectionner les résultats' : `Tout sélectionner (${selectableFiltered.length})`;
+  const selectionCommands = (
+    <>
+      <SearchableSelect ariaLabel="Sélection par lot" placeholder={desktop ? 'Lot' : 'Sélection par lot'} value=""
+        onChange={value => selectBatch(Number(value))} searchable={false} clearable={false} wrapLabels
+        options={[100, 200, 300, 400, 500].map(size => ({ value: String(size), label: `${size} articles` }))} />
+      {paginated.some(item => !importedIds.has(item.id)) && (
+        <button type="button" onClick={selectPage} className="btn-ghost article-button"
+          aria-label={desktop ? pageSelectionLabel : undefined} title={desktop ? pageSelectionLabel : undefined}>
+          <Check size={15} aria-hidden="true" /><span>{desktop ? 'Page' : pageSelectionLabel}</span>
+        </button>
+      )}
+      {selectableFiltered.length > 0 && (
+        <button type="button" onClick={toggleAllFiltered} aria-pressed={allFilteredSelected} className="btn-ghost article-button"
+          aria-label={desktop ? allSelectionLabel : undefined} title={desktop ? allSelectionLabel : undefined}>
+          <span>{desktop ? 'Tout' : allSelectionLabel}</span>
+        </button>
+      )}
+    </>
+  );
+  const selectionActions = (
+    <>
+      {selected.size > 0 && (
+        <button type="button" onClick={() => setSelected(new Set())} className="btn-ghost article-button">
+          <X size={15} aria-hidden="true" /><span>Effacer la sélection</span>
+        </button>
+      )}
+      {categoryId && (
+        <button type="button" disabled={importing} onClick={() => setImportScope(subcategoryId ? 'subcategory' : 'category')} className="btn-secondary article-button">
+          <Download size={15} aria-hidden="true" />
+          <span>{subcategoryId ? 'Importer la sous-catégorie' : 'Importer la catégorie'}</span>
+        </button>
+      )}
+    </>
+  );
 
   return (
     <div className="article-page master-catalog-page space-y-3">
@@ -415,9 +451,14 @@ export function MasterCatalog() {
             <div className="waarwi-desktop-toolbar-group">
               <PageSearch value={searchInput} onChange={handleSearchInput} placeholder="Rechercher un article…" />
             </div>
-            <div className="waarwi-desktop-toolbar-group">{importCommand}</div>
-            <div className="waarwi-desktop-toolbar-group">{filterCommand}</div>
-            <div className="waarwi-desktop-toolbar-group">{refreshCommand}</div>
+            <div className="waarwi-desktop-toolbar-group waarwi-catalog-import">{importCommand}</div>
+            <div role="group" aria-label="Sélection dans le catalogue" className="waarwi-desktop-toolbar-group waarwi-catalog-selection">
+              {selectionCommands}
+            </div>
+            <div className="waarwi-desktop-toolbar-group waarwi-catalog-utilities">
+              {filterCommand}
+              {refreshCommand}
+            </div>
           </div>
         ) : (
           <>
@@ -450,25 +491,24 @@ export function MasterCatalog() {
         </div>
       </header>
 
-      <button type="button" className="btn-secondary article-button catalog-mobile-only master-catalog-selection-toggle"
-        aria-expanded={selectionToolsOpen} aria-controls={selectionToolsId} onClick={() => setSelectionToolsOpen(open => !open)}>
-        <CheckSquare size={15} aria-hidden="true" /> Sélection par lot ou par page
-      </button>
-      <div id={selectionToolsId} role="group" className="article-toolbar master-catalog-selection" data-mobile-open={selectionToolsOpen} aria-label="Sélection dans le catalogue">
-        <SearchableSelect ariaLabel="Sélection par lot" placeholder="Sélection par lot" value=""
-          onChange={value => selectBatch(Number(value))} searchable={false} clearable={false} wrapLabels
-          options={[100, 200, 300, 400, 500].map(size => ({ value: String(size), label: `${size} articles` }))} />
-        {paginated.some(item => !importedIds.has(item.id)) && <button type="button" onClick={selectPage} className="btn-ghost article-button">
-          <Check size={15} aria-hidden="true" /><span>Sélectionner la page</span>
-        </button>}
-        {selectableFiltered.length > 0 && <button type="button" onClick={toggleAllFiltered} aria-pressed={allFilteredSelected} className="btn-ghost article-button">
-          <span>{allFilteredSelected ? 'Désélectionner les résultats' : `Tout sélectionner (${selectableFiltered.length})`}</span>
-        </button>}
-        {selected.size > 0 && <button type="button" onClick={() => setSelected(new Set())} className="btn-ghost article-button"><X size={15} aria-hidden="true" /><span>Effacer la sélection</span></button>}
-        {categoryId && <button type="button" disabled={importing} onClick={() => setImportScope(subcategoryId ? 'subcategory' : 'category')} className="btn-secondary article-button">
-          <Download size={15} aria-hidden="true" /><span>{subcategoryId ? 'Importer la sous-catégorie' : 'Importer la catégorie'}</span>
-        </button>}
-      </div>
+      {desktop ? (
+        (selected.size > 0 || categoryId) && (
+          <div role="group" className="article-toolbar master-catalog-selection" aria-label="Actions sur la sélection et la catégorie">
+            {selectionActions}
+          </div>
+        )
+      ) : (
+        <>
+          <button type="button" className="btn-secondary article-button catalog-mobile-only master-catalog-selection-toggle"
+            aria-expanded={selectionToolsOpen} aria-controls={selectionToolsId} onClick={() => setSelectionToolsOpen(open => !open)}>
+            <CheckSquare size={15} aria-hidden="true" /> Sélection par lot ou par page
+          </button>
+          <div id={selectionToolsId} role="group" className="article-toolbar master-catalog-selection" data-mobile-open={selectionToolsOpen} aria-label="Sélection dans le catalogue">
+            {selectionCommands}
+            {selectionActions}
+          </div>
+        </>
+      )}
 
       {filtered.length === 0 ? (
         <EmptyState icon={Package} title="Aucun article trouvé" description="Modifiez la recherche ou les filtres." />

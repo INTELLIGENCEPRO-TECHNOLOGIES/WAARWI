@@ -25,6 +25,7 @@ import { RecentPaymentsAccordion } from '../components/RecentPaymentsAccordion';
 import type { Customer } from '../lib/types';
 import { FormField, ValidatedInput } from '../components/FormPrimitives';
 import { useTranslation } from 'react-i18next';
+import { PageSearchInput } from '../components/PageSearch';
 import { DesktopWindow } from '../components/DesktopWindow';
 import { useWindowManager } from '../context/WindowManagerContext';
 import { TierAccountingLedger } from '../components/TierAccountingLedger';
@@ -834,7 +835,7 @@ export function Tiers({ visible = true, onNavigate }: { visible?: boolean; onNav
           <div className="w-page-search hidden sm:flex flex-1 min-w-0 items-center gap-1.5 px-1 py-1.5">
             <div className="waarwi-desktop-search-frame contents" data-desktop-search>
               <Search className="w-4 h-4 text-[var(--w-text-disabled)] shrink-0" />
-              <input
+              <PageSearchInput
                 value={searchInput}
                 onChange={e => { setSearchInput(e.target.value); if (searchTimerRef.current) clearTimeout(searchTimerRef.current); searchTimerRef.current = setTimeout(() => setSearch(e.target.value), 250); }}
                 placeholder="Rechercher"

@@ -55,33 +55,43 @@ function SuspendedTenant() {
   );
 }
 
-// Recharge automatique si un chunk est introuvable (ancien index.html qui pointe
-// vers des assets hashés obsolètes après un déploiement).
-function lazyWithRetry<T extends React.ComponentType<any>>(factory: () => Promise<{ default: T }>) {
-  return lazy(() => factory().catch((err) => {
-    const msg = String(err?.message || err);
-    const isChunkErr = /Loading chunk|Failed to fetch dynamically imported module|Importing a module script failed/i.test(msg);
-    if (isChunkErr && typeof window !== 'undefined') {
-      // Never silently reload if the user has unsaved work — either a draft
-      // already in sessionStorage or a debounced write still buffered in a
-      // pending timer. Flush pending writes first so they survive the manual
-      // reload the user will trigger from the ErrorBoundary.
-      try { flushAllPendingDrafts(); } catch {}
-      if (hasAnyDraft() || hasPendingWrite()) throw err;
-      const KEY = '__chunk_retry__';
-      if (!sessionStorage.getItem(KEY)) {
-        sessionStorage.setItem(KEY, '1');
-        window.location.reload();
-        return new Promise<{ default: T }>(() => {});
-      }
+const MODULE_RETRY_KEY = 'waarwi:module-retry';
+const MODULE_RETRY_DELAY = 60_000;
+type ModuleRetry = { at: number; resumePOS: boolean };
+
+function readModuleRetry(): ModuleRetry | null {
+  const raw = sessionStorage.getItem(MODULE_RETRY_KEY);
+  return raw ? JSON.parse(raw) as ModuleRetry : null;
+}
+
+// Une importation échouée est mémorisée par le navigateur pour ce document.
+// Un nouveau chargement permet de repartir du manifeste courant.
+function lazyWithRetry<T extends React.ComponentType<any>>(factory: () => Promise<{ default: T }>, resumePOS = false) {
+  return lazy(() => factory().catch((error: unknown) => {
+    const message = error instanceof Error ? error.message : String(error);
+    const failedImport = /Loading chunk|(?:Failed to fetch|Error loading) dynamically imported module|Importing a module script failed|Unable to preload CSS/i.test(message);
+    if (!failedImport) throw error;
+    const pendingDraft = hasPendingWrite();
+    if (pendingDraft) {
+      try { flushAllPendingDrafts(); } catch { throw error; }
     }
-    throw err;
+    if (!navigator.onLine || pendingDraft || hasAnyDraft() || document.querySelector('[data-pos-cart-active]')) throw error;
+    try {
+      const now = Date.now();
+      const previous = readModuleRetry();
+      if (previous && now - previous.at < MODULE_RETRY_DELAY) throw error;
+      sessionStorage.setItem(MODULE_RETRY_KEY, JSON.stringify({ at: now, resumePOS }));
+    } catch {
+      throw error;
+    }
+    window.location.reload();
+    return new Promise<{ default: T }>(() => {});
   }));
 }
 
 const Articles = lazyWithRetry(() => import('./pages/Articles').then(m => ({ default: m.Articles })));
 const Stock = lazyWithRetry(() => import('./pages/Stock').then(m => ({ default: m.Stock })));
-const POS = lazyWithRetry(() => import('./pages/POS').then(m => ({ default: m.POS })));
+const POS = lazyWithRetry(() => import('./pages/POS').then(m => ({ default: m.POS })), true);
 const Sales = lazyWithRetry(() => import('./pages/Sales').then(m => ({ default: m.Sales })));
 const Tiers = lazyWithRetry(() => import('./pages/Tiers').then(m => ({ default: m.Tiers })));
 const AccountingDesktop = lazyWithRetry(() => import('./components/AccountingDesktop').then(m => ({ default: m.AccountingDesktop })));
@@ -284,7 +294,19 @@ function Inner() {
     const reference = new URLSearchParams(window.location.search).get('subscription_payment');
     return reference && /^[0-9a-f-]{36}$/i.test(reference) ? reference : null;
   });
-  const [route, setActiveRoute] = useState<Route>('dashboard');
+  const [route, setActiveRoute] = useState<Route>(() => {
+    try {
+      const retry = readModuleRetry();
+      if (retry?.resumePOS && Date.now() - retry.at < MODULE_RETRY_DELAY) return 'pos';
+    } catch { /* Le rétablissement automatique nécessite le stockage de session. */ }
+    return 'dashboard';
+  });
+  useEffect(() => {
+    try {
+      const retry = readModuleRetry();
+      if (retry?.resumePOS) sessionStorage.setItem(MODULE_RETRY_KEY, JSON.stringify({ ...retry, resumePOS: false }));
+    } catch { /* Le rétablissement automatique nécessite le stockage de session. */ }
+  }, []);
   const [navigation, setNavigation] = useState(0);
   const setRoute = useCallback((next: Route) => {
     setActiveRoute(next);
