@@ -13,6 +13,7 @@ import { formatFCFA, formatDateTime } from '../lib/format';
 import { Modal } from '../components/Modal';
 import { EmptyState } from '../components/EmptyState';
 import { SearchableSelect } from '../components/SearchableSelect';
+import { ResizableHeading, ResizableTable, type TableColumn } from '../components/ResizableTable';
 import { desktopAutoFocus } from '../lib/device';
 import { PremiumDateRangePicker } from '../components/PremiumDateRangePicker';
 import { consumeNavContext } from '../lib/navHighlight';
@@ -34,6 +35,15 @@ type Row = {
 type AdjustMode = 'in' | 'out' | 'transfer' | 'inventory';
 type FilterKey = 'all' | 'instock' | 'low' | 'out';
 type StockMethod = 'none' | 'cmup' | 'lot';
+
+const stockListColumns: TableColumn[] = [
+  { id: 'name', width: 'min(14rem, 75cqi)', minWidth: 150 },
+  { id: 'stock', width: '5rem', minWidth: 72 },
+  { id: 'quantity', width: '6.25rem', minWidth: 88 },
+  { id: 'lot', width: '7rem', minWidth: 84 },
+  { id: 'note', width: '8rem', minWidth: 84, compactHidden: true },
+  { id: 'status', width: '2.25rem' },
+];
 
 type LotRow = {
   id: string;
@@ -2500,24 +2510,25 @@ function StockListEditView({ filtered, listEditMode, listEdits, setListEdits, li
       })()}
 
       {/* Table with sticky header and scrollable body */}
-      <div className="flex-1 min-h-0 overflow-auto">
-        <table className="w-full text-left">
+      <div className="waarwi-resizable-table-scroll flex-1 min-h-0 overflow-auto">
+        <ResizableTable preferenceKey="stock-list" primaryColumn="name" className="waarwi-stock-list-table text-left" aria-label="Saisie de stock en liste"
+          columns={stockListColumns.filter(({ id }) => id !== 'lot' || (lotMode && listEditMode === 'in'))}>
           <thead className="sticky top-0 z-[5]">
             <tr className="border-b border-[var(--w-separator)] bg-[var(--w-surface-el)]">
-              <th className="px-3 py-2 text-[0.625rem] font-bold uppercase tracking-wider text-slate-500 w-[30%] cursor-pointer select-none hover:text-brand-700" onClick={() => onSort('name')}>
+              <ResizableHeading column="name" label="Article" className="px-3 py-2 text-[0.625rem] font-bold uppercase tracking-wider text-slate-500 cursor-pointer select-none hover:text-brand-700" onClick={() => onSort('name')}>
                 <span className="inline-flex items-center gap-0.5">Article {sortCol === 'name' && (sortDir === 'asc' ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />)}</span>
-              </th>
-              <th className="px-2 py-2 text-[0.625rem] font-bold uppercase tracking-wider text-slate-500 text-center w-[80px] cursor-pointer select-none hover:text-brand-700" onClick={() => onSort('stock')}>
+              </ResizableHeading>
+              <ResizableHeading column="stock" label="Stock" className="px-2 py-2 text-[0.625rem] font-bold uppercase tracking-wider text-slate-500 text-center cursor-pointer select-none hover:text-brand-700" onClick={() => onSort('stock')}>
                 <span className="inline-flex items-center gap-0.5 justify-center">Stock {sortCol === 'stock' && (sortDir === 'asc' ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />)}</span>
-              </th>
-              <th className="px-2 py-2 text-[0.625rem] font-bold uppercase tracking-wider text-slate-500 text-center w-[100px]">
+              </ResizableHeading>
+              <ResizableHeading column="quantity" label="Quantité" className="px-2 py-2 text-[0.625rem] font-bold uppercase tracking-wider text-slate-500 text-center">
                 {listEditMode === 'in' ? 'Qté entrée' : listEditMode === 'out' ? 'Qté sortie' : listEditMode === 'transfer' ? 'Qté transf.' : 'Nvelle qté'}
-              </th>
+              </ResizableHeading>
               {lotMode && listEditMode === 'in' && (
-                <th className="px-2 py-2 text-[0.625rem] font-bold uppercase tracking-wider text-slate-500 w-[110px]">N° Lot *</th>
+                <ResizableHeading column="lot" label="N° de lot" className="px-2 py-2 text-[0.625rem] font-bold uppercase tracking-wider text-slate-500">N° Lot *</ResizableHeading>
               )}
-              <th className="px-2 py-2 text-[0.625rem] font-bold uppercase tracking-wider text-slate-500 w-[120px] hidden md:table-cell">Note</th>
-              <th className="px-2 py-2 w-[30px]"></th>
+              <ResizableHeading column="note" label="Note" className="px-2 py-2 text-[0.625rem] font-bold uppercase tracking-wider text-slate-500 hidden md:table-cell" />
+              <ResizableHeading column="status" className="px-2 py-2" />
             </tr>
           </thead>
           <tbody>
@@ -2529,15 +2540,15 @@ function StockListEditView({ filtered, listEditMode, listEdits, setListEdits, li
                 const low = !out && displayQty <= r.stock_min;
                 return (
                   <tr key={r.article_id} className={`border-b border-[var(--w-separator-l)] transition-colors ${hasValue ? 'bg-brand-50/30' : 'hover:bg-[var(--w-surface-el)]/50'}`}>
-                    <td className="px-3 py-1.5 w-[30%]">
+                    <td className="px-3 py-1.5">
                       <div className="text-[0.6875rem] font-semibold text-neutral-900 leading-tight">{r.name}</div>
                     </td>
-                    <td className="px-2 py-1.5 text-center w-[80px]">
+                    <td className="px-2 py-1.5 text-center">
                       <span className={`inline-block text-xs font-bold num ${out ? 'text-red-600' : low ? 'text-amber-700' : 'text-slate-800'}`}>
                         {displayQty}
                       </span>
                     </td>
-                    <td className="px-2 py-1.5 w-[100px]">
+                    <td className="px-2 py-1.5">
                       <input
                         ref={el => { if (el) listInputRefs.current.set(r.article_id, el); }}
                         type="number"
@@ -2550,7 +2561,7 @@ function StockListEditView({ filtered, listEditMode, listEdits, setListEdits, li
                       />
                     </td>
                     {lotMode && listEditMode === 'in' && (
-                      <td className="px-2 py-1.5 w-[110px]">
+                      <td className="px-2 py-1.5">
                         <input
                           type="text"
                           placeholder="LOT-…"
@@ -2564,7 +2575,7 @@ function StockListEditView({ filtered, listEditMode, listEdits, setListEdits, li
                         />
                       </td>
                     )}
-                    <td className="px-2 py-1.5 hidden md:table-cell w-[120px]">
+                    <td className="px-2 py-1.5 hidden md:table-cell">
                       <input
                         type="text"
                         placeholder="..."
@@ -2573,14 +2584,14 @@ function StockListEditView({ filtered, listEditMode, listEdits, setListEdits, li
                         className="w-input-ul text-[0.625rem] pb-1 pt-1"
                       />
                     </td>
-                    <td className="px-2 py-1.5 w-[30px]">
+                    <td className="px-2 py-1.5">
                       {hasValue && <Check className="w-3.5 h-3.5 text-emerald-500" />}
                     </td>
                   </tr>
                 );
               })}
             </tbody>
-          </table>
+          </ResizableTable>
           {tableTotalPages > 1 && (
             <div className="flex items-center justify-between px-3 py-2 border-t border-[var(--w-separator)]">
               <span className="text-[0.625rem] text-slate-500">

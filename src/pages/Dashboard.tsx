@@ -1670,133 +1670,130 @@ function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, s
         {/* LEFT: title */}
         <h1 className="dashboard-toolbar-title text-[0.9375rem] font-bold text-[var(--w-text)] tracking-tight">Tableau de bord</h1>
 
-        <div className="dashboard-toolbar-controls flex min-w-0 flex-wrap items-center justify-between gap-2">
-          <div className="flex min-w-0 flex-wrap items-center gap-2">
-            {/* Période / Session — underline tabs, no card */}
-            <div className="flex shrink-0 items-center gap-3">
-              <button
-                onClick={() => toggleViewMode('period')}
-                aria-pressed={viewMode === 'period'}
-                className={`relative pb-1 text-xs font-semibold transition-colors ${
-                  viewMode === 'period' ? 'text-[var(--w-text)]' : 'text-[var(--w-text-muted)] hover:text-[var(--w-text-sec)]'
-                }`}
-              >
-                Période
-                {viewMode === 'period' && <span className="absolute left-0 right-0 -bottom-px h-[2px] bg-[var(--w-accent)] rounded-full" />}
-              </button>
-              <button
-                onClick={() => toggleViewMode('session')}
-                aria-pressed={viewMode === 'session'}
-                className={`relative pb-1 text-xs font-semibold transition-colors ${
-                  viewMode === 'session' ? 'text-[var(--w-text)]' : 'text-[var(--w-text-muted)] hover:text-[var(--w-text-sec)]'
-                }`}
-              >
-                Session
-                {viewMode === 'session' && <span className="absolute left-0 right-0 -bottom-px h-[2px] bg-[var(--w-accent)] rounded-full" />}
-              </button>
-            </div>
-
-            {/* Date selector — no card, inline */}
-            {viewMode !== 'session' && (
-              <div className="relative min-w-0">
-                <button
-                  onClick={() => setShowPeriodMenu(!showPeriodMenu)}
-                  aria-expanded={showPeriodMenu}
-                  title={periodLabel}
-                  aria-label={periodLabel}
-                  className="flex max-w-full min-h-9 items-center gap-1.5 text-xs text-[var(--w-text-sec)] hover:text-[var(--w-text)] transition-colors"
-                >
-                  <Calendar className="w-3.5 h-3.5 shrink-0 text-[var(--w-text-muted)]" />
-                  <span className="truncate font-medium">{period === 'today' ? "Aujourd’hui" : periodLabel}</span>
-                  <ChevronDown className={`w-3.5 h-3.5 shrink-0 text-[var(--w-text-muted)] transition-transform ${showPeriodMenu ? 'rotate-180' : ''}`} />
-                </button>
-                {showPeriodMenu && (
-                  <div className="neo-dashboard-popover absolute top-full left-0 mt-2 w-56 rounded-xl border z-50 py-1">
-                    {periodOptions.map((opt: any) => (
-                      <button
-                        key={opt.value}
-                        onClick={() => { setPeriod(opt.value); setShowPeriodMenu(false); }}
-                        className={`w-full text-left px-4 py-2.5 text-xs font-medium transition-colors ${period === opt.value ? 'bg-[var(--w-hover)] text-[var(--w-text)] font-semibold' : 'text-[var(--w-text-sec)] hover:bg-[var(--w-hover)]'}`}
-                      >
-                        {opt.label}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Actions rapides — inline, no card */}
+        <div className="dashboard-toolbar-controls">
+          {/* Période / Session — underline tabs, no card */}
+          <div className="flex shrink-0 items-center gap-3">
             <button
-              onClick={() => setFabOpen(true)}
-              aria-label="Actions rapides"
-              title="Actions rapides"
-              className="flex min-h-9 shrink-0 items-center gap-1.5 text-xs text-[var(--w-text-sec)] hover:text-[var(--w-text)] transition-colors active:scale-95"
+              onClick={() => toggleViewMode('period')}
+              aria-pressed={viewMode === 'period'}
+              className={`relative pb-1 text-xs font-semibold transition-colors ${
+                viewMode === 'period' ? 'text-[var(--w-text)]' : 'text-[var(--w-text-muted)] hover:text-[var(--w-text-sec)]'
+              }`}
             >
-              <Activity className="w-3.5 h-3.5 text-[var(--w-text-muted)]" />
-              <span className="dashboard-toolbar-quick-label font-medium">Actions rapides</span>
+              Période
+              {viewMode === 'period' && <span className="absolute left-0 right-0 -bottom-px h-[2px] bg-[var(--w-accent)] rounded-full" />}
+            </button>
+            <button
+              onClick={() => toggleViewMode('session')}
+              aria-pressed={viewMode === 'session'}
+              className={`relative pb-1 text-xs font-semibold transition-colors ${
+                viewMode === 'session' ? 'text-[var(--w-text)]' : 'text-[var(--w-text-muted)] hover:text-[var(--w-text-sec)]'
+              }`}
+            >
+              Session
+              {viewMode === 'session' && <span className="absolute left-0 right-0 -bottom-px h-[2px] bg-[var(--w-accent)] rounded-full" />}
             </button>
           </div>
 
-          {/* RIGHT group */}
-          <div className="dashboard-toolbar-context ms-auto flex min-w-0 flex-wrap items-center gap-3">
-            {(subInfo || onOpenSubscription) && (
-              <div className="dashboard-toolbar-subscription flex min-w-0 flex-wrap items-center gap-2">
-                {subInfo && <SubscriptionStatus info={subInfo} compact onClick={() => nav('settings', { target: 'subscription' })} />}
-                {onOpenSubscription && <SubscriptionPaymentButton onClick={onOpenSubscription} />}
-              </div>
-            )}
+          {/* Date selector — no card, inline */}
+          {viewMode !== 'session' && (
+            <div className="dashboard-toolbar-period relative min-w-0">
+              <button
+                onClick={() => setShowPeriodMenu(!showPeriodMenu)}
+                aria-expanded={showPeriodMenu}
+                title={periodLabel}
+                aria-label={periodLabel}
+                className="flex max-w-full min-h-9 items-center gap-1.5 text-xs text-[var(--w-text-sec)] hover:text-[var(--w-text)] transition-colors"
+              >
+                <Calendar className="w-3.5 h-3.5 shrink-0 text-[var(--w-text-muted)]" />
+                <span className="dashboard-toolbar-period-label text-start font-medium [overflow-wrap:anywhere]">{period === 'today' ? "Aujourd’hui" : periodLabel}</span>
+                <ChevronDown className={`w-3.5 h-3.5 shrink-0 text-[var(--w-text-muted)] transition-transform ${showPeriodMenu ? 'rotate-180' : ''}`} />
+              </button>
+              {showPeriodMenu && (
+                <div className="neo-dashboard-popover absolute top-full left-0 mt-2 w-56 rounded-xl border z-50 py-1">
+                  {periodOptions.map((opt: any) => (
+                    <button
+                      key={opt.value}
+                      onClick={() => { setPeriod(opt.value); setShowPeriodMenu(false); }}
+                      className={`w-full text-left px-4 py-2.5 text-xs font-medium transition-colors ${period === opt.value ? 'bg-[var(--w-hover)] text-[var(--w-text)] font-semibold' : 'text-[var(--w-text-sec)] hover:bg-[var(--w-hover)]'}`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
-            {hasMultiSites && (
-              <DesktopSitePicker
-                dashboard
-                sites={sites}
-                activeSite={currentSite}
-                defaultSiteId={localDefaultSiteId ?? profile?.default_site_id ?? null}
-                onSelect={setCurrentSite}
-                onSetDefault={site => {
-                  void setDefaultSite(site);
-                  return true;
-                }}
-              />
-            )}
-          </div>
+          {/* Actions rapides — inline, no card */}
+          <button
+            onClick={() => setFabOpen(true)}
+            aria-label="Actions rapides"
+            title="Actions rapides"
+            className="flex min-h-9 shrink-0 items-center gap-1.5 text-xs text-[var(--w-text-sec)] hover:text-[var(--w-text)] transition-colors active:scale-95"
+          >
+            <Activity className="w-3.5 h-3.5 text-[var(--w-text-muted)]" />
+            <span className="dashboard-toolbar-quick-label font-medium">Actions rapides</span>
+          </button>
         </div>
 
-        {/* User — compact, no card */}
-        <div className="dashboard-toolbar-profile relative">
-          <button
-            onClick={() => setUserOpen(v => !v)}
-            aria-expanded={userOpen}
-            className="flex min-h-9 items-center gap-2 rounded-lg py-1 pl-0.5 pr-1 transition-colors hover:bg-[var(--w-hover)]"
-          >
-            <div aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--w-accent)] text-[0.6875rem] font-bold text-[var(--w-accent-text)]">
-              {userName.charAt(0).toUpperCase()}
-            </div>
-            <div className="text-left leading-tight">
-              <div className="dashboard-toolbar-user-name truncate text-[0.75rem] font-semibold text-[var(--w-text)]" title={userName}>{userName}</div>
-              <div className="text-[0.5625rem] text-[var(--w-text-muted)] uppercase tracking-wider font-medium">{profile?.role}</div>
-            </div>
-            <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[var(--w-text-muted)]" />
-          </button>
-          {userOpen && (
-            <>
-              <div className="fixed inset-0 z-10" onClick={() => setUserOpen(false)} />
-              <div className="neo-dashboard-popover absolute right-0 mt-2 w-56 border rounded-xl py-1 animate-slide-down z-20">
-                <div className="px-3 py-2.5 border-b border-[var(--w-separator-l)]">
-                  <div className="text-sm font-semibold text-[var(--w-text)] [overflow-wrap:anywhere]">{profile?.full_name}</div>
-                  <div className="text-xs text-[var(--w-text-muted)] [overflow-wrap:anywhere]">{profile?.email}</div>
-                </div>
-                <button onClick={() => { setUserOpen(false); nav('settings'); }} className="w-full text-left px-3 py-2 text-sm hover:bg-[var(--w-hover)] flex items-center gap-2 transition-colors">
-                  <Monitor className="w-4 h-4 text-[var(--w-text-muted)]" /> Paramètres
-                </button>
-                <AppZoomControl />
-                <button onClick={() => { setUserOpen(false); signOut(); }} className="w-full text-left px-3 py-2 text-sm hover:bg-[var(--w-hover)] text-[var(--w-error)] flex items-center gap-2 transition-colors">
-                  <LogOut className="w-4 h-4" /> Déconnexion
-                </button>
-              </div>
-            </>
+        {(subInfo || onOpenSubscription) && (
+          <div className="dashboard-toolbar-subscription flex min-w-0 flex-wrap items-center gap-2">
+            {subInfo && <SubscriptionStatus info={subInfo} compact onClick={() => nav('settings', { target: 'subscription' })} />}
+            {onOpenSubscription && <SubscriptionPaymentButton onClick={onOpenSubscription} />}
+          </div>
+        )}
+
+        <div className="dashboard-toolbar-context">
+          {hasMultiSites && (
+            <DesktopSitePicker
+              dashboard
+              sites={sites}
+              activeSite={currentSite}
+              defaultSiteId={localDefaultSiteId ?? profile?.default_site_id ?? null}
+              onSelect={setCurrentSite}
+              onSetDefault={site => {
+                void setDefaultSite(site);
+                return true;
+              }}
+            />
           )}
+
+          {/* User — compact, no card */}
+          <div className="dashboard-toolbar-profile relative min-w-0">
+            <button
+              onClick={() => setUserOpen(v => !v)}
+              aria-expanded={userOpen}
+              className="flex min-h-9 max-w-full min-w-0 items-center gap-2 rounded-lg py-1 pl-0.5 pr-1 transition-colors hover:bg-[var(--w-hover)]"
+            >
+              <div aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--w-accent)] text-[0.6875rem] font-bold text-[var(--w-accent-text)]">
+                {userName.charAt(0).toUpperCase()}
+              </div>
+              <div className="min-w-0 text-left leading-tight">
+                <div className="dashboard-toolbar-user-name text-[0.75rem] font-semibold text-[var(--w-text)]" title={userName}>{userName}</div>
+                <div className="text-[0.5625rem] text-[var(--w-text-muted)] uppercase tracking-wider font-medium">{profile?.role}</div>
+              </div>
+              <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[var(--w-text-muted)]" />
+            </button>
+            {userOpen && (
+              <>
+                <div className="fixed inset-0 z-10" onClick={() => setUserOpen(false)} />
+                <div className="neo-dashboard-popover dashboard-profile-panel absolute end-0 mt-2 w-56 border rounded-xl py-1 animate-slide-down z-20">
+                  <div className="px-3 py-2.5 border-b border-[var(--w-separator-l)]">
+                    <div className="text-sm font-semibold text-[var(--w-text)] [overflow-wrap:anywhere]">{profile?.full_name}</div>
+                    <div className="text-xs text-[var(--w-text-muted)] [overflow-wrap:anywhere]">{profile?.email}</div>
+                  </div>
+                  <button onClick={() => { setUserOpen(false); nav('settings'); }} className="w-full text-left px-3 py-2 text-sm hover:bg-[var(--w-hover)] flex items-center gap-2 transition-colors">
+                    <Monitor className="w-4 h-4 text-[var(--w-text-muted)]" /> Paramètres
+                  </button>
+                  <AppZoomControl />
+                  <button onClick={() => { setUserOpen(false); signOut(); }} className="w-full text-left px-3 py-2 text-sm hover:bg-[var(--w-hover)] text-[var(--w-error)] flex items-center gap-2 transition-colors">
+                    <LogOut className="w-4 h-4" /> Déconnexion
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
         </div>
       </div>
 

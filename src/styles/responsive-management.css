@@ -91,15 +91,6 @@
   }
 }
 
-@container dashboard-layout (max-width: 66rem) {
-  .management-window-content .dashboard-toolbar {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "title profile" "controls controls";
-    padding-inline: 0;
-  }
-
-}
-
 @container management-window (width < 55rem) {
   .management-window-content .waarwi-sales-table-view { display: none; }
   .management-window-content .waarwi-sales-list { display: block; }
@@ -133,7 +124,6 @@
 }
 
 @container management-window (width < 28rem) {
-  .management-window-content .dashboard-toolbar-context { margin-inline-start: 0; }
   .management-window-content .waarwi-sale-summary { flex-wrap: wrap; }
   .management-window-content .waarwi-sale-amount { margin-inline-start: auto; }
 }

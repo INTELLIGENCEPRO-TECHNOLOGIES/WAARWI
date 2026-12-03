@@ -12,6 +12,7 @@ import { ConfirmDialog, Modal } from '../components/Modal';
 import { EmptyState } from '../components/EmptyState';
 import { PageSearch } from '../components/PageSearch';
 import { SearchableSelect } from '../components/SearchableSelect';
+import { ResizableHeading, ResizableTable, type TableColumn } from '../components/ResizableTable';
 import type { Article, Category, VehicleBrand } from '../lib/types';
 import { isAutoParts } from '../lib/types';
 import { CategoryPickerModal, DesktopListView, FullScreenArticleEdit, MobileArticleEdit } from './ArticlesComponents';
@@ -26,6 +27,15 @@ type FormMode = 'create' | 'edit';
 type EditorSurface = 'mobile' | 'desktop';
 type SaveState = 'idle' | 'dirty' | 'saving' | 'saved' | 'error';
 type SaveIntent = 'stay' | 'new' | 'close';
+
+const browseColumns: TableColumn[] = [
+  { id: 'selection', width: '2.75rem' },
+  { id: 'name', width: 'min(15rem, 80cqi)', minWidth: 160 },
+  { id: 'category', width: '8.5rem', minWidth: 90 },
+  { id: 'price', width: '9rem', minWidth: 120 },
+  { id: 'margin', width: '5.5rem', minWidth: 74 },
+  { id: 'actions', width: 'max(82px, 5rem)' },
+];
 
 const bulkActions = [
   { value: 'category', label: 'Changer la catégorie' },
@@ -930,22 +940,23 @@ export function Articles() {
               />
             ) : (
               <div className="overflow-hidden">
-                <div className="waarwi-table-scroll overflow-y-auto" style={{ maxHeight: 'calc(100vh - 300px)' }}>
-                <table className="waarwi-article-table w-full text-sm">
+                <div className="waarwi-table-scroll waarwi-resizable-table-scroll overflow-y-auto" style={{ maxHeight: 'calc(100vh - 300px)' }}>
+                <ResizableTable preferenceKey="articles-browse" primaryColumn="name" className="waarwi-article-table text-sm" aria-label="Articles, liste de consultation"
+                  columns={browseColumns.filter(({ id }) => (id !== 'selection' || selectionMode) && (id !== 'margin' || can('view_margins')))}>
                   <thead className="text-[0.6875rem] text-[var(--w-text-sec)] border-b border-[var(--w-separator)] sticky top-0 z-10 bg-[var(--w-surface-el)]">
                     <tr>
-                      {selectionMode && <th className="px-3 py-3 w-10"><button onClick={allFilteredSelected ? clearSelection : selectAllFiltered} className="text-brand-700">{allFilteredSelected ? <CheckSquare className="w-4 h-4" /> : <Square className="w-4 h-4" />}</button></th>}
-                      <th className="px-4 py-3 text-left font-semibold cursor-pointer select-none hover:text-brand-700 transition-colors min-w-0" onClick={() => { setSortCol('name'); setSortDir(d => sortCol === 'name' ? (d === 'asc' ? 'desc' : 'asc') : 'asc'); }}>
+                      {selectionMode && <ResizableHeading column="selection" className="px-3 py-3"><button onClick={allFilteredSelected ? clearSelection : selectAllFiltered} className="text-brand-700">{allFilteredSelected ? <CheckSquare className="w-4 h-4" /> : <Square className="w-4 h-4" />}</button></ResizableHeading>}
+                      <ResizableHeading column="name" label="Article" className="px-4 py-3 text-left font-semibold cursor-pointer select-none hover:text-brand-700 transition-colors min-w-0" onClick={() => { setSortCol('name'); setSortDir(d => sortCol === 'name' ? (d === 'asc' ? 'desc' : 'asc') : 'asc'); }}>
                         <span className="inline-flex items-center gap-1">Article {sortCol === 'name' ? (sortDir === 'asc' ? <ChevronUp className="w-3 h-3 text-brand-600" /> : <ChevronDown className="w-3 h-3 text-brand-600" />) : <ChevronDown className="w-3 h-3 opacity-30" />}</span>
-                      </th>
-                      <th className="px-4 py-3 text-left font-semibold cursor-pointer select-none hover:text-brand-700 transition-colors" onClick={() => { setSortCol('category'); setSortDir(d => sortCol === 'category' ? (d === 'asc' ? 'desc' : 'asc') : 'asc'); }}>
+                      </ResizableHeading>
+                      <ResizableHeading column="category" label="Catégorie" className="px-4 py-3 text-left font-semibold cursor-pointer select-none hover:text-brand-700 transition-colors" onClick={() => { setSortCol('category'); setSortDir(d => sortCol === 'category' ? (d === 'asc' ? 'desc' : 'asc') : 'asc'); }}>
                         <span className="inline-flex items-center gap-1">Catégorie {sortCol === 'category' ? (sortDir === 'asc' ? <ChevronUp className="w-3 h-3 text-brand-600" /> : <ChevronDown className="w-3 h-3 text-brand-600" />) : <ChevronDown className="w-3 h-3 opacity-30" />}</span>
-                      </th>
-                      <th className="px-4 py-3 text-right font-semibold cursor-pointer select-none hover:text-brand-700 transition-colors" onClick={() => { setSortCol('price'); setSortDir(d => sortCol === 'price' ? (d === 'asc' ? 'desc' : 'asc') : 'asc'); }}>
+                      </ResizableHeading>
+                      <ResizableHeading column="price" label="Prix de vente" className="px-4 py-3 text-right font-semibold cursor-pointer select-none hover:text-brand-700 transition-colors" onClick={() => { setSortCol('price'); setSortDir(d => sortCol === 'price' ? (d === 'asc' ? 'desc' : 'asc') : 'asc'); }}>
                         <span className="inline-flex items-center gap-1 justify-end">Prix vente {sortCol === 'price' ? (sortDir === 'asc' ? <ChevronUp className="w-3 h-3 text-brand-600" /> : <ChevronDown className="w-3 h-3 text-brand-600" />) : <ChevronDown className="w-3 h-3 opacity-30" />}</span>
-                      </th>
-                      {can('view_margins') && <th className="px-4 py-3 text-right font-semibold">Marge</th>}
-                      <th className="px-4 py-3 text-right font-semibold"></th>
+                      </ResizableHeading>
+                      {can('view_margins') && <ResizableHeading column="margin" label="Marge" className="px-4 py-3 text-right font-semibold" />}
+                      <ResizableHeading column="actions" className="px-4 py-3 text-right font-semibold" />
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--w-separator)]">
@@ -972,7 +983,7 @@ export function Articles() {
                       );
                     })}
                   </tbody>
-                </table>
+                </ResizableTable>
                 </div>
               </div>
             )}

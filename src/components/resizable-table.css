@@ -1,0 +1,56 @@
+.waarwi-resizable-table-scroll {
+  container-type: inline-size;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+
+.waarwi-resizable-table {
+  --w-table-effective-width: var(--w-table-width);
+  table-layout: fixed;
+}
+
+.waarwi-resizable-table,
+.waarwi-table-heading {
+  transition-property: none;
+}
+
+.waarwi-resizable-table :is(td, th) {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 767.98px) {
+  .waarwi-stock-list-table { --w-table-effective-width: var(--w-table-compact-width); }
+}
+
+.waarwi-table-heading[data-can-resize] {
+  position: relative;
+  padding-inline-end: max(.75rem, 14px);
+}
+
+.waarwi-column-resizer {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: 14px;
+  border: 0;
+  padding: 0;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.waarwi-column-resizer::after {
+  content: '';
+  position: absolute;
+  inset-block: 25%;
+  inset-inline-end: 4px;
+  inline-size: 1px;
+  background: var(--w-separator);
+}
+
+.waarwi-column-resizer:is(:hover, :focus-visible, [data-resizing])::after {
+  inline-size: 2px;
+  background: var(--w-text-sec);
+}

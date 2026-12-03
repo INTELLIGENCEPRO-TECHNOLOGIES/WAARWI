@@ -618,32 +618,69 @@ p { line-height: 1.6; }
   .dashboard-desktop { container: dashboard-layout / inline-size; }
   .dashboard-toolbar {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas: "title controls profile";
+    position: relative;
+    grid-template-columns: max-content max-content max-content minmax(0, 1fr);
+    grid-template-areas: "title controls subscription account";
     align-items: center;
-    column-gap: 1rem;
-    row-gap: 0.25rem;
+    gap: .25rem .75rem;
     min-height: 72px;
     padding-block: 0.5rem;
     padding-inline: var(--dashboard-toolbar-start, 1rem) 1rem;
   }
   .dashboard-toolbar-title { grid-area: title; }
-  .dashboard-toolbar-controls { grid-area: controls; }
-  .dashboard-toolbar-profile { grid-area: profile; justify-self: end; }
+  .dashboard-toolbar-controls {
+    grid-area: controls;
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+    gap: .65rem;
+  }
+  .dashboard-toolbar-subscription { grid-area: subscription; }
   .dashboard-with-shell-header .dashboard-toolbar-subscription { display: none; }
-  .dashboard-toolbar-site-name { max-width: 9rem; }
-  .dashboard-toolbar-user-name { max-width: 12rem; }
+  .dashboard-toolbar-context {
+    grid-area: account;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-inline-size: 0;
+    gap: .5rem;
+  }
+  .dashboard-toolbar-context > .neo-desktop-site-picker { position: static; }
+  .dashboard-toolbar-context > * { flex: 0 1 auto; }
+  .dashboard-toolbar-context .neo-desktop-site-trigger > .dashboard-toolbar-site-name,
+  .dashboard-toolbar-user-name {
+    min-inline-size: 0;
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .dashboard-toolbar-context .neo-desktop-site-panel { inline-size: min(22rem, 100cqi); }
+  .dashboard-profile-panel { max-inline-size: 100cqi; }
 
-  @container dashboard-layout (max-width: 78rem) {
-    .dashboard-toolbar { column-gap: 0.625rem; }
+  @container dashboard-layout (max-width: 69rem) {
+    .dashboard-toolbar {
+      grid-template-columns: max-content minmax(0, 1fr);
+      grid-template-areas: "title subscription" "controls account";
+    }
+    .dashboard-toolbar-subscription { justify-self: end; }
     .dashboard-toolbar-quick-label { display: none; }
-    .dashboard-toolbar-site-name { max-width: 6rem; }
-    .dashboard-toolbar-user-name { max-width: 8rem; }
   }
 
-  @container dashboard-layout (max-width: 56rem) {
-    .dashboard-toolbar-site-name { max-width: 5rem; }
-    .dashboard-toolbar-user-name { max-width: 7rem; }
+  @container dashboard-layout (max-width: 48rem) {
+    .dashboard-toolbar-period-label { display: none; }
+  }
+
+  @container dashboard-layout (max-width: 29rem) {
+    .dashboard-toolbar {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "title" "controls" "account" "subscription";
+    }
+    .dashboard-toolbar-controls { flex-wrap: wrap; }
+    .dashboard-toolbar-period { position: static; }
+    .dashboard-toolbar-period .neo-dashboard-popover { max-inline-size: 100cqi; }
+    .dashboard-toolbar-context { justify-content: space-between; }
+    .dashboard-toolbar-subscription { justify-self: start; }
   }
 
   /* ── POS command bar ─────────────────────────────────── */

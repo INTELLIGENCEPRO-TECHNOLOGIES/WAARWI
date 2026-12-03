@@ -3,6 +3,7 @@ import { Package, Trash2, X, Plus, Search, ChevronDown, ChevronUp, ChevronRight,
 import type { Article, Category, VehicleBrand } from '../lib/types';
 import { DocPanel, Modal } from '../components/Modal';
 import { PageSearch } from '../components/PageSearch';
+import { ResizableHeading, ResizableTable, type TableColumn } from '../components/ResizableTable';
 import './ArticleCatalog.css';
 type TierDefinition = { id: string; tier_name: string; sort_order: number; is_default: boolean };
 type Form = Partial<Article> & { stock_init?: number };
@@ -662,6 +663,20 @@ const ALL_OPTIONAL_COLUMNS: { key: ColumnKey; label: string }[] = [
   { key: 'stock', label: 'Stock' },
 ];
 const DEFAULT_VISIBLE: ColumnKey[] = ['internal_ref', 'oem_ref', 'category', 'sale_price', 'stock'];
+const editColumns: (TableColumn & { id: ColumnKey | 'selection' | 'name' | 'actions' })[] = [
+  { id: 'selection', width: '2.5rem' },
+  { id: 'name', width: 'min(16rem, 80cqi)', minWidth: 170 },
+  { id: 'internal_ref', width: '6.75rem', minWidth: 78, compactHidden: true },
+  { id: 'oem_ref', width: '6.75rem', minWidth: 78, compactHidden: true },
+  { id: 'category', width: '6.5rem', minWidth: 84 },
+  { id: 'brand', width: '7rem', minWidth: 74 },
+  { id: 'barcode', width: '8rem', minWidth: 84 },
+  { id: 'unit', width: '4.5rem' },
+  { id: 'sale_price', width: 'max(146px, 8.25rem)', minWidth: 136 },
+  { id: 'purchase_price', width: 'max(146px, 8.25rem)', minWidth: 136, compactHidden: true },
+  { id: 'stock', width: '4rem' },
+  { id: 'actions', width: 'max(94px, 5.25rem)' },
+];
 
 function useColumnPrefs(): [Set<ColumnKey>, (k: ColumnKey) => void] {
   const [visible, setVisible] = useState<Set<ColumnKey>>(() => {
@@ -737,72 +752,67 @@ export function DesktopListView({ articles, categoryMap: _categoryMap, stockMap,
   };
 
   const showCol = (k: ColumnKey) => visibleCols.has(k) && (k !== 'stock' || showStock) && (k !== 'purchase_price' || _showPurchase);
+  const columns = editColumns.filter(({ id }) => id === 'name' || id === 'actions' || (id === 'selection' ? selectionMode : showCol(id)));
 
   return (
     <div className="border-y border-[var(--w-separator)]">
-      <div className="waarwi-table-scroll overflow-auto" style={{ maxHeight: 'calc(100vh - 300px)' }}>
-        <table className="waarwi-article-edit-table w-full text-xs">
+      <div className="waarwi-table-scroll waarwi-resizable-table-scroll overflow-auto" style={{ maxHeight: 'calc(100vh - 300px)' }}>
+        <ResizableTable preferenceKey="articles-edit" primaryColumn="name" columns={columns} className="waarwi-article-edit-table text-xs" aria-label="Articles, édition en liste">
           <thead className="bg-[var(--w-surface-el)] text-[0.6875rem] text-[var(--w-text-sec)] border-b border-[var(--w-separator)] sticky top-0 z-10">
             <tr>
               {selectionMode && (
-                <th className="px-2 py-2.5 w-8 bg-[var(--w-surface-el)]">
+                <ResizableHeading column="selection" className="px-2 py-2.5 bg-[var(--w-surface-el)]">
                   <button onClick={onSelectAll} className="text-brand-700">{allSelected ? <CheckSquare className="w-3.5 h-3.5" /> : <Square className="w-3.5 h-3.5" />}</button>
-                </th>
+                </ResizableHeading>
               )}
-              <th className="article-designation-column px-2 py-2.5 text-left font-semibold bg-[var(--w-surface-el)] cursor-pointer select-none hover:text-brand-700 transition-colors" onClick={() => onSort?.('name')}>
+              <ResizableHeading column="name" label="Désignation" className="article-designation-column px-2 py-2.5 text-left font-semibold bg-[var(--w-surface-el)] cursor-pointer select-none hover:text-brand-700 transition-colors" onClick={() => onSort?.('name')}>
                 <span className="inline-flex items-center gap-1">Désignation <SortIcon col="name" /></span>
-              </th>
+              </ResizableHeading>
               {showCol('internal_ref') && (
-                <th className="article-secondary-column px-2 py-2.5 text-left font-semibold min-w-[110px] bg-[var(--w-surface-el)] cursor-pointer select-none hover:text-brand-700 transition-colors" onClick={() => onSort?.('ref')}>
+                <ResizableHeading column="internal_ref" label="Réf. interne" className="article-secondary-column px-2 py-2.5 text-left font-semibold bg-[var(--w-surface-el)] cursor-pointer select-none hover:text-brand-700 transition-colors" onClick={() => onSort?.('ref')}>
                   <span className="inline-flex items-center gap-1">Réf. interne <SortIcon col="ref" /></span>
-                </th>
+                </ResizableHeading>
               )}
               {showCol('oem_ref') && (
-                <th className="article-secondary-column px-2 py-2.5 text-left font-semibold min-w-[110px] bg-[var(--w-surface-el)] cursor-pointer select-none hover:text-brand-700 transition-colors" onClick={() => onSort?.('oem_ref')}>
+                <ResizableHeading column="oem_ref" label="Réf. OEM" className="article-secondary-column px-2 py-2.5 text-left font-semibold bg-[var(--w-surface-el)] cursor-pointer select-none hover:text-brand-700 transition-colors" onClick={() => onSort?.('oem_ref')}>
                   <span className="inline-flex items-center gap-1">Réf. OEM <SortIcon col="oem_ref" /></span>
-                </th>
+                </ResizableHeading>
               )}
               {showCol('category') && (
-                <th className="px-2 py-2.5 text-left font-semibold min-w-[120px] bg-[var(--w-surface-el)] cursor-pointer select-none hover:text-brand-700 transition-colors" onClick={() => onSort?.('category')}>
+                <ResizableHeading column="category" label="Catégorie" className="px-2 py-2.5 text-left font-semibold bg-[var(--w-surface-el)] cursor-pointer select-none hover:text-brand-700 transition-colors" onClick={() => onSort?.('category')}>
                   <span className="inline-flex items-center gap-1">Catégorie <SortIcon col="category" /></span>
-                </th>
+                </ResizableHeading>
               )}
               {showCol('brand') && (
-                <th className="px-2 py-2.5 text-left font-semibold min-w-[100px] bg-[var(--w-surface-el)]">
-                  <span className="inline-flex items-center gap-1">Marque</span>
-                </th>
+                <ResizableHeading column="brand" label="Marque" className="px-2 py-2.5 text-left font-semibold bg-[var(--w-surface-el)]" />
               )}
               {showCol('barcode') && (
-                <th className="px-2 py-2.5 text-left font-semibold min-w-[120px] bg-[var(--w-surface-el)]">
-                  <span className="inline-flex items-center gap-1">Code barre</span>
-                </th>
+                <ResizableHeading column="barcode" label="Code barre" className="px-2 py-2.5 text-left font-semibold bg-[var(--w-surface-el)]" />
               )}
               {showCol('unit') && (
-                <th className="px-2 py-2.5 text-left font-semibold min-w-[70px] bg-[var(--w-surface-el)]">
-                  <span className="inline-flex items-center gap-1">Unité</span>
-                </th>
+                <ResizableHeading column="unit" label="Unité" className="px-2 py-2.5 text-left font-semibold bg-[var(--w-surface-el)]" />
               )}
               {showCol('sale_price') && (
-                <th className="px-2 py-2.5 text-right font-semibold min-w-[90px] bg-[var(--w-surface-el)] cursor-pointer select-none hover:text-brand-700 transition-colors" onClick={() => onSort?.('price')}>
+                <ResizableHeading column="sale_price" label="Prix de vente" className="px-2 py-2.5 text-right font-semibold bg-[var(--w-surface-el)] cursor-pointer select-none hover:text-brand-700 transition-colors" onClick={() => onSort?.('price')}>
                   <span className="inline-flex items-center gap-1 justify-end">Prix de vente <SortIcon col="price" /></span>
-                </th>
+                </ResizableHeading>
               )}
               {showCol('purchase_price') && (
-                <th className="article-secondary-column px-2 py-2.5 text-right font-semibold min-w-[90px] bg-[var(--w-surface-el)] cursor-pointer select-none hover:text-brand-700 transition-colors" onClick={() => onSort?.('purchase_price')}>
+                <ResizableHeading column="purchase_price" label="Prix d’achat" className="article-secondary-column px-2 py-2.5 text-right font-semibold bg-[var(--w-surface-el)] cursor-pointer select-none hover:text-brand-700 transition-colors" onClick={() => onSort?.('purchase_price')}>
                   <span className="inline-flex items-center gap-1 justify-end">Prix d'achat <SortIcon col="purchase_price" /></span>
-                </th>
+                </ResizableHeading>
               )}
               {showCol('stock') && (
-                <th className="px-2 py-2.5 text-right font-semibold min-w-[50px] bg-[var(--w-surface-el)] cursor-pointer select-none hover:text-brand-700 transition-colors" onClick={() => onSort?.('stock')}>
+                <ResizableHeading column="stock" label="Stock" className="px-2 py-2.5 text-right font-semibold bg-[var(--w-surface-el)] cursor-pointer select-none hover:text-brand-700 transition-colors" onClick={() => onSort?.('stock')}>
                   <span className="inline-flex items-center gap-1 justify-end">Stock <SortIcon col="stock" /></span>
-                </th>
+                </ResizableHeading>
               )}
-              <th className="px-2 py-2.5 text-center font-semibold w-20 bg-[var(--w-surface-el)]">
+              <ResizableHeading column="actions" className="px-2 py-2.5 text-center font-semibold bg-[var(--w-surface-el)]">
                 <div className="inline-flex items-center gap-1">
                   <span>Actions</span>
                   <ColumnSettingsDropdown visible={visibleCols} onToggle={toggleCol} />
                 </div>
-              </th>
+              </ResizableHeading>
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--w-separator-l)]">
@@ -820,28 +830,28 @@ export function DesktopListView({ articles, categoryMap: _categoryMap, stockMap,
                     </td>
                   )}
                   <td className="px-2 py-1.5">
-                    <div className="flex items-center gap-1.5">
-                      <div className="article-designation-field flex-1 min-w-0 text-xs font-semibold" data-designation={designation}>
+                    <div className="article-designation-cell">
+                      <div className="article-designation-field min-w-0 text-xs font-semibold" data-designation={designation}>
                         <textarea rows={1} value={designation} aria-label={`Désignation de ${a.name}`}
                           onChange={e => onUpdateEdit(a.id, 'name', e.target.value.replace(/[\r\n]+/g, ' '))}
                           onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) e.preventDefault(); }}
-                          className="w-textarea-ul px-1 py-1 text-xs font-semibold" />
+                          className="w-textarea-ul px-1" />
                       </div>
-                      {!tracksStock && <span className="shrink-0 text-[0.5rem] font-bold text-[var(--w-text-muted)] whitespace-nowrap">Service</span>}
+                      {!tracksStock && <span className="article-service-badge text-xs font-semibold text-[var(--w-text-sec)]">Service</span>}
+                      {(showCol('internal_ref') || showCol('oem_ref') || showCol('purchase_price')) && (
+                        <details className="article-table-detail">
+                          <summary aria-label={`Détails de ${a.name}`}><ChevronDown size={16} aria-hidden="true" /></summary>
+                          {showCol('internal_ref') && <span className="block break-all text-[var(--w-text-sec)]">Réf. interne {a.internal_ref || '—'}</span>}
+                          {showCol('oem_ref') && <span className="block break-all text-[var(--w-text-sec)]">Réf. OEM {a.oem_ref || '—'}</span>}
+                          {showCol('purchase_price') && (
+                            <label className="grid gap-2">Prix d’achat
+                              <input type="number" value={getVal(a, 'purchase_price') || ''} onChange={e => onUpdateEdit(a.id, 'purchase_price', e.target.value)}
+                                className="article-list-price w-input-ul w-full num" min="0" />
+                            </label>
+                          )}
+                        </details>
+                      )}
                     </div>
-                    {(showCol('internal_ref') || showCol('oem_ref') || showCol('purchase_price')) && (
-                      <details className="article-table-detail">
-                        <summary aria-label={`Détails de ${a.name}`}><ChevronDown size={16} aria-hidden="true" /></summary>
-                        {showCol('internal_ref') && <span className="block break-all text-[var(--w-text-sec)]">Réf. interne {a.internal_ref || '—'}</span>}
-                        {showCol('oem_ref') && <span className="block break-all text-[var(--w-text-sec)]">Réf. OEM {a.oem_ref || '—'}</span>}
-                        {showCol('purchase_price') && (
-                          <label className="grid gap-2">Prix d’achat
-                            <input type="number" value={getVal(a, 'purchase_price') || ''} onChange={e => onUpdateEdit(a.id, 'purchase_price', e.target.value)}
-                              className="w-input-ul w-full num" min="0" />
-                          </label>
-                        )}
-                      </details>
-                    )}
                   </td>
                   {showCol('internal_ref') && (
                     <td className="article-secondary-column px-2 py-1.5">
@@ -881,14 +891,14 @@ export function DesktopListView({ articles, categoryMap: _categoryMap, stockMap,
                   )}
                   {showCol('sale_price') && (
                     <td className="px-2 py-1.5">
-                      <input type="number" value={getVal(a, 'sale_price') || ''} onChange={e => onUpdateEdit(a.id, 'sale_price', e.target.value)}
-                        className="w-input-ul w-full text-xs font-bold text-right text-slate-900 num" min="0" />
+                      <input type="number" inputMode="decimal" aria-label={`Prix de vente de ${a.name}`} value={getVal(a, 'sale_price') || ''} onChange={e => onUpdateEdit(a.id, 'sale_price', e.target.value)}
+                        className="article-list-price w-input-ul w-full text-xs font-bold text-right text-slate-900 num" min="0" />
                     </td>
                   )}
                   {showCol('purchase_price') && (
                     <td className="article-secondary-column px-2 py-1.5">
-                      <input type="number" value={getVal(a, 'purchase_price') || ''} onChange={e => onUpdateEdit(a.id, 'purchase_price', e.target.value)}
-                        className="w-input-ul w-full text-xs font-bold text-right text-slate-900 num" min="0" />
+                      <input type="number" inputMode="decimal" aria-label={`Prix d’achat de ${a.name}`} value={getVal(a, 'purchase_price') || ''} onChange={e => onUpdateEdit(a.id, 'purchase_price', e.target.value)}
+                        className="article-list-price w-input-ul w-full text-xs font-bold text-right text-slate-900 num" min="0" />
                     </td>
                   )}
                   {showCol('stock') && (
@@ -910,7 +920,7 @@ export function DesktopListView({ articles, categoryMap: _categoryMap, stockMap,
               );
             })}
           </tbody>
-        </table>
+        </ResizableTable>
       </div>
       <CategoryPickerModal
         open={catPickOpen}
