@@ -1,4 +1,5 @@
 import { useRealtimeRefresh, useRealtimeTick } from '../lib/useRealtimeData';
+import { useManagementViewport } from '../lib/useManagementViewport';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Loader2, Package, Check, Download, X, Filter, CheckCircle2, RefreshCw, ChevronLeft, ChevronRight, CheckSquare } from 'lucide-react';
 import { supabase } from '../lib/supabase';
@@ -37,6 +38,7 @@ const catalogColumns: TableColumn[] = [
 ];
 
 export function MasterCatalog() {
+  const desktop = useManagementViewport() === 'desktop';
   const { tenant, currentSite, sites } = useApp();
   const { success, error: toastError } = useToast();
   const sharedArticles = (tenant as any)?.settings?.shared_articles !== false;
@@ -374,7 +376,7 @@ export function MasterCatalog() {
   if (loading || !catalog) {
     return (
       <div className="article-page">
-        <header className="article-page-header"><div className="article-page-title"><h1>Catalogue maître</h1></div></header>
+        <header className="article-page-header waarwi-inline-page-title"><div className="article-page-title"><h1>Catalogue maître</h1></div></header>
         {loading ? (
           <div className="article-status-line mt-3" role="status"><Loader2 size={16} className="animate-spin" aria-hidden="true" />Chargement du catalogue…</div>
         ) : (
@@ -386,33 +388,58 @@ export function MasterCatalog() {
     );
   }
 
+  const importLabel = selected.size ? 'Importer la sélection' : 'Importer le catalogue';
+  const filterLabel = activeFilterCount > 0 ? `Filtres (${activeFilterCount})` : 'Filtres';
+  const refreshCommand = (
+    <button type="button" onClick={() => refreshImportedIds()} disabled={refreshing} className="btn-secondary article-button master-catalog-refresh" aria-label="Actualiser le statut des articles importés" title={desktop ? "Actualiser" : undefined}>
+      <RefreshCw size={15} aria-hidden="true" className={refreshing ? 'animate-spin' : ''} />
+    </button>
+  );
+  const importCommand = (
+    <button type="button" disabled={importing} onClick={openImport} title={desktop ? importLabel : undefined} aria-label={desktop ? importLabel : undefined} className="btn-primary article-button catalog-desktop-only">
+      {importing ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <Download size={15} aria-hidden="true" />}
+      {desktop ? <span className="waarwi-compact-toolbar-label">{importLabel}</span> : importLabel}
+    </button>
+  );
+  const filterCommand = (
+    <button type="button" className="btn-secondary article-button catalog-desktop-only" onClick={() => setFiltersOpen(true)} title={desktop ? filterLabel : undefined} aria-label={desktop ? filterLabel : undefined}>
+      <Filter size={15} aria-hidden="true" />{desktop ? <span className="waarwi-compact-toolbar-label">Filtres</span> : "Filtres"}{activeFilterCount > 0 && <span className="num">({activeFilterCount})</span>}
+    </button>
+  );
+
   return (
     <div className="article-page master-catalog-page space-y-3">
       <header className="article-page-header">
-        <div className="article-page-title">
-          <h1>Catalogue maître</h1>
-          <button type="button" onClick={() => refreshImportedIds()} disabled={refreshing} className="btn-secondary article-button master-catalog-refresh" aria-label="Actualiser le statut des articles importés">
-            <RefreshCw size={15} aria-hidden="true" className={refreshing ? 'animate-spin' : ''} />
-          </button>
-          <button type="button" disabled={importing} onClick={openImport} className="btn-primary article-button catalog-desktop-only">
-            {importing ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <Download size={15} aria-hidden="true" />}
-            {selected.size ? 'Importer la sélection' : 'Importer le catalogue'}
-          </button>
-        </div>
-        <PageSearch value={searchInput} onChange={handleSearchInput} placeholder="Rechercher un article…"
-          rightSlot={<button type="button" className="btn-secondary article-button catalog-desktop-only" onClick={() => setFiltersOpen(true)}>
-            <Filter size={15} aria-hidden="true" />Filtres{activeFilterCount > 0 && <span className="num">({activeFilterCount})</span>}
-          </button>}
-        />
-        <div role="group" aria-label="Actions du catalogue" className="master-catalog-mobile-actions">
-          <button type="button" className="btn-secondary article-button" onClick={() => setFiltersOpen(true)}>
-            <Filter size={15} aria-hidden="true" /><span>Filtres{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}</span>
-          </button>
-          <button type="button" disabled={importing} onClick={openImport} className="btn-primary article-button">
-            {importing ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <Download size={15} aria-hidden="true" />}
-            <span>{selected.size ? 'Importer la sélection' : 'Importer le catalogue'}</span>
-          </button>
-        </div>
+        {desktop ? (
+          <div className="waarwi-desktop-toolbar waarwi-desktop-catalog-toolbar">
+            <div className="waarwi-desktop-toolbar-group">
+              <PageSearch value={searchInput} onChange={handleSearchInput} placeholder="Rechercher un article…" />
+            </div>
+            <div className="waarwi-desktop-toolbar-group">{importCommand}</div>
+            <div className="waarwi-desktop-toolbar-group">{filterCommand}</div>
+            <div className="waarwi-desktop-toolbar-group">{refreshCommand}</div>
+          </div>
+        ) : (
+          <>
+            <div className="article-page-title">
+              <h1 className="waarwi-inline-page-title">Catalogue maître</h1>
+              {refreshCommand}
+              {importCommand}
+            </div>
+            <PageSearch value={searchInput} onChange={handleSearchInput} placeholder="Rechercher un article…"
+              rightSlot={filterCommand}
+            />
+            <div role="group" aria-label="Actions du catalogue" className="master-catalog-mobile-actions">
+              <button type="button" className="btn-secondary article-button" onClick={() => setFiltersOpen(true)}>
+                <Filter size={15} aria-hidden="true" /><span>Filtres{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}</span>
+              </button>
+              <button type="button" disabled={importing} onClick={openImport} className="btn-primary article-button">
+                {importing ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <Download size={15} aria-hidden="true" />}
+                <span>{selected.size ? 'Importer la sélection' : 'Importer le catalogue'}</span>
+              </button>
+            </div>
+          </>
+        )}
         <div className="article-toolbar article-muted">
           <span className="num">{filtered.length} / {items.length} articles</span>
           <span className="num">{importedIds.size} importé{importedIds.size === 1 ? '' : 's'}</span>
@@ -483,11 +510,11 @@ export function MasterCatalog() {
                 const imported = importedIds.has(item.id);
                 return (
                   <tr key={item.id} data-selected={selected.has(item.id)}>
-                    <td className="master-catalog-check">
+                    <td data-table-cell="selection" className="master-catalog-check">
                       {imported ? <CheckCircle2 size={17} title="Déjà importé" />
                         : <input type="checkbox" checked={selected.has(item.id)} onChange={() => toggleSelect(item.id)} aria-label={`Sélectionner ${item.designation}`} />}
                     </td>
-                    <th scope="row" className="master-catalog-name">
+                    <th data-table-cell="main" scope="row" className="master-catalog-name">
                       <strong>{item.designation}</strong>
                       {imported && <small>Déjà importé</small>}
                     </th>

@@ -43,7 +43,7 @@ export function AccountingPeriodBooks({mode,mobilePostingAction,children}:{
  const balanceRows = (data?.rows ?? []).filter((row): row is Balance => !('line_id' in row));
  const ledgerRows = (data?.rows ?? []).filter((row): row is Ledger => 'line_id' in row);
  const compactBalanceControls=mobile&&!!mobilePostingAction;
- const accountSearch=<input type="search" className={mobile?'input acc-mobile-command-wide acc-mobile-search-input':'input flex-1 min-w-0'}
+ const accountSearch=<input data-desktop-search type="search" className={mobile?'input acc-mobile-command-wide acc-mobile-search-input':'input flex-1 min-w-0'}
    aria-label="Compte ou intitulé" placeholder="Compte ou intitulé" value={form.search} onChange={e=>setForm(p=>({...p,search:e.target.value}))}/>;
  const showReport=<button className="btn-primary" disabled={loading||exporting}><Search size={15}/>Afficher</button>;
  return <section className="acc-fill acc-period-books space-y-2">

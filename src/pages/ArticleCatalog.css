@@ -349,12 +349,12 @@
 }
 
 @container article-catalog (max-width: 45rem) {
-  .master-catalog-table,
-  .master-catalog-table tbody {
+  .master-catalog-table:where(:not([data-desktop-table])),
+  .master-catalog-table:where(:not([data-desktop-table])) tbody {
     display: block;
   }
 
-  .master-catalog-table thead {
+  .master-catalog-table:where(:not([data-desktop-table])) thead {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -362,7 +362,7 @@
     clip-path: inset(50%);
   }
 
-  .master-catalog-table tbody tr {
+  .master-catalog-table:where(:not([data-desktop-table])) tbody tr {
     position: relative;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -371,25 +371,24 @@
     border-bottom: 1px solid var(--w-separator);
   }
 
-  .master-catalog-table tbody th,
-  .master-catalog-table tbody td {
+  .master-catalog-table:where(:not([data-desktop-table])) tbody :is(th, td) {
     padding: 0;
     border: 0;
     text-align: start;
   }
 
-  .master-catalog-table .master-catalog-name {
+  .master-catalog-table:where(:not([data-desktop-table])) .master-catalog-name {
     grid-column: 1 / -1;
   }
 
-  .master-catalog-table .master-catalog-check {
+  .master-catalog-table:where(:not([data-desktop-table])) .master-catalog-check {
     position: absolute;
     inset-inline-start: .15rem;
     inset-block-start: .7rem;
     width: auto;
   }
 
-  .master-cell-label {
+  :where(.master-catalog-table:not([data-desktop-table])) .master-cell-label {
     display: block;
     margin-bottom: .1rem;
     color: var(--w-text-sec);

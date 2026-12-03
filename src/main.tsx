@@ -16,6 +16,8 @@ import './styles/neomorphism-mobile-management.css';
 import './styles/neomorphism-mobile-cash.css';
 import './styles/neomorphism-cash-history-vault.css';
 import './styles/responsive-management.css';
+import './styles/desktop-search.css';
+import './styles/desktop-management-toolbars.css';
 import i18n from './i18n';
 import { LocaleProvider } from './context/LocaleContext';
 import { ThemeProvider } from './context/ThemeContext';

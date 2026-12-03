@@ -1,4 +1,5 @@
 import { useManagementNavigation } from '../context/ManagementNavigationContext';
+import { useManagementViewport } from '../lib/useManagementViewport';
 import { useRealtimeTick } from '../lib/useRealtimeData';
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { Clock, Loader2, X, Printer, Check, Wallet, ArrowDownRight, ArrowUpRight, Calendar, ChevronRight, ChevronLeft, CreditCard, Package, HandCoins, RotateCcw, AlertTriangle, RefreshCw } from 'lucide-react';
@@ -67,6 +68,7 @@ type SessionDetail = {
 const PAGE_SIZE = 50;
 
 export function CashHistory() {
+  const desktop = useManagementViewport() === 'desktop';
   const navigation = useManagementNavigation();
   const { tenant, currentSite, profile } = useApp();
   const dataTick = useRealtimeTick(['cash_sessions', 'cash_movements', 'cash_registers', 'cash_control_lines', 'cash_regularizations', 'sales', 'sale_payments']);
@@ -308,12 +310,28 @@ export function CashHistory() {
     <div className="space-y-3">
       {/* Search and date range */}
       <div className="sticky top-0 z-10 waarwi-page-header-bleed -mx-3 px-3 pb-3 pt-4 -mt-3 sm:-mt-4 lg:-mt-6 bg-[var(--w-surface)] space-y-3 border-b border-[var(--w-separator)]">
-        <h1 className="text-lg font-bold text-neutral-900 leading-tight">Caisse</h1>
-        <div className="neo-cash-history-query">
-          <PageSearch value={search} onChange={setSearch} placeholder="Rechercher une session…"
-            rightSlot={periodButton('neo-cash-history-period--desktop shrink-0')} />
-          {periodButton('neo-cash-history-period--mobile hidden')}
-        </div>
+        <h1 className="waarwi-inline-page-title text-lg font-bold text-neutral-900 leading-tight">Caisse</h1>
+        {desktop ? (
+          <div className="waarwi-desktop-toolbar waarwi-desktop-cash-history-toolbar">
+            <div className="waarwi-desktop-toolbar-group">
+              <PageSearch value={search} onChange={setSearch} placeholder="Rechercher une session…" />
+            </div>
+            {scopeOptions && (
+              <div role="group" aria-label="Caisses et caissiers" className="waarwi-desktop-toolbar-group waarwi-cash-history-scope">
+                <CashScopeFilters options={scopeOptions} value={scope} onChange={setScope} showSession={false} />
+              </div>
+            )}
+            <div className="waarwi-desktop-toolbar-group">
+              {periodButton('neo-cash-history-period--desktop shrink-0')}
+            </div>
+          </div>
+        ) : (
+          <div className="neo-cash-history-query">
+            <PageSearch value={search} onChange={setSearch} placeholder="Rechercher une session…"
+              rightSlot={periodButton('neo-cash-history-period--desktop shrink-0')} />
+            {periodButton('neo-cash-history-period--mobile hidden')}
+          </div>
+        )}
       </div>
 
       {/* Inline stats chips */}
@@ -325,7 +343,7 @@ export function CashHistory() {
         {(dateFrom || dateTo) && <button onClick={() => { setDateFrom(''); setDateTo(''); }} className="shrink-0 text-neutral-500 hover:text-neutral-700 inline-flex items-center gap-1 transition-all" title="Effacer"><X className="w-3 h-3" />Réinitialiser</button>}
       </div>
 
-      {scopeOptions && (
+      {!desktop && scopeOptions && (
         <div className="neo-cash-history-scope flex items-center gap-4 flex-wrap">
           <CashScopeFilters options={scopeOptions} value={scope} onChange={setScope} showSession={false} />
         </div>

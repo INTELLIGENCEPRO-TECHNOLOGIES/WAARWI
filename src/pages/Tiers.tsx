@@ -829,19 +829,21 @@ export function Tiers({ visible = true, onNavigate }: { visible?: boolean; onNav
       <div className="shrink-0 bg-[var(--w-surface)] border-b border-[var(--w-separator-l)] px-3 sm:px-5 py-3 sm:py-4">
         {/* Row 1: title + action buttons (desktop: all on one row) */}
         <div className="neo-tier-toolbar flex items-center gap-2 sm:gap-3">
-          <h1 className="text-lg font-bold text-[var(--w-text)] leading-tight whitespace-nowrap">Tiers</h1>
+          <h1 className="waarwi-inline-page-title text-lg font-bold text-[var(--w-text)] leading-tight whitespace-nowrap">Tiers</h1>
           {/* Search — hidden on mobile row 1, shown on desktop */}
           <div className="w-page-search hidden sm:flex flex-1 min-w-0 items-center gap-1.5 px-1 py-1.5">
-            <Search className="w-4 h-4 text-[var(--w-text-disabled)] shrink-0" />
-            <input
-              value={searchInput}
-              onChange={e => { setSearchInput(e.target.value); if (searchTimerRef.current) clearTimeout(searchTimerRef.current); searchTimerRef.current = setTimeout(() => setSearch(e.target.value), 250); }}
-              placeholder="Rechercher"
-              className="flex-1 min-w-0 bg-transparent text-sm focus:outline-none placeholder:text-[var(--w-text-disabled)]"
-            />
-            {searchInput && (
-              <button onClick={() => { setSearchInput(''); setSearch(''); }} aria-label="Effacer la recherche" className="p-0.5 text-[var(--w-text-disabled)] hover:text-[var(--w-text-sec)]"><X className="w-3.5 h-3.5" /></button>
-            )}
+            <div className="waarwi-desktop-search-frame contents" data-desktop-search>
+              <Search className="w-4 h-4 text-[var(--w-text-disabled)] shrink-0" />
+              <input
+                value={searchInput}
+                onChange={e => { setSearchInput(e.target.value); if (searchTimerRef.current) clearTimeout(searchTimerRef.current); searchTimerRef.current = setTimeout(() => setSearch(e.target.value), 250); }}
+                placeholder="Rechercher"
+                className="flex-1 min-w-0 bg-transparent text-sm focus:outline-none placeholder:text-[var(--w-text-disabled)]"
+              />
+              {searchInput && (
+                <button onClick={() => { setSearchInput(''); setSearch(''); }} aria-label="Effacer la recherche" className="p-0.5 text-[var(--w-text-disabled)] hover:text-[var(--w-text-sec)]"><X className="w-3.5 h-3.5" /></button>
+              )}
+            </div>
           </div>
           <div className="neo-tier-toolbar-spacer flex-1 sm:hidden" />
           <button

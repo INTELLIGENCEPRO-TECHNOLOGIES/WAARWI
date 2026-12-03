@@ -2491,20 +2491,22 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
         {/* ═══ DESKTOP ═══ */}
         <div className="pos-toolbar-desktop hidden min-h-[52px] flex-wrap items-center gap-x-3 gap-y-1.5 px-2 py-2 lg:flex">
           <div role="group" aria-label="Recherche et filtres du catalogue" className="flex flex-auto flex-wrap items-center gap-1.5">
-            <div className="pos-search flex h-[34px] min-w-44 flex-1 items-center gap-2 px-2.5">
-              <Search className="w-4 h-4 text-[var(--w-text-muted)] shrink-0" />
-              <input
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-                placeholder="Rechercher…"
-                className="flex-1 min-w-0 w-0 bg-transparent text-sm text-[var(--w-text)] focus:outline-none placeholder:text-[var(--neo-muted)]"
-                autoFocus={desktopAutoFocus}
-              />
-              {search && (
-                <button onClick={() => setSearch('')} className="shrink-0 p-1 text-[var(--w-text-muted)] hover:text-[var(--w-text)] transition-colors">
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
+            <div className="waarwi-pos-search-slot relative h-[34px] min-w-44 flex-1">
+              <div className="pos-search flex items-center gap-2 px-2.5" data-desktop-search>
+                <Search className="w-4 h-4 text-[var(--w-text-muted)] shrink-0" />
+                <input
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                  placeholder="Rechercher…"
+                  className="flex-1 min-w-0 w-0 bg-transparent text-sm text-[var(--w-text)] focus:outline-none placeholder:text-[var(--neo-muted)]"
+                  autoFocus={desktopAutoFocus}
+                />
+                {search && (
+                  <button onClick={() => setSearch('')} className="shrink-0 p-1 text-[var(--w-text-muted)] hover:text-[var(--w-text)] transition-colors">
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
             </div>
             {/* Source depot */}
             {depotAllOptions.length > 1 && (

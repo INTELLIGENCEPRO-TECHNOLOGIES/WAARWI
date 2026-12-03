@@ -51,10 +51,11 @@ function fieldValue(field: Editable) {
     ? String(field.checked) : field.value;
 }
 
-function ManagementPageWindow({ page, desktop, active, children, onActivate, onClose }: {
+function ManagementPageWindow({ page, desktop, active, siteName, children, onActivate, onClose }: {
   page: Page;
   desktop: boolean;
   active: boolean;
+  siteName?: string;
   children: ReactNode;
   onActivate: () => void;
   onClose: () => void;
@@ -110,7 +111,8 @@ function ManagementPageWindow({ page, desktop, active, children, onActivate, onC
 
   const id = windowId(page);
   return (
-    <DesktopWindow id={id} title={t(pages[page])} inline={!desktop} active={active}
+    <DesktopWindow id={id} title={t(pages[page])} titleDetail={page === 'coffre' || page === 'stock' ? siteName : undefined}
+      inline={!desktop} active={active}
       minW={320} minH={280} groupId={group} startMaximized
       onActivate={onActivate} onClose={() => hasChanges() ? setConfirmOpen(true) : onClose()}>
       <div ref={content} className={desktop ? 'management-window-content' : 'contents'}
@@ -136,10 +138,11 @@ function ManagementPageWindow({ page, desktop, active, children, onActivate, onC
   );
 }
 
-export function ManagementWorkspace({ route, navigation, desktop, suspended, canOpen, onNavigate, views }: {
+export function ManagementWorkspace({ route, navigation, desktop, siteName, suspended, canOpen, onNavigate, views }: {
   route: Route;
   navigation: number;
   desktop: boolean;
+  siteName?: string;
   suspended: boolean;
   canOpen: (page: Page) => boolean;
   onNavigate: (route: Route) => void;
@@ -175,7 +178,7 @@ export function ManagementWorkspace({ route, navigation, desktop, suspended, can
 
   return <>{visiblePages.filter(canOpen).map(page => (
     <ManagementNavigationContext.Provider key={page} value={requests.current.get(page) ?? 0}>
-      <ManagementPageWindow page={page} desktop={desktop} active={page === activePage}
+      <ManagementPageWindow page={page} desktop={desktop} active={page === activePage} siteName={siteName}
         onActivate={() => { if (page !== activePage) onNavigate(page); }} onClose={() => close(page)}>
         {views[page]}
       </ManagementPageWindow>

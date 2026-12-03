@@ -1,4 +1,5 @@
 import { useManagementNavigation } from '../context/ManagementNavigationContext';
+import { useManagementViewport } from '../lib/useManagementViewport';
 import type { VatAmounts } from '../lib/salesVat';
 import { useRealtimeTick } from '../lib/useRealtimeData';
 import { useEffect, useRef, useState, useCallback } from 'react';
@@ -96,6 +97,7 @@ function computeDateRange(dateRange: DateRange, customFrom: string, customTo: st
 }
 
 export function Sales({ onNavigate }: { onNavigate?: (route: string) => void }) {
+  const desktop = useManagementViewport() === 'desktop';
   const navigation = useManagementNavigation();
   const { tenant, currentSite, user, profile } = useApp();
   const dataTick = useRealtimeTick(['sales', 'sale_items', 'sale_payments', 'sale_returns', 'sale_return_items', 'customers']);
@@ -589,15 +591,38 @@ export function Sales({ onNavigate }: { onNavigate?: (route: string) => void }) 
   const pageEnd = Math.min((page + 1) * PAGE_SIZE, totalCount);
   const canGoNext = hasMore && page + 1 < totalPages && !refreshing;
 
+  const searchField = (
+    <PageSearch
+      value={search}
+      onChange={setSearch}
+      placeholder="Rechercher par N° facture…"
+      rightSlot={
+        <button
+          onClick={() => setFiltersOpen(true)}
+          className={`shrink-0 inline-flex items-center gap-1.5 pl-2 text-[0.75rem] font-semibold transition-colors ${
+            activeFilterCount > 0 ? 'text-[var(--w-text)]' : 'text-[var(--w-text-sec)] hover:text-[var(--w-text)]'
+          }`}
+          title="Filtres"
+        >
+          <Filter className="w-4 h-4" />
+          <span>Filtres</span>
+          {activeFilterCount > 0 && <span className="num">({activeFilterCount})</span>}
+        </button>
+      }
+    />
+  );
+
   return (
     <div className="space-y-3 pb-6">
       {/* ── Page Header ───────────────────────────────────────────── */}
       <div className="sticky top-0 z-10 waarwi-page-header-bleed -mx-3 px-3 pb-3 pt-4 -mt-3 sm:-mt-4 lg:-mt-6 bg-[var(--w-surface)] space-y-3 border-b border-[var(--w-separator)]">
 
         {/* Row 1: Title */}
-        <h1 className="text-lg font-bold text-neutral-900 leading-tight">Journal des ventes</h1>
+        <h1 className="waarwi-inline-page-title text-lg font-bold text-neutral-900 leading-tight">Journal des ventes</h1>
 
-        {/* Row 2: Stats */}
+        {desktop && <div className="waarwi-sales-search">{searchField}</div>}
+
+        {/* Stats */}
         <div role="group" aria-label="Totaux des ventes" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium">
           <span className="shrink-0 text-neutral-500 num">{totalCount} vente{totalCount > 1 ? 's' : ''}</span>
           <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[var(--w-text-sec)]">
@@ -617,25 +642,7 @@ export function Sales({ onNavigate }: { onNavigate?: (route: string) => void }) 
           )}
         </div>
 
-        {/* Row 3: Search + Filter button */}
-        <PageSearch
-          value={search}
-          onChange={setSearch}
-          placeholder="Rechercher par N° facture…"
-          rightSlot={
-            <button
-              onClick={() => setFiltersOpen(true)}
-              className={`shrink-0 inline-flex items-center gap-1.5 pl-2 text-[0.75rem] font-semibold transition-colors ${
-                activeFilterCount > 0 ? 'text-[var(--w-text)]' : 'text-[var(--w-text-sec)] hover:text-[var(--w-text)]'
-              }`}
-              title="Filtres"
-            >
-              <Filter className="w-4 h-4" />
-              <span>Filtres</span>
-              {activeFilterCount > 0 && <span className="num">({activeFilterCount})</span>}
-            </button>
-          }
-        />
+        {!desktop && searchField}
       </div>
 
       {/* ── List ─────────────────────────────────────────────────── */}

@@ -1,4 +1,5 @@
 import { useManagementNavigation } from '../context/ManagementNavigationContext';
+import { useManagementViewport } from '../lib/useManagementViewport';
 import { useRealtimeTick } from '../lib/useRealtimeData';
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { Package, Trash2, Loader2, X, Car, DollarSign, Boxes, Info, Pencil, Filter, ChevronDown, ChevronUp, Upload, Camera, CheckSquare, Square, Download, AlertTriangle, List, LayoutGrid, Save, MoreHorizontal, Check, ChevronLeft, ChevronRight, RefreshCw, PackagePlus } from 'lucide-react';
@@ -47,6 +48,7 @@ const bulkActions = [
 ];
 
 export function Articles() {
+  const desktop = useManagementViewport() === 'desktop';
   const navigation = useManagementNavigation();
   const { tenant, currentSite, sites, depots, refData } = useApp();
   const dataTick = useRealtimeTick(['articles', 'part_categories', 'stock_levels', 'stock_lots', 'article_pricing_tiers', 'vehicle_brands', 'vehicle_models', 'article_compatibilities']);
@@ -837,37 +839,60 @@ export function Articles() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const categoryLabel = categoryFilter ? selectedCategoryName : 'Catégorie';
+  const selectionLabel = selectionMode ? 'Quitter la sélection' : 'Sélectionner';
+  const articleViewLabel = viewMode === 'list' ? 'Liste de consultation' : 'Édition en liste';
+  const searchField = (<PageSearch value={searchInput} onChange={handleSearchInput} placeholder="Référence ou désignation…" />);
+  const newArticleButton = (
+    <button type="button" onClick={openCreate} title={desktop ? "Nouvel article" : undefined} aria-label={desktop ? "Nouvel article" : undefined} className="btn-primary article-button catalog-desktop-only">
+      <PackagePlus size={16} aria-hidden="true" />{desktop ? <span className="waarwi-compact-toolbar-label">Nouvel article</span> : "Nouvel article"}
+    </button>
+  );
+  const articleActions = (
+    <>
+      <button type="button" onClick={() => setFilterOpen(true)} title={desktop ? categoryLabel : undefined} aria-label={desktop ? categoryLabel : undefined} className="btn-secondary article-button">
+        <Filter size={15} aria-hidden="true" />
+        <span className={desktop ? 'waarwi-compact-toolbar-label' : undefined}>{categoryLabel}</span>
+      </button>
+      <button type="button" onClick={toggleSelectionMode} aria-pressed={selectionMode} title={desktop ? selectionLabel : undefined} aria-label={desktop ? selectionLabel : undefined} className="btn-secondary article-button">
+        <CheckSquare size={15} aria-hidden="true" /><span className={desktop ? 'waarwi-compact-toolbar-label' : undefined}>{selectionLabel}</span>
+      </button>
+      <div className="hidden md:block">
+        <button type="button" onClick={() => setViewMode(viewMode === 'list' ? 'cards' : 'list')} title={desktop ? articleViewLabel : undefined} aria-label={desktop ? articleViewLabel : undefined} className="btn-secondary article-button">
+          {viewMode === 'list' ? <LayoutGrid size={15} aria-hidden="true" /> : <List size={15} aria-hidden="true" />}
+          {desktop ? <span className="waarwi-compact-toolbar-label">{articleViewLabel}</span> : articleViewLabel}
+        </button>
+      </div>
+      <button type="button" onClick={() => { if (!sharedArticles && currentSite) setImportTargetSite(currentSite.id); setImportExportOpen(true); }} title={desktop ? "Excel" : undefined} aria-label={desktop ? "Excel" : undefined} className="btn-secondary article-button">
+        <Download size={15} aria-hidden="true" /><span className={desktop ? 'waarwi-compact-toolbar-label' : undefined}>Excel</span>
+      </button>
+    </>
+  );
+
   return (
     <div className="article-page space-y-3" data-unsaved-changes={listEditCount > 0 || undefined}>
       <header className="article-page-header">
-        <div className="article-page-title">
-          <h1>Articles</h1>
-          <button type="button" onClick={openCreate} className="btn-primary article-button catalog-desktop-only">
-            <PackagePlus size={16} aria-hidden="true" />Nouvel article
-          </button>
-        </div>
-        <PageSearch value={searchInput} onChange={handleSearchInput} placeholder="Référence ou désignation…" />
-        <div role="group" className="article-toolbar catalog-article-actions" aria-label="Actions du catalogue">
-          <button type="button" onClick={() => setFilterOpen(true)} className="btn-secondary article-button">
-            <Filter size={15} aria-hidden="true" />
-            <span>{categoryFilter ? selectedCategoryName : 'Catégorie'}</span>
-          </button>
-          <button type="button" onClick={toggleSelectionMode} aria-pressed={selectionMode} className="btn-secondary article-button">
-            <CheckSquare size={15} aria-hidden="true" /><span>{selectionMode ? 'Quitter la sélection' : 'Sélectionner'}</span>
-          </button>
-          <div className="hidden md:block">
-            <button type="button" onClick={() => setViewMode(viewMode === 'list' ? 'cards' : 'list')} className="btn-secondary article-button">
-              {viewMode === 'list' ? <LayoutGrid size={15} aria-hidden="true" /> : <List size={15} aria-hidden="true" />}
-              {viewMode === 'list' ? 'Liste de consultation' : 'Édition en liste'}
-            </button>
+        {desktop ? (
+          <div className="waarwi-desktop-toolbar waarwi-desktop-article-toolbar">
+            <div className="waarwi-desktop-toolbar-group">{searchField}</div>
+            <div role="group" aria-label="Actions du catalogue" className="waarwi-desktop-toolbar-group">{articleActions}</div>
+            <div className="waarwi-desktop-toolbar-group">{newArticleButton}</div>
           </div>
-          <button type="button" onClick={() => { if (!sharedArticles && currentSite) setImportTargetSite(currentSite.id); setImportExportOpen(true); }} className="btn-secondary article-button">
-            <Download size={15} aria-hidden="true" /><span>Excel</span>
-          </button>
-          <button type="button" onClick={openCreate} className="btn-primary article-button catalog-mobile-only">
-            <PackagePlus size={16} aria-hidden="true" /><span>Nouvel article</span>
-          </button>
-        </div>
+        ) : (
+          <>
+            <div className="article-page-title">
+              <h1 className="waarwi-inline-page-title">Articles</h1>
+              {newArticleButton}
+            </div>
+            {searchField}
+            <div role="group" className="article-toolbar catalog-article-actions" aria-label="Actions du catalogue">
+              {articleActions}
+              <button type="button" onClick={openCreate} className="btn-primary article-button catalog-mobile-only">
+                <PackagePlus size={16} aria-hidden="true" /><span>Nouvel article</span>
+              </button>
+            </div>
+          </>
+        )}
       </header>
 
       {/* ── Barre de sélection en masse ────── */}
@@ -967,18 +992,18 @@ export function Articles() {
                       const isSel = selectedIds.has(a.id);
                       return (
                         <tr key={a.id} className={`group transition-colors ${isSel ? 'bg-[var(--w-active)]' : 'hover:bg-[var(--w-hover)]'} ${selectionMode ? 'cursor-pointer' : ''}`} onClick={selectionMode ? () => toggleSelected(a.id) : undefined}>
-                          {selectionMode && <td className="px-3 py-3 w-10"><span className="text-brand-700">{isSel ? <CheckSquare className="w-4 h-4" /> : <Square className="w-4 h-4 text-slate-400" />}</span></td>}
-                          <td className="px-4 py-3"><div className="min-w-0"><div className="font-semibold text-[var(--w-text)] break-words">{a.name}</div>{a.oem_ref && <>
+                          {selectionMode && <td data-table-cell="selection" className="px-3 py-3 w-10"><span className="text-brand-700">{isSel ? <CheckSquare className="w-4 h-4" /> : <Square className="w-4 h-4 text-slate-400" />}</span></td>}
+                          <td data-table-cell="main" className="px-4 py-3"><div className="min-w-0"><div className="font-semibold text-[var(--w-text)] break-words">{a.name}</div>{a.oem_ref && <>
                               <div className="article-oem-inline text-[0.6875rem] text-slate-400 font-mono truncate">OEM: {a.oem_ref}</div>
                               <details className="article-table-detail" onClick={event => event.stopPropagation()}>
                                 <summary aria-label="Afficher la référence OEM"><ChevronDown size={16} aria-hidden="true" /></summary>
                                 <span className="block break-all text-xs text-[var(--w-text-sec)]">Réf. OEM {a.oem_ref}</span>
                               </details>
                             </>}</div></td>
-                          <td className="px-4 py-3 text-slate-600 text-xs truncate max-w-[160px]">{cat?.name || '—'}</td>
-                          <td className="px-4 py-3 text-right font-bold text-slate-900 num">{formatFCFA(a.sale_price)}</td>
-                          {can('view_margins') && <td className="px-4 py-3 text-right"><span className={`text-[0.625rem] font-bold num ${mgTone}`}>{mg.toFixed(0)}%</span></td>}
-                          <td className="px-4 py-3 text-right"><div className="inline-flex gap-1 opacity-60 group-hover:opacity-100"><button onClick={(e) => { e.stopPropagation(); openFullScreen(a); }} className="p-1.5 rounded-lg hover:bg-brand-100 text-slate-600 hover:text-brand-700"><Pencil className="w-4 h-4" /></button><button onClick={(e) => { e.stopPropagation(); setToDelete(a); }} className="p-1.5 rounded-lg hover:bg-red-50 text-slate-400 hover:text-red-600"><Trash2 className="w-4 h-4" /></button></div></td>
+                          <td data-table-label="Catégorie" className="px-4 py-3 text-slate-600 text-xs truncate max-w-[160px]">{cat?.name || '—'}</td>
+                          <td data-table-label="Prix de vente" className="px-4 py-3 text-right font-bold text-slate-900 num">{formatFCFA(a.sale_price)}</td>
+                          {can('view_margins') && <td data-table-label="Marge" className="px-4 py-3 text-right"><span className={`text-[0.625rem] font-bold num ${mgTone}`}>{mg.toFixed(0)}%</span></td>}
+                          <td data-table-cell="actions" className="px-4 py-3 text-right"><div className="inline-flex gap-1 opacity-60 group-hover:opacity-100"><button onClick={(e) => { e.stopPropagation(); openFullScreen(a); }} className="p-1.5 rounded-lg hover:bg-brand-100 text-slate-600 hover:text-brand-700"><Pencil className="w-4 h-4" /></button><button onClick={(e) => { e.stopPropagation(); setToDelete(a); }} className="p-1.5 rounded-lg hover:bg-red-50 text-slate-400 hover:text-red-600"><Trash2 className="w-4 h-4" /></button></div></td>
                         </tr>
                       );
                     })}

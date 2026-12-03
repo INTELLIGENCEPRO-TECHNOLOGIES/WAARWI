@@ -26,6 +26,27 @@
 
 .management-window-page .dashboard-toolbar { padding-inline: 0; }
 
+@media (min-width: 1024px) {
+  [data-management-window] .dashboard-toolbar {
+    grid-template-columns: minmax(0, max-content) auto minmax(0, 1fr);
+    grid-template-areas: "controls subscription account";
+  }
+
+  @container dashboard-layout (max-width: 48rem) {
+    [data-management-window] .dashboard-toolbar {
+      grid-template-columns: max-content minmax(0, 1fr);
+      grid-template-areas: "controls account" "subscription subscription";
+    }
+  }
+
+  @container dashboard-layout (max-width: 32rem) {
+    [data-management-window] .dashboard-toolbar {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "controls" "account" "subscription";
+    }
+  }
+}
+
 .dashboard-grid {
   --w-type-xs: max(13px, 0.75rem);
   --w-line-xs: 1.3;

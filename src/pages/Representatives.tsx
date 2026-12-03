@@ -347,9 +347,9 @@ export function Representatives() {
 
   return (
     <div className="rep-page">
-      <header className="rep-header">
-        <div className="rep-header-top">
-          <h1>Représentants</h1>
+      <header className={`rep-header ${!canManage && !canViewStatistics ? 'waarwi-inline-page-title' : ''}`}>
+        <div className={`rep-header-top ${canManage ? '' : 'waarwi-inline-page-title'}`}>
+          <h1 className="waarwi-inline-page-title">Représentants</h1>
           {canManage && (
             <button type="button" onClick={openCreate} className="btn-primary rep-button" aria-label="Nouveau représentant">
               <Plus size={16} aria-hidden="true" />

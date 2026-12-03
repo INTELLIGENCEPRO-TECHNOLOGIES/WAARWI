@@ -825,11 +825,11 @@ export function DesktopListView({ articles, categoryMap: _categoryMap, stockMap,
               return (
                 <tr key={a.id} className={edited || selectedIds.has(a.id) ? 'bg-[var(--w-active)]' : 'hover:bg-[var(--w-hover)]'}>
                   {selectionMode && (
-                    <td className="px-2 py-1.5">
+                    <td data-table-cell="selection" className="px-2 py-1.5">
                       <button onClick={() => onToggleSelect(a.id)} className="text-brand-700">{selectedIds.has(a.id) ? <CheckSquare className="w-3.5 h-3.5" /> : <Square className="w-3.5 h-3.5 text-slate-400" />}</button>
                     </td>
                   )}
-                  <td className="px-2 py-1.5">
+                  <td data-table-cell="main" className="px-2 py-1.5">
                     <div className="article-designation-cell">
                       <div className="article-designation-field min-w-0 text-xs font-semibold" data-designation={designation}>
                         <textarea rows={1} value={designation} aria-label={`Désignation de ${a.name}`}
@@ -854,17 +854,17 @@ export function DesktopListView({ articles, categoryMap: _categoryMap, stockMap,
                     </div>
                   </td>
                   {showCol('internal_ref') && (
-                    <td className="article-secondary-column px-2 py-1.5">
+                    <td data-table-label="Réf. interne" className="article-secondary-column px-2 py-1.5">
                       <span className="text-xs font-mono text-slate-500 truncate block" title={a.internal_ref || ''}>{a.internal_ref || '—'}</span>
                     </td>
                   )}
                   {showCol('oem_ref') && (
-                    <td className="article-secondary-column px-2 py-1.5">
+                    <td data-table-label="Réf. OEM" className="article-secondary-column px-2 py-1.5">
                       <span className="text-xs font-mono text-slate-500 truncate block" title={a.oem_ref || ''}>{a.oem_ref || '—'}</span>
                     </td>
                   )}
                   {showCol('category') && (
-                    <td className="px-2 py-1.5">
+                    <td data-table-label="Catégorie" className="px-2 py-1.5">
                       <button onClick={() => { setCatPickArticle(a.id); setCatPickOpen(true); }}
                         className="w-input-ul text-left px-0.5 py-0.5 text-xs truncate">
                         {(() => { const cid = getVal(a, 'category_id'); const cat = categories.find(c => c.id === cid); return cat ? cat.name : '—'; })()}
@@ -872,37 +872,37 @@ export function DesktopListView({ articles, categoryMap: _categoryMap, stockMap,
                     </td>
                   )}
                   {showCol('brand') && (
-                    <td className="px-2 py-1.5">
+                    <td data-table-label="Marque" className="px-2 py-1.5">
                       <input value={getVal(a, 'brand' as any) || ''} onChange={e => onUpdateEdit(a.id, 'brand', e.target.value)}
                         className="w-input-ul w-full text-xs text-slate-600" />
                     </td>
                   )}
                   {showCol('barcode') && (
-                    <td className="px-2 py-1.5">
+                    <td data-table-label="Code-barres" className="px-2 py-1.5">
                       <input value={getVal(a, 'barcode' as any) || ''} onChange={e => onUpdateEdit(a.id, 'barcode', e.target.value)}
                         className="w-input-ul w-full text-xs font-mono text-slate-600" />
                     </td>
                   )}
                   {showCol('unit') && (
-                    <td className="px-2 py-1.5">
+                    <td data-table-label="Unité" className="px-2 py-1.5">
                       <input value={getVal(a, 'unit' as any) || ''} onChange={e => onUpdateEdit(a.id, 'unit', e.target.value)}
                         className="w-input-ul w-full text-xs text-slate-600" />
                     </td>
                   )}
                   {showCol('sale_price') && (
-                    <td className="px-2 py-1.5">
+                    <td data-table-label="Prix de vente" className="px-2 py-1.5">
                       <input type="number" inputMode="decimal" aria-label={`Prix de vente de ${a.name}`} value={getVal(a, 'sale_price') || ''} onChange={e => onUpdateEdit(a.id, 'sale_price', e.target.value)}
                         className="article-list-price w-input-ul w-full text-xs font-bold text-right text-slate-900 num" min="0" />
                     </td>
                   )}
                   {showCol('purchase_price') && (
-                    <td className="article-secondary-column px-2 py-1.5">
+                    <td data-table-label="Prix d’achat" className="article-secondary-column px-2 py-1.5">
                       <input type="number" inputMode="decimal" aria-label={`Prix d’achat de ${a.name}`} value={getVal(a, 'purchase_price') || ''} onChange={e => onUpdateEdit(a.id, 'purchase_price', e.target.value)}
                         className="article-list-price w-input-ul w-full text-xs font-bold text-right text-slate-900 num" min="0" />
                     </td>
                   )}
                   {showCol('stock') && (
-                    <td className="px-2 py-1.5 text-right">
+                    <td data-table-label="Stock" className="px-2 py-1.5 text-right">
                       {tracksStock ? (
                         <span className={`text-[0.625rem] font-bold num ${mStatus.badge}`}>{qty}</span>
                       ) : (
@@ -910,7 +910,7 @@ export function DesktopListView({ articles, categoryMap: _categoryMap, stockMap,
                       )}
                     </td>
                   )}
-                  <td className="px-2 py-1.5 text-center">
+                  <td data-table-cell="actions" className="px-2 py-1.5 text-center">
                     <div className="inline-flex gap-1">
                       <button type="button" onClick={() => onOpenFullScreen(a)} className="waarwi-window-button" aria-label={`Modifier ${a.name}`}><Pencil size={14} aria-hidden="true" /></button>
                       <button type="button" onClick={() => onDelete(a)} className="waarwi-window-button article-error-text" aria-label={`Supprimer ${a.name}`}><Trash2 size={14} aria-hidden="true" /></button>

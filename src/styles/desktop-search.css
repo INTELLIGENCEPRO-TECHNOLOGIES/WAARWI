@@ -1,0 +1,156 @@
+@media screen and (min-width: 1024px) {
+  :root {
+    --waarwi-desktop-search-width: calc(225px * var(--w-app-scale, 1));
+    --waarwi-desktop-search-height: var(--neo-field-height, 3rem);
+  }
+
+  :is([data-desktop-search], .pa-search) {
+    inline-size: var(--waarwi-desktop-search-width);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    block-size: var(--waarwi-desktop-search-height);
+    flex: 0 1 var(--waarwi-desktop-search-width);
+  }
+
+  :root[data-waarwi-neomorphism] .w-page-search:has(> .waarwi-desktop-search-frame),
+  .w-page-search:has(> .waarwi-desktop-search-frame) {
+    justify-content: space-between;
+    min-block-size: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .waarwi-desktop-search-frame[data-desktop-search] {
+    display: flex;
+    align-items: center;
+    gap: var(--neo-icon-gap, .5rem);
+    padding-inline: var(--neo-pad-x, .75rem) var(--neo-compact-inset, .5rem);
+    background: var(--w-field-bg, var(--w-surface));
+    border-radius: var(--neo-radius, .375rem);
+    box-shadow: var(--neo-shadow-inset);
+  }
+
+  .waarwi-desktop-search-frame input {
+    min-inline-size: 0;
+  }
+
+  .neo-tier-toolbar > .w-page-search:has(> .waarwi-desktop-search-frame) {
+    flex: 1 0 var(--waarwi-desktop-search-width);
+  }
+
+  :root[data-waarwi-neomorphism] .waarwi-desktop-search-frame input.w-input-ul,
+  .waarwi-desktop-search-frame input.w-input-ul {
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding-inline: 0;
+  }
+
+  .waarwi-desktop-search-slot {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-billing-toolbar > .waarwi-desktop-search-slot {
+    flex-basis: 10rem;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-billing-toolbar .neo-billing-search[data-desktop-search] {
+    flex: 0 1 var(--waarwi-desktop-search-width);
+  }
+
+  .waarwi-purchase-search[data-desktop-search] {
+    display: block;
+    position: relative;
+  }
+
+  .waarwi-purchase-search > svg {
+    inset-inline-start: var(--neo-pad-x, .75rem);
+  }
+
+  .waarwi-purchase-search > input {
+    padding-inline-start: calc(var(--neo-pad-x, .75rem) + .875rem + var(--neo-icon-gap, .5rem));
+  }
+
+  .waarwi-purchase-search > button {
+    inset-inline-end: var(--neo-compact-inset, .5rem);
+  }
+
+  .waarwi-pos-search-slot {
+    block-size: var(--neo-pos-toolbar-control-height, 34px);
+  }
+
+  /* Keep both groups on one row when the reduced sidebar leaves room after compacting the gaps. */
+  @container pos-toolbar (width < 55.75rem) or (74rem <= width < 88rem) {
+    .neo-shell[data-sidebar-collapsed] .pos-toolbar-desktop {
+      --pos-compact-gap: 7px;
+      --pos-compact-padding: 10px;
+    }
+
+    :root[data-waarwi-neomorphism] .neo-shell[data-sidebar-collapsed] :is(.pos-toolbar-desktop, .pos-toolbar-desktop > [role="group"]) {
+      gap: var(--pos-compact-gap);
+    }
+
+    .neo-shell[data-sidebar-collapsed] .pos-toolbar-desktop > [role="group"]:first-child {
+      flex-basis: min-content;
+    }
+
+    .neo-shell[data-sidebar-collapsed] .pos-toolbar-desktop :is(.chip, .neo-pos-card-zoom .w-select-trigger) {
+      padding-inline: var(--pos-compact-padding);
+      white-space: nowrap;
+    }
+
+    .neo-shell[data-sidebar-collapsed] .pos-toolbar-desktop .chip.pr-7 {
+      padding-inline-end: calc(var(--pos-compact-padding) + 1.25rem);
+    }
+  }
+
+  @container pos-toolbar (width < 55.75rem) {
+    .neo-shell[data-sidebar-collapsed] .pos-toolbar-desktop {
+      --pos-compact-gap: 6px;
+      --pos-compact-padding: 8px;
+    }
+  }
+
+  :root[data-waarwi-neomorphism] .pos-toolbar-desktop .pos-search[data-desktop-search],
+  .pos-search[data-desktop-search] {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: 50%;
+    transform: translateY(-50%);
+    block-size: var(--waarwi-desktop-search-height);
+    min-block-size: 0;
+  }
+
+  .pa-toolbar .pa-search {
+    flex: 0 1 var(--waarwi-desktop-search-width);
+  }
+
+  :root[data-waarwi-neomorphism] :is([data-desktop-search], .pa-search, .w-page-search:has(> .waarwi-desktop-search-frame)):focus-within,
+  :is([data-desktop-search], .pa-search, .w-page-search:has(> .waarwi-desktop-search-frame)):focus-within,
+  :root[data-waarwi-neomorphism] :is([data-desktop-search], .pa-search) input:focus {
+    outline: none !important;
+  }
+
+  :is([data-desktop-search], .pa-search) input:focus {
+    outline: none !important;
+    --tw-ring-shadow: 0 0 #0000;
+  }
+
+  :root[data-waarwi-neomorphism] input[data-desktop-search]:focus {
+    border-color: transparent !important;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-billing-search > input,
+  .waarwi-purchase-search > input {
+    block-size: 100%;
+  }
+
+  .pos-search[data-desktop-search]:focus-within {
+    box-shadow: var(--neo-shadow-inset, none);
+  }
+}

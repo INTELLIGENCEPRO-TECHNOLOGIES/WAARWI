@@ -12,6 +12,7 @@ import { usePermissions } from '../lib/permissions';
 import { useSupplierOrderRights, revertSupplierOrderReception, deleteSupplierOrder, RECEIVED_STATUSES } from '../lib/supplierOrderActions';
 import { useToast } from '../context/ToastContext';
 import { ConfirmDialog } from '../components/Modal';
+import { DocumentTabs } from '../components/DocumentTabs';
 import { EmptyState } from '../components/EmptyState';
 import { isAutoParts } from '../lib/types';
 import { formatFCFA, formatDate } from '../lib/format';
@@ -907,18 +908,20 @@ export function SupplierOrders({ visible = true, onNavigate }: { visible?: boole
         {/* Desktop: single compact toolbar row – search, refresh, action */}
         <div className="hidden md:flex items-end gap-6">
           <div className="relative flex-1 min-w-0">
-            <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-neutral-400 pointer-events-none" />
-            <input
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder="N° commande, fournisseur ou référence…"
-              className="w-input-ul w-full text-sm py-1.5 pl-5 pr-6"
-            />
-            {search && (
-              <button onClick={() => setSearch('')} className="absolute right-0 top-1/2 -translate-y-1/2 p-1 text-neutral-400 hover:text-neutral-600 transition-colors">
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
+            <div className="waarwi-purchase-search contents" data-desktop-search>
+              <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-neutral-400 pointer-events-none" />
+              <input
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                placeholder="N° commande, fournisseur ou référence…"
+                className="w-input-ul w-full text-sm py-1.5 pl-5 pr-6"
+              />
+              {search && (
+                <button onClick={() => setSearch('')} className="absolute right-0 top-1/2 -translate-y-1/2 p-1 text-neutral-400 hover:text-neutral-600 transition-colors">
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
           </div>
           {(serverPending.pending_count > 0 || totalPending > 0) && (
             <div className="shrink-0 hidden lg:inline-flex items-center gap-3 pb-1.5 text-[0.6875rem] font-semibold">
@@ -985,8 +988,7 @@ export function SupplierOrders({ visible = true, onNavigate }: { visible?: boole
           })}
         </div>
 
-        {/* Desktop: bigger, more impactful tab bar with counts */}
-        <div className="hidden md:flex items-center gap-1 border-b border-neutral-200 -mb-3 overflow-x-auto no-scrollbar whitespace-nowrap">
+        <div className="hidden md:flex lg:hidden items-center gap-1 border-b border-neutral-200 -mb-3 overflow-x-auto no-scrollbar whitespace-nowrap">
           {FILTERS.map(f => {
             const active = statusFilter === f.key;
             const count = counts[f.key] || 0;
@@ -1006,6 +1008,7 @@ export function SupplierOrders({ visible = true, onNavigate }: { visible?: boole
             );
           })}
         </div>
+        <DocumentTabs tabs={FILTERS} active={statusFilter} counts={counts} onChange={setStatusFilter} className="hidden lg:flex flex-wrap" />
       </div>
 
       {/* ═══ List ═══ */}

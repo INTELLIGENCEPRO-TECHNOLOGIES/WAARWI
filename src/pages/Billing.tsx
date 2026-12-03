@@ -22,6 +22,7 @@ import { Modal, ConfirmDialog } from '../components/Modal';
 import { PremiumDateRangePicker } from '../components/PremiumDateRangePicker';
 import { SearchableSelect } from '../components/SearchableSelect';
 import { PageSearch } from '../components/PageSearch';
+import { DocumentTabs } from '../components/DocumentTabs';
 import { EmptyState } from '../components/EmptyState';
 import { VehicleArticlePicker } from '../components/VehicleArticlePicker';
 import { isAutoParts } from '../lib/types';
@@ -2083,19 +2084,21 @@ export function Billing({ visible = true, onNavigate }: { visible?: boolean; onN
         const filtersActive = !!(statusFilter || customerFilter || dateFrom || dateTo || minAmount || maxAmount);
         return (
           <div className="neo-billing-toolbar hidden md:flex items-end gap-4">
-            <div className="neo-billing-search relative flex-1 min-w-0">
-              <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-neutral-400 pointer-events-none" />
-              <input
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-                placeholder={tab === 'invoices' ? 'N° facture, client ou montant…' : tab === 'quotes' ? 'N° devis, client ou montant…' : 'N°, client ou vente liée…'}
-                className="w-input-ul w-full text-sm py-1.5 pl-5 pr-6"
-              />
-              {search && (
-                <button onClick={() => setSearch('')} className="absolute right-0 top-1/2 -translate-y-1/2 p-1 text-neutral-400 hover:text-neutral-600 transition-colors" aria-label="Effacer la recherche">
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
+            <div className="waarwi-desktop-search-slot contents">
+              <div className="neo-billing-search relative flex-1 min-w-0" data-desktop-search>
+                <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-neutral-400 pointer-events-none" />
+                <input
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                  placeholder={tab === 'invoices' ? 'N° facture, client ou montant…' : tab === 'quotes' ? 'N° devis, client ou montant…' : 'N°, client ou vente liée…'}
+                  className="w-input-ul w-full text-sm py-1.5 pl-5 pr-6"
+                />
+                {search && (
+                  <button onClick={() => setSearch('')} className="absolute right-0 top-1/2 -translate-y-1/2 p-1 text-neutral-400 hover:text-neutral-600 transition-colors" aria-label="Effacer la recherche">
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
             </div>
             <button
               onClick={openFilters}
@@ -2149,28 +2152,7 @@ export function Billing({ visible = true, onNavigate }: { visible?: boolean; onN
             );
           })}
         </div>
-      {/* Desktop: bigger, more impactful tab bar */}
-      <div className="neo-tab-strip neo-billing-tabs hidden md:flex items-center gap-1 -mb-3">
-          {TABS.map(t => {
-            const active = tab === t.key;
-            const count = counts[t.key];
-            return (
-              <button
-                key={t.key}
-                aria-pressed={active}
-                  onClick={() => switchTab(t.key)}
-                className={`neo-tab-button shrink-0 inline-flex items-center gap-2 px-3 py-2.5 text-sm font-semibold border-b-2 -mb-px transition-colors ${
-                  active
-                    ? 'text-[var(--w-text)] border-[var(--w-text)]'
-                    : 'text-neutral-500 border-transparent hover:text-neutral-800 hover:border-neutral-200'
-                }`}
-              >
-                <span>{t.label}</span>
-                <span className="num text-xs font-medium text-[var(--w-text-sec)]">{count}</span>
-              </button>
-            );
-          })}
-        </div>
+      <DocumentTabs tabs={TABS} active={tab} counts={counts} onChange={switchTab} className="hidden md:flex" />
 
       {hasFilters && (
         <div className="flex items-center gap-x-2 flex-wrap text-xs font-medium">

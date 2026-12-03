@@ -79,7 +79,7 @@ export function Settings({ initialTab }: { initialTab?: TabKey } = {}) {
   if (tab === 'home') {
     return (
       <div className="space-y-5">
-        <header className="sticky -top-px z-10 waarwi-page-header-bleed -mx-3 px-3 py-3 sm:pt-4 lg:pt-6 -mt-3 sm:-mt-4 lg:-mt-6 border-b border-[var(--w-separator)] bg-[var(--w-bg)]">
+        <header className="waarwi-inline-page-title sticky -top-px z-10 waarwi-page-header-bleed -mx-3 px-3 py-3 sm:pt-4 lg:pt-6 -mt-3 sm:-mt-4 lg:-mt-6 border-b border-[var(--w-separator)] bg-[var(--w-bg)]">
           <h1 className="text-lg font-bold tracking-tight text-[var(--w-text)]">Paramètres</h1>
         </header>
 
@@ -758,7 +758,7 @@ function SitesTab() {
 
           {/* Search toolbar */}
           <div className="flex items-center gap-4 h-[52px] border-t border-b border-neutral-200">
-            <div className="flex items-center gap-2.5 flex-1 min-w-0 max-w-[500px]">
+            <div className="waarwi-desktop-search-frame flex items-center gap-2.5 flex-1 min-w-0 max-w-[500px]" data-desktop-search>
               <Search className="w-4 h-4 text-neutral-400 shrink-0" />
               <input value={storeSearch} onChange={e => setStoreSearch(e.target.value)} placeholder="Rechercher un magasin..." className="w-full bg-transparent text-[0.8125rem] text-neutral-900 placeholder:text-neutral-400 outline-none" />
               {storeSearch && <button onClick={() => setStoreSearch('')} className="p-0.5 text-neutral-400 hover:text-neutral-600"><X className="w-3.5 h-3.5" /></button>}
@@ -872,7 +872,7 @@ function SitesTab() {
 
           {/* Search toolbar */}
           <div className="flex items-center gap-4 h-[52px] border-t border-b border-neutral-200">
-            <div className="flex items-center gap-2.5 flex-1 min-w-0 max-w-[500px]">
+            <div className="waarwi-desktop-search-frame flex items-center gap-2.5 flex-1 min-w-0 max-w-[500px]" data-desktop-search>
               <Search className="w-4 h-4 text-neutral-400 shrink-0" />
               <input value={depotSearch} onChange={e => setDepotSearch(e.target.value)} placeholder="Rechercher un dépôt..." className="w-full bg-transparent text-[0.8125rem] text-neutral-900 placeholder:text-neutral-400 outline-none" />
               {depotSearch && <button onClick={() => setDepotSearch('')} className="p-0.5 text-neutral-400 hover:text-neutral-600"><X className="w-3.5 h-3.5" /></button>}

@@ -75,6 +75,39 @@ body[data-waarwi-scroll-lock] {
   white-space: nowrap;
 }
 
+@media (min-width: 1024px) {
+  .waarwi-desktop-window .waarwi-inline-page-title {
+    display: none;
+  }
+
+  .waarwi-desktop-window [class*="space-y-"] > .waarwi-inline-page-title:first-child + * {
+    margin-block-start: 0;
+  }
+
+  [data-management-window] .waarwi-window-caption {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    min-inline-size: 0;
+    gap: .6rem;
+  }
+
+  [data-management-window] .waarwi-window-caption .waarwi-window-title {
+    flex: none;
+  }
+
+  [data-management-window] .waarwi-window-title-detail {
+    min-inline-size: 0;
+    padding-inline-start: .6rem;
+    border-inline-start: 1px solid var(--w-separator);
+    color: var(--w-text-sec);
+    font-size: .8rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
 .waarwi-window-button {
   display: grid;
   flex: none;

@@ -312,22 +312,26 @@ export function Warranties() {
     <div className="space-y-3 pb-6">
       {/* ── Header premium unifié ────────── */}
       <div className="sticky top-0 z-10 waarwi-page-header-bleed -mx-3 px-3 pb-3 pt-4 -mt-3 sm:-mt-4 lg:-mt-6 bg-white space-y-3 border-b border-neutral-100">
-        <h1 className="text-lg font-bold text-neutral-900 leading-tight">Garanties & IMEI</h1>
+        <h1 className="waarwi-inline-page-title text-lg font-bold text-neutral-900 leading-tight">Garanties & IMEI</h1>
         <div className="flex items-center gap-2">
-          <Search className="w-4 h-4 text-neutral-400 shrink-0" />
-          <div className="flex-1 min-w-0">
-            <input
-              value={globalSearch}
-              onChange={e => setGlobalSearch(e.target.value)}
-              placeholder="Rechercher IMEI, facture, client, téléphone…"
-              className="w-input-ul w-full text-sm py-1.5"
-            />
+          <div className="waarwi-desktop-search-slot contents">
+            <div className="waarwi-desktop-search-frame contents" data-desktop-search>
+              <Search className="w-4 h-4 text-neutral-400 shrink-0" />
+              <div className="flex-1 min-w-0">
+                <input
+                  value={globalSearch}
+                  onChange={e => setGlobalSearch(e.target.value)}
+                  placeholder="Rechercher IMEI, facture, client, téléphone…"
+                  className="w-input-ul w-full text-sm py-1.5"
+                />
+              </div>
+              {globalSearch && (
+                <button onClick={() => setGlobalSearch('')} className="shrink-0 p-1 text-neutral-400 hover:text-neutral-600">
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
           </div>
-          {globalSearch && (
-            <button onClick={() => setGlobalSearch('')} className="shrink-0 p-1 text-neutral-400 hover:text-neutral-600">
-              <X className="w-4 h-4" />
-            </button>
-          )}
           <button onClick={() => setPickerOpen(true)} className={`shrink-0 inline-flex items-center gap-1.5 text-[0.75rem] font-semibold transition-colors ${filterStatus || filterSite || filterDateFrom || filterDateTo ? 'text-brand-700' : 'text-neutral-500 hover:text-neutral-700'}`}>
             <Filter className="w-4 h-4" />
             <span className="hidden md:inline">Filtres</span>

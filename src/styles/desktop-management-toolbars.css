@@ -1,0 +1,180 @@
+@media screen and (min-width: 1024px) {
+  .waarwi-desktop-toolbar,
+  .waarwi-desktop-stock-query {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem .75rem;
+    min-inline-size: 0;
+  }
+
+  .waarwi-desktop-toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  .waarwi-desktop-toolbar-group + .waarwi-desktop-toolbar-group,
+  .waarwi-desktop-stock-query > :is(.waarwi-stock-secondary-commands, .waarwi-stock-category) {
+    border-inline-start: 1px solid var(--w-separator);
+    padding-inline-start: .75rem;
+  }
+
+  .waarwi-desktop-toolbar-group:has(> .w-page-search),
+  .waarwi-desktop-stock-query > .waarwi-stock-search {
+    flex: 0 1 var(--waarwi-desktop-search-width, 12.5rem);
+  }
+
+  .waarwi-desktop-toolbar-group > .w-page-search {
+    inline-size: 100%;
+  }
+
+  .waarwi-cash-history-scope,
+  .waarwi-desktop-stock-query > .waarwi-stock-secondary-commands {
+    flex-wrap: wrap;
+    max-inline-size: 100%;
+  }
+
+  .waarwi-desktop-stock-query > .waarwi-stock-category {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  .waarwi-stock-category > button:first-child {
+    overflow-wrap: anywhere;
+  }
+
+  .waarwi-stock-category > button svg {
+    flex: none;
+  }
+
+  .waarwi-desktop-article-toolbar .waarwi-compact-toolbar-label,
+  .waarwi-desktop-catalog-toolbar .waarwi-compact-toolbar-label {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .waarwi-desktop-article-toolbar [aria-label] > .waarwi-compact-toolbar-label {
+    max-inline-size: 10rem;
+  }
+
+  .waarwi-desktop-coffre-toolbar {
+    --waarwi-coffre-command-padding: var(--neo-pad-x, .75rem);
+    flex-wrap: nowrap;
+    padding-block: 0 .625rem;
+  }
+
+  .waarwi-coffre-date {
+    flex: 0 1 auto;
+    min-inline-size: min(11rem, 100%);
+  }
+
+  .waarwi-coffre-date > .neo-coffre-period > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .waarwi-coffre-operations,
+  .waarwi-coffre-output {
+    flex: none;
+  }
+
+  :root[data-waarwi-neomorphism] .waarwi-desktop-coffre-toolbar :is(.waarwi-coffre-operations, .waarwi-coffre-output) button,
+  .waarwi-desktop-coffre-toolbar :is(.waarwi-coffre-operations, .waarwi-coffre-output) button {
+    padding-inline: var(--waarwi-coffre-command-padding);
+    white-space: nowrap;
+  }
+
+  @container management-window (width < 75rem) {
+    .waarwi-desktop-coffre-toolbar {
+      --waarwi-coffre-command-padding: .625rem;
+    }
+
+    .waarwi-desktop-coffre-toolbar .waarwi-compact-toolbar-label {
+      display: none;
+    }
+  }
+
+  @container management-window (width < 64rem) {
+    .waarwi-desktop-article-toolbar [role="group"] .waarwi-compact-toolbar-label {
+      display: none;
+    }
+
+    :root[data-waarwi-neomorphism] .waarwi-desktop-article-toolbar [role="group"] button,
+    .waarwi-desktop-article-toolbar [role="group"] button {
+      padding-inline: .625rem;
+    }
+  }
+
+  @container management-window (width < 46rem) {
+    .waarwi-stock-secondary-commands .waarwi-compact-toolbar-label {
+      display: none;
+    }
+  }
+
+  @container management-window (width < 40rem) {
+    .waarwi-desktop-cash-history-toolbar > .waarwi-desktop-toolbar-group:first-child {
+      flex-basis: 100%;
+    }
+
+    .waarwi-desktop-cash-history-toolbar > .waarwi-cash-history-scope {
+      padding-inline-start: 0;
+      border-inline-start: 0;
+    }
+  }
+
+  @container management-window (width < 33rem) {
+    .waarwi-desktop-coffre-toolbar {
+      --waarwi-coffre-command-padding: .5rem;
+      flex-wrap: wrap;
+    }
+
+    .waarwi-coffre-date {
+      flex-basis: 100%;
+    }
+
+    .waarwi-coffre-operations,
+    .waarwi-coffre-output {
+      gap: .375rem;
+    }
+
+    .waarwi-desktop-coffre-toolbar > .waarwi-coffre-operations,
+    .waarwi-desktop-coffre-toolbar > .waarwi-coffre-date + .waarwi-coffre-output {
+      padding-inline-start: 0;
+      border-inline-start: 0;
+    }
+  }
+
+  @container management-window (width < 29rem) {
+    .waarwi-desktop-article-toolbar .waarwi-compact-toolbar-label,
+    .waarwi-desktop-catalog-toolbar .waarwi-compact-toolbar-label {
+      display: none;
+    }
+
+    :root[data-waarwi-neomorphism] :is(.waarwi-desktop-article-toolbar, .waarwi-desktop-catalog-toolbar) button.article-button,
+    :is(.waarwi-desktop-article-toolbar, .waarwi-desktop-catalog-toolbar) button.article-button {
+      padding-inline: .625rem;
+    }
+  }
+
+  @container management-window (width < 21rem) {
+    .waarwi-desktop-coffre-toolbar {
+      --waarwi-coffre-command-padding: .25rem;
+      column-gap: .375rem;
+    }
+
+    .waarwi-coffre-operations,
+    .waarwi-coffre-output {
+      gap: .25rem;
+    }
+
+    .waarwi-coffre-operations + .waarwi-coffre-output {
+      padding-inline-start: .375rem;
+    }
+  }
+}

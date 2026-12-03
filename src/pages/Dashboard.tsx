@@ -609,7 +609,7 @@ export function Dashboard({ onNavigate, onOpenSubscription }: {
     return (
       <section className="neo-dashboard-placeholder px-4 py-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-lg font-semibold text-[var(--w-text)]">Tableau de bord</h1>
+          <h1 className="waarwi-inline-page-title text-lg font-semibold text-[var(--w-text)]">Tableau de bord</h1>
           {onOpenSubscription && <SubscriptionPaymentButton onClick={onOpenSubscription} />}
         </div>
         {issues.length > 0 ? (
@@ -1668,7 +1668,7 @@ function DesktopDashboard({ stats, nav, onOpenSubscription, period, setPeriod, s
       <div className="sticky top-0 z-20 bg-[var(--w-bg)] border-b border-[var(--w-separator)]">
       <div className="dashboard-toolbar">
         {/* LEFT: title */}
-        <h1 className="dashboard-toolbar-title text-[0.9375rem] font-bold text-[var(--w-text)] tracking-tight">Tableau de bord</h1>
+        <h1 className="waarwi-inline-page-title dashboard-toolbar-title text-[0.9375rem] font-bold text-[var(--w-text)] tracking-tight">Tableau de bord</h1>
 
         <div className="dashboard-toolbar-controls">
           {/* Période / Session — underline tabs, no card */}

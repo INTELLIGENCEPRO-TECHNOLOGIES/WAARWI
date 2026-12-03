@@ -411,6 +411,7 @@ function Inner() {
     <Shell route={route} onRoute={navigateFromShell} onOpenSubscription={onOpenSubscription} viewport={viewport}>
       <Suspense fallback={<div className="p-6 flex items-center justify-center"><Loader2 className="w-5 h-5 animate-spin text-brand-700" /></div>}>
         <ManagementWorkspace key={`${user.id}:${tenant?.id}`} route={route} navigation={navigation} desktop={viewport === 'desktop'}
+          siteName={currentSite?.name}
           suspended={route === 'pos' || route === 'platform_admin' || ROUTE_MODULE[route] === 'accounting'}
           canOpen={page => {
             const module = ROUTE_MODULE[page];
