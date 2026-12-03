@@ -33,12 +33,15 @@ articles = [dict(id=f'ffffffff-0000-4000-8000-{n:012}', tenant_id=TENANT, name=f
                  is_active=True, unit='Pièce', track_stock=True, stock_min=5, stock_quantity=27, sale_price=34750+int(n), purchase_price=21440,
                  stock_levels=[{'qty': 27, 'quantity': 27, 'site_id': STORE}])
             for n, name in enumerate(['Filtre à huile','Kit frein avant','Courroie','Filtre à air','Plaquettes','Bougie','Ampoule','Pompe'], 101)]
+long_article_name = 'Kit complet de distribution renforcée avec pompe à eau pour véhicule utilitaire diesel'
+articles[0].update(name=long_article_name, sale_price=225000)
 sales = [dict(id='ffffffff-0000-4000-8000-000000000200', site_id=STORE, user_id=PROFILE, tenant_id=TENANT,
               status='paid', sale_number='V-000200', total=1250000, amount_paid=1250000, paid_amount=1250000,
               created_at=NOW, accounting_status='accounted', customers={'name':'Client de recette'}, sale_payments=[])]
 session = dict(id='ffffffff-0000-4000-8000-000000000300', site_id=STORE, tenant_id=TENANT, user_id=PROFILE,
                status='open', opened_at=NOW, opening_amount=45000, cashier_id=PROFILE, opened_by=PROFILE, profiles={'full_name':'Équipe de recette'})
 data = {
+    'stock_levels':[dict(article_id=a['id'],quantity=27,site_id=STORE) for a in articles],
     'profiles':[profile], 'tenants':[tenant], 'sites':sites, 'articles':articles,
     'sales':sales, 'sale_payments':[dict(id='receipt-pwa', amount=1250000, method_name='Espèces', created_at=NOW, sales=sales[0])],
     'cash_sessions':[session], 'cash_movements':[], 'customers':[dict(id=PROFILE, name='Client de recette', balance=52500)],
@@ -47,6 +50,7 @@ data = {
     'representatives':[dict(id=PROFILE, code='REP01', name='Représentant de recette', is_active=True)],
 }
 rpc = {
+    'cash_pos_context':dict(multi_enabled=True,is_elevated=True,can_open=True,registers=[],my_session=dict(session)),
     'get_financial_summary':dict(ca_net=1275580, marge_brute=238400, taux_marge=19, charges_exploitation=32000, resultat_exploitation=206400),
     'get_session_financial_summary':dict(ca_net=623480, encaissements=600000, marge_brute=89200),
     'dashboard_stock_counts':dict(out_of_stock_count=3,low_stock_count=8,articles_count=130),
@@ -249,6 +253,53 @@ def check_installed_app(page):
     assert size['width'] == size['body'] == 820 and size['rail'] == 72
     assert size['columns'] == 2 and size['font'] >= 16
     print(f'Tablette à 820 px vérifiée dans la PWA installée. {size}', flush=True)
+
+    open_section(page, 'Articles')
+    name_field = page.get_by_role('textbox', name=f'Désignation de {long_article_name}', exact=True)
+    name_field.wait_for()
+    assert name_field.input_value() == long_article_name
+    assert name_field.evaluate('el => el.scrollHeight <= el.clientHeight + 1 && el.clientHeight >= 36')
+    assert not page.locator('.article-guide:visible').count()
+    print('Désignation complète et éditable dans la liste Articles à 820 px', flush=True)
+
+    page.set_viewport_size({'width': 1440, 'height': 900})
+    open_section(page, 'Caisse')
+    cards = page.locator('.neo-pos-catalogue-grid')
+    cards.get_by_text(long_article_name, exact=True).wait_for()
+    cols = lambda: cards.evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ').length")
+    standard = cols()
+    card_zoom = page.get_by_role('button', name='Zoom des cartes produits', exact=True)
+    card_zoom.click()
+    page.get_by_role('option', name='Zoom compact', exact=True).click()
+    assert cards.get_attribute('data-card-zoom') == 'compact'
+    assert cols() > standard
+    cards.get_by_text(long_article_name, exact=True).click()
+    basket = page.get_by_role('complementary',name='Panier',exact=True)
+    line = basket.locator('.neo-pos-cart-line').filter(has_text=long_article_name)
+    line.wait_for()
+    assert line.evaluate("""el => {
+        const name = el.querySelector('.neo-pos-cart-line-select').getBoundingClientRect();
+        const values = el.querySelector('.neo-pos-cart-line-values').getBoundingClientRect();
+        return name.bottom <= values.top + 1 && name.width >= el.clientWidth - 36;
+    }""")
+    qty = line.get_by_title('Quantité',exact=True)
+    qty.fill('2')
+    qty.press('Tab')
+    line.get_by_text(re.compile(r'450\s000 FCFA')).wait_for()
+    print('Cartes adaptatives et panier à deux rangées contrôlés sous Windows', flush=True)
+
+    original = page.evaluate('parseFloat(getComputedStyle(document.documentElement).fontSize)')
+    page.locator('.neo-shell-profile:visible').last.click()
+    zoom = page.get_by_role('group',name='Zoom de l’interface',exact=True)
+    zoom.get_by_role('button',name='Augmenter le zoom',exact=True).click()
+    page.wait_for_function('zoom => Math.abs(parseFloat(getComputedStyle(document.documentElement).fontSize)/zoom - 1.1) < .02', arg=original)
+    assert zoom.get_by_text('110 %',exact=True).is_visible()
+    assert line.get_by_text(re.compile(r'450\s000 FCFA')).is_visible()
+    assert card_zoom.inner_text().strip() == 'Zoom compact'
+    zoom.get_by_role('button',name=re.compile('Rétablir à 100')).click()
+    assert abs(page.evaluate('parseFloat(getComputedStyle(document.documentElement).fontSize)') - original) < .1
+    page.mouse.click(12, 123)
+    print('Zoom général et zoom des cartes indépendants dans la PWA installée', flush=True)
 
 
 @contextmanager
