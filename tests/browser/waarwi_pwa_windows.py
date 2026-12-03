@@ -320,6 +320,19 @@ def check_installed_app(page):
             Math.abs(center(el) - center(row.querySelector('.article-list-price'))) < 1.5 &&
             Math.abs(center(el) - center(row.querySelector('.article-service-badge'))) < 1.5;
     }"""), 'Désignation et badge Service centrés avec le champ de prix'
+    assert page.locator('.waarwi-article-edit-table').evaluate("""table =>
+        ['Stock', 'Actions'].every(label => {
+            const nodes = document.createTreeWalker(table.tHead, NodeFilter.SHOW_TEXT);
+            while (nodes.nextNode()) {
+                const node = nodes.currentNode;
+                if (node.textContent.trim() !== label) continue;
+                const range = document.createRange();
+                range.selectNodeContents(node);
+                return range.getClientRects().length === 1;
+            }
+            return false;
+        })
+    """), 'Titres Stock et Actions sur une ligne'
     resize.press('Home')
     assert not page.locator('.article-guide:visible').count()
     print('Désignation centrée, prix 150000 et redimensionnement contrôlés à 820 px', flush=True)

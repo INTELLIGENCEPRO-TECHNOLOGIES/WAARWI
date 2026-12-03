@@ -10,8 +10,8 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 8
     env:
-      WAARWI_PREVIEW_URL: https://6b10c1ad1402a7173e266086--waarwi.netlify.app/
-      WAARWI_EXPECTED_ASSET: /assets/index-BCVnOFTD.js
+      WAARWI_PREVIEW_URL: https://6b10c269b88887b6da016b74--waarwi.netlify.app/
+      WAARWI_EXPECTED_ASSET: /assets/index-C82_VXg8.js
       PYTHONUTF8: '1'
     steps:
       - uses: actions/checkout@v4
