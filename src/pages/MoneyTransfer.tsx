@@ -99,7 +99,7 @@ export function MoneyTransfer() {
     <div className="flex h-full min-h-0 min-w-0 flex-col">
       <header className="shrink-0 border-b border-[var(--w-separator)] bg-[var(--w-surface)]">
         <div className="w-full min-w-0 px-1 py-2.5 lg:px-4">
-          <h1 className="text-base font-bold waarwi-page-title text-[var(--w-text)]">Transfert d’argent</h1>
+          <h1 className="text-base font-bold text-[var(--w-text)]">Transfert d’argent</h1>
           <SearchableSelect ariaLabel="Rubrique de transfert d’argent" value={sub} onChange={value => setSub(value as SubPage)}
             className="mt-2 min-w-0 lg:hidden" searchable={false} clearable={false}
             options={navigation.map(item => ({

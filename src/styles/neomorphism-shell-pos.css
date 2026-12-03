@@ -128,6 +128,13 @@
     padding-inline: var(--neo-pad-x);
   }
 
+  :root[data-waarwi-neomorphism] :is(.neo-pos-mobile-search, .pos-search):focus-within {
+    outline: 2px solid var(--w-text);
+    outline-offset: 2px;
+    border-color: var(--w-separator);
+    box-shadow: var(--neo-shadow-inset);
+  }
+
   :root[data-waarwi-neomorphism] .neo-theme-toggle {
     flex-wrap: wrap;
     gap: var(--neo-gap);

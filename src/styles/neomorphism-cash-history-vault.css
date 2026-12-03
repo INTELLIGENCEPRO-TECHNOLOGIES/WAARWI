@@ -1,84 +1,92 @@
-@media screen {
-  .waarwi-vault-toolbar-container {
-    container: vault-toolbar / inline-size;
+@media screen and (max-width: 1023px) {
+  :root[data-waarwi-neomorphism] .neo-cash-history-query {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(104px, 35%);
+    gap: var(--neo-gap);
   }
 
-  .waarwi-toolbar.waarwi-vault-toolbar {
-    flex-wrap: nowrap;
-    padding-block: .5rem;
+  :root[data-waarwi-neomorphism] .neo-cash-history-query .w-page-search {
+    gap: calc(var(--neo-icon-gap) / 2);
+    padding-inline-start: var(--neo-compact-inset);
   }
 
-  .waarwi-vault-toolbar > .waarwi-toolbar-group {
-    flex-wrap: nowrap;
+  :root[data-waarwi-neomorphism] .neo-cash-history-period--desktop {
+    display: none;
   }
 
-  .waarwi-vault-commands > button {
-    flex: none;
-  }
-
-  .waarwi-vault-toolbar .neo-coffre-period {
+  :root[data-waarwi-neomorphism] .neo-cash-history-period--mobile {
+    display: inline-flex;
+    justify-content: center;
+    min-inline-size: 0;
+    padding-inline: var(--neo-compact-inset);
     white-space: normal;
   }
 
-  .waarwi-vault-toolbar .waarwi-vault-period {
-    max-inline-size: min(24%, 13rem);
+  :root[data-waarwi-neomorphism] .neo-cash-history-scope {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: var(--neo-gap);
   }
 
-  .waarwi-vault-toolbar button:not(.neo-coffre-period) {
-    white-space: nowrap;
+  :root[data-waarwi-neomorphism] .neo-cash-history-scope > :is(div:first-child:not(:has(+ div)), .neo-report-filter-reset) {
+    grid-column: 1 / -1;
   }
 
-  @container vault-toolbar (width < 67rem) {
-    :root[data-waarwi-neomorphism] .waarwi-vault-toolbar .waarwi-vault-commands > button {
-      padding-inline: .65rem;
-    }
+  :root[data-waarwi-neomorphism] .neo-cash-history-scope > div > div {
+    flex: 1;
+    max-inline-size: none;
   }
 
-  @container vault-toolbar (width < 58rem) {
-    .waarwi-vault-toolbar {
-      column-gap: .5rem;
-    }
-
-    :root[data-waarwi-neomorphism] .waarwi-vault-toolbar .waarwi-vault-commands > button {
-      inline-size: 2.25rem;
-      min-block-size: 2.25rem;
-      justify-content: center;
-      padding-inline: 0;
-    }
-
-    .waarwi-vault-commands > button > span { display: none; }
-    .waarwi-vault-toolbar .waarwi-vault-period { max-inline-size: min(38%, 16rem); }
+  :root[data-waarwi-neomorphism] .neo-cash-history-scope .w-select-trigger {
+    gap: calc(var(--neo-icon-gap) / 2);
+    padding-inline: var(--neo-compact-inset);
   }
 
-  @container vault-toolbar (width < 33rem) {
-    .waarwi-toolbar.waarwi-vault-toolbar {
-      flex-wrap: wrap;
-      gap: .45rem;
-    }
-
-    .waarwi-vault-toolbar > .waarwi-vault-period {
-      flex-basis: 100%;
-      max-inline-size: 100% !important;
-    }
-
-    .waarwi-vault-toolbar .waarwi-vault-period + .waarwi-toolbar-group {
-      border-inline-start: 0;
-      padding-inline-start: 0;
-    }
-
-    .waarwi-toolbar.waarwi-vault-toolbar > .waarwi-toolbar-group {
-      column-gap: .375rem;
-    }
-
-    :root[data-waarwi-neomorphism] .waarwi-toolbar.waarwi-vault-toolbar .waarwi-vault-commands > button {
-      inline-size: clamp(30px, calc((100cqi - 3rem) / 6), 2.25rem);
-    }
-  }
-}
-
-@media screen and (max-width: 1023px) {
-  :root[data-waarwi-neomorphism] :is(.neo-cash-history-detail-action, .neo-coffre-modal-actions) {
+  :root[data-waarwi-neomorphism] .neo-cash-history-detail-action {
     align-self: stretch;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-coffre-actions {
+    flex-basis: 100%;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-coffre-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: stretch;
+    gap: var(--neo-gap);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-coffre-period {
+    padding-inline: var(--neo-compact-inset);
+    white-space: normal;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-coffre-period > span {
+    flex: 1;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-coffre-refresh {
+    justify-content: center;
+    padding-inline: var(--neo-compact-inset);
+  }
+
+  :root[data-waarwi-neomorphism] .neo-coffre-refresh-icon--pending {
+    display: none;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-coffre-mobile-spinner {
+    display: block;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-coffre-refresh-status {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   :root[data-waarwi-neomorphism] .neo-coffre-modal-actions {

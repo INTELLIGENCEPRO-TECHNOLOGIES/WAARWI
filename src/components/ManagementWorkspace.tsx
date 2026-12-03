@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type FocusEvent, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useApp } from '../context/AppContext';
 import { useWindowManager } from '../context/WindowManagerContext';
 import { ManagementNavigationContext } from '../context/ManagementNavigationContext';
 import { DesktopWindow } from './DesktopWindow';
@@ -61,7 +60,6 @@ function ManagementPageWindow({ page, desktop, active, children, onActivate, onC
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const { currentSite } = useApp();
   const { minimize } = useWindowManager();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const originals = useRef(new WeakMap<Editable, string>());
@@ -112,8 +110,7 @@ function ManagementPageWindow({ page, desktop, active, children, onActivate, onC
 
   const id = windowId(page);
   return (
-    <DesktopWindow id={id} title={t(pages[page])}
-      titleDetail={page === 'coffre' || page === 'stock' ? currentSite?.name : undefined} inline={!desktop} active={active}
+    <DesktopWindow id={id} title={t(pages[page])} inline={!desktop} active={active}
       minW={320} minH={280} groupId={group} startMaximized
       onActivate={onActivate} onClose={() => hasChanges() ? setConfirmOpen(true) : onClose()}>
       <div ref={content} className={desktop ? 'management-window-content' : 'contents'}

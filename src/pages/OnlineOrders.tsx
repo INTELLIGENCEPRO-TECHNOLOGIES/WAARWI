@@ -304,7 +304,7 @@ export function OnlineOrders() {
     <div className="space-y-3 pb-6">
       {/* ── Header unifié : titre intégré + recherche + filtre + refresh ─── */}
       <div className="waarwi-page-header-bleed sticky top-0 z-10 -mx-3 sm:-mx-5 lg:-mx-8 px-3 sm:px-5 lg:px-8 pb-3 pt-4 -mt-3 sm:-mt-4 lg:-mt-6 bg-[var(--w-surface)] space-y-3 border-b border-[var(--w-separator)]">
-        <h1 className="text-lg font-bold text-neutral-900 waarwi-page-title leading-tight">Commandes en ligne</h1>
+        <h1 className="text-lg font-bold text-neutral-900 leading-tight">Commandes en ligne</h1>
         <div className="flex items-center gap-2">
           <div className="flex-1 min-w-0">
             <PageSearch value={query} onChange={setQuery} placeholder="N°, nom ou téléphone…" />

@@ -395,8 +395,6 @@ export function Coffre() {
   }
 
   const canDeposit = can('vault_receive_from_cash') || can('access_vault');
-  const canTransfer = can('vault_transfer_to_cash');
-  const canPay = can('vault_pay_supplier');
   const from = page * PAGE_SIZE;
   const shownTo = Math.min(from + movements.length, total);
 
@@ -404,61 +402,62 @@ export function Coffre() {
     <div className="flex min-w-0 flex-col" style={{ minHeight: 'calc(100vh - 160px)' }}>
       {/* Header */}
       <div className="sm:sticky sm:top-0 z-10 waarwi-page-header-bleed -mx-3 px-3 -mt-3 sm:-mt-4 lg:-mt-6 pt-3 sm:pt-4 lg:pt-6 bg-[var(--w-surface)] border-b border-[var(--w-separator)]">
-        <div className="waarwi-page-title pb-2">
-          <h1 className="text-lg font-bold leading-tight text-[var(--w-text)]">Coffre</h1>
-          <p className="mt-0.5 break-words text-xs text-[var(--w-text-sec)]">{currentSite?.name || 'Point de vente'}</p>
-        </div>
-        <div className="waarwi-vault-toolbar-container">
-          <div className="waarwi-toolbar waarwi-vault-toolbar">
-            <div className="waarwi-toolbar-group waarwi-vault-period">
-              <button
-                type="button"
-                onClick={() => setPickerOpen(v => !v)}
-                aria-expanded={pickerOpen}
-                aria-label={`Période │ ${labelRange(range)}`}
-                className="neo-coffre-period btn-ghost min-w-0 px-2.5 py-1.5 text-xs"
-              >
-                <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span className="min-w-0 break-words text-left">{labelRange(range)}</span>
-                <ChevronDown className={`h-3.5 w-3.5 shrink-0 transition-transform ${pickerOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
-              </button>
-            </div>
-            {hasVault && (canDeposit || canTransfer || canPay) && (
-              <div className="waarwi-toolbar-group waarwi-vault-commands" role="group" aria-label="Opérations du coffre">
-                {canDeposit && (
-                  <>
-                    <button type="button" onClick={() => setDepositOpen(true)} className="btn-secondary text-xs" aria-label="Dépôt manuel" title="Dépôt manuel">
-                      <PlusCircle className="h-4 w-4" aria-hidden="true" /><span>Dépôt</span>
-                    </button>
-                    <button type="button" onClick={() => setWithdrawOpen(true)} className="btn-secondary text-xs" aria-label="Retrait manuel" title="Retrait manuel">
-                      <MinusCircle className="h-4 w-4" aria-hidden="true" /><span>Retrait</span>
-                    </button>
-                  </>
-                )}
-                {canTransfer && (
-                  <button type="button" onClick={() => setTransferOpen(true)} className="btn-secondary text-xs" aria-label="Vers la caisse" title="Vers la caisse">
-                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" /><span>Vers la caisse</span>
+        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-b border-[var(--w-separator)] pb-3">
+          <div className="min-w-0 grow">
+            <h1 className="text-lg font-bold leading-tight text-[var(--w-text)]">Coffre</h1>
+            <p className="mt-0.5 break-words text-xs text-[var(--w-text-sec)]">{currentSite?.name || 'Point de vente'}</p>
+          </div>
+          {hasVault && (
+            <div className="neo-coffre-actions neo-mobile-actions flex min-w-0 flex-wrap items-center gap-1.5">
+              {canDeposit && (
+                <>
+                  <button onClick={() => setDepositOpen(true)} className="btn-secondary px-2.5 py-1.5 text-xs">
+                    <PlusCircle className="h-4 w-4" /> Dépôt manuel
                   </button>
-                )}
-                {canPay && (
-                  <button type="button" onClick={openPay} className="btn-secondary text-xs" aria-label="Régler un fournisseur" title="Régler un fournisseur">
-                    <Wallet className="h-4 w-4" aria-hidden="true" /><span>Régler fournisseur</span>
+                  <button onClick={() => setWithdrawOpen(true)} className="btn-secondary px-2.5 py-1.5 text-xs">
+                    <MinusCircle className="h-4 w-4" /> Retrait manuel
                   </button>
-                )}
-              </div>
-            )}
-            <div className="waarwi-toolbar-group waarwi-vault-commands" role="group" aria-label="Impression et actualisation">
-              {hasVault && (
-                <button type="button" onClick={handlePrint} disabled={printing} className="btn-ghost text-xs" aria-label="Imprimer" title="Imprimer">
-                  {printing ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Printer className="h-4 w-4" aria-hidden="true" />}<span>Imprimer</span>
+                </>
+              )}
+              {can('vault_transfer_to_cash') && (
+                <button onClick={() => setTransferOpen(true)} className="btn-secondary px-2.5 py-1.5 text-xs">
+                  <ArrowUpRight className="h-4 w-4" /> Vers la caisse
                 </button>
               )}
-              <button type="button" onClick={() => load()} aria-busy={loading} className="btn-ghost text-xs" aria-label="Actualiser" title="Actualiser">
-                <RefreshCw aria-hidden="true" className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /><span>Actualiser</span>
+              {can('vault_pay_supplier') && (
+                <button onClick={openPay} className="btn-secondary px-2.5 py-1.5 text-xs">
+                  <Wallet className="h-4 w-4" /> Régler un fournisseur
+                </button>
+              )}
+              <button onClick={handlePrint} disabled={printing} className="btn-ghost px-2.5 py-1.5 text-xs disabled:opacity-50">
+                {printing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Printer className="h-4 w-4" />} Imprimer
               </button>
             </div>
-            {loading && <span role="status" className="sr-only">Actualisation…</span>}
-          </div>
+          )}
+        </div>
+
+        {/* Filters */}
+        <div className="neo-coffre-filters flex flex-wrap items-center gap-1.5 py-2">
+          <button
+            onClick={() => setPickerOpen(v => !v)}
+            aria-expanded={pickerOpen}
+            aria-label={`Période │ ${labelRange(range)}`}
+            className="neo-coffre-period btn-ghost min-w-0 px-2.5 py-1.5 text-xs"
+          >
+            <Calendar className="h-4 w-4 shrink-0" />
+            <span className="min-w-0 break-words text-left">{labelRange(range)}</span>
+            <ChevronDown className={`h-3.5 w-3.5 shrink-0 transition-transform ${pickerOpen ? 'rotate-180' : ''}`} />
+          </button>
+          <button onClick={() => load()} aria-busy={loading} className="neo-coffre-refresh btn-ghost px-2.5 py-1.5 text-xs">
+            <RefreshCw aria-hidden="true" className={`h-4 w-4${loading ? ' neo-coffre-refresh-icon--pending' : ''}`} />
+            {loading && <Loader2 aria-hidden="true" className="neo-coffre-mobile-spinner hidden h-4 w-4 animate-spin" />}
+            Actualiser
+          </button>
+          {loading && (
+            <span role="status" className="neo-coffre-refresh-status ml-auto inline-flex items-center gap-1.5 text-[0.6875rem] text-neutral-400">
+              <Loader2 aria-hidden="true" className="w-3 h-3 animate-spin" /> Actualisation…
+            </span>
+          )}
         </div>
       </div>
 

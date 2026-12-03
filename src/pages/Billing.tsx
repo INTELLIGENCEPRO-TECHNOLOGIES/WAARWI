@@ -2003,9 +2003,6 @@ export function Billing({ visible = true, onNavigate }: { visible?: boolean; onN
   const quotePreviewAction = 'neo-document-control neo-document-icon inline-flex h-9 w-9 shrink-0 items-center justify-center';
   const invoiceDue = invoiceDetail ? invoicePatientDue(invoiceDetail) : 0;
 
-  const searchLabel = tab === 'invoices' ? 'N° facture, client ou montant…' : tab === 'quotes' ? 'N° devis, client ou montant…' : 'N°, client ou vente liée…';
-  const searchHint = tab === 'invoices' ? 'Rechercher une facture' : tab === 'quotes' ? 'Rechercher un devis' : 'Rechercher un document';
-
   const pageContent = (
     <div className={isDesktop ? "billing-workspace h-full overflow-y-auto px-4 lg:px-5 pb-6 space-y-3" : "space-y-3 pb-6"}>
       <ReturnRecoveryPanel enabled={!!tenant&&!!profile&&can('edit_invoices')} onActiveChange={setPendingReturnRequest} onResolved={()=>{void loadTab(billPage,true);}}/>
@@ -2047,9 +2044,11 @@ export function Billing({ visible = true, onNavigate }: { visible?: boolean; onN
         </div>
         </div>
       <div className="neo-billing-mobile-filters md:hidden flex items-center gap-2">
-        <div className="min-w-0 flex-1">
-          <PageSearch value={search} onChange={setSearch} placeholder={searchHint} label={searchLabel} />
-        </div>
+        <PageSearch
+          value={search}
+          onChange={setSearch}
+          placeholder={tab === 'invoices' ? 'N° facture, client ou montant…' : tab === 'quotes' ? 'N° devis, client ou montant…' : 'N°, client ou vente liée…'}
+        />
         <button
           onClick={openFilters}
           aria-haspopup="dialog"
@@ -2084,22 +2083,19 @@ export function Billing({ visible = true, onNavigate }: { visible?: boolean; onN
         const filtersActive = !!(statusFilter || customerFilter || dateFrom || dateTo || minAmount || maxAmount);
         return (
           <div className="neo-billing-toolbar hidden md:flex items-end gap-4">
-            <div className="neo-billing-search-slot flex-1 min-w-0">
-              <div className="neo-billing-search relative min-w-0 w-full">
-                <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-neutral-400 pointer-events-none" />
-                <input
-                  value={search}
-                  onChange={e => setSearch(e.target.value)}
-                  placeholder={searchHint}
-                  aria-label={searchLabel} title={searchLabel}
-                  className="w-input-ul w-full text-sm py-1.5 pl-5 pr-6"
-                />
-                {search && (
-                  <button onClick={() => setSearch('')} className="absolute right-0 top-1/2 -translate-y-1/2 p-1 text-neutral-400 hover:text-neutral-600 transition-colors" aria-label="Effacer la recherche">
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
+            <div className="neo-billing-search relative flex-1 min-w-0">
+              <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-neutral-400 pointer-events-none" />
+              <input
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                placeholder={tab === 'invoices' ? 'N° facture, client ou montant…' : tab === 'quotes' ? 'N° devis, client ou montant…' : 'N°, client ou vente liée…'}
+                className="w-input-ul w-full text-sm py-1.5 pl-5 pr-6"
+              />
+              {search && (
+                <button onClick={() => setSearch('')} className="absolute right-0 top-1/2 -translate-y-1/2 p-1 text-neutral-400 hover:text-neutral-600 transition-colors" aria-label="Effacer la recherche">
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
             <button
               onClick={openFilters}

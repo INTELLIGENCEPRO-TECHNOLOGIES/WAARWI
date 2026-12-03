@@ -29,12 +29,12 @@ type SaveState = 'idle' | 'dirty' | 'saving' | 'saved' | 'error';
 type SaveIntent = 'stay' | 'new' | 'close';
 
 const browseColumns: TableColumn[] = [
-  { id: 'selection', width: 2.75 },
-  { id: 'name', width: 15, minWidth: 160 },
-  { id: 'category', width: 8.5, minWidth: 90 },
-  { id: 'price', width: 9, minWidth: 120 },
-  { id: 'margin', width: 5.5, minWidth: 74 },
-  { id: 'actions', width: 5, widthFloor: 82 },
+  { id: 'selection', width: '2.75rem' },
+  { id: 'name', width: 'min(15rem, 80cqi)', minWidth: 160 },
+  { id: 'category', width: '8.5rem', minWidth: 90 },
+  { id: 'price', width: '9rem', minWidth: 120 },
+  { id: 'margin', width: '5.5rem', minWidth: 74 },
+  { id: 'actions', width: 'max(82px, 5rem)' },
 ];
 
 const bulkActions = [
@@ -840,35 +840,33 @@ export function Articles() {
   return (
     <div className="article-page space-y-3" data-unsaved-changes={listEditCount > 0 || undefined}>
       <header className="article-page-header">
-        <h1 className="waarwi-page-title article-heading">Articles</h1>
-        <div className="waarwi-toolbar article-command-bar article-list-command-bar">
-          <div className="waarwi-toolbar-group">
-            <PageSearch value={searchInput} onChange={handleSearchInput} placeholder="Rechercher un article" label="Rechercher par référence ou désignation" />
-          </div>
-          <div role="group" className="waarwi-toolbar-group" aria-label="Filtres des articles">
-            <button type="button" onClick={() => setFilterOpen(true)} className="btn-secondary article-button">
-              <Filter size={15} aria-hidden="true" />
-              <span>{categoryFilter ? selectedCategoryName : 'Catégorie'}</span>
+        <div className="article-page-title">
+          <h1>Articles</h1>
+          <button type="button" onClick={openCreate} className="btn-primary article-button catalog-desktop-only">
+            <PackagePlus size={16} aria-hidden="true" />Nouvel article
+          </button>
+        </div>
+        <PageSearch value={searchInput} onChange={handleSearchInput} placeholder="Référence ou désignation…" />
+        <div role="group" className="article-toolbar catalog-article-actions" aria-label="Actions du catalogue">
+          <button type="button" onClick={() => setFilterOpen(true)} className="btn-secondary article-button">
+            <Filter size={15} aria-hidden="true" />
+            <span>{categoryFilter ? selectedCategoryName : 'Catégorie'}</span>
+          </button>
+          <button type="button" onClick={toggleSelectionMode} aria-pressed={selectionMode} className="btn-secondary article-button">
+            <CheckSquare size={15} aria-hidden="true" /><span>{selectionMode ? 'Quitter la sélection' : 'Sélectionner'}</span>
+          </button>
+          <div className="hidden md:block">
+            <button type="button" onClick={() => setViewMode(viewMode === 'list' ? 'cards' : 'list')} className="btn-secondary article-button">
+              {viewMode === 'list' ? <LayoutGrid size={15} aria-hidden="true" /> : <List size={15} aria-hidden="true" />}
+              {viewMode === 'list' ? 'Liste de consultation' : 'Édition en liste'}
             </button>
           </div>
-          <div role="group" className="waarwi-toolbar-group article-list-actions" aria-label="Actions des articles">
-            <button type="button" onClick={toggleSelectionMode} aria-pressed={selectionMode} className="btn-secondary article-button">
-              <CheckSquare size={15} aria-hidden="true" /><span>{selectionMode ? 'Quitter la sélection' : 'Sélectionner'}</span>
-            </button>
-            <div className="hidden md:block">
-              <button type="button" onClick={() => setViewMode(viewMode === 'list' ? 'cards' : 'list')} className="btn-secondary article-button"
-                title={viewMode === 'list' ? 'Liste de consultation' : 'Édition en liste'}>
-                {viewMode === 'list' ? <LayoutGrid size={15} aria-hidden="true" /> : <List size={15} aria-hidden="true" />}
-                <span>{viewMode === 'list' ? 'Liste de consultation' : 'Édition en liste'}</span>
-              </button>
-            </div>
-            <button type="button" onClick={() => { if (!sharedArticles && currentSite) setImportTargetSite(currentSite.id); setImportExportOpen(true); }} className="btn-secondary article-button">
-              <Download size={15} aria-hidden="true" /><span>Excel</span>
-            </button>
-            <button type="button" onClick={openCreate} className="btn-primary article-button" aria-label="Nouvel article">
-              <PackagePlus size={16} aria-hidden="true" /><span className="hidden sm:inline">Nouvel article</span><span className="sm:hidden">Nouveau</span>
-            </button>
-          </div>
+          <button type="button" onClick={() => { if (!sharedArticles && currentSite) setImportTargetSite(currentSite.id); setImportExportOpen(true); }} className="btn-secondary article-button">
+            <Download size={15} aria-hidden="true" /><span>Excel</span>
+          </button>
+          <button type="button" onClick={openCreate} className="btn-primary article-button catalog-mobile-only">
+            <PackagePlus size={16} aria-hidden="true" /><span>Nouvel article</span>
+          </button>
         </div>
       </header>
 
@@ -921,7 +919,8 @@ export function Articles() {
           <MobileCatalogViewSwitch view={mobileView} onChange={setMobileView} />
           <div className="catalog-mobile-results" data-view={mobileView}>
             {paginated.map(a => (
-              <MobileCatalogProduct key={a.id} name={a.name} price={a.sale_price} selected={selectionMode ? selectedIds.has(a.id) : undefined}
+              <MobileCatalogProduct key={a.id} name={a.name} price={a.sale_price} image={a.image_url}
+                view={mobileView} selected={selectionMode ? selectedIds.has(a.id) : undefined}
                 onClick={() => selectionMode ? toggleSelected(a.id) : void openArticle(a, 'mobile')} />
             ))}
           </div>
@@ -968,18 +967,18 @@ export function Articles() {
                       const isSel = selectedIds.has(a.id);
                       return (
                         <tr key={a.id} className={`group transition-colors ${isSel ? 'bg-[var(--w-active)]' : 'hover:bg-[var(--w-hover)]'} ${selectionMode ? 'cursor-pointer' : ''}`} onClick={selectionMode ? () => toggleSelected(a.id) : undefined}>
-                          {selectionMode && <td data-column-selection className="px-3 py-3 w-10"><span className="text-brand-700">{isSel ? <CheckSquare className="w-4 h-4" /> : <Square className="w-4 h-4 text-slate-400" />}</span></td>}
-                          <td data-column-main className="px-4 py-3"><div className="min-w-0"><div className="font-semibold text-[var(--w-text)] break-words">{a.name}</div>{a.oem_ref && <>
+                          {selectionMode && <td className="px-3 py-3 w-10"><span className="text-brand-700">{isSel ? <CheckSquare className="w-4 h-4" /> : <Square className="w-4 h-4 text-slate-400" />}</span></td>}
+                          <td className="px-4 py-3"><div className="min-w-0"><div className="font-semibold text-[var(--w-text)] break-words">{a.name}</div>{a.oem_ref && <>
                               <div className="article-oem-inline text-[0.6875rem] text-slate-400 font-mono truncate">OEM: {a.oem_ref}</div>
                               <details className="article-table-detail" onClick={event => event.stopPropagation()}>
                                 <summary aria-label="Afficher la référence OEM"><ChevronDown size={16} aria-hidden="true" /></summary>
                                 <span className="block break-all text-xs text-[var(--w-text-sec)]">Réf. OEM {a.oem_ref}</span>
                               </details>
                             </>}</div></td>
-                          <td data-column-label="Catégorie" className="px-4 py-3 text-slate-600 text-xs truncate max-w-[160px]">{cat?.name || '—'}</td>
-                          <td data-column-label="Prix de vente" className="px-4 py-3 text-right font-bold text-slate-900 num">{formatFCFA(a.sale_price)}</td>
-                          {can('view_margins') && <td data-column-label="Marge" className="px-4 py-3 text-right"><span className={`text-[0.625rem] font-bold num ${mgTone}`}>{mg.toFixed(0)}%</span></td>}
-                          <td data-column-actions className="px-4 py-3 text-right"><div className="inline-flex gap-1 opacity-60 group-hover:opacity-100"><button onClick={(e) => { e.stopPropagation(); openFullScreen(a); }} className="p-1.5 rounded-lg hover:bg-brand-100 text-slate-600 hover:text-brand-700"><Pencil className="w-4 h-4" /></button><button onClick={(e) => { e.stopPropagation(); setToDelete(a); }} className="p-1.5 rounded-lg hover:bg-red-50 text-slate-400 hover:text-red-600"><Trash2 className="w-4 h-4" /></button></div></td>
+                          <td className="px-4 py-3 text-slate-600 text-xs truncate max-w-[160px]">{cat?.name || '—'}</td>
+                          <td className="px-4 py-3 text-right font-bold text-slate-900 num">{formatFCFA(a.sale_price)}</td>
+                          {can('view_margins') && <td className="px-4 py-3 text-right"><span className={`text-[0.625rem] font-bold num ${mgTone}`}>{mg.toFixed(0)}%</span></td>}
+                          <td className="px-4 py-3 text-right"><div className="inline-flex gap-1 opacity-60 group-hover:opacity-100"><button onClick={(e) => { e.stopPropagation(); openFullScreen(a); }} className="p-1.5 rounded-lg hover:bg-brand-100 text-slate-600 hover:text-brand-700"><Pencil className="w-4 h-4" /></button><button onClick={(e) => { e.stopPropagation(); setToDelete(a); }} className="p-1.5 rounded-lg hover:bg-red-50 text-slate-400 hover:text-red-600"><Trash2 className="w-4 h-4" /></button></div></td>
                         </tr>
                       );
                     })}

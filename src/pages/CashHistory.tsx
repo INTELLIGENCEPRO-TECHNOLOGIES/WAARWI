@@ -292,27 +292,27 @@ export function CashHistory() {
 
   const fmtDate = (d: string) => d ? new Date(d).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' }) : '';
   const dateLabel = dateFrom && dateTo ? `${fmtDate(dateFrom)} → ${fmtDate(dateTo)}` : dateFrom ? `Depuis ${fmtDate(dateFrom)}` : dateTo ? `Jusqu'au ${fmtDate(dateTo)}` : 'Période';
+  const periodButton = (layoutClass: string) => (
+    <button
+      type="button"
+      onClick={() => setPickerOpen(true)}
+      aria-expanded={pickerOpen}
+      className={`neo-cash-history-period btn-secondary text-xs ${layoutClass} ${dateFrom || dateTo ? 'font-semibold' : ''}`}
+    >
+      <Calendar aria-hidden="true" className="h-4 w-4 shrink-0" />
+      <span>{dateLabel}</span>
+    </button>
+  );
 
   return (
     <div className="space-y-3">
       {/* Search and date range */}
       <div className="sticky top-0 z-10 waarwi-page-header-bleed -mx-3 px-3 pb-3 pt-4 -mt-3 sm:-mt-4 lg:-mt-6 bg-[var(--w-surface)] space-y-3 border-b border-[var(--w-separator)]">
-        <h1 className="text-lg font-bold text-neutral-900 waarwi-page-title leading-tight">Caisse</h1>
-        <div className="waarwi-toolbar neo-cash-history-query">
-          <div className="waarwi-toolbar-group">
-            <PageSearch value={search} onChange={setSearch} placeholder="Rechercher une session" />
-          </div>
-          {scopeOptions && (
-            <div className="waarwi-toolbar-group neo-cash-history-scope" role="group" aria-label="Filtres caisses et caissiers">
-              <CashScopeFilters options={scopeOptions} value={scope} onChange={setScope} showSession={false} />
-            </div>
-          )}
-          <div className="waarwi-toolbar-group">
-            <button type="button" onClick={() => setPickerOpen(true)} aria-expanded={pickerOpen}
-              className={`neo-cash-history-period btn-secondary text-xs ${dateFrom || dateTo ? 'font-semibold' : ''}`}>
-              <Calendar aria-hidden="true" className="h-4 w-4 shrink-0" /><span>{dateLabel}</span>
-            </button>
-          </div>
+        <h1 className="text-lg font-bold text-neutral-900 leading-tight">Caisse</h1>
+        <div className="neo-cash-history-query">
+          <PageSearch value={search} onChange={setSearch} placeholder="Rechercher une session…"
+            rightSlot={periodButton('neo-cash-history-period--desktop shrink-0')} />
+          {periodButton('neo-cash-history-period--mobile hidden')}
         </div>
       </div>
 
@@ -324,6 +324,12 @@ export function CashHistory() {
         {stats.variance_count > 0 && <span className="shrink-0 text-amber-600 num">{stats.variance_count} écart{stats.variance_count > 1 ? 's' : ''}</span>}
         {(dateFrom || dateTo) && <button onClick={() => { setDateFrom(''); setDateTo(''); }} className="shrink-0 text-neutral-500 hover:text-neutral-700 inline-flex items-center gap-1 transition-all" title="Effacer"><X className="w-3 h-3" />Réinitialiser</button>}
       </div>
+
+      {scopeOptions && (
+        <div className="neo-cash-history-scope flex items-center gap-4 flex-wrap">
+          <CashScopeFilters options={scopeOptions} value={scope} onChange={setScope} showSession={false} />
+        </div>
+      )}
 
       <PremiumDateRangePicker open={pickerOpen} onClose={() => setPickerOpen(false)} from={dateFrom} to={dateTo} onApply={(f, t) => { setDateFrom(f); setDateTo(t); setPickerOpen(false); }} />
 

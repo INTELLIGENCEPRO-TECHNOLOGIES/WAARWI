@@ -2,7 +2,7 @@ import { PageContainer } from '../components/PageContainer';
 import { useRealtimeTick } from '../lib/useRealtimeData';
 import { useRealtimeRefresh } from '../lib/useRealtimeData';
 import { useEffect, useRef, useState } from 'react';
-import { Loader2, Save, Building2, Store, CreditCard, Tag, BookOpen, Plus, CreditCard as Edit2, Trash2, Car, Upload, X, ImageOff, ShoppingBag, Check, ToggleLeft, ToggleRight, AlertCircle, Users, Shield, KeyRound, Image as ImageIcon, Database, ArrowLeft, ChevronRight, Package, Share2, FileText, Layers, Printer, AlertTriangle, TrendingDown, MoreHorizontal, Info, Warehouse, Monitor } from 'lucide-react';
+import { Loader2, Save, Building2, Store, CreditCard, Tag, BookOpen, Plus, CreditCard as Edit2, Trash2, Car, Upload, X, ImageOff, ShoppingBag, Check, ToggleLeft, ToggleRight, AlertCircle, Users, Shield, KeyRound, Image as ImageIcon, Database, ArrowLeft, ChevronRight, Package, Share2, FileText, Layers, Printer, AlertTriangle, TrendingDown, Search, MoreHorizontal, Info, Warehouse, Monitor } from 'lucide-react';
 import { SalesVatSettings } from '../components/SalesVatSettings';
 import { BackupTab } from '../components/BackupTab';
 import { SubscriptionPaymentPanel, useCanPaySubscription } from '../components/SubscriptionPaymentPanel';
@@ -26,7 +26,6 @@ import { SearchableSelect } from '../components/SearchableSelect';
 import { getBrandLogo } from '../lib/brandLogos';
 import { desktopAutoFocus } from '../lib/device';
 import { usePermissions } from '../lib/permissions';
-import { PageSearch } from '../components/PageSearch';
 
 type TabKey = 'home' | 'company' | 'boutique' | 'users' | 'permissions' | 'sites' | 'payments' | 'categories' | 'brands' | 'accounting' | 'stock' | 'tiers' | 'pricing_tiers' | 'backup' | 'documents' | 'ticket_header' | 'subscription' | 'rep_commissions' | 'expense_types' | 'cash_registers' | 'sales_vat';
 
@@ -81,7 +80,7 @@ export function Settings({ initialTab }: { initialTab?: TabKey } = {}) {
     return (
       <div className="space-y-5">
         <header className="sticky -top-px z-10 waarwi-page-header-bleed -mx-3 px-3 py-3 sm:pt-4 lg:pt-6 -mt-3 sm:-mt-4 lg:-mt-6 border-b border-[var(--w-separator)] bg-[var(--w-bg)]">
-          <h1 className="text-lg font-bold tracking-tight waarwi-page-title text-[var(--w-text)]">Paramètres</h1>
+          <h1 className="text-lg font-bold tracking-tight text-[var(--w-text)]">Paramètres</h1>
         </header>
 
         <div className="waarwi-settings-groups grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
@@ -759,7 +758,11 @@ function SitesTab() {
 
           {/* Search toolbar */}
           <div className="flex items-center gap-4 h-[52px] border-t border-b border-neutral-200">
-            <PageSearch value={storeSearch} onChange={setStoreSearch} placeholder="Rechercher un magasin" />
+            <div className="flex items-center gap-2.5 flex-1 min-w-0 max-w-[500px]">
+              <Search className="w-4 h-4 text-neutral-400 shrink-0" />
+              <input value={storeSearch} onChange={e => setStoreSearch(e.target.value)} placeholder="Rechercher un magasin..." className="w-full bg-transparent text-[0.8125rem] text-neutral-900 placeholder:text-neutral-400 outline-none" />
+              {storeSearch && <button onClick={() => setStoreSearch('')} className="p-0.5 text-neutral-400 hover:text-neutral-600"><X className="w-3.5 h-3.5" /></button>}
+            </div>
           </div>
 
           {/* Desktop table */}
@@ -869,7 +872,11 @@ function SitesTab() {
 
           {/* Search toolbar */}
           <div className="flex items-center gap-4 h-[52px] border-t border-b border-neutral-200">
-            <PageSearch value={depotSearch} onChange={setDepotSearch} placeholder="Rechercher un dépôt" />
+            <div className="flex items-center gap-2.5 flex-1 min-w-0 max-w-[500px]">
+              <Search className="w-4 h-4 text-neutral-400 shrink-0" />
+              <input value={depotSearch} onChange={e => setDepotSearch(e.target.value)} placeholder="Rechercher un dépôt..." className="w-full bg-transparent text-[0.8125rem] text-neutral-900 placeholder:text-neutral-400 outline-none" />
+              {depotSearch && <button onClick={() => setDepotSearch('')} className="p-0.5 text-neutral-400 hover:text-neutral-600"><X className="w-3.5 h-3.5" /></button>}
+            </div>
           </div>
 
           {/* Desktop table */}

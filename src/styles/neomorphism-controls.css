@@ -112,6 +112,11 @@
     padding-inline: var(--neo-pad-x) var(--neo-compact-inset);
   }
 
+  :root[data-waarwi-neomorphism] .w-page-search:focus-within {
+    outline: var(--neo-focus-size) solid var(--w-text);
+    outline-offset: var(--neo-focus-offset);
+  }
+
   :root[data-waarwi-neomorphism] .w-select-trigger {
     padding-inline: var(--neo-pad-x);
     gap: var(--neo-icon-gap);
@@ -208,12 +213,9 @@
     gap: var(--neo-gap);
   }
 
-  :root[data-waarwi-neomorphism] .neo-billing-toolbar .neo-billing-search-slot {
-    flex-basis: 10rem;
-  }
-
   :root[data-waarwi-neomorphism] .neo-billing-toolbar .neo-billing-search {
     --neo-billing-search-icon: .875rem;
+    flex-basis: 10rem;
   }
 
   :root[data-waarwi-neomorphism] .neo-billing-search > svg {
@@ -233,7 +235,7 @@
     flex: 0 1 auto;
   }
 
-  :root[data-waarwi-neomorphism] :is(.neo-billing-toolbar, .waarwi-purchase-toolbar) .neo-billing-action {
+  :root[data-waarwi-neomorphism] .neo-billing-toolbar .neo-billing-action {
     min-block-size: var(--neo-field-height);
     padding: 0 var(--neo-pad-x);
     border-radius: var(--neo-radius);
@@ -242,7 +244,7 @@
     box-shadow: var(--neo-shadow-raised);
   }
 
-  :root[data-waarwi-neomorphism] :is(.neo-billing-toolbar, .waarwi-purchase-toolbar) .neo-billing-action:is([data-filter-active="true"], :active) {
+  :root[data-waarwi-neomorphism] .neo-billing-toolbar .neo-billing-action:is([data-filter-active="true"], :active) {
     box-shadow: var(--neo-shadow-inset);
   }
 

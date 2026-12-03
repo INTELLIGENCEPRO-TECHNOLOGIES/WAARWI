@@ -37,12 +37,12 @@ type FilterKey = 'all' | 'instock' | 'low' | 'out';
 type StockMethod = 'none' | 'cmup' | 'lot';
 
 const stockListColumns: TableColumn[] = [
-  { id: 'name', width: 14, minWidth: 150 },
-  { id: 'stock', width: 5, minWidth: 72 },
-  { id: 'quantity', width: 6.25, minWidth: 88 },
-  { id: 'lot', width: 7, minWidth: 84 },
-  { id: 'note', width: 8, minWidth: 84, compactHidden: true },
-  { id: 'status', width: 2.25 },
+  { id: 'name', width: 'min(14rem, 75cqi)', minWidth: 150 },
+  { id: 'stock', width: '5rem', minWidth: 72 },
+  { id: 'quantity', width: '6.25rem', minWidth: 88 },
+  { id: 'lot', width: '7rem', minWidth: 84 },
+  { id: 'note', width: '8rem', minWidth: 84, compactHidden: true },
+  { id: 'status', width: '2.25rem' },
 ];
 
 type LotRow = {
@@ -909,14 +909,14 @@ export function Stock() {
             </button>
           )}
           <div className="waarwi-stock-heading shrink-0">
-            <h1 className="text-lg font-bold text-neutral-900 waarwi-page-title leading-tight">Stock</h1>
-            <p className={`text-[0.625rem] font-semibold uppercase tracking-widest text-neutral-400 mt-0.5 ${tab === 'stocks' ? 'waarwi-page-title' : ''}`}>
+            <h1 className="text-lg font-bold text-neutral-900 leading-tight">Stock</h1>
+            <p className="text-[0.625rem] font-semibold uppercase tracking-widest text-neutral-400 mt-0.5">
               {tab === 'movements' ? 'Mouvements' : tab === 'lots' ? 'Lots' : (currentSite?.name || 'Inventaire')}
             </p>
           </div>
           {tab === 'stocks' && (
             <>
-              <div className="waarwi-stock-wide-total waarwi-page-title hidden sm:block w-px h-8 bg-neutral-200 shrink-0" />
+              <div className="waarwi-stock-wide-total hidden sm:block w-px h-8 bg-neutral-200 shrink-0" />
               <div className="waarwi-stock-wide-total hidden sm:block flex-1 min-w-0">
                 {can('view_purchase_prices') ? (
                   <>
@@ -1020,15 +1020,15 @@ export function Stock() {
         </div>
 
         {/* Row 4: Search + Category filter */}
-        <div className="waarwi-toolbar waarwi-stock-query">
-          <div className="waarwi-toolbar-group">
+        <div className="flex items-center gap-2">
+          <div className="flex-1 min-w-0">
             {tab === 'stocks' ? (
               <PageSearch
                 value={search}
                 onChange={setSearch}
                 onFocus={() => setSearchFocused(true)}
                 onBlur={() => setSearchFocused(false)}
-                placeholder="Rechercher un article"
+                placeholder="Rechercher un article..."
               />
             ) : tab === 'movements' && mvSubTab === 'documents' ? (
               <PageSearch
@@ -1036,7 +1036,7 @@ export function Stock() {
                 onChange={setDocumentSearch}
                 onFocus={() => setSearchFocused(true)}
                 onBlur={() => setSearchFocused(false)}
-                placeholder="Rechercher un document"
+                placeholder="Rechercher un document..."
               />
             ) : (
               <PageSearch
@@ -1044,29 +1044,12 @@ export function Stock() {
                 onChange={setMovementSearch}
                 onFocus={() => setSearchFocused(true)}
                 onBlur={() => setSearchFocused(false)}
-                placeholder="Rechercher un article"
-                label="Rechercher par nom, référence, OEM ou code-barres"
+                placeholder="Rechercher un article (nom, réf, OEM, code-barres)…"
               />
             )}
           </div>
-          {can('manage_stock') && tab === 'stocks' && (
-            <div className="waarwi-toolbar-group waarwi-stock-quick-actions">
-              <button
-                onClick={() => { if (viewMode === 'list') saveBulkRef.current?.(); setTab('movements'); }}
-                className="shrink-0 inline-flex items-center gap-1.5 text-[0.75rem] font-semibold text-neutral-500 hover:text-teal-700 transition-all active:scale-95"
-              >
-                <History className="w-4 h-4" />Historique des mouvements
-              </button>
-              <button
-                onClick={() => { if (viewMode === 'list') saveBulkRef.current?.(); printInventoryBook(); }}
-                className="shrink-0 inline-flex items-center gap-1.5 text-[0.75rem] font-semibold text-neutral-500 hover:text-neutral-900 transition-all active:scale-95"
-              >
-                <BookOpen className="w-4 h-4" />Livre d'inventaire
-              </button>
-            </div>
-          )}
           {tab === 'stocks' && (
-            <div className="waarwi-toolbar-group">
+            <div className="flex items-center gap-1.5 shrink-0">
               <button
                 onClick={() => setCatPickerOpen(true)}
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[0.75rem] font-semibold transition-colors ${categoryFilter ? 'bg-[var(--w-active)] text-[var(--w-text)]' : 'text-neutral-500 hover:text-neutral-800 hover:bg-neutral-100'}`}
@@ -1112,7 +1095,20 @@ export function Stock() {
             >
               <ClipboardList className="w-4 h-4" />Inventaire
             </button>
-
+            <div className="hidden lg:flex items-center gap-3 ml-auto">
+              <button
+                onClick={() => { if (viewMode === 'list') saveBulkRef.current?.(); setTab('movements'); }}
+                className="shrink-0 inline-flex items-center gap-1.5 text-[0.75rem] font-semibold text-neutral-500 hover:text-teal-700 transition-all active:scale-95"
+              >
+                <History className="w-4 h-4" />Historique des mouvements
+              </button>
+              <button
+                onClick={() => { if (viewMode === 'list') saveBulkRef.current?.(); printInventoryBook(); }}
+                className="shrink-0 inline-flex items-center gap-1.5 text-[0.75rem] font-semibold text-neutral-500 hover:text-neutral-900 transition-all active:scale-95"
+              >
+                <BookOpen className="w-4 h-4" />Livre d'inventaire
+              </button>
+            </div>
           </div>
         )}
 
@@ -2169,7 +2165,12 @@ function LotsView({ lots, stockMethod }: { lots: LotRow[]; stockMethod: StockMet
 
       {/* Search */}
       <div className="flex items-center gap-2">
-        <PageSearch value={search} onChange={setSearch} placeholder="Rechercher un lot" label="Rechercher un lot ou un article" />
+        <input
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          placeholder="Rechercher lot, article..."
+          className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[var(--w-surface)] border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-400"
+        />
         <span className="text-[0.625rem] font-bold text-slate-500 whitespace-nowrap">{filtered.length} lot{filtered.length > 1 ? 's' : ''}</span>
       </div>
 
@@ -2539,15 +2540,15 @@ function StockListEditView({ filtered, listEditMode, listEdits, setListEdits, li
                 const low = !out && displayQty <= r.stock_min;
                 return (
                   <tr key={r.article_id} className={`border-b border-[var(--w-separator-l)] transition-colors ${hasValue ? 'bg-brand-50/30' : 'hover:bg-[var(--w-surface-el)]/50'}`}>
-                    <td data-column-main className="px-3 py-1.5">
+                    <td className="px-3 py-1.5">
                       <div className="text-[0.6875rem] font-semibold text-neutral-900 leading-tight">{r.name}</div>
                     </td>
-                    <td data-column-label="Stock" className="px-2 py-1.5 text-center">
+                    <td className="px-2 py-1.5 text-center">
                       <span className={`inline-block text-xs font-bold num ${out ? 'text-red-600' : low ? 'text-amber-700' : 'text-slate-800'}`}>
                         {displayQty}
                       </span>
                     </td>
-                    <td data-column-label="Quantité" className="px-2 py-1.5">
+                    <td className="px-2 py-1.5">
                       <input
                         ref={el => { if (el) listInputRefs.current.set(r.article_id, el); }}
                         type="number"
@@ -2560,7 +2561,7 @@ function StockListEditView({ filtered, listEditMode, listEdits, setListEdits, li
                       />
                     </td>
                     {lotMode && listEditMode === 'in' && (
-                      <td data-column-label="N° de lot" className="px-2 py-1.5">
+                      <td className="px-2 py-1.5">
                         <input
                           type="text"
                           placeholder="LOT-…"
@@ -2574,7 +2575,7 @@ function StockListEditView({ filtered, listEditMode, listEdits, setListEdits, li
                         />
                       </td>
                     )}
-                    <td data-column-label="Note" className="px-2 py-1.5 hidden md:table-cell">
+                    <td className="px-2 py-1.5 hidden md:table-cell">
                       <input
                         type="text"
                         placeholder="..."

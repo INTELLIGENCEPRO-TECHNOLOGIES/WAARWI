@@ -4,25 +4,23 @@ interface PageSearchProps {
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
-  label?: string;
   onFocus?: () => void;
   onBlur?: () => void;
+  rightSlot?: React.ReactNode;
 }
 
-export function PageSearch({ value, onChange, placeholder = 'Rechercher', label = placeholder, onFocus, onBlur }: PageSearchProps) {
+export function PageSearch({ value, onChange, placeholder = 'Rechercher…', onFocus, onBlur, rightSlot }: PageSearchProps) {
   return (
-    <div className="w-page-search" role="search">
+    <div className="w-page-search flex min-w-0 items-center gap-2 border-b border-[var(--w-separator)] pb-1.5 focus-within:border-[var(--w-text-sec)]">
       <Search aria-hidden="true" className="h-4 w-4 shrink-0 text-[var(--w-text-muted)]" />
       <input
-        type="search"
-        aria-label={label}
-        title={label}
+        aria-label={placeholder}
         value={value}
         onChange={event => onChange(event.target.value)}
         onFocus={onFocus}
         onBlur={onBlur}
         placeholder={placeholder}
-        className="min-w-0 flex-1 bg-transparent py-0.5 text-[16px] text-[var(--w-text)] placeholder:text-[var(--w-text-muted)] sm:text-sm"
+        className="min-w-0 flex-1 bg-transparent py-0.5 text-[16px] text-[var(--w-text)] outline-none placeholder:text-[var(--w-text-muted)] sm:text-sm"
       />
       {value && (
         <button type="button" aria-label="Effacer la recherche" title="Effacer la recherche" onClick={() => onChange('')}
@@ -30,6 +28,7 @@ export function PageSearch({ value, onChange, placeholder = 'Rechercher', label 
           <X aria-hidden="true" className="h-4 w-4" />
         </button>
       )}
+      {rightSlot}
     </div>
   );
 }

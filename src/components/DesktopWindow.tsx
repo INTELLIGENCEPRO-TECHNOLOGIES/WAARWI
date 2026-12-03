@@ -6,7 +6,6 @@ import './window-surfaces.css';
 type Props = {
   id: string;
   title: string;
-  titleDetail?: string;
   icon?: ReactNode;
   children: ReactNode;
   onClose: () => void;
@@ -28,7 +27,7 @@ const HEADER_H = 38;
 const MIN_W_DEFAULT = 480;
 const MIN_H_DEFAULT = 320;
 
-export function DesktopWindow({ id, title, titleDetail, icon, children, onClose, initialRect, minW = MIN_W_DEFAULT, minH = MIN_H_DEFAULT, siteId, background, groupId, startMaximized, contained = false, active = true, onActivate, onMinimize, inline }: Props) {
+export function DesktopWindow({ id, title, icon, children, onClose, initialRect, minW = MIN_W_DEFAULT, minH = MIN_H_DEFAULT, siteId, background, groupId, startMaximized, contained = false, active = true, onActivate, onMinimize, inline }: Props) {
   const { windows, register, unregister, focus, minimize, setMaximized, updateRect, tileVisibleWindows, getArea } = useWindowManager();
   const win = windows.find(w => w.id === id);
 
@@ -182,12 +181,7 @@ export function DesktopWindow({ id, title, titleDetail, icon, children, onClose,
         onDoubleClick={e => { if (!(e.target as HTMLElement).closest('button')) toggleMaximize(); }}
       >
         {icon && <span className="text-[var(--w-text-muted)] flex-shrink-0 [&>svg]:w-4 [&>svg]:h-4">{icon}</span>}
-        {titleDetail ? (
-          <div className="waarwi-window-caption">
-            <span className="waarwi-window-title" title={title}>{title}</span>
-            <span className="waarwi-window-title-detail" title={titleDetail}>{titleDetail}</span>
-          </div>
-        ) : <span className="waarwi-window-title" title={title}>{title}</span>}
+        <span className="waarwi-window-title" title={title}>{title}</span>
         {!contained && windows.filter(w => !w.minimized).length >= 2 && (
           <button type="button" onClick={tileVisibleWindows} className="waarwi-window-button acc-tile-control" aria-label="Répartir les fenêtres" title="Répartir les fenêtres">
             <LayoutGrid className="w-3.5 h-3.5" />

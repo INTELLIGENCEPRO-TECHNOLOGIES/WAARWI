@@ -595,23 +595,7 @@ export function Sales({ onNavigate }: { onNavigate?: (route: string) => void }) 
       <div className="sticky top-0 z-10 waarwi-page-header-bleed -mx-3 px-3 pb-3 pt-4 -mt-3 sm:-mt-4 lg:-mt-6 bg-[var(--w-surface)] space-y-3 border-b border-[var(--w-separator)]">
 
         {/* Row 1: Title */}
-        <h1 className="text-lg font-bold text-neutral-900 waarwi-page-title leading-tight">Journal des ventes</h1>
-
-        <div className="waarwi-toolbar waarwi-sales-search">
-          <PageSearch value={search} onChange={setSearch} placeholder="N° de facture" label="Rechercher par numéro de facture" />
-          <button
-            type="button"
-            onClick={() => setFiltersOpen(true)}
-            className={`shrink-0 inline-flex items-center gap-1.5 text-[0.75rem] font-semibold transition-colors ${
-              activeFilterCount > 0 ? 'text-[var(--w-text)]' : 'text-[var(--w-text-sec)] hover:text-[var(--w-text)]'
-            }`}
-            title="Filtres"
-          >
-            <Filter className="w-4 h-4" aria-hidden="true" />
-            <span>Filtres</span>
-            {activeFilterCount > 0 && <span className="num">({activeFilterCount})</span>}
-          </button>
-        </div>
+        <h1 className="text-lg font-bold text-neutral-900 leading-tight">Journal des ventes</h1>
 
         {/* Row 2: Stats */}
         <div role="group" aria-label="Totaux des ventes" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium">
@@ -633,7 +617,25 @@ export function Sales({ onNavigate }: { onNavigate?: (route: string) => void }) 
           )}
         </div>
 
-
+        {/* Row 3: Search + Filter button */}
+        <PageSearch
+          value={search}
+          onChange={setSearch}
+          placeholder="Rechercher par N° facture…"
+          rightSlot={
+            <button
+              onClick={() => setFiltersOpen(true)}
+              className={`shrink-0 inline-flex items-center gap-1.5 pl-2 text-[0.75rem] font-semibold transition-colors ${
+                activeFilterCount > 0 ? 'text-[var(--w-text)]' : 'text-[var(--w-text-sec)] hover:text-[var(--w-text)]'
+              }`}
+              title="Filtres"
+            >
+              <Filter className="w-4 h-4" />
+              <span>Filtres</span>
+              {activeFilterCount > 0 && <span className="num">({activeFilterCount})</span>}
+            </button>
+          }
+        />
       </div>
 
       {/* ── List ─────────────────────────────────────────────────── */}

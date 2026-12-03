@@ -664,18 +664,18 @@ const ALL_OPTIONAL_COLUMNS: { key: ColumnKey; label: string }[] = [
 ];
 const DEFAULT_VISIBLE: ColumnKey[] = ['internal_ref', 'oem_ref', 'category', 'sale_price', 'stock'];
 const editColumns: (TableColumn & { id: ColumnKey | 'selection' | 'name' | 'actions' })[] = [
-  { id: 'selection', width: 2.5 },
-  { id: 'name', width: 16, minWidth: 170 },
-  { id: 'internal_ref', width: 6.75, minWidth: 78, compactHidden: true },
-  { id: 'oem_ref', width: 6.75, minWidth: 78, compactHidden: true },
-  { id: 'category', width: 7, minWidth: 98, compactHidden: true },
-  { id: 'brand', width: 7, minWidth: 74 },
-  { id: 'barcode', width: 8, minWidth: 84 },
-  { id: 'unit', width: 4.5, minWidth: 62 },
-  { id: 'sale_price', width: 8.25, widthFloor: 146, minWidth: 136 },
-  { id: 'purchase_price', width: 8.25, widthFloor: 146, minWidth: 136, compactHidden: true },
-  { id: 'stock', width: 4.75, widthFloor: 92, minWidth: 92 },
-  { id: 'actions', width: 6.25, widthFloor: 112 },
+  { id: 'selection', width: '2.5rem' },
+  { id: 'name', width: 'min(16rem, 80cqi)', minWidth: 170 },
+  { id: 'internal_ref', width: '6.75rem', minWidth: 78, compactHidden: true },
+  { id: 'oem_ref', width: '6.75rem', minWidth: 78, compactHidden: true },
+  { id: 'category', width: '6.5rem', minWidth: 84 },
+  { id: 'brand', width: '7rem', minWidth: 74 },
+  { id: 'barcode', width: '8rem', minWidth: 84 },
+  { id: 'unit', width: '4.5rem' },
+  { id: 'sale_price', width: 'max(146px, 8.25rem)', minWidth: 136 },
+  { id: 'purchase_price', width: 'max(146px, 8.25rem)', minWidth: 136, compactHidden: true },
+  { id: 'stock', width: 'max(88px, 4.75rem)', minWidth: 88 },
+  { id: 'actions', width: 'max(112px, 6.25rem)' },
 ];
 
 function useColumnPrefs(): [Set<ColumnKey>, (k: ColumnKey) => void] {
@@ -779,7 +779,7 @@ export function DesktopListView({ articles, categoryMap: _categoryMap, stockMap,
                 </ResizableHeading>
               )}
               {showCol('category') && (
-                <ResizableHeading column="category" label="Catégorie" className="article-secondary-column px-2 py-2.5 text-left font-semibold bg-[var(--w-surface-el)] cursor-pointer select-none hover:text-brand-700 transition-colors" onClick={() => onSort?.('category')}>
+                <ResizableHeading column="category" label="Catégorie" className="px-2 py-2.5 text-left font-semibold bg-[var(--w-surface-el)] cursor-pointer select-none hover:text-brand-700 transition-colors" onClick={() => onSort?.('category')}>
                   <span className="inline-flex items-center gap-1">Catégorie <SortIcon col="category" /></span>
                 </ResizableHeading>
               )}
@@ -822,21 +822,15 @@ export function DesktopListView({ articles, categoryMap: _categoryMap, stockMap,
               const qty = stockMap[a.id] || 0;
               const tracksStock = (a as any).track_stock !== false;
               const mStatus = tracksStock ? stockStatus(qty, Number(a.stock_min || 0)) : { badge: 'text-slate-400', dot: 'bg-slate-300', label: 'Service' };
-              const categoryControl = showCol('category') && (
-                <button type="button" onClick={() => { setCatPickArticle(a.id); setCatPickOpen(true); }}
-                  aria-label={`Catégorie de ${a.name}`} className="w-input-ul text-left px-0.5 py-0.5 text-xs truncate">
-                  {categories.find(c => c.id === getVal(a, 'category_id'))?.name || '—'}
-                </button>
-              );
               return (
                 <tr key={a.id} className={edited || selectedIds.has(a.id) ? 'bg-[var(--w-active)]' : 'hover:bg-[var(--w-hover)]'}>
                   {selectionMode && (
-                    <td data-column-selection className="px-2 py-1.5">
+                    <td className="px-2 py-1.5">
                       <button onClick={() => onToggleSelect(a.id)} className="text-brand-700">{selectedIds.has(a.id) ? <CheckSquare className="w-3.5 h-3.5" /> : <Square className="w-3.5 h-3.5 text-slate-400" />}</button>
                     </td>
                   )}
-                  <td data-column-main className="px-2 py-1.5">
-                    <div className="article-designation-cell" data-stock-column={showCol('stock') || undefined}>
+                  <td className="px-2 py-1.5">
+                    <div className="article-designation-cell">
                       <div className="article-designation-field min-w-0 text-xs font-semibold" data-designation={designation}>
                         <textarea rows={1} value={designation} aria-label={`Désignation de ${a.name}`}
                           onChange={e => onUpdateEdit(a.id, 'name', e.target.value.replace(/[\r\n]+/g, ' '))}
@@ -844,12 +838,11 @@ export function DesktopListView({ articles, categoryMap: _categoryMap, stockMap,
                           className="w-textarea-ul px-1" />
                       </div>
                       {!tracksStock && <span className="article-service-badge text-xs font-semibold text-[var(--w-text-sec)]">Service</span>}
-                      {(showCol('internal_ref') || showCol('oem_ref') || showCol('purchase_price') || categoryControl) && (
+                      {(showCol('internal_ref') || showCol('oem_ref') || showCol('purchase_price')) && (
                         <details className="article-table-detail">
                           <summary aria-label={`Détails de ${a.name}`}><ChevronDown size={16} aria-hidden="true" /></summary>
                           {showCol('internal_ref') && <span className="block break-all text-[var(--w-text-sec)]">Réf. interne {a.internal_ref || '—'}</span>}
                           {showCol('oem_ref') && <span className="block break-all text-[var(--w-text-sec)]">Réf. OEM {a.oem_ref || '—'}</span>}
-                          {categoryControl && <div className="grid gap-1"><span>Catégorie</span>{categoryControl}</div>}
                           {showCol('purchase_price') && (
                             <label className="grid gap-2">Prix d’achat
                               <input type="number" value={getVal(a, 'purchase_price') || ''} onChange={e => onUpdateEdit(a.id, 'purchase_price', e.target.value)}
@@ -861,63 +854,63 @@ export function DesktopListView({ articles, categoryMap: _categoryMap, stockMap,
                     </div>
                   </td>
                   {showCol('internal_ref') && (
-                    <td data-column-label="Réf. interne" className="article-secondary-column px-2 py-1.5">
+                    <td className="article-secondary-column px-2 py-1.5">
                       <span className="text-xs font-mono text-slate-500 truncate block" title={a.internal_ref || ''}>{a.internal_ref || '—'}</span>
                     </td>
                   )}
                   {showCol('oem_ref') && (
-                    <td data-column-label="Réf. OEM" className="article-secondary-column px-2 py-1.5">
+                    <td className="article-secondary-column px-2 py-1.5">
                       <span className="text-xs font-mono text-slate-500 truncate block" title={a.oem_ref || ''}>{a.oem_ref || '—'}</span>
                     </td>
                   )}
                   {showCol('category') && (
-                    <td data-column-label="Catégorie" className="article-secondary-column px-2 py-1.5">
-                      {categoryControl}
+                    <td className="px-2 py-1.5">
+                      <button onClick={() => { setCatPickArticle(a.id); setCatPickOpen(true); }}
+                        className="w-input-ul text-left px-0.5 py-0.5 text-xs truncate">
+                        {(() => { const cid = getVal(a, 'category_id'); const cat = categories.find(c => c.id === cid); return cat ? cat.name : '—'; })()}
+                      </button>
                     </td>
                   )}
                   {showCol('brand') && (
-                    <td data-column-label="Marque" className="px-2 py-1.5">
+                    <td className="px-2 py-1.5">
                       <input value={getVal(a, 'brand' as any) || ''} onChange={e => onUpdateEdit(a.id, 'brand', e.target.value)}
                         className="w-input-ul w-full text-xs text-slate-600" />
                     </td>
                   )}
                   {showCol('barcode') && (
-                    <td data-column-label="Code-barres" className="px-2 py-1.5">
+                    <td className="px-2 py-1.5">
                       <input value={getVal(a, 'barcode' as any) || ''} onChange={e => onUpdateEdit(a.id, 'barcode', e.target.value)}
                         className="w-input-ul w-full text-xs font-mono text-slate-600" />
                     </td>
                   )}
                   {showCol('unit') && (
-                    <td data-column-label="Unité" className="px-2 py-1.5">
+                    <td className="px-2 py-1.5">
                       <input value={getVal(a, 'unit' as any) || ''} onChange={e => onUpdateEdit(a.id, 'unit', e.target.value)}
                         className="w-input-ul w-full text-xs text-slate-600" />
                     </td>
                   )}
                   {showCol('sale_price') && (
-                    <td data-column-label="Prix de vente" className="px-2 py-1.5">
+                    <td className="px-2 py-1.5">
                       <input type="number" inputMode="decimal" aria-label={`Prix de vente de ${a.name}`} value={getVal(a, 'sale_price') || ''} onChange={e => onUpdateEdit(a.id, 'sale_price', e.target.value)}
                         className="article-list-price w-input-ul w-full text-xs font-bold text-right text-slate-900 num" min="0" />
                     </td>
                   )}
                   {showCol('purchase_price') && (
-                    <td data-column-label="Prix d’achat" className="article-secondary-column px-2 py-1.5">
+                    <td className="article-secondary-column px-2 py-1.5">
                       <input type="number" inputMode="decimal" aria-label={`Prix d’achat de ${a.name}`} value={getVal(a, 'purchase_price') || ''} onChange={e => onUpdateEdit(a.id, 'purchase_price', e.target.value)}
                         className="article-list-price w-input-ul w-full text-xs font-bold text-right text-slate-900 num" min="0" />
                     </td>
                   )}
                   {showCol('stock') && (
-                    <td data-column-label="Stock" className="px-2 py-1.5 text-right">
+                    <td className="px-2 py-1.5 text-right">
                       {tracksStock ? (
                         <span className={`text-[0.625rem] font-bold num ${mStatus.badge}`}>{qty}</span>
                       ) : (
-                        <>
-                          <span className="article-stock-wide-service text-[0.5625rem] font-semibold text-[var(--w-text-muted)]">—</span>
-                          <span className="article-stock-compact-service text-xs font-semibold text-[var(--w-text-sec)]">Service</span>
-                        </>
+                        <span className="text-[0.5625rem] font-semibold text-[var(--w-text-muted)]">—</span>
                       )}
                     </td>
                   )}
-                  <td data-column-actions className="px-2 py-1.5 text-center">
+                  <td className="px-2 py-1.5 text-center">
                     <div className="inline-flex gap-1">
                       <button type="button" onClick={() => onOpenFullScreen(a)} className="waarwi-window-button" aria-label={`Modifier ${a.name}`}><Pencil size={14} aria-hidden="true" /></button>
                       <button type="button" onClick={() => onDelete(a)} className="waarwi-window-button article-error-text" aria-label={`Supprimer ${a.name}`}><Trash2 size={14} aria-hidden="true" /></button>
