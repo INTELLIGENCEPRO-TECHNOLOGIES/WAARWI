@@ -138,7 +138,7 @@
     text-overflow: ellipsis;
   }
 
-  [data-mobile-dashboard] .dashboard-phone-header .dashboard-phone-avatar {
+  [data-mobile-dashboard].neo-shell .dashboard-phone-header .dashboard-phone-avatar {
     position: relative;
     display: grid;
     place-items: center;
@@ -569,17 +569,16 @@
   }
 
   .dashboard-phone-bar {
-    display: flex;
-    flex-direction: column;
-    justify-content: end;
-    align-items: center;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    justify-items: center;
+    align-items: end;
     min-block-size: 0;
     min-inline-size: 0;
     gap: 3px;
   }
 
   .dashboard-phone-bar-fill {
-    flex: 0 1 auto;
     inline-size: 80%;
     block-size: var(--dashboard-bar-height, 3px);
     min-block-size: 3px;
@@ -588,7 +587,6 @@
   }
 
   .dashboard-phone-bar small {
-    flex: none;
     color: var(--dp-secondary);
     font-size: var(--dp-label);
   }
@@ -748,7 +746,7 @@
 
   [data-mobile-dashboard] .dashboard-phone-nav .neo-bottom-nav:has(> button:nth-of-type(4):last-of-type) {
     display: grid;
-    grid-template-columns: minmax(44px, .9fr) minmax(44px, 1.1fr) var(--dp-menu-space) minmax(44px, .9fr) minmax(44px, 1.1fr);
+    grid-template-columns: minmax(44px, .84fr) minmax(44px, 1.16fr) var(--dp-menu-space) minmax(44px, .84fr) minmax(44px, 1.16fr);
   }
 
   [data-mobile-dashboard] .dashboard-phone-nav-gap {
@@ -761,7 +759,7 @@
     min-block-size: var(--dp-touch);
     max-block-size: none;
     border-radius: var(--dp-radius-control);
-    padding: 2px;
+    padding: 2px 0;
     color: var(--dp-secondary);
     transition: none;
   }
@@ -774,7 +772,7 @@
     box-shadow: var(--dp-relief-light);
   }
 
-  [data-mobile-dashboard] .dashboard-phone-nav .neo-bottom-nav-item > span:not(.neo-bottom-nav-marker) {
+  [data-mobile-dashboard] .dashboard-phone-nav .neo-bottom-nav .neo-bottom-nav-item > span:not(.neo-bottom-nav-marker) {
     color: inherit !important;
     font-size: var(--dp-label);
     font-weight: 400;
@@ -782,7 +780,7 @@
     overflow-wrap: normal;
   }
 
-  [data-mobile-dashboard] .dashboard-phone-nav .neo-bottom-nav-item[aria-current="page"] > span:not(.neo-bottom-nav-marker) {
+  [data-mobile-dashboard] .dashboard-phone-nav .neo-bottom-nav .neo-bottom-nav-item[aria-current="page"] > span:not(.neo-bottom-nav-marker) {
     font-weight: 600;
   }
 
@@ -881,7 +879,7 @@
 
     .dashboard-phone:not(:has(> .dashboard-phone-date)):has(> .dashboard-phone-plan) {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 108px;
+      grid-template-columns: minmax(0, 1fr) 120px;
       grid-template-rows: auto auto auto minmax(min-content, 1fr) auto;
     }
 
