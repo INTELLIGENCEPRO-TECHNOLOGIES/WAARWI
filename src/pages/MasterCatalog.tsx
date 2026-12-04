@@ -523,9 +523,9 @@ export function MasterCatalog() {
               const isSelected = selected.has(item.id);
               return (
                 <div key={item.id} className="master-catalog-mobile-row" data-selected={isSelected}>
-                  <MobileCatalogProduct name={item.designation} price={item.sale_price} image={item.image_url}
+                  <MobileCatalogProduct name={item.designation} price={item.sale_price}
                     status={imported ? 'Déjà importé' : undefined} view={mobileView} onClick={() => setDetailId(item.id)} />
-                  {imported ? <span className="master-catalog-mobile-check master-catalog-mobile-imported" aria-hidden="true"><CheckCircle2 size={17} /></span>
+                  {imported ? (mobileView === 'list' && <span className="master-catalog-mobile-check master-catalog-mobile-imported" aria-hidden="true"><CheckCircle2 size={17} /></span>)
                     : <label className="master-catalog-mobile-check">
                       <input type="checkbox" checked={isSelected} onChange={() => toggleSelect(item.id)} aria-label={`Sélectionner ${item.designation}`} />
                     </label>}

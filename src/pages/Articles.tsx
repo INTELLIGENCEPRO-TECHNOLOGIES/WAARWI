@@ -946,7 +946,7 @@ export function Articles() {
           <MobileCatalogViewSwitch view={mobileView} onChange={setMobileView} />
           <div className="catalog-mobile-results" data-view={mobileView}>
             {paginated.map(a => (
-              <MobileCatalogProduct key={a.id} name={a.name} price={a.sale_price} image={a.image_url}
+              <MobileCatalogProduct key={a.id} name={a.name} price={a.sale_price}
                 view={mobileView} selected={selectionMode ? selectedIds.has(a.id) : undefined}
                 onClick={() => selectionMode ? toggleSelected(a.id) : void openArticle(a, 'mobile')} />
             ))}
