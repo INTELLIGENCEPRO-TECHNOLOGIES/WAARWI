@@ -152,7 +152,7 @@ export function ShopCheckoutFlow({ cart, cartTotal, tenant, shopName, shopSiteId
     setSubmitting(true);
     setFormError('');
     try {
-      const { data, error } = await supabase.rpc('create_online_order', request);
+      const { data, error } = await supabase.rpc('checkout_shop_order', request);
       if (error) {
         const knownRejection = error.code === 'P0001' || error.code === '22023' || error.code === '42501';
         if (!knownRejection) throw error;

@@ -1,5 +1,5 @@
--- Preserve the existing RPC for installed clients. New checkouts send a
--- request key and confirm the displayed price before an order is recorded.
+-- Leave create_online_order in place for clients already running the old app.
+-- The new checkout requires a request key and confirms each displayed price.
 ALTER TABLE public.online_orders
   ADD COLUMN IF NOT EXISTS checkout_request_id uuid,
   ADD COLUMN IF NOT EXISTS checkout_request_fingerprint text;
@@ -8,7 +8,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS online_orders_tenant_checkout_request_idx
   ON public.online_orders (tenant_id, checkout_request_id)
   WHERE checkout_request_id IS NOT NULL;
 
-CREATE OR REPLACE FUNCTION public.create_online_order(p_tenant_id uuid, p_customer jsonb, p_items jsonb)
+CREATE FUNCTION public.checkout_shop_order(p_tenant_id uuid, p_customer jsonb, p_items jsonb)
 RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
@@ -66,40 +66,38 @@ BEGIN
     p_customer := p_customer || '{"payment_mode":"livraison"}'::jsonb;
   END IF;
 
-  IF p_customer ? 'request_id' THEN
-    IF coalesce(p_customer ->> 'request_id', '') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$' THEN
-      RAISE EXCEPTION 'SHOP_ORDER_REQUEST_INVALID' USING ERRCODE = '22023';
+  IF coalesce(p_customer ->> 'request_id', '') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$' THEN
+    RAISE EXCEPTION 'SHOP_ORDER_REQUEST_INVALID' USING ERRCODE = '22023';
+  END IF;
+
+  v_request_id := (p_customer ->> 'request_id')::uuid;
+  v_fingerprint := encode(sha256(convert_to(jsonb_build_array(p_customer - 'request_id', p_items)::text, 'UTF8')), 'hex');
+
+  -- Serialize retries of the same checkout without holding a shop-wide lock.
+  PERFORM pg_advisory_xact_lock(hashtextextended(p_tenant_id::text || ':' || v_request_id::text, 0));
+  SELECT oo.id, oo.order_number, oo.total, oo.delivery_fee, oo.delivery_mode, oo.payment_mode, oo.checkout_request_fingerprint
+  INTO v_previous
+  FROM public.online_orders oo
+  WHERE oo.tenant_id = p_tenant_id AND oo.checkout_request_id = v_request_id;
+
+  IF FOUND THEN
+    IF v_previous.checkout_request_fingerprint IS DISTINCT FROM v_fingerprint THEN
+      RAISE EXCEPTION 'SHOP_ORDER_REQUEST_CHANGED' USING ERRCODE = '22023';
     END IF;
 
-    v_request_id := (p_customer ->> 'request_id')::uuid;
-    v_fingerprint := encode(sha256(convert_to(jsonb_build_array(p_customer - 'request_id', p_items)::text, 'UTF8')), 'hex');
+    SELECT coalesce(jsonb_agg(jsonb_build_object(
+      'article_id', item.article_id, 'name', item.article_name,
+      'qty', item.quantity, 'price', item.unit_price
+    ) ORDER BY item.article_id), '[]'::jsonb)
+    INTO v_receipt_lines
+    FROM public.online_order_items item
+    WHERE item.tenant_id = p_tenant_id AND item.order_id = v_previous.id;
 
-    -- Serialize retries of the same checkout without holding a shop-wide lock.
-    PERFORM pg_advisory_xact_lock(hashtextextended(p_tenant_id::text || ':' || v_request_id::text, 0));
-    SELECT oo.id, oo.order_number, oo.total, oo.delivery_fee, oo.delivery_mode, oo.payment_mode, oo.checkout_request_fingerprint
-    INTO v_previous
-    FROM public.online_orders oo
-    WHERE oo.tenant_id = p_tenant_id AND oo.checkout_request_id = v_request_id;
-
-    IF FOUND THEN
-      IF v_previous.checkout_request_fingerprint IS DISTINCT FROM v_fingerprint THEN
-        RAISE EXCEPTION 'SHOP_ORDER_REQUEST_CHANGED' USING ERRCODE = '22023';
-      END IF;
-
-      SELECT coalesce(jsonb_agg(jsonb_build_object(
-        'article_id', item.article_id, 'name', item.article_name,
-        'qty', item.quantity, 'price', item.unit_price
-      ) ORDER BY item.article_id), '[]'::jsonb)
-      INTO v_receipt_lines
-      FROM public.online_order_items item
-      WHERE item.tenant_id = p_tenant_id AND item.order_id = v_previous.id;
-
-      RETURN jsonb_build_object(
-        'id', v_previous.id, 'order_number', v_previous.order_number, 'total', v_previous.total,
-        'delivery_fee', v_previous.delivery_fee, 'delivery_mode', v_previous.delivery_mode,
-        'payment_mode', v_previous.payment_mode, 'lines', v_receipt_lines
-      );
-    END IF;
+    RETURN jsonb_build_object(
+      'id', v_previous.id, 'order_number', v_previous.order_number, 'total', v_previous.total,
+      'delivery_fee', v_previous.delivery_fee, 'delivery_mode', v_previous.delivery_mode,
+      'payment_mode', v_previous.payment_mode, 'lines', v_receipt_lines
+    );
   END IF;
 
   v_delivery_mode := p_customer ->> 'delivery_mode';
@@ -127,13 +125,11 @@ BEGIN
 
   FOR v_line IN
     SELECT x.aid, sum(x.qty) AS qty, count(*) AS line_count, count(x.expected_price) AS price_count,
-           bool_or(x.has_expected_price) AS has_expected_price,
            min(x.expected_price) AS min_price, max(x.expected_price) AS max_price
     FROM (
       SELECT e ->> 'article_id' AS aid,
              CASE WHEN (e ->> 'quantity') ~ '^\s*[0-9]+(\.[0-9]+)?\s*$'
                   THEN floor((e ->> 'quantity')::numeric) ELSE 0 END AS qty,
-             e ? 'expected_unit_price' AS has_expected_price,
              CASE WHEN jsonb_typeof(e -> 'expected_unit_price') = 'number'
                   THEN (e ->> 'expected_unit_price')::numeric END AS expected_price
       FROM jsonb_array_elements(p_items) e
@@ -169,9 +165,8 @@ BEGIN
       RAISE EXCEPTION 'SHOP_ORDER_PRICE_UNAVAILABLE' USING ERRCODE = '22023';
     END IF;
 
-    IF (v_request_id IS NOT NULL OR v_line.has_expected_price)
-       AND (v_line.price_count <> v_line.line_count OR v_line.min_price IS DISTINCT FROM v_article.sale_price
-            OR v_line.max_price IS DISTINCT FROM v_article.sale_price) THEN
+    IF v_line.price_count <> v_line.line_count OR v_line.min_price IS DISTINCT FROM v_article.sale_price
+       OR v_line.max_price IS DISTINCT FROM v_article.sale_price THEN
       RAISE EXCEPTION 'SHOP_ORDER_PRICE_CHANGED' USING ERRCODE = '22023';
     END IF;
 
@@ -234,3 +229,6 @@ BEGIN
     'delivery_fee', 0, 'delivery_mode', v_delivery_mode, 'payment_mode', v_payment_mode, 'lines', v_receipt_lines
   );
 END $$;
+
+REVOKE EXECUTE ON FUNCTION public.checkout_shop_order(uuid, jsonb, jsonb) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.checkout_shop_order(uuid, jsonb, jsonb) TO anon, authenticated;
