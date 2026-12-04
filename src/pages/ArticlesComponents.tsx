@@ -105,13 +105,14 @@ export function PriceInput({ value, onChange, placeholder }: { value: number | '
 
 // ── CategoryPickerModal ───────────────────────────────────
 
-export function CategoryPickerModal({ open, onClose, categories, onSelect, selected, createCategory }: {
+export function CategoryPickerModal({ open, onClose, categories, onSelect, selected, createCategory, children }: {
   open: boolean;
   onClose: () => void;
   categories: Category[];
   onSelect: (id: string) => void;
   selected?: string;
   createCategory?: (name: string, parentId: string | null) => Promise<string | null>;
+  children?: ReactNode;
 }) {
   const formId = useId();
   const [search, setSearch] = useState('');
@@ -207,6 +208,7 @@ export function CategoryPickerModal({ open, onClose, categories, onSelect, selec
       ) : (
         <div className="space-y-2">
           <PageSearch value={search} onChange={setSearch} placeholder="Rechercher une catégorie…" />
+          {children}
           {query ? (
             results.length ? results.map(({ category, parentName }) => (
               <button key={category.id} type="button" className="article-category-row" aria-pressed={selected === category.id} onClick={() => onSelect(category.id)}>

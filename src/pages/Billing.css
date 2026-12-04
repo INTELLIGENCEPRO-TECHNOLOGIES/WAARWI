@@ -42,3 +42,42 @@
   border-bottom: 1px solid var(--w-separator);
   font-size: .875rem;
 }
+
+@media screen and (max-width: 767px) {
+  .neo-billing-mobile-filters > .w-page-search {
+    flex: 1 1 0;
+  }
+
+  :root .neo-billing-mobile-filters > :is(.neo-billing-mobile-filter, .neo-billing-mobile-create) {
+    flex: none;
+    inline-size: var(--neo-icon-height, 44px);
+    min-block-size: var(--neo-icon-height, 44px);
+    padding: 0;
+  }
+
+  .neo-billing-mobile-stock {
+    max-inline-size: min(58%, 14rem);
+  }
+
+  .neo-billing-mobile-stock .neo-billing-stock-source .w-select-trigger {
+    gap: .25rem;
+    min-block-size: 2rem;
+    padding: .25rem .125rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    font-size: .75rem;
+  }
+
+  .neo-billing-mobile-stock .w-select-trigger > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .neo-billing-mobile-stock .w-select-trigger > svg {
+    inline-size: .875rem;
+    block-size: .875rem;
+  }
+}

@@ -347,11 +347,11 @@ export function Representatives() {
 
   return (
     <div className="rep-page">
-      <header className={`rep-header ${!canManage && !canViewStatistics ? 'waarwi-inline-page-title' : ''}`}>
+      <header className={`rep-header ${!canManage && !canViewStatistics ? 'waarwi-inline-page-title' : ''}`} data-has-tabs={canViewStatistics || undefined}>
         <div className={`rep-header-top ${canManage ? '' : 'waarwi-inline-page-title'}`}>
           <h1 className="waarwi-inline-page-title">Représentants</h1>
           {canManage && (
-            <button type="button" onClick={openCreate} className="btn-primary rep-button" aria-label="Nouveau représentant">
+            <button type="button" onClick={openCreate} className="btn-primary rep-button rep-create-button" aria-label="Nouveau représentant">
               <Plus size={16} aria-hidden="true" />
               <span className="rep-new-label">Nouveau</span>
             </button>
@@ -377,7 +377,8 @@ export function Representatives() {
             <EmptyState icon={Users} title={search.trim() ? 'Aucun résultat' : 'Aucun représentant'}
               description={search.trim() ? 'Essayez un autre code ou nom.' : undefined} />
           ) : (
-            <table className="rep-table" aria-label="Représentants">
+            <table className="rep-table rep-list-table" aria-label="Représentants"
+              data-has-commission={canSeeCommission || undefined} data-has-actions={hasRowActions || undefined}>
               <thead>
                 <tr>
                   <th scope="col">Représentant</th>
@@ -407,10 +408,10 @@ export function Representatives() {
                       <td className="rep-status">
                         <span className={rep.status === 'actif' ? 'rep-status-active' : 'rep-status-muted'}>{rep.status === 'actif' ? 'Actif' : 'Inactif'}</span>
                       </td>
-                      <td className="rep-number"><span className="rep-cell-label" aria-hidden="true">Ventes</span><span className="num">{activity.count}</span></td>
-                      <td className="rep-number"><span className="rep-cell-label" aria-hidden="true">Chiffre d’affaires</span><span className="num rep-amount">{formatFCFA(activity.ca)}</span></td>
-                      {canSeeCommission && <td className="rep-number"><span className="rep-cell-label" aria-hidden="true">Commission</span><span className="num rep-amount">{formatFCFA(activity.commission)}</span></td>}
-                      <td><span className="rep-cell-label" aria-hidden="true">Règle</span>{ruleLabel}</td>
+                      <td className="rep-number rep-list-sales"><span className="rep-cell-label" aria-hidden="true">Ventes</span><span className="num">{activity.count}</span></td>
+                      <td className="rep-number rep-list-revenue"><span className="rep-cell-label" aria-hidden="true">Chiffre d’affaires</span><span className="num rep-amount">{formatFCFA(activity.ca)}</span></td>
+                      {canSeeCommission && <td className="rep-number rep-list-commission"><span className="rep-cell-label" aria-hidden="true">Commission</span><span className="num rep-amount">{formatFCFA(activity.commission)}</span></td>}
+                      <td className="rep-list-rule"><span className="rep-cell-label" aria-hidden="true">Règle</span><span>{ruleLabel}</span></td>
                       {hasRowActions && (
                         <td className="rep-actions">
                           <div>

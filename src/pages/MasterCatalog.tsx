@@ -393,7 +393,7 @@ export function MasterCatalog() {
   const importLabel = selected.size ? 'Importer la sélection' : 'Importer le catalogue';
   const filterLabel = activeFilterCount > 0 ? `Filtres (${activeFilterCount})` : 'Filtres';
   const refreshCommand = (
-    <button type="button" onClick={() => refreshImportedIds()} disabled={refreshing} className="btn-secondary article-button master-catalog-refresh waarwi-desktop-refresh" aria-label="Actualiser le statut des articles importés" title={desktop ? "Actualiser" : undefined}>
+    <button type="button" onClick={() => refreshImportedIds()} disabled={refreshing} className="btn-secondary article-button catalog-desktop-only waarwi-desktop-refresh" aria-label="Actualiser le statut des articles importés" title={desktop ? "Actualiser" : undefined}>
       <RefreshCw size={15} aria-hidden="true" className={refreshing ? 'animate-spin' : ''} />
     </button>
   );
@@ -413,17 +413,19 @@ export function MasterCatalog() {
   const selectionCommands = (
     <>
       <SearchableSelect ariaLabel="Sélection par lot" placeholder={desktop ? 'Lot' : 'Sélection par lot'} value=""
+        className="master-catalog-batch"
         onChange={value => selectBatch(Number(value))} searchable={false} clearable={false} wrapLabels
         options={[100, 200, 300, 400, 500].map(size => ({ value: String(size), label: `${size} articles` }))} />
       {paginated.some(item => !importedIds.has(item.id)) && (
         <button type="button" onClick={selectPage} className="btn-ghost article-button"
-          aria-label={desktop ? pageSelectionLabel : undefined} title={desktop ? pageSelectionLabel : undefined}>
+          aria-label={pageSelectionLabel} title={pageSelectionLabel}>
           <Check size={15} aria-hidden="true" /><span>{desktop ? 'Page' : pageSelectionLabel}</span>
         </button>
       )}
       {selectableFiltered.length > 0 && (
         <button type="button" onClick={toggleAllFiltered} aria-pressed={allFilteredSelected} className="btn-ghost article-button"
-          aria-label={desktop ? allSelectionLabel : undefined} title={desktop ? allSelectionLabel : undefined}>
+          aria-label={allSelectionLabel} title={allSelectionLabel}>
+          <CheckSquare size={15} aria-hidden="true" className="catalog-mobile-only" />
           <span>{desktop ? 'Tout' : allSelectionLabel}</span>
         </button>
       )}
@@ -432,12 +434,13 @@ export function MasterCatalog() {
   const selectionActions = (
     <>
       {selected.size > 0 && (
-        <button type="button" onClick={() => setSelected(new Set())} className="btn-ghost article-button">
+        <button type="button" onClick={() => setSelected(new Set())} className="btn-ghost article-button" aria-label="Effacer la sélection" title="Effacer la sélection">
           <X size={15} aria-hidden="true" /><span>Effacer la sélection</span>
         </button>
       )}
       {categoryId && (
-        <button type="button" disabled={importing} onClick={() => setImportScope(subcategoryId ? 'subcategory' : 'category')} className="btn-secondary article-button">
+        <button type="button" disabled={importing} onClick={() => setImportScope(subcategoryId ? 'subcategory' : 'category')} className="btn-secondary article-button"
+          aria-label={subcategoryId ? 'Importer la sous-catégorie' : 'Importer la catégorie'} title={subcategoryId ? 'Importer la sous-catégorie' : 'Importer la catégorie'}>
           <Download size={15} aria-hidden="true" />
           <span>{subcategoryId ? 'Importer la sous-catégorie' : 'Importer la catégorie'}</span>
         </button>
@@ -472,24 +475,36 @@ export function MasterCatalog() {
             <PageSearch value={searchInput} onChange={handleSearchInput} placeholder="Rechercher un article…"
               rightSlot={filterCommand}
             />
-            <div role="group" aria-label="Actions du catalogue" className="master-catalog-mobile-actions">
-              <button type="button" className="btn-secondary article-button" onClick={() => setFiltersOpen(true)}>
-                <Filter size={15} aria-hidden="true" /><span>Filtres{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}</span>
-              </button>
-              <button type="button" disabled={importing} onClick={openImport} className="btn-primary article-button">
+            <div role="group" aria-label="Actions du catalogue" className="article-toolbar catalog-article-actions master-catalog-mobile-actions">
+              <button type="button" disabled={importing} onClick={openImport} className="btn-icon-primary article-button" aria-label={importLabel} title={importLabel} aria-haspopup="dialog">
                 {importing ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <Download size={15} aria-hidden="true" />}
-                <span>{selected.size ? 'Importer la sélection' : 'Importer le catalogue'}</span>
+              </button>
+              <button type="button" className="btn-icon article-button" aria-expanded={selectionToolsOpen} aria-controls={selectionToolsId}
+                aria-label="Sélection par lot ou par page" title="Sélection par lot ou par page"
+                onClick={() => setSelectionToolsOpen(open => !open)}>
+                <CheckSquare size={16} aria-hidden="true" />
+              </button>
+              <MobileCatalogViewSwitch view={mobileView} onChange={setMobileView} />
+              <button type="button" className="btn-icon article-button" onClick={() => setFiltersOpen(true)} aria-label={filterLabel} title={filterLabel}
+                aria-haspopup="dialog" data-filtered={activeFilterCount > 0 || undefined}>
+                <Filter size={15} aria-hidden="true" />
+              </button>
+              <button type="button" onClick={() => refreshImportedIds()} disabled={refreshing} className="btn-icon article-button"
+                aria-label="Actualiser le statut des articles importés" title="Actualiser">
+                <RefreshCw size={15} aria-hidden="true" className={refreshing ? 'animate-spin' : ''} />
               </button>
             </div>
           </>
         )}
-        <div className="article-toolbar article-muted">
+        <div className="article-toolbar article-muted master-catalog-summary">
           <span className="num">{filtered.length} / {items.length} articles</span>
           <span className="num">{importedIds.size} importé{importedIds.size === 1 ? '' : 's'}</span>
           {selected.size > 0 && <span className={`num ${selected.size > MAX_IMPORT ? 'article-error-text' : ''}`}>
             {selected.size} sélectionné{selected.size === 1 ? '' : 's'}{selected.size > MAX_IMPORT ? ` (limite de ${MAX_IMPORT})` : ''}
           </span>}
-          {activeFilterCount > 0 && <button type="button" className="btn-ghost article-button" onClick={clearFilters}><X size={14} aria-hidden="true" />Effacer les filtres</button>}
+          {activeFilterCount > 0 && <button type="button" className="btn-ghost article-button master-catalog-clear-filters" aria-label="Effacer les filtres" title="Effacer les filtres" onClick={clearFilters}>
+            <X size={14} aria-hidden="true" /><span>Effacer les filtres</span>
+          </button>}
         </div>
       </header>
 
@@ -500,32 +515,25 @@ export function MasterCatalog() {
           </div>
         )
       ) : (
-        <>
-          <button type="button" className="btn-secondary article-button catalog-mobile-only master-catalog-selection-toggle"
-            aria-expanded={selectionToolsOpen} aria-controls={selectionToolsId} onClick={() => setSelectionToolsOpen(open => !open)}>
-            <CheckSquare size={15} aria-hidden="true" /> Sélection par lot ou par page
-          </button>
-          <div id={selectionToolsId} role="group" className="article-toolbar master-catalog-selection" data-mobile-open={selectionToolsOpen} aria-label="Sélection dans le catalogue">
-            {selectionCommands}
-            {selectionActions}
-          </div>
-        </>
+        <div id={selectionToolsId} role="group" className="article-toolbar master-catalog-selection" data-mobile-open={selectionToolsOpen} aria-label="Sélection dans le catalogue">
+          {selectionCommands}
+          {selectionActions}
+        </div>
       )}
 
       {filtered.length === 0 ? (
         <EmptyState icon={Package} title="Aucun article trouvé" description="Modifiez la recherche ou les filtres." />
       ) : (
         <>
-          <MobileCatalogViewSwitch view={mobileView} onChange={setMobileView} />
           <div className="catalog-mobile-results" data-view={mobileView}>
             {paginated.map(item => {
               const imported = importedIds.has(item.id);
               const isSelected = selected.has(item.id);
               return (
                 <div key={item.id} className="master-catalog-mobile-row" data-selected={isSelected}>
-                  <MobileCatalogProduct name={item.designation} price={item.sale_price} image={item.image_url}
+                  <MobileCatalogProduct name={item.designation} price={item.sale_price}
                     status={imported ? 'Déjà importé' : undefined} view={mobileView} onClick={() => setDetailId(item.id)} />
-                  {imported ? <span className="master-catalog-mobile-check master-catalog-mobile-imported" aria-hidden="true"><CheckCircle2 size={17} /></span>
+                  {imported ? (mobileView === 'list' && <span className="master-catalog-mobile-check master-catalog-mobile-imported" aria-hidden="true"><CheckCircle2 size={17} /></span>)
                     : <label className="master-catalog-mobile-check">
                       <input type="checkbox" checked={isSelected} onChange={() => toggleSelect(item.id)} aria-label={`Sélectionner ${item.designation}`} />
                     </label>}
