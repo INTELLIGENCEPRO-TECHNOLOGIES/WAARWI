@@ -96,13 +96,15 @@ export function usePersistentCart(tenantId: string | null, siteId: string | null
 
   const updateCart = useCallback((update: (items: CartItem[]) => CartItem[]) => {
     const previous = current.current;
-    if (!key || previous?.key !== key) return;
+    if (!key || previous?.key !== key) return false;
     const items = update(previous.items);
-    if (items !== previous.items) commit({ key, items });
+    if (items === previous.items) return false;
+    commit({ key, items });
+    return true;
   }, [key, commit]);
 
   const addToCart = useCallback((article: ShopArticle, quantity = 1) => {
-    updateCart(items => {
+    return updateCart(items => {
       const limit = stockLimit(article.stock_qty);
       const increment = stockLimit(quantity);
       if (!limit || !increment || !hasPrice(article)) return items;

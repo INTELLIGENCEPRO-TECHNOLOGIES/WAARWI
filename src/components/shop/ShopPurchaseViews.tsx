@@ -6,6 +6,7 @@ import type { ShopPresentation } from '../../lib/shopPresentation';
 import { shopPublicOrderLabels } from '../../lib/shopOrderOptions';
 import { useBodyScrollLock } from '../modalStack';
 import { ShopLazyImage } from './ShopLazyImage';
+import { ShopAddFeedback } from './ShopAddFeedback';
 import { ShopProductMedia } from './ShopProductMedia';
 import { ShopProductGallery } from './ShopProductGallery';
 import { useShopAdditionalPhotos } from './useShopAdditionalPhotos';
@@ -59,7 +60,7 @@ function PurchaseDialog({ title, drawer, onClose, children }: {
 }
 
 export function ShopPurchaseDetail({
-  article, cartQty, onAdd, onOpenCart, onClose, catalogueHref, stockThreshold, showStock, showReferences, presentation, settings, slug, exampleImages,
+  article, cartQty, onAdd, onOpenCart, onClose, catalogueHref, stockThreshold, showStock, showReferences, presentation, settings, slug, exampleImages, addFeedback,
 }: {
   article: ShopArticle;
   cartQty: number;
@@ -74,6 +75,7 @@ export function ShopPurchaseDetail({
   settings?: ShopSettings | null;
   slug?: string;
   exampleImages?: readonly string[];
+  addFeedback?: number;
 }) {
   const selling = typeof article.sale_price === 'number' && Number.isFinite(article.sale_price) && article.sale_price >= 0;
   const available = article.stock_qty >= 1;
@@ -125,6 +127,7 @@ export function ShopPurchaseDetail({
             <button type="button" className="shop-purchase-secondary" onClick={onOpenCart}>Voir le panier ({cartQty})</button>
           )}
         </div>}
+        <ShopAddFeedback feedback={addFeedback} />
         {article.description && <p className="shop-purchase-description">{article.description}</p>}
         {article.compatibilities.length > 0 && (
           <div className="shop-purchase-compatibilities">
@@ -144,7 +147,7 @@ export function ShopPurchaseDetail({
       </div>
   );
   if (catalogueHref) return (
-    <main className="shop-purchase-page">
+    <main className="shop-purchase-page shop-product-route">
       <a href={catalogueHref} className="shop-purchase-back"><IconArrowLeft size={18} aria-hidden="true" /> Catalogue</a>
       <h1>{article.name}</h1>
       {contents}

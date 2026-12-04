@@ -4,6 +4,17 @@ export type ShopColorMode = 'light' | 'dark' | 'system';
 export const SHOP_FOOTER_BLOCKS = ['identity', 'help', 'fulfilment', 'hours', 'whatsapp', 'address', 'social'] as const;
 export type ShopFooterBlock = typeof SHOP_FOOTER_BLOCKS[number];
 
+export type ShopCoverSlide = {
+  imageUrl: string;
+  alt?: string;
+  title?: string;
+  subtitle?: string;
+  ctaLabel?: string;
+  categoryId?: string;
+  focusX?: number;
+  focusY?: number;
+};
+
 export type ShopPresentation = {
   layout: ShopLayout;
   theme: ShopVisualTheme;
@@ -31,6 +42,10 @@ export type ShopPresentation = {
   coverTitle?: string;
   coverSubtitle?: string;
   coverCtaLabel?: string;
+  coverSlides?: ShopCoverSlide[];
+  coverAutoplay?: boolean;
+  motion?: boolean;
+  recentlyViewed?: boolean;
   showReferences?: boolean;
   showStock?: boolean;
   lowStockThreshold?: number;
@@ -57,6 +72,8 @@ export const DEFAULT_SHOP_PRESENTATION: ShopPresentation = {
   catalogueColumns: 4,
   coverImage: true,
   coverHeight: 'standard',
+  motion: true,
+  recentlyViewed: true,
 };
 
 function oneOf<T extends string | number>(value: unknown, options: readonly T[]): T | undefined {
@@ -84,6 +101,46 @@ function optionalBoolean(value: unknown): boolean | undefined {
 
 function percentage(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 100 ? value : undefined;
+}
+
+const COVER_CATEGORY_ID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const COVER_HTTPS_ORIGIN = /^https:\/\/(?:[a-z0-9.-]+|\[[a-f0-9:.]+\])(?::[0-9]{1,5})?(?:[/?#]|$)/i;
+
+export function parseShopCoverImageUrl(value: unknown): string | undefined {
+  if (typeof value !== 'string' || !value || value.length > 800 || /[\s\p{Cc}\\]/u.test(value)) return undefined;
+  if (value.length > 1 && value.startsWith('/') && !value.startsWith('//')) return value;
+  if (!COVER_HTTPS_ORIGIN.test(value)) return undefined;
+
+  try {
+    return new URL(value).protocol === 'https:' ? value : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function parseCoverSlides(value: unknown): ShopCoverSlide[] | undefined {
+  if (!Array.isArray(value) || value.length > 5) return undefined;
+
+  const slides: ShopCoverSlide[] = [];
+  for (const item of value) {
+    const slide = asRecord(item);
+    const imageUrl = parseShopCoverImageUrl(slide?.imageUrl);
+    if (!slide || !imageUrl) return undefined;
+
+    slides.push({
+      imageUrl,
+      alt: boundedText(slide.alt, 240),
+      title: boundedText(slide.title, 160),
+      subtitle: boundedText(slide.subtitle, 280),
+      ctaLabel: boundedText(slide.ctaLabel, 80),
+      categoryId: typeof slide.categoryId === 'string' && COVER_CATEGORY_ID.test(slide.categoryId)
+        ? slide.categoryId.toLowerCase()
+        : undefined,
+      focusX: percentage(slide.focusX),
+      focusY: percentage(slide.focusY),
+    });
+  }
+  return slides;
 }
 
 export function parseShopPresentation(value: unknown): ShopPresentation | null {
@@ -130,6 +187,10 @@ export function parseShopPresentation(value: unknown): ShopPresentation | null {
     coverTitle: boundedText(raw.coverTitle, 160),
     coverSubtitle: boundedText(raw.coverSubtitle, 400),
     coverCtaLabel: boundedText(raw.coverCtaLabel, 80),
+    coverSlides: parseCoverSlides(raw.coverSlides),
+    coverAutoplay: optionalBoolean(raw.coverAutoplay),
+    motion: optionalBoolean(raw.motion),
+    recentlyViewed: optionalBoolean(raw.recentlyViewed),
     showReferences: optionalBoolean(raw.showReferences),
     showStock: optionalBoolean(raw.showStock),
     lowStockThreshold,

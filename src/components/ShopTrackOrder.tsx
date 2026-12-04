@@ -6,6 +6,7 @@ import {
 import { supabase } from '../lib/supabase';
 import { formatFCFA, formatDateTime } from '../lib/format';
 import { DELIVERY_LABELS, PAYMENT_LABELS } from '../lib/shopTypes';
+import { ShopBrand } from './shop/ShopBrand';
 
 const STATUS_LABEL = {
   nouvelle: 'Commande reçue',
@@ -65,12 +66,13 @@ const radius = 'rounded-[var(--ww-shop-radius,6px)]';
 const input = `w-full min-h-11 border border-[color:var(--ww-shop-control-border,#82828b)] bg-[color:var(--ww-shop-surface,#fff)] px-3 text-base ${radius} ${focus}`;
 
 export function ShopTrackOrder({
-  slug, tenantId, shopName, shopLogo, shopPhone, onBack, initialOrderNumber, initialPhone, exampleReceipt,
+  slug, tenantId, shopName, shopLogo, fallbackLogo, shopPhone, onBack, initialOrderNumber, initialPhone, exampleReceipt,
 }: {
   slug?: string;
   tenantId?: string;
   shopName: string;
   shopLogo?: string;
+  fallbackLogo?: string | null;
   shopPhone?: string;
   onBack: () => void;
   initialOrderNumber?: string;
@@ -153,8 +155,7 @@ export function ShopTrackOrder({
             className={`inline-grid h-11 w-11 shrink-0 place-items-center ${radius} ${focus}`}>
             <IconArrowLeft size={20} aria-hidden />
           </button>
-          {shopLogo && <img src={shopLogo} alt="" className="h-8 max-w-20 shrink-0 object-contain" />}
-          <div className="min-w-0 break-words text-sm font-semibold">{shopName}</div>
+          <ShopBrand name={shopName} logo={shopLogo} fallbackLogo={fallbackLogo} className="shop-tracking-brand text-sm font-semibold" />
         </div>
       </header>
 

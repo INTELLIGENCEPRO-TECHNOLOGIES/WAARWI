@@ -17,7 +17,7 @@ export function ShopFeaturedRow({ articles, cart, onDetail, onAddToCart, onSetQt
   if (articles.length === 0) return null;
 
   return (
-    <section className="px-4 sm:px-6 py-6 border-b border-neutral-100">
+    <section className="shop-legacy-gutter py-6 border-b border-neutral-100">
       <h2 className="text-sm font-bold uppercase tracking-wider text-neutral-400 mb-4">Produits populaires</h2>
       <div className="flex gap-4 overflow-x-auto scrollbar-none pb-2">
         {articles.slice(0, 8).map((article) => {
@@ -41,7 +41,7 @@ export function ShopFeaturedRow({ articles, cart, onDetail, onAddToCart, onSetQt
               </button>
               <div className="p-2.5 flex-1 flex flex-col">
                 <button onClick={() => onDetail(article)} className="text-left flex-1">
-                  <div className="text-[12px] font-medium text-neutral-900 leading-snug line-clamp-2">
+                  <div className="shop-legacy-card-title text-xs font-medium text-neutral-900 leading-snug">
                     {article.name}
                   </div>
                   <div className="mt-1.5 text-sm font-bold text-neutral-900 num">

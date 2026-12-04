@@ -17,11 +17,14 @@ import { DEFAULT_SHOP_SETTINGS, type CartItem, type OrderConfirmation, type Shop
 import { ShopTrackOrder, type TrackedOrder } from '../ShopTrackOrder';
 import { ShopCheckoutFlow } from './ShopCheckoutFlow';
 import { ShopOrderConfirmation } from './ShopOrderConfirmation';
+import { ShopBrand } from './ShopBrand';
+import { ShopCoverCarousel } from './ShopCoverCarousel';
 import { ShopLazyImage } from './ShopLazyImage';
 import { ShopPurchaseCart, ShopPurchaseDetail } from './ShopPurchaseViews';
 import '../../styles/shop-presentation.css';
 import '../../styles/shop-readability.css';
 import '../../styles/shop-order-flow.css';
+import '../../styles/shop-storefront.css';
 
 function hexColor(value: string | undefined | null): string | undefined {
   return value && /^#[\da-f]{6}$/i.test(value) ? value : undefined;
@@ -85,6 +88,7 @@ export function ShopPresentationScope({ presentation, className, children }: {
 type HeaderProps = {
   shopName: string;
   shopLogo?: string;
+  fallbackLogo?: string | null;
   cartCount: number;
   search: string;
   onSearchChange: (value: string) => void;
@@ -93,16 +97,12 @@ type HeaderProps = {
 };
 
 export function ShopPresentationHeader({
-  shopName, shopLogo, cartCount, search, onSearchChange, onOpenCart, onOpenTrack,
+  shopName, shopLogo, fallbackLogo, cartCount, search, onSearchChange, onOpenCart, onOpenTrack,
 }: HeaderProps) {
-  const logo = webUrl(shopLogo);
   return (
     <header className="shop-presentation-header">
       <div className="shop-presentation-inner shop-presentation-header-row">
-        <div className="shop-presentation-brand">
-          {logo && <img src={logo} alt="" width={38} height={38} />}
-          <span>{shopName}</span>
-        </div>
+        <ShopBrand name={shopName} logo={shopLogo} fallbackLogo={fallbackLogo} className="shop-presentation-brand" />
         <div className="shop-presentation-search" role="search">
           <IconSearch size={20} aria-hidden="true" />
           <input
@@ -135,20 +135,33 @@ export function ShopPresentationHeader({
   );
 }
 
-export function ShopPresentationHero({ shopName, settings, presentation, onBrowse }: {
+export function ShopPresentationHero({ shopName, settings, presentation, previewSlideIndex, preview = false, onBrowse }: {
   shopName: string;
   settings?: ShopSettings | null;
   presentation: ShopPresentation;
-  onBrowse?: () => void;
+  previewSlideIndex?: number;
+  preview?: boolean;
+  onBrowse?: (categoryId?: string) => void;
 }) {
   const cover = presentation.cover !== false;
-  const configuredImage = cover ? webUrl(settings?.cover_image_url) : undefined;
+  const campaigns = cover ? presentation.coverSlides : undefined;
+  const configuredImage = cover && campaigns === undefined ? webUrl(settings?.cover_image_url) : undefined;
   const coverImage = presentation.coverImage === false ? undefined : configuredImage;
+  const slides = campaigns?.map(slide => ({
+    ...slide,
+    imageUrl: presentation.coverImage === false ? undefined : webUrl(slide.imageUrl),
+    title: slide.title?.trim(),
+    subtitle: slide.subtitle?.trim(),
+    ctaLabel: slide.ctaLabel?.trim() || (slide.categoryId ? 'Voir les produits' : undefined),
+    focusX: slide.focusX ?? presentation.coverFocusX ?? settings?.cover_focal_x,
+    focusY: slide.focusY ?? presentation.coverFocusY ?? settings?.cover_focal_y,
+  }));
+  const showCarousel = slides?.some(slide => slide.imageUrl || slide.title || slide.subtitle || slide.ctaLabel);
   const title = cover ? (presentation.coverTitle ?? settings?.hero_title)?.trim() : undefined;
   const subtitle = cover ? (presentation.coverSubtitle ?? settings?.hero_subtitle)?.trim() : undefined;
   const hasCoverSettings = presentation.coverImage !== undefined || presentation.coverHeight !== undefined ||
     presentation.coverFocusX !== undefined || presentation.coverFocusY !== undefined;
-  const showCover = Boolean(configuredImage || title || subtitle);
+  const showCover = Boolean(coverImage || title || subtitle);
   const label = (presentation.coverCtaLabel ?? settings?.hero_cta_label)?.trim() || 'Voir le catalogue';
   const promo = settings?.promo_banner_active && settings.promo_banner_text?.trim();
   const promoColor = hexColor(settings?.promo_banner_color);
@@ -158,15 +171,21 @@ export function ShopPresentationHero({ shopName, settings, presentation, onBrows
       {promo && (
         <p className="shop-presentation-promo" style={promoColor ? { backgroundColor: promoColor, color: contrastText(promoColor) } : undefined}>{promo}</p>
       )}
-      {showCover ? (
+      {showCarousel && slides ? (
+        <div className="shop-presentation-inner shop-presentation-hero-wrap">
+          <ShopCoverCarousel slides={slides} shopName={shopName} height={presentation.coverHeight}
+            motion={presentation.motion !== false} autoplay={!preview && presentation.coverAutoplay === true}
+            initialIndex={previewSlideIndex} onBrowse={onBrowse} />
+        </div>
+      ) : showCover ? (
         <div className="shop-presentation-inner shop-presentation-hero-wrap">
           <section className="shop-presentation-hero" data-has-image={Boolean(coverImage)}
             data-cover-framing={hasCoverSettings ? 'custom' : undefined} data-cover-height={presentation.coverHeight}>
             <div className="shop-presentation-hero-copy">
-              <h1>{title || shopName}</h1>
+              {title ? <h1>{title}</h1> : <h1 className="sr-only">{shopName}</h1>}
               {subtitle && <p>{subtitle}</p>}
               {onBrowse ? (
-                <button type="button" className="shop-presentation-primary" onClick={onBrowse}>{label}</button>
+                <button type="button" className="shop-presentation-primary" onClick={() => onBrowse()}>{label}</button>
               ) : (
                 <a href="#catalogue" className="shop-presentation-primary">{label}</a>
               )}
@@ -267,6 +286,7 @@ export function ShopPresentationFooter({ tenant, settings, shopName, shopPhone, 
     return url ? [{ name, url }] : [];
   });
   const credit = settings?.show_waarwi_badge !== false;
+  const logo = webUrl(settings?.logo_url) || webUrl(tenant.logo_url);
 
   if (presentation?.footerBlocks) {
     const enabled = new Set(presentation.footerBlocks);
@@ -279,7 +299,10 @@ export function ShopPresentationFooter({ tenant, settings, shopName, shopPhone, 
         <div className="shop-presentation-inner shop-presentation-footer-content">
           {enabled.has('identity') && (
             <section data-footer-block="identity">
-              <h2>{shopName}</h2>
+              {logo ? <>
+                <h2 className="sr-only">{shopName}</h2>
+                <ShopBrand name={shopName} logo={settings?.logo_url} fallbackLogo={tenant.logo_url} />
+              </> : <h2>{shopName}</h2>}
               {settings?.footer_text && <p>{settings.footer_text}</p>}
             </section>
           )}
@@ -337,7 +360,9 @@ export function ShopPresentationFooter({ tenant, settings, shopName, shopPhone, 
     <footer className="shop-presentation-footer">
       <div className="shop-presentation-inner shop-presentation-footer-content">
         <div>
-          <strong>{shopName}</strong>
+          {logo
+            ? <ShopBrand name={shopName} logo={settings?.logo_url} fallbackLogo={tenant.logo_url} />
+            : <strong>{shopName}</strong>}
           {settings?.footer_text && <p>{settings.footer_text}</p>}
           {address && <p className="shop-presentation-address"><IconMapPin size={19} aria-hidden="true" />{address}</p>}
         </div>
@@ -405,7 +430,7 @@ function previewOnly() {
 export type ShopPresentationPreviewScreen = 'storefront' | 'product' | 'cart' | 'checkout' | 'confirmation' | 'tracking';
 
 export function ShopPresentationPreview({
-  presentation, shopName, shopLogo, settings, articles, mode, className, view = 'storefront',
+  presentation, shopName, shopLogo, settings, articles, mode, className, view = 'storefront', previewSlideIndex,
 }: {
   presentation: ShopPresentation;
   shopName: string;
@@ -415,6 +440,7 @@ export function ShopPresentationPreview({
   mode?: ShopPresentation['mode'];
   className?: string;
   view?: ShopPresentationPreviewScreen;
+  previewSlideIndex?: number;
 }) {
   const config = mode ? { ...presentation, mode } : presentation;
   const columns = config.theme === 'galerie' ? config.catalogueColumns : undefined;
@@ -444,7 +470,7 @@ export function ShopPresentationPreview({
     </ShopPresentationScope>
   );
   return (
-    <ShopPresentationScope presentation={config} className={className}>
+    <ShopPresentationScope presentation={config} className={['shop-public-storefront', className].filter(Boolean).join(' ')}>
       <ShopPresentationHeader
         shopName={shopName}
         shopLogo={shopLogo}
@@ -454,7 +480,8 @@ export function ShopPresentationPreview({
         onOpenCart={previewOnly}
         onOpenTrack={previewOnly}
       />
-      <ShopPresentationHero shopName={shopName} settings={settings} presentation={config} onBrowse={previewOnly} />
+      <ShopPresentationHero shopName={shopName} settings={settings} presentation={config}
+        preview previewSlideIndex={previewSlideIndex} onBrowse={previewOnly} />
       <div className="shop-presentation-inner shop-presentation-preview-catalogue">
         <h2>Catalogue</h2>
         <div className="shop-presentation-grid">

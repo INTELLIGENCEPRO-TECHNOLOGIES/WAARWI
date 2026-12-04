@@ -132,11 +132,11 @@ function CartLine({
       </div>
 
       <div className="flex-1 min-w-0">
-        <div className="text-sm font-medium text-neutral-900 leading-snug line-clamp-2">
+        <div className="shop-legacy-card-title text-sm font-medium text-neutral-900 leading-snug">
           {item.article.name}
         </div>
         {item.article.internal_ref && (
-          <div className="text-[10px] text-neutral-400 mt-0.5">{item.article.internal_ref}</div>
+          <div className="shop-legacy-card-reference text-[0.6875rem] text-neutral-600 mt-0.5">{item.article.internal_ref}</div>
         )}
         <div className="flex items-center justify-between mt-2">
           <div className="flex items-center gap-0.5">

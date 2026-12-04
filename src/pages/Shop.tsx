@@ -40,6 +40,11 @@ import { ShopCategoryScroller } from '../components/shop/ShopCategoryScroller';
 import { ShopCategoryDialog } from '../components/shop/ShopCategoryDialog';
 import { ShopCheckoutFlow } from '../components/shop/ShopCheckoutFlow';
 import { ShopOrderConfirmation } from '../components/shop/ShopOrderConfirmation';
+import { ShopAddFeedback } from '../components/shop/ShopAddFeedback';
+import { ShopBrand } from '../components/shop/ShopBrand';
+import { ShopRecentlyViewed } from '../components/shop/ShopRecentlyViewed';
+import { useShopRecentlyViewed } from '../components/shop/useShopRecentlyViewed';
+import { useShopReveal } from '../components/shop/useShopReveal';
 import '../styles/shop-live-catalogue.css';
 import {
   ShopPresentationCard,
@@ -121,8 +126,12 @@ export function Shop({ slug, initialView = 'shop', articleId }: { slug: string; 
   const [cartMessage, setCartMessage] = useState('');
   const checkoutCheck = useRef<symbol | null>(null);
   const [confirmation, setConfirmation] = useState<OrderConfirmation | null>(null);
+  const [addFeedback, setAddFeedback] = useState<number>();
+  const feedbackSequence = useRef(0);
+  const feedbackTimer = useRef<number>();
   const catalogueHeading = useRef<HTMLHeadingElement>(null);
   const catalogueScroll = useRef({ root: 0, window: 0 });
+  const catalogueGrid = useRef<HTMLDivElement>(null);
 
   const resolvePaged = useCallback((ids: string[], signal: AbortSignal) => {
     if (!tenantId || !shopSiteId) return Promise.reject(new Error('Missing shop scope'));
@@ -132,8 +141,29 @@ export function Shop({ slug, initialView = 'shop', articleId }: { slug: string; 
   const { cart, addToCart, setCartQty, removeFromCart, clearCart, validate } = usePersistentCart(
     tenantId, shopSiteId, legacy ? resolveLegacy : resolvePaged,
   );
+  const { remember, recentArticles } = useShopRecentlyViewed(slug, shopSiteId,
+    presentation?.recentlyViewed === true && !preview, view === 'shop', legacy ? resolveLegacy : resolvePaged);
 
   useEffect(() => { void validate(); }, [validate]);
+  useEffect(() => () => window.clearTimeout(feedbackTimer.current), []);
+
+  function addArticle(article: ShopArticle, quantity = 1) {
+    if (!addToCart(article, quantity)) return;
+    window.clearTimeout(feedbackTimer.current);
+    setAddFeedback(++feedbackSequence.current);
+    feedbackTimer.current = window.setTimeout(() => setAddFeedback(undefined), 2800);
+  }
+
+  function openDetail(article: ShopArticle) {
+    setAddFeedback(undefined);
+    remember(article.id);
+    setDetail(article);
+  }
+
+  function closeDetail() {
+    setAddFeedback(undefined);
+    setDetail(null);
+  }
 
   function setSearch(value: string) { changeFilters({ search: value }); }
   function setFilterCat(category: string) { changeFilters({ category }); }
@@ -178,6 +208,9 @@ export function Shop({ slug, initialView = 'shop', articleId }: { slug: string; 
   const paginatedArticles = legacy
     ? filtered.slice((currentPage - 1) * SHOP_PAGE_SIZE, currentPage * SHOP_PAGE_SIZE)
     : filtered;
+  const motion = presentation?.motion !== false;
+  const motionClass = motion ? 'shop-motion-enabled' : 'shop-motion-disabled';
+  useShopReveal(catalogueGrid, paginatedArticles, motion && view === 'shop' && !pending && !failed);
 
   const autoMode = (tenant?.business_type || 'auto_parts') === 'auto_parts';
   const theme = getTheme(shopSettings);
@@ -189,6 +222,10 @@ export function Shop({ slug, initialView = 'shop', articleId }: { slug: string; 
   const showReferences = presentation?.showReferences ?? shopSettings?.show_references ?? true;
   const showStock = presentation?.showStock ?? shopSettings?.show_stock ?? true;
   const stockThreshold = presentation?.lowStockThreshold ?? shopSettings?.low_stock_threshold ?? 3;
+
+  useEffect(() => {
+    if (view === 'product' && directArticle) remember(directArticle.id);
+  }, [view, directArticle, remember]);
 
   useEffect(() => {
     if (document.head.querySelector('link[rel="canonical"]')) return;
@@ -231,6 +268,7 @@ export function Shop({ slug, initialView = 'shop', articleId }: { slug: string; 
     if (view === browseView && next !== browseView) {
       catalogueScroll.current = { root: root?.scrollTop ?? 0, window: window.scrollY };
     }
+    setAddFeedback(undefined);
     setView(next);
     requestAnimationFrame(() => {
       const previous = next === browseView ? catalogueScroll.current : { root: 0, window: 0 };
@@ -248,13 +286,18 @@ export function Shop({ slug, initialView = 'shop', articleId }: { slug: string; 
     });
   }
 
+  function browseCampaign(categoryId?: string) {
+    if (categoryId && categories.some(category => category.id === categoryId)) setFilterCat(categoryId);
+    focusCatalogue();
+  }
+
   function changePage(next: number) {
     setPage(next);
     focusCatalogue();
   }
 
   function openPresentationCart() {
-    setDetail(null);
+    closeDetail();
     setCartMessage('');
     const drawer = presentation && (presentation.theme === 'galerie' || presentation.theme === 'courses')
       && matchMedia('(min-width: 900px)').matches;
@@ -316,7 +359,8 @@ export function Shop({ slug, initialView = 'shop', articleId }: { slug: string; 
         slug={slug}
         tenantId={tenant?.id}
         shopName={tenant ? shopName : 'Suivi de commande'}
-        shopLogo={shopLogo}
+        shopLogo={shopSettings?.logo_url}
+        fallbackLogo={tenant?.logo_url}
         shopPhone={shopPhone}
         onBack={() => {
           if (directTracking) window.location.assign(shopPath(slug));
@@ -325,7 +369,8 @@ export function Shop({ slug, initialView = 'shop', articleId }: { slug: string; 
         initialOrderNumber={confirmation?.order_number}
       />
     );
-    return <ShopPresentationScope presentation={presentation ?? trackingPresentation}>{tracking}</ShopPresentationScope>;
+    return <ShopPresentationScope presentation={presentation ?? trackingPresentation}
+      className={(presentation ?? trackingPresentation)?.motion === false ? 'shop-motion-disabled' : 'shop-motion-enabled'}>{tracking}</ShopPresentationScope>;
   }
 
   if (loading) return <ShopLoader />;
@@ -391,7 +436,8 @@ export function Shop({ slug, initialView = 'shop', articleId }: { slug: string; 
       <>
         <ShopPurchaseDetail article={directArticle} catalogueHref={shopPath(slug)}
           cartQty={cart.find(item => item.article.id === directArticle.id)?.qty ?? 0}
-          slug={slug} onAdd={quantity => addToCart(directArticle, quantity)} onOpenCart={openPresentationCart} onClose={() => window.location.assign(shopPath(slug))}
+          slug={slug} onAdd={quantity => addArticle(directArticle, quantity)} onOpenCart={openPresentationCart} onClose={() => window.location.assign(shopPath(slug))}
+          addFeedback={addFeedback}
           stockThreshold={stockThreshold} showStock={showStock} showReferences={showReferences} presentation={presentation} settings={shopSettings} />
         {cartOpen && (
           <ShopPurchaseCart cart={cart} cartTotal={cartTotal} drawer preview={preview} onQtyChange={setCartQty}
@@ -404,21 +450,21 @@ export function Shop({ slug, initialView = 'shop', articleId }: { slug: string; 
         <a href={shopPath(slug)} className="shop-purchase-back">Retour au catalogue</a>
       </main>
     );
-    return presentation ? <ShopPresentationScope presentation={presentation}>{contents}</ShopPresentationScope> : contents;
+    return <ShopPresentationScope presentation={presentation} className={motionClass}>{contents}</ShopPresentationScope>;
   }
 
   if (presentation) {
     const rootCategories = categories.filter(category => !category.parent_id).slice(0, 6);
 
     return (
-      <ShopPresentationScope presentation={presentation}>
+      <ShopPresentationScope presentation={presentation} className={`shop-public-storefront ${motionClass}`}>
         {preview && <p className="shop-presentation-notice">Aperçu de votre boutique. Les commandes sont désactivées.</p>}
         <ShopPresentationHeader
-          shopName={shopName} shopLogo={shopLogo} cartCount={cartCount} search={search}
+          shopName={shopName} shopLogo={shopSettings?.logo_url} fallbackLogo={tenant.logo_url} cartCount={cartCount} search={search}
           onSearchChange={setSearch} onOpenCart={openPresentationCart} onOpenTrack={() => navigate('track')}
         />
         {!search && !activeFilters ? (
-          <ShopPresentationHero shopName={shopName} settings={shopSettings} presentation={presentation} onBrowse={focusCatalogue} />
+          <ShopPresentationHero shopName={shopName} settings={shopSettings} presentation={presentation} onBrowse={browseCampaign} />
         ) : <h1 className="sr-only">{shopName}</h1>}
         <main id="catalogue" className="shop-presentation-inner shop-live-catalogue">
           {presentation.layout === 'vitrine' && rootCategories.length > 0 && (
@@ -458,13 +504,13 @@ export function Shop({ slug, initialView = 'shop', articleId }: { slug: string; 
               </div>
             )}
             {pending ? <div className="shop-live-loading" aria-hidden="true" /> : failed ? <CatalogueRetry onRetry={retry} /> : total === 0 ? <EmptyResults search={search} hasFilters={activeFilters > 0} onClear={clearFilters} readability={presentation.readability} /> : (
-              <div className="shop-presentation-grid">
+              <div className="shop-presentation-grid" ref={catalogueGrid}>
                 {paginatedArticles.map(article => (
                   <ShopPresentationCard
                     key={article.id} article={article} presentation={presentation}
                     cartQty={cart.find(item => item.article.id === article.id)?.qty ?? 0}
                     detailHref={preview ? undefined : shopProductPath(slug, article.id)}
-                    onDetail={() => setDetail(article)} onAddToCart={() => addToCart(article)}
+                    onDetail={() => openDetail(article)} onAddToCart={() => addArticle(article)}
                     showReferences={showReferences} showStock={showStock} lowStockThreshold={stockThreshold}
                   />
                 ))}
@@ -485,6 +531,7 @@ export function Shop({ slug, initialView = 'shop', articleId }: { slug: string; 
             )}
           </section>
         </main>
+        {!search && !activeFilters && <ShopRecentlyViewed slug={slug} articles={recentArticles} onDetail={openDetail} />}
         <ShopPresentationFooter
           tenant={tenant} settings={shopSettings} shopName={shopName} shopPhone={shopPhone} shopWhatsApp={shopWhatsApp}
           onOpenTrack={() => navigate('track')} presentation={presentation}
@@ -504,20 +551,22 @@ export function Shop({ slug, initialView = 'shop', articleId }: { slug: string; 
         )}
         {detail && (
           <ShopPurchaseDetail key={detail.id} article={detail} cartQty={cart.find(item => item.article.id === detail.id)?.qty ?? 0}
-            slug={slug} onAdd={quantity => addToCart(detail, quantity)} onOpenCart={openPresentationCart} onClose={() => setDetail(null)}
+            slug={slug} onAdd={quantity => addArticle(detail, quantity)} onOpenCart={openPresentationCart} onClose={closeDetail}
+            addFeedback={addFeedback}
             stockThreshold={stockThreshold} showStock={showStock} showReferences={showReferences} presentation={presentation} settings={shopSettings} />
         )}
         {cartOpen && (
           <ShopPurchaseCart cart={cart} cartTotal={cartTotal} drawer preview={preview} onQtyChange={setCartQty}
             onClose={closeCart} onCheckout={startCheckout} checking={cartChecking} message={cartMessage} />
         )}
+        <ShopAddFeedback feedback={detail || cartOpen ? undefined : addFeedback} floating />
       </ShopPresentationScope>
     );
   }
 
   // ── Shop view ──
   return (
-    <div className="min-h-screen bg-white shop-container">
+    <div className={`shop-public-storefront-legacy min-h-screen bg-white shop-container ${motionClass}`}>
       {preview && (
         <div className="bg-amber-50 border-b border-amber-200 px-4 py-2 text-center text-xs font-medium text-amber-800">
           Aperçu réservé à votre équipe : la boutique est désactivée et invisible pour les clients.
@@ -525,24 +574,18 @@ export function Shop({ slug, initialView = 'shop', articleId }: { slug: string; 
       )}
       {/* Sticky header + search */}
       <div className="sticky top-0 z-40 bg-white border-b border-neutral-100">
-        <header className="px-4 sm:px-6">
+        <header className="shop-legacy-gutter">
           <div className="flex items-center gap-3 py-3">
-            <div className="flex items-center gap-2.5 min-w-0 flex-1">
-              {shopLogo && (
-                <img src={shopLogo} alt={shopName} className="h-8 object-contain shrink-0" />
-              )}
-              <div className="min-w-0 leading-tight">
-                <div className="text-sm font-bold text-neutral-900 truncate uppercase tracking-wide">{shopName}</div>
-              </div>
-            </div>
+            <ShopBrand className="min-w-0 flex-1 text-sm font-bold text-neutral-900" name={shopName}
+              logo={shopSettings?.logo_url} fallbackLogo={tenant.logo_url} />
             <div className="flex items-center gap-4 shrink-0">
-              <button onClick={() => setView('track')}
-                className="text-xs font-medium text-neutral-500 hover:text-neutral-900 transition-colors">
+              <button type="button" onClick={() => navigate('track')}
+                className="min-h-11 min-w-11 text-xs font-medium text-neutral-500 hover:text-neutral-900 transition-colors">
                 Suivi
               </button>
-              <button onClick={openLegacyCart}
-                className="flex items-center gap-1.5 text-xs font-medium text-neutral-700 hover:text-neutral-900 transition-colors">
-                <ShoppingCart className="w-4 h-4" />
+              <button type="button" onClick={openLegacyCart} aria-label={cartCount ? `Panier (${cartCount})` : 'Panier'}
+                className="flex min-h-11 min-w-11 items-center justify-center gap-1.5 text-xs font-medium text-neutral-700 hover:text-neutral-900 transition-colors">
+                <ShoppingCart className="w-4 h-4" aria-hidden="true" />
                 {cartCount > 0 && <span className="font-bold">{cartCount}</span>}
               </button>
             </div>
@@ -551,17 +594,13 @@ export function Shop({ slug, initialView = 'shop', articleId }: { slug: string; 
 
         {/* Promo banner */}
         {shopSettings?.promo_banner_active && shopSettings.promo_banner_text && (
-          <div className="overflow-hidden" style={{ background: shopSettings.promo_banner_color || '#dc2626' }}>
-            <div className="py-1.5 flex">
-              <span className="shop-promo-text text-xs font-bold text-white px-4">
-                {shopSettings.promo_banner_text} &nbsp;&nbsp;│&nbsp;&nbsp; {shopSettings.promo_banner_text} &nbsp;&nbsp;│&nbsp;&nbsp; {shopSettings.promo_banner_text} &nbsp;&nbsp;│&nbsp;&nbsp; {shopSettings.promo_banner_text}
-              </span>
-            </div>
-          </div>
+          <p className="shop-legacy-gutter py-1.5 text-center text-xs font-bold text-white" style={{ background: shopSettings.promo_banner_color || '#dc2626' }}>
+            {shopSettings.promo_banner_text}
+          </p>
         )}
 
         {/* Search bar */}
-        <div className="px-4 sm:px-6 py-3">
+        <div className="shop-legacy-gutter py-3">
           <ShopSearchBar
             value={search}
             onChange={setSearch}
@@ -574,10 +613,9 @@ export function Shop({ slug, initialView = 'shop', articleId }: { slug: string; 
 
       {/* Hero */}
       <ShopHero
-        tenant={tenant}
         settings={shopSettings}
         shopName={shopName}
-        theme={theme}
+        onScrollToProducts={focusCatalogue}
       />
 
       {/* Category bar */}
@@ -595,8 +633,8 @@ export function Shop({ slug, initialView = 'shop', articleId }: { slug: string; 
         <ShopFeaturedRow
           articles={featuredArticles}
           cart={cart}
-          onDetail={(a) => setDetail(a)}
-          onAddToCart={(a) => addToCart(a)}
+          onDetail={openDetail}
+          onAddToCart={addArticle}
           onSetQty={(id, qty) => setCartQty(id, qty, featuredArticles.find(article => article.id === id)?.stock_qty ?? 0)}
           theme={theme}
         />
@@ -604,7 +642,7 @@ export function Shop({ slug, initialView = 'shop', articleId }: { slug: string; 
 
       {/* Active filter chips */}
       {activeFilters > 0 && (
-        <div className="px-4 sm:px-6 pt-3 flex items-center gap-2 flex-wrap">
+        <div className="shop-legacy-gutter pt-3 flex items-center gap-2 flex-wrap">
           {filterCat && <FilterChip label={categories.find(c => c.id === filterCat)?.name || 'Catégorie'} onRemove={() => setFilterCat('')} />}
           {autoMode && filterBrand && <FilterChip label={vehicleBrands.find(b => b.id === filterBrand)?.name || 'Constructeur'} onRemove={() => setFilterBrand('')} />}
           {autoMode && filterModel && <FilterChip label={vehicleModels.find(m => m.id === filterModel)?.name || 'Modèle'} onRemove={() => setFilterModel('')} />}
@@ -614,21 +652,21 @@ export function Shop({ slug, initialView = 'shop', articleId }: { slug: string; 
       )}
 
       {/* Results count */}
-      <div className="px-4 sm:px-6 pt-4 pb-2">
-        <div className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">
+      <div className="shop-legacy-gutter pt-4 pb-2">
+        <h2 id="shop-legacy-catalogue-heading" tabIndex={-1} ref={catalogueHeading} className="text-xs font-bold text-neutral-600 uppercase tracking-wider">
           {pending ? 'Chargement du catalogue…' : failed ? 'Catalogue indisponible' : total === 0 ? 'Aucun résultat' : `${total} article${total > 1 ? 's' : ''}`}
           {search && <span className="normal-case"> pour « {search} »</span>}
-        </div>
+        </h2>
       </div>
 
       {/* Product grid */}
-      <main className="px-4 sm:px-6 pb-32 sm:pb-16">
+      <main className="shop-legacy-gutter pb-24 sm:pb-16">
         {pending ? <div className="shop-live-loading" aria-hidden="true" /> : failed ? <CatalogueRetry onRetry={retry} /> : total === 0 ? (
           <EmptyResults search={search} hasFilters={activeFilters > 0}
             onClear={clearFilters} />
         ) : (
           <>
-          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-px bg-neutral-100">
+          <div className="shop-legacy-grid grid grid-cols-2 min-[480px]:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 2xl:grid-cols-8 gap-px bg-neutral-100" ref={catalogueGrid}>
             {paginatedArticles.map(art => (
               <ShopProductCard
                 key={art.id}
@@ -636,8 +674,8 @@ export function Shop({ slug, initialView = 'shop', articleId }: { slug: string; 
                 categories={categories}
                 cartQty={cart.find(i => i.article.id === art.id)?.qty || 0}
                 detailHref={preview ? undefined : shopProductPath(slug, art.id)}
-                onDetail={() => setDetail(art)}
-                onAddToCart={() => addToCart(art)}
+                onDetail={() => openDetail(art)}
+                onAddToCart={() => addArticle(art)}
                 theme={theme}
                 showReferences={shopSettings?.show_references ?? true}
                 showStock={shopSettings?.show_stock ?? true}
@@ -652,7 +690,7 @@ export function Shop({ slug, initialView = 'shop', articleId }: { slug: string; 
               <button
                 type="button"
                 aria-label="Page précédente"
-                onClick={() => { setPage(Math.max(1, currentPage - 1)); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                onClick={() => changePage(Math.max(1, currentPage - 1))}
                 disabled={currentPage === 1}
                 className="w-11 h-11 border border-neutral-200 text-neutral-700 hover:bg-neutral-50 disabled:opacity-30 disabled:cursor-not-allowed transition-all flex items-center justify-center"
               >
@@ -662,7 +700,7 @@ export function Shop({ slug, initialView = 'shop', articleId }: { slug: string; 
               <button
                 type="button"
                 aria-label="Page suivante"
-                onClick={() => { setPage(Math.min(totalPages, currentPage + 1)); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                onClick={() => changePage(Math.min(totalPages, currentPage + 1))}
                 disabled={currentPage === totalPages}
                 className="w-11 h-11 border border-neutral-200 text-neutral-700 hover:bg-neutral-50 disabled:opacity-30 disabled:cursor-not-allowed transition-all flex items-center justify-center"
               >
@@ -681,7 +719,6 @@ export function Shop({ slug, initialView = 'shop', articleId }: { slug: string; 
         shopName={shopName}
         shopPhone={shopPhone}
         shopWhatsApp={shopWhatsApp}
-        shopLogo={shopLogo}
         theme={theme}
       />
 
@@ -690,7 +727,7 @@ export function Shop({ slug, initialView = 'shop', articleId }: { slug: string; 
         <div className="fixed bottom-4 inset-x-4 z-40 sm:hidden">
           <button
             onClick={openLegacyCart}
-            className="w-full h-12 bg-neutral-900 text-white shadow-lg flex items-center justify-between px-4 active:scale-[0.98] transition-all"
+            className="w-full h-12 bg-neutral-900 text-white flex items-center justify-between px-4 active:scale-[0.98] transition-all"
           >
             <div className="flex items-center gap-2">
               <ShoppingCart className="w-4 h-4" />
@@ -727,12 +764,14 @@ export function Shop({ slug, initialView = 'shop', articleId }: { slug: string; 
           shopWhatsApp={shopWhatsApp}
           shopName={shopName}
           cartQty={cart.find(i => i.article.id === detail.id)?.qty || 0}
-          onAddToCart={() => addToCart(detail)}
+          onAddToCart={() => addArticle(detail)}
           onRemoveOne={() => setCartQty(detail.id, (cart.find(i => i.article.id === detail.id)?.qty || 1) - 1, detail.stock_qty)}
-          onClose={() => setDetail(null)}
+          onClose={closeDetail}
+          addFeedback={addFeedback}
           lowStockThreshold={shopSettings?.low_stock_threshold ?? 3}
         />
       )}
+      <ShopAddFeedback feedback={detail || cartOpen ? undefined : addFeedback} floating />
 
       {/* Cart */}
       {cartOpen && (

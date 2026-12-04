@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import type { ShopTenant, ShopSettings } from '../../lib/shopTypes';
 import type { ShopThemeConfig } from '../../lib/shopThemes';
+import { ShopBrand } from './ShopBrand';
 
 type Props = {
   tenant: ShopTenant;
@@ -15,7 +16,6 @@ type Props = {
   shopName: string;
   shopPhone: string;
   shopWhatsApp: string;
-  shopLogo: string;
   theme: ShopThemeConfig;
 };
 
@@ -25,7 +25,6 @@ export function ShopFooter({
   shopName,
   shopPhone,
   shopWhatsApp,
-  shopLogo,
 }: Props) {
   const tenantEmail = tenant.email || '';
   const tenantWebsite = tenant.website || '';
@@ -35,20 +34,11 @@ export function ShopFooter({
 
   return (
     <footer className="mt-16 border-t border-neutral-200 bg-white">
-      <div className="px-4 sm:px-6 py-10">
+      <div className="shop-legacy-gutter py-10">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
           {/* Brand */}
           <div>
-            <div className="flex items-center gap-3 mb-4">
-              {shopLogo ? (
-                <img src={shopLogo} alt={shopName} className="h-8 object-contain shrink-0" />
-              ) : (
-                <GlobeIcon className="w-5 h-5 text-neutral-400 shrink-0" />
-              )}
-              <div className="text-sm font-bold text-neutral-900 uppercase tracking-wide">
-                {shopName}
-              </div>
-            </div>
+            <ShopBrand name={shopName} logo={settings?.logo_url} fallbackLogo={tenant.logo_url} className="mb-4 text-sm font-bold text-neutral-900" />
             {settings?.footer_text && (
               <p className="text-sm leading-relaxed text-neutral-500">
                 {settings.footer_text}

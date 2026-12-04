@@ -4,6 +4,7 @@ import type { ShopArticle, Category } from '../../lib/shopTypes';
 import { stockBadge } from '../../lib/shopTypes';
 import { formatFCFA } from '../../lib/format';
 import { ShopLazyImage } from './ShopLazyImage';
+import { ShopAddFeedback } from './ShopAddFeedback';
 
 type Props = {
   article: ShopArticle;
@@ -15,6 +16,7 @@ type Props = {
   onRemoveOne: () => void;
   onClose: () => void;
   lowStockThreshold: number;
+  addFeedback?: number;
 };
 
 export function ShopProductDetail({
@@ -25,6 +27,7 @@ export function ShopProductDetail({
   onRemoveOne,
   onClose,
   lowStockThreshold,
+  addFeedback,
 }: Props) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -40,7 +43,7 @@ export function ShopProductDetail({
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center animate-fade-in">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="relative w-full sm:max-w-lg bg-white sm:border sm:border-neutral-200 flex flex-col max-h-[92vh] animate-sheet-up sm:animate-slide-up">
+      <div className="shop-legacy-detail-panel relative w-full sm:max-w-lg bg-white sm:border sm:border-neutral-200 flex flex-col max-h-[92vh]">
         {/* Mobile handle */}
         <div className="pt-3 pb-1 sm:hidden flex justify-center">
           <div className="w-10 h-1 rounded-full bg-neutral-200" />
@@ -175,6 +178,7 @@ export function ShopProductDetail({
               {article.stock_qty === 0 ? 'Rupture de stock' : (<><ShoppingCart className="w-4 h-4" />Ajouter au panier</>)}
             </button>
           )}
+          <ShopAddFeedback feedback={addFeedback} />
         </div>
       </div>
     </div>

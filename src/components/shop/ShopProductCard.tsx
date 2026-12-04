@@ -34,9 +34,9 @@ export function ShopProductCard({
   const maxReached = cartQty >= article.stock_qty;
   const title = (
     <>
-      <div className="text-[11px] font-semibold text-neutral-900 leading-tight line-clamp-2">{article.name}</div>
+      <div className="shop-legacy-card-title text-xs font-semibold text-neutral-900 leading-tight">{article.name}</div>
       {showReferences && article.internal_ref && (
-        <div className="text-[9px] text-neutral-400 truncate mt-0.5">{article.internal_ref}</div>
+        <div className="shop-legacy-card-reference text-[0.6875rem] text-neutral-600 mt-0.5">{article.internal_ref}</div>
       )}
     </>
   );
@@ -82,7 +82,7 @@ export function ShopProductCard({
         <button
           onClick={onAddToCart}
           disabled={!hasPrice || outOfStock || maxReached}
-          className={`mt-1.5 inline-flex items-center justify-center gap-1 px-2 py-0.5 text-[9px] font-bold transition-all ${
+          className={`mt-1.5 inline-flex min-h-11 items-center justify-center gap-1 px-2 py-1 text-xs font-bold transition-all ${
             !hasPrice || outOfStock || maxReached
               ? 'border border-neutral-200 text-neutral-300 cursor-not-allowed'
               : 'bg-neutral-900 text-white hover:bg-neutral-800 active:scale-95'
@@ -106,7 +106,7 @@ export function ShopProductCard({
   );
 }
 
-export function ShopProductCardSkeleton(_props: { theme: ShopThemeConfig }) {
+export function ShopProductCardSkeleton() {
   return (
     <div className="flex flex-col bg-white">
       <div className="w-full aspect-square bg-neutral-50 animate-pulse" />
