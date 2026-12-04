@@ -10,6 +10,7 @@ type Props = {
   categories: Category[];
   cartQty: number;
   onDetail: () => void;
+  detailHref?: string;
   onAddToCart: () => void;
   theme: ShopThemeConfig;
   showReferences: boolean;
@@ -21,14 +22,24 @@ export function ShopProductCard({
   article,
   cartQty,
   onDetail,
+  detailHref,
   onAddToCart,
   showReferences,
   showStock,
   lowStockThreshold,
 }: Props) {
   const badge = stockBadge(article.stock_qty, lowStockThreshold);
-  const outOfStock = article.stock_qty === 0;
+  const outOfStock = article.stock_qty < 1;
+  const hasPrice = Number.isFinite(article.sale_price) && article.sale_price >= 0;
   const maxReached = cartQty >= article.stock_qty;
+  const title = (
+    <>
+      <div className="text-[11px] font-semibold text-neutral-900 leading-tight line-clamp-2">{article.name}</div>
+      {showReferences && article.internal_ref && (
+        <div className="text-[9px] text-neutral-400 truncate mt-0.5">{article.internal_ref}</div>
+      )}
+    </>
+  );
 
   return (
     <div className="group flex flex-col bg-white hover:bg-neutral-50/50 transition-colors">
@@ -55,32 +66,31 @@ export function ShopProductCard({
 
       {/* Info */}
       <div className="flex-1 flex flex-col px-2 pt-1.5 pb-2">
-        <button onClick={onDetail} className="flex-1 text-left">
-          <div className="text-[11px] font-semibold text-neutral-900 leading-tight line-clamp-2">
-            {article.name}
-          </div>
-          {showReferences && article.internal_ref && (
-            <div className="text-[9px] text-neutral-400 truncate mt-0.5">
-              {article.internal_ref}
-            </div>
-          )}
-        </button>
+        {detailHref ? (
+          <a href={detailHref} className="flex-1 text-left" onClick={event => {
+            if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            onDetail();
+          }}>{title}</a>
+        ) : <button type="button" onClick={onDetail} className="flex-1 text-left">{title}</button>}
 
         <div className="text-[11px] font-bold text-neutral-900 num mt-1">
-          {formatFCFA(article.sale_price)}
+          {hasPrice ? formatFCFA(article.sale_price) : 'Prix à confirmer'}
         </div>
 
         {/* CTA */}
         <button
           onClick={onAddToCart}
-          disabled={outOfStock || maxReached}
+          disabled={!hasPrice || outOfStock || maxReached}
           className={`mt-1.5 inline-flex items-center justify-center gap-1 px-2 py-0.5 text-[9px] font-bold transition-all ${
-            outOfStock || maxReached
+            !hasPrice || outOfStock || maxReached
               ? 'border border-neutral-200 text-neutral-300 cursor-not-allowed'
               : 'bg-neutral-900 text-white hover:bg-neutral-800 active:scale-95'
           }`}
         >
-          {outOfStock ? (
+          {!hasPrice ? (
+            'Sur demande'
+          ) : outOfStock ? (
             'Rupture'
           ) : maxReached ? (
             'Max'

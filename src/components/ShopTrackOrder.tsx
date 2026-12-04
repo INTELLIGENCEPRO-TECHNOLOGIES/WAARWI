@@ -1,294 +1,302 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import {
-  ArrowLeft, Search, Package, Truck, CheckCircle2, ShoppingBag,
-  Ban, Phone, MapPin, Loader2, AlertCircle, Clock,
-} from 'lucide-react';
+  IconAlertCircle, IconArrowLeft, IconBan, IconCircleCheck, IconClock,
+  IconLoader2, IconPackage, IconPhone, IconSearch, IconShoppingBag, IconTruck,
+} from '@tabler/icons-react';
 import { supabase } from '../lib/supabase';
 import { formatFCFA, formatDateTime } from '../lib/format';
+import { DELIVERY_LABELS, PAYMENT_LABELS } from '../lib/shopTypes';
 
-type TrackedItem = { article_name: string; internal_ref: string; quantity: number; unit_price: number; line_total: number };
-type TrackedHistory = { old_status: string; new_status: string; note: string; created_at: string };
-type TrackedOrder = {
-  id: string; order_number: string; status: string; payment_status: string;
-  delivery_mode: string; delivery_address: string; payment_mode: string;
-  customer_name: string; customer_phone: string; customer_note: string;
-  subtotal: number; total: number; delivery_fee: number;
-  created_at: string; updated_at: string;
-  items: TrackedItem[]; history: TrackedHistory[];
+const STATUS_LABEL = {
+  nouvelle: 'Commande reçue',
+  confirmee: 'Confirmée',
+  en_preparation: 'En préparation',
+  prete: 'Prête',
+  livree: 'Livrée',
+  annulee: 'Annulée',
 };
 
-const STEPS: { key: string; label: string; icon: any }[] = [
-  { key: 'nouvelle',       label: 'Commande recue',  icon: ShoppingBag },
-  { key: 'confirmee',      label: 'Confirmee',       icon: CheckCircle2 },
-  { key: 'en_preparation', label: 'En preparation',  icon: Package },
-  { key: 'prete',          label: 'Prete',           icon: ShoppingBag },
-  { key: 'livree',         label: 'Livree',          icon: Truck },
-];
+const PAY_LABEL = {
+  non_paye: 'Non payé',
+  en_attente: 'En attente',
+  paye: 'Payé',
+  rembourse: 'Remboursé',
+};
 
-const STATUS_LABEL: Record<string, string> = {
-  nouvelle: 'Commande recue', confirmee: 'Confirmee', en_preparation: 'En preparation',
-  prete: 'Prete', livree: 'Livree', annulee: 'Annulee',
+const STEPS = [
+  { key: 'nouvelle', icon: IconShoppingBag },
+  { key: 'confirmee', icon: IconCircleCheck },
+  { key: 'en_preparation', icon: IconPackage },
+  { key: 'prete', icon: IconShoppingBag },
+  { key: 'livree', icon: IconTruck },
+] as const;
+
+type OrderStatus = keyof typeof STATUS_LABEL;
+type TrackedItem = { article_name: string; quantity: number; unit_price: number; line_total: number };
+type TrackedHistory = { new_status: OrderStatus; created_at: string };
+export type TrackedOrder = {
+  order_number: string;
+  status: OrderStatus | null;
+  payment_status: keyof typeof PAY_LABEL | null;
+  delivery_mode: 'livraison' | 'retrait' | null;
+  payment_mode: string | null;
+  total: number;
+  created_at: string;
+  items: TrackedItem[];
+  history: TrackedHistory[];
 };
-const PAY_LABEL: Record<string, string> = {
-  non_paye: 'Non paye', en_attente: 'En attente', paye: 'Paye', rembourse: 'Rembourse',
+
+type Lookup = { orderNumber: string; phone: string };
+type LookupStatus = keyof typeof LOOKUP_MESSAGES;
+
+const LOOKUP_MESSAGES = {
+  idle: '',
+  incomplete: 'Saisissez le numéro de commande et le téléphone utilisé.',
+  searching: 'Recherche en cours.',
+  found: 'Commande trouvée.',
+  notFound: 'Aucune commande trouvée pour ce numéro de commande et ce téléphone.',
+  unavailable: 'Le suivi est temporairement indisponible. Réessayez dans un instant.',
 };
+const REFRESH_INTERVAL = 20_000;
+const border = 'border-[color:var(--ww-shop-border,#dbdbe0)]';
+const muted = 'text-[color:var(--ww-shop-muted,#52525b)]';
+const focus = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--ww-shop-focus,#2f62a0)]';
+const radius = 'rounded-[var(--ww-shop-radius,6px)]';
+const input = `w-full min-h-11 border border-[color:var(--ww-shop-control-border,#82828b)] bg-[color:var(--ww-shop-surface,#fff)] px-3 text-base ${radius} ${focus}`;
 
 export function ShopTrackOrder({
-  tenantId, shopName, shopLogo, shopPhone, onBack, initialOrderNumber, initialPhone,
+  slug, tenantId, shopName, shopLogo, shopPhone, onBack, initialOrderNumber, initialPhone, exampleReceipt,
 }: {
-  tenantId: string; shopName: string; shopLogo: string; shopPhone: string;
-  onBack: () => void; initialOrderNumber?: string; initialPhone?: string;
+  slug?: string;
+  tenantId?: string;
+  shopName: string;
+  shopLogo?: string;
+  shopPhone?: string;
+  onBack: () => void;
+  initialOrderNumber?: string;
+  initialPhone?: string;
+  exampleReceipt?: TrackedOrder;
 }) {
-  const [orderNumber, setOrderNumber] = useState(initialOrderNumber || '');
-  const [phone, setPhone] = useState(initialPhone || '');
-  const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<TrackedOrder | null>(null);
-  const [err, setErr] = useState('');
-  const [searched, setSearched] = useState(false);
+  const orderFieldId = useId();
+  const phoneFieldId = useId();
+  const lookupStatusId = useId();
+  const orderField = useRef<HTMLInputElement>(null);
+  const phoneField = useRef<HTMLInputElement>(null);
+  const activeLookup = useRef<Lookup | null>(null);
+  const [orderNumber, setOrderNumber] = useState(initialOrderNumber ?? '');
+  const [phone, setPhone] = useState(initialPhone ?? '');
+  const [lookup, setLookup] = useState<Lookup | null>(null);
+  const [result, setResult] = useState<TrackedOrder | null>(exampleReceipt ?? null);
+  const [lookupStatus, setLookupStatus] = useState<LookupStatus>('idle');
+  const loading = lookupStatus === 'searching';
+  const invalidOrder = lookupStatus === 'incomplete' && !orderNumber.trim();
+  const invalidPhone = lookupStatus === 'incomplete' && !phone.trim();
+  const lookupError = lookupStatus === 'incomplete' || lookupStatus === 'notFound' || lookupStatus === 'unavailable';
 
-  const lastArgsRef = useRef<{ n: string; p: string } | null>(null);
-
-  const doFetch = async (n: string, p: string, silent = false) => {
-    if (!silent) setLoading(true);
-    try {
-      const { data, error } = await supabase.rpc('track_online_order', {
-        p_tenant_id: tenantId, p_order_number: n, p_phone: p,
-      });
-      if (error) throw error;
-      if (!data) {
-        if (!silent) { setResult(null); setErr('Aucune commande trouvee avec ce numero et ce telephone.'); }
-      } else {
-        setResult(data as TrackedOrder);
-        if (!silent) setErr('');
-      }
-    } catch (e: any) {
-      if (!silent) { setErr(e.message || 'Erreur lors de la recherche.'); setResult(null); }
-    } finally {
-      if (!silent) setLoading(false);
-    }
-  };
-
-  const search = async () => {
-    if (!orderNumber.trim() || !phone.trim()) { setErr('Veuillez saisir le numero de commande et votre telephone.'); return; }
-    const n = orderNumber.trim(); const p = phone.trim();
-    lastArgsRef.current = { n, p };
-    setErr(''); setSearched(true);
-    await doFetch(n, p, false);
+  const clearLookup = () => {
+    activeLookup.current = null;
+    setLookup(null);
+    setResult(null);
+    setLookupStatus('idle');
   };
 
   useEffect(() => {
-    if (!result?.id) return;
-    const channel = supabase
-      .channel(`track-order:${result.id}`)
-      .on('postgres_changes',
-        { event: 'UPDATE', schema: 'public', table: 'online_orders', filter: `id=eq.${result.id}` },
-        () => { const a = lastArgsRef.current; if (a) doFetch(a.n, a.p, true); })
-      .on('postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'online_order_status_history', filter: `order_id=eq.${result.id}` },
-        () => { const a = lastArgsRef.current; if (a) doFetch(a.n, a.p, true); })
-      .subscribe();
+    if (!lookup) return;
 
-    const poll = setInterval(() => {
-      const a = lastArgsRef.current;
-      if (a && !document.hidden) doFetch(a.n, a.p, true);
-    }, 20000);
+    const controller = new AbortController();
+    let timer: number | undefined;
+    const isCurrent = () => !controller.signal.aborted && activeLookup.current === lookup;
 
-    return () => { supabase.removeChannel(channel); clearInterval(poll); };
-  }, [result?.id]);
+    const refresh = async (initial: boolean) => {
+      let retry = !initial;
+      try {
+        if (!isCurrent() || (!initial && document.hidden)) return;
+        const args = { p_order_number: lookup.orderNumber, p_phone: lookup.phone };
+        const request = slug
+          ? supabase.rpc('track_online_order_by_slug', { ...args, p_slug: slug })
+          : supabase.rpc('track_online_order', { ...args, p_tenant_id: tenantId });
+        const { data, error } = await request.abortSignal(controller.signal);
+        if (!isCurrent()) return;
+        if (error) throw error;
+        if (!data) {
+          retry = false;
+          setResult(null);
+          setLookupStatus('notFound');
+          return;
+        }
+        setResult(data as TrackedOrder);
+        setLookupStatus('found');
+        retry = true;
+      } catch {
+        if (initial && isCurrent()) setLookupStatus('unavailable');
+      } finally {
+        if (retry && isCurrent()) timer = window.setTimeout(() => void refresh(false), REFRESH_INTERVAL);
+      }
+    };
+
+    void refresh(true);
+
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [lookup, slug, tenantId]);
 
   const isCancelled = result?.status === 'annulee';
-  const currentStepIdx = result ? STEPS.findIndex(s => s.key === result.status) : -1;
+  const currentStepIdx = result ? STEPS.findIndex(step => step.key === result.status) : -1;
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* Header */}
-      <header className="sticky top-0 z-40 bg-white border-b border-neutral-100">
-        <div className="max-w-2xl mx-auto px-4 sm:px-6">
-          <div className="flex items-center gap-3 py-3">
-            <button onClick={onBack} className="p-2 -ml-2 text-neutral-500 hover:text-neutral-900 transition-colors">
-              <ArrowLeft className="w-5 h-5" />
-            </button>
-            <div className="flex items-center gap-2.5 min-w-0 flex-1">
-              {shopLogo && (
-                <img src={shopLogo} alt={shopName} className="h-8 max-w-[80px] object-contain shrink-0" />
-              )}
-              <div className="min-w-0">
-                <div className="text-xs font-bold text-neutral-900 truncate">{shopName}</div>
-                <div className="text-[10px] text-neutral-400">Suivi de commande</div>
-              </div>
-            </div>
-          </div>
+    <div data-shop-order-page="tracking" className="min-h-screen bg-[color:var(--ww-shop-bg,#f4f4f5)] text-[color:var(--ww-shop-text,#18181b)]">
+      <header className={`border-b bg-[color:var(--ww-shop-surface,#fff)] ${border}`}>
+        <div className="mx-auto flex max-w-2xl items-center gap-2 px-4 py-2 sm:px-6">
+          <button type="button" onClick={onBack} aria-label="Retour à la boutique"
+            className={`inline-grid h-11 w-11 shrink-0 place-items-center ${radius} ${focus}`}>
+            <IconArrowLeft size={20} aria-hidden />
+          </button>
+          {shopLogo && <img src={shopLogo} alt="" className="h-8 max-w-20 shrink-0 object-contain" />}
+          <div className="min-w-0 break-words text-sm font-semibold">{shopName}</div>
         </div>
       </header>
 
-      <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8 space-y-8">
-        {/* Search form */}
-        <div>
-          <h1 className="text-lg font-bold text-neutral-900 mb-1">Suivre ma commande</h1>
-          <p className="text-sm text-neutral-400 mb-6">Saisissez votre numero de commande et votre telephone</p>
+      <main className="shop-tracking-body shop-order-stack mx-auto max-w-2xl space-y-7 px-4 py-6 sm:px-6">
+        <form className="shop-order-panel space-y-4" aria-busy={loading} noValidate
+          onSubmit={event => {
+            event.preventDefault();
+            if (loading || (!slug && !tenantId)) return;
+            const order = orderNumber.trim().toUpperCase();
+            const contact = phone.trim();
 
-          <div className="space-y-5">
-            <div>
-              <label className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block mb-2">Numero de commande</label>
-              <input
-                value={orderNumber}
-                onChange={e => setOrderNumber(e.target.value.toUpperCase())}
-                placeholder="WEB-000123"
-                className="bare-input text-sm font-bold text-neutral-900 tracking-wider pb-2"
-              />
-              <div className="h-px bg-neutral-200" />
+            if (!order || !contact) {
+              clearLookup();
+              setLookupStatus('incomplete');
+              (order ? phoneField : orderField).current?.focus();
+              return;
+            }
+            const nextLookup = { orderNumber: order, phone: contact };
+            activeLookup.current = nextLookup;
+            setResult(null);
+            setLookupStatus('searching');
+            setLookup(nextLookup);
+          }}>
+          <h1 className="shop-tracking-title text-xl font-bold">Retrouver une commande</h1>
+          <div>
+            <label htmlFor={orderFieldId} className="mb-1 block text-sm font-medium">Numéro de commande</label>
+            <input ref={orderField} id={orderFieldId} className={input} value={orderNumber}
+              onChange={event => { setOrderNumber(event.target.value); clearLookup(); }}
+              aria-invalid={invalidOrder || undefined} aria-describedby={invalidOrder ? lookupStatusId : undefined}
+              autoCapitalize="characters" autoComplete="off" spellCheck={false} maxLength={120} placeholder="WEB-00001" required />
+          </div>
+          <div>
+            <label htmlFor={phoneFieldId} className="mb-1 block text-sm font-medium">Téléphone utilisé lors de la commande</label>
+            <input ref={phoneField} id={phoneFieldId} className={input} value={phone}
+              onChange={event => { setPhone(event.target.value); clearLookup(); }}
+              aria-invalid={invalidPhone || undefined} aria-describedby={invalidPhone ? lookupStatusId : undefined}
+              type="tel" autoComplete="tel" maxLength={40} placeholder="77 123 45 67" required />
+          </div>
+          <button type="submit" disabled={loading || (!slug && !tenantId)}
+            className={`inline-flex min-h-11 w-full items-center justify-center gap-2 bg-[color:var(--ww-shop-action,#0a0a0a)] px-4 py-2 text-sm font-semibold text-[color:var(--ww-shop-on-action,#fff)] disabled:opacity-60 sm:w-auto ${radius} ${focus}`}>
+            {loading ? <IconLoader2 size={18} aria-hidden className="motion-safe:animate-spin" /> : <IconSearch size={18} aria-hidden />}
+            {loading ? 'Recherche en cours' : 'Rechercher'}
+          </button>
+        </form>
+
+        <p id={lookupStatusId} role="status" aria-atomic="true"
+          className={lookupStatus === 'idle' ? 'sr-only' : `flex items-start gap-2 text-sm ${lookupError ? 'text-[color:var(--ww-shop-unavailable,#a32934)]' : muted}`}>
+          {lookupError && <IconAlertCircle size={18} aria-hidden className="shrink-0" />}
+          {LOOKUP_MESSAGES[lookupStatus]}
+        </p>
+
+        {result && (
+          <section className="shop-order-stack space-y-4" aria-labelledby={`${orderFieldId}-receipt`}>
+            <div className={`shop-order-panel border bg-[color:var(--ww-shop-surface,#fff)] p-4 ${border} ${radius}`}>
+              <h2 id={`${orderFieldId}-receipt`} className="break-words text-lg font-semibold">Commande {result.order_number}</h2>
+              {isCancelled ? (
+                <p className="mt-2 flex items-center gap-2 text-sm font-medium text-[color:var(--ww-shop-unavailable,#a32934)]">
+                  <IconBan size={18} aria-hidden /> Commande annulée
+                </p>
+              ) : currentStepIdx < 0 ? (
+                <p className={`mt-2 text-sm ${muted}`}>Statut indisponible</p>
+              ) : (
+                <ol className="mt-4 space-y-3" aria-label="Étapes de la commande">
+                  {STEPS.map(({ key, icon: Icon }, idx) => (
+                    <li key={key} aria-current={idx === currentStepIdx ? 'step' : undefined} className="flex items-center gap-3">
+                      <span className={`grid h-8 w-8 shrink-0 place-items-center border ${border} ${radius}`}>
+                        <Icon size={17} aria-hidden />
+                      </span>
+                      <span className={`min-w-0 text-sm ${idx === currentStepIdx ? 'font-semibold' : muted}`}>
+                        {STATUS_LABEL[key]}
+                        {idx === currentStepIdx && <span className="block text-xs font-normal">Étape actuelle</span>}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              )}
             </div>
-            <div>
-              <label className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block mb-2">Telephone utilise lors de la commande</label>
-              <input
-                value={phone}
-                onChange={e => setPhone(e.target.value)}
-                inputMode="tel"
-                placeholder="77 123 45 67"
-                className="bare-input text-sm text-neutral-900 pb-2"
-              />
-              <div className="h-px bg-neutral-200" />
-            </div>
-            <button
-              onClick={search}
-              disabled={loading}
-              className="h-11 px-8 bg-neutral-900 text-white text-sm font-bold hover:bg-neutral-800 active:scale-[0.98] transition-all disabled:opacity-50 inline-flex items-center gap-2"
-            >
-              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
-              {loading ? 'Recherche...' : 'Rechercher ma commande'}
-            </button>
-            {err && (
-              <div className="flex items-start gap-2 text-sm text-red-600">
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" /><span>{err}</span>
+
+            <dl className={`shop-order-panel shop-tracking-summary grid grid-cols-2 gap-3 border bg-[color:var(--ww-shop-surface,#fff)] p-4 ${border} ${radius}`}>
+              <div className="min-w-0">
+                <dt className={`text-sm ${muted}`}>Paiement</dt>
+                <dd className="break-words text-sm font-semibold">{result.payment_status ? PAY_LABEL[result.payment_status] : 'Statut indisponible'}</dd>
+                {result.payment_mode && PAYMENT_LABELS[result.payment_mode] && (
+                  <dd className={`break-words text-sm ${muted}`}>{PAYMENT_LABELS[result.payment_mode]}</dd>
+                )}
+              </div>
+              <div className="min-w-0">
+                <dt className={`text-sm ${muted}`}>Total</dt>
+                <dd className="break-words font-semibold">{formatFCFA(result.total)}</dd>
+                <dd className={`break-words text-sm ${muted}`}>{formatDateTime(result.created_at)}</dd>
+              </div>
+            </dl>
+
+            {result.items.length > 0 && (
+              <div className={`shop-order-panel border bg-[color:var(--ww-shop-surface,#fff)] ${border} ${radius}`}>
+                <h3 className="shop-tracking-panel-heading px-4 pt-4 text-sm font-semibold">Articles commandés</h3>
+                <ul>
+                  {result.items.map((item, i) => (
+                    <li key={i} className={`shop-tracking-line mx-4 flex flex-wrap items-start justify-between gap-x-3 gap-y-1 border-b py-3 last:border-b-0 ${border}`}>
+                      <div className="min-w-0 flex-[1_1_9rem]">
+                        <div className="break-words text-sm font-medium">{item.article_name}</div>
+                        <div className={`break-words text-sm ${muted}`}>{item.quantity} × {formatFCFA(item.unit_price)}</div>
+                      </div>
+                      <div className="max-w-full break-words text-sm font-semibold">{formatFCFA(item.line_total)}</div>
+                    </li>
+                  ))}
+                </ul>
               </div>
             )}
-          </div>
-        </div>
 
-        {/* Results */}
-        {result && (
-          <div className="space-y-6 animate-scale-in">
-            {isCancelled ? (
-              <div className="border border-red-200 p-5 flex items-center gap-3">
-                <Ban className="w-5 h-5 text-red-500 shrink-0" />
-                <div>
-                  <div className="font-bold text-red-900">Commande annulee</div>
-                  <div className="text-xs text-red-600 mt-0.5">Contactez-nous pour plus d'informations.</div>
-                </div>
+            {result.delivery_mode && (
+              <div className={`shop-order-panel shop-tracking-delivery flex items-center gap-2 border bg-[color:var(--ww-shop-surface,#fff)] p-4 text-sm font-medium ${border} ${radius}`}>
+                {result.delivery_mode === 'livraison'
+                  ? <IconTruck size={18} aria-hidden className="shrink-0" />
+                  : <IconShoppingBag size={18} aria-hidden className="shrink-0" />}
+                {DELIVERY_LABELS[result.delivery_mode]}
               </div>
-            ) : (
-              <div className="border border-neutral-200 p-5">
-                <div className="flex items-center justify-between mb-5">
-                  <div>
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">Commande</div>
-                    <div className="font-bold text-lg text-neutral-900 tracking-wider">{result.order_number}</div>
-                  </div>
-                  <div className="text-right">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">Statut</div>
-                    <div className="font-bold text-neutral-900">{STATUS_LABEL[result.status] || result.status}</div>
-                  </div>
-                </div>
-                <ol className="space-y-3">
-                  {STEPS.map((step, idx) => {
-                    const Icon = step.icon;
-                    const done = currentStepIdx >= idx;
-                    const current = currentStepIdx === idx;
-                    return (
-                      <li key={step.key} className="flex items-center gap-3">
-                        <div className={`relative w-8 h-8 flex items-center justify-center shrink-0 transition-all ${
-                          done ? 'bg-neutral-900' : 'border border-neutral-200'
-                        }`}>
-                          <Icon className={`w-4 h-4 ${done ? 'text-white' : 'text-neutral-300'}`} />
-                          {current && <span className="absolute inset-0 bg-neutral-400/30 animate-ping" />}
-                        </div>
-                        <div className="flex-1">
-                          <div className={`text-sm ${done ? 'font-bold text-neutral-900' : 'text-neutral-400'}`}>{step.label}</div>
-                          {current && <div className="text-[10px] font-bold text-neutral-500">Etape actuelle</div>}
-                        </div>
-                        {done && idx < currentStepIdx && <CheckCircle2 className="w-4 h-4 text-neutral-400 shrink-0" />}
-                      </li>
-                    );
-                  })}
+            )}
+
+            {result.history.length > 0 && (
+              <div className={`shop-order-panel border bg-[color:var(--ww-shop-surface,#fff)] p-4 ${border} ${radius}`}>
+                <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold"><IconClock size={18} aria-hidden /> Historique</h3>
+                <ol className="space-y-2">
+                  {result.history.map((history, i) => (
+                    <li key={i} className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-sm">
+                      <span>{STATUS_LABEL[history.new_status]}</span>
+                      <time dateTime={history.created_at} className={muted}>{formatDateTime(history.created_at)}</time>
+                    </li>
+                  ))}
                 </ol>
               </div>
             )}
 
-            <div className="grid grid-cols-2 gap-4">
-              <div className="border border-neutral-200 p-4">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 mb-1">Paiement</div>
-                <div className="font-bold text-neutral-900 text-sm">{PAY_LABEL[result.payment_status] || result.payment_status}</div>
-                <div className="text-xs text-neutral-400 mt-0.5 capitalize">{(result.payment_mode || '').replace(/_/g, ' ')}</div>
-              </div>
-              <div className="border border-neutral-200 p-4">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 mb-1">Total</div>
-                <div className="font-bold text-neutral-900">{formatFCFA(result.total)}</div>
-                <div className="text-xs text-neutral-400 mt-0.5">{formatDateTime(result.created_at)}</div>
-              </div>
-            </div>
-
-            {/* Items */}
-            <div className="border border-neutral-200">
-              <div className="px-4 py-3 border-b border-neutral-100">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">Articles commandes</div>
-              </div>
-              <div className="divide-y divide-neutral-100">
-                {result.items.map((it, i) => (
-                  <div key={i} className="flex items-center justify-between px-4 py-3">
-                    <div className="min-w-0 flex-1 mr-3">
-                      <div className="text-sm font-medium text-neutral-900 truncate">{it.article_name}</div>
-                      <div className="text-xs text-neutral-400">Qte {it.quantity} x {formatFCFA(it.unit_price)}</div>
-                    </div>
-                    <div className="text-sm font-bold text-neutral-900 shrink-0 num">{formatFCFA(it.line_total)}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Delivery */}
-            <div className="border border-neutral-200 p-4 flex items-start gap-3">
-              {result.delivery_mode === 'livraison' ? <Truck className="w-5 h-5 text-neutral-400 shrink-0" /> : <ShoppingBag className="w-5 h-5 text-neutral-400 shrink-0" />}
-              <div className="min-w-0">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">{result.delivery_mode === 'livraison' ? 'Livraison' : 'Retrait'}</div>
-                <div className="text-sm text-neutral-800 font-medium">
-                  {result.delivery_mode === 'livraison' ? (result.delivery_address || '\u2014') : 'Retrait en boutique'}
-                </div>
-              </div>
-            </div>
-
-            {/* History */}
-            {result.history && result.history.length > 0 && (
-              <div className="border border-neutral-200 p-4">
-                <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-neutral-400 mb-3">
-                  <Clock className="w-3.5 h-3.5" /> Historique
-                </div>
-                <div className="space-y-2">
-                  {result.history.map((h, i) => (
-                    <div key={i} className="flex items-center gap-2.5 text-sm">
-                      <div className="w-1.5 h-1.5 rounded-full bg-neutral-900 shrink-0" />
-                      <div className="flex-1 text-neutral-700">{STATUS_LABEL[h.new_status] || h.new_status}</div>
-                      <div className="text-xs text-neutral-400">{formatDateTime(h.created_at)}</div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
             {shopPhone && (
-              <a href={`tel:${shopPhone}`}
-                className="flex items-center justify-center gap-2 h-11 border border-neutral-200 text-neutral-700 font-medium text-sm hover:bg-neutral-50 active:scale-[0.98] transition-all">
-                <Phone className="w-4 h-4" /> Contacter {shopName}
+              <a href={`tel:${shopPhone}`} className={`flex min-h-11 items-center justify-center gap-2 border px-3 py-2 text-center text-sm font-medium ${border} ${radius} ${focus}`}>
+                <IconPhone size={18} aria-hidden className="shrink-0" />
+                <span className="min-w-0 break-words">Contacter {shopName}</span>
               </a>
             )}
-          </div>
+          </section>
         )}
-
-        {!searched && !result && (
-          <div className="text-center text-sm text-neutral-400 py-12">
-            <MapPin className="w-8 h-8 mx-auto text-neutral-200 mb-3" />
-            Saisissez les informations ci-dessus pour suivre votre commande.
-          </div>
-        )}
-      </div>
+      </main>
     </div>
   );
 }

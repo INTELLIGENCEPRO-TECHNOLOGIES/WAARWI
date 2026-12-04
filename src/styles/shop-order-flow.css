@@ -1,0 +1,126 @@
+.shop-order-group,
+.shop-order-grid {
+  display: contents;
+}
+
+.shop-presentation-scope[data-shop-order-flow='true'] {
+  --ww-order-space: .875rem;
+  --ww-order-radius: var(--ww-shop-radius);
+  --ww-order-tint: var(--ww-shop-surface);
+  --ww-order-border: 1px solid var(--ww-shop-border);
+  --ww-order-divider: var(--ww-shop-border);
+  --ww-order-width: 50rem;
+}
+
+.shop-presentation-scope[data-shop-order-flow='true'][data-shop-theme='reference'] {
+  --ww-order-space: .625rem;
+  --ww-order-border: 1px solid var(--ww-shop-control-border);
+  --ww-order-divider: var(--ww-shop-control-border);
+  --ww-order-width: 46rem;
+}
+
+.shop-presentation-scope[data-shop-order-flow='true'][data-shop-theme='galerie'] {
+  --ww-order-space: clamp(1.125rem, 2.5cqi, 2rem);
+  --ww-order-tint: var(--ww-shop-tint);
+  --ww-order-border: 0;
+  --ww-order-width: 54rem;
+}
+
+.shop-presentation-scope[data-shop-order-flow='true'][data-shop-theme='courses'] {
+  --ww-order-radius: var(--ww-shop-user-radius, 14px);
+  --ww-order-tint: var(--ww-shop-tint);
+  --ww-order-border: 0;
+  --ww-order-width: 64rem;
+}
+
+.shop-presentation-scope[data-shop-order-flow='true'] .shop-order-panel {
+  display: grid;
+  gap: var(--ww-order-space);
+  min-inline-size: 0;
+  padding: var(--ww-order-space);
+  border: var(--ww-order-border);
+  border-radius: var(--ww-order-radius);
+  background: var(--ww-order-tint);
+  overflow-wrap: break-word;
+}
+
+.shop-presentation-scope[data-shop-order-flow='true'] .shop-tracking-summary {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.shop-presentation-scope[data-shop-order-flow='true'] .shop-tracking-delivery { display: flex; }
+
+.shop-presentation-scope[data-shop-order-flow='true'] :is(
+  .shop-order-grid, .shop-order-stack, .shop-order-cart-body, .shop-checkout__form, .shop-order-receipt-body
+) {
+  display: grid;
+  gap: var(--ww-order-space);
+  min-inline-size: 0;
+  align-items: start;
+}
+
+.shop-presentation-scope[data-shop-order-flow='true'] :is(.shop-order-stack, .shop-order-panel) > * + * {
+  margin-block: 0;
+}
+
+.shop-presentation-scope[data-shop-order-flow='true'] :is(.shop-checkout__frame, .shop-purchase-page[data-shop-order-page], .shop-tracking-body) {
+  max-inline-size: var(--ww-order-width);
+  overflow-wrap: break-word;
+}
+
+.shop-presentation-scope[data-shop-order-flow='true'] .shop-checkout__frame { inline-size: 100%; }
+
+.shop-presentation-scope[data-shop-order-flow='true'] :is(.shop-purchase-page .shop-order-cart-body, .shop-order-receipt-body) {
+  overflow: visible;
+}
+
+.shop-presentation-scope[data-shop-order-flow='true'] :is(.shop-order-panel, .shop-order-cart-body) :is(
+  .shop-purchase-line, .shop-checkout__lines li, .shop-checkout__total, .shop-tracking-line
+) {
+  padding-block: var(--ww-order-space);
+  border-color: var(--ww-order-divider);
+}
+
+.shop-presentation-scope[data-shop-order-flow='true'] :is(.shop-order-panel, .shop-order-cart-body) .shop-purchase-line:last-child {
+  border-block-end: 0;
+}
+
+.shop-presentation-scope[data-shop-order-flow='true'] :is(.shop-tracking-panel-heading, .shop-tracking-line) {
+  margin-inline: 0;
+  padding-inline: 0;
+}
+
+.shop-presentation-scope[data-shop-order-flow='true'] .shop-tracking-panel-heading { padding-block-start: 0; }
+.shop-presentation-scope[data-shop-order-flow='true'] .shop-checkout { --checkout-radius: var(--ww-order-radius); }
+
+.shop-presentation-scope[data-shop-order-flow='true'] :is([data-shop-order-page], .shop-purchase-drawer) :is(
+  .shop-purchase-icon, .shop-purchase-primary, .shop-purchase-secondary
+) { border-radius: var(--ww-order-radius); }
+
+@container shop-presentation (min-width: 56.25rem) {
+  .shop-presentation-scope[data-shop-order-flow='true'][data-shop-theme='courses'] .shop-order-grid:not(.shop-order-cart-drawer-grid) {
+    grid-template-columns: minmax(0, 1fr) minmax(13rem, 17rem);
+  }
+
+  .shop-presentation-scope[data-shop-order-flow='true'][data-shop-theme='courses'] .shop-order-grid:not(.shop-order-cart-drawer-grid) > .shop-order-summary {
+    position: sticky;
+    inset-block-start: 1rem;
+    align-self: start;
+  }
+
+  .shop-presentation-scope[data-shop-order-flow='true'][data-shop-theme='courses'] .shop-purchase-drawer .shop-order-cart-body {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    overflow: hidden;
+    min-block-size: 0;
+  }
+
+  .shop-presentation-scope[data-shop-order-flow='true'][data-shop-theme='courses'] .shop-purchase-drawer .shop-order-cart-body .shop-purchase-lines {
+    min-block-size: 0;
+    overflow: auto;
+  }
+
+  .shop-presentation-scope[data-shop-order-flow='true'][data-shop-theme='courses'] .shop-order-cart-drawer-grid { display: contents; }
+  .shop-presentation-scope[data-shop-order-flow='true'][data-shop-theme='courses'] .shop-purchase-drawer .shop-order-summary { flex: none; }
+}

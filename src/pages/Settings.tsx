@@ -425,6 +425,26 @@ function BoutiqueTab() {
     }
   };
 
+  const saveSearchIndexing = async (enabled: boolean) => {
+    if (!tenant || !settings) return;
+    setSaving(true);
+    const { data: saved, error: saveError } = await supabase
+      .from('shop_settings')
+      .update({ allow_search_indexing: enabled })
+      .eq('tenant_id', tenant.id)
+      .select('allow_search_indexing')
+      .maybeSingle();
+    setSaving(false);
+    if (saveError || saved?.allow_search_indexing !== enabled) {
+      error('Le réglage de référencement n’a pas pu être enregistré.');
+      return;
+    }
+    setSettings((current: Record<string, unknown> | null) => (
+      current?.tenant_id === tenant.id ? { ...current, allow_search_indexing: enabled } : current
+    ));
+    success(enabled ? 'Indexation de la boutique publique autorisée.' : 'Indexation désactivée.');
+  };
+
   const copyLink = () => {
     navigator.clipboard.writeText(shopUrl);
     setCopied(true);
@@ -490,6 +510,20 @@ function BoutiqueTab() {
         )}
       </div>
 
+      <div className="py-4 border-b border-neutral-200 flat-form">
+        <label className="flex min-h-11 items-center gap-3 text-sm font-medium text-neutral-900">
+          <input type="checkbox" className="h-4 w-4 accent-neutral-900"
+            checked={settings.allow_search_indexing === true}
+            disabled={saving}
+            aria-describedby="shop-search-indexing-description"
+            onChange={e => void saveSearchIndexing(e.target.checked)} />
+          Autoriser l’indexation
+        </label>
+        <p id="shop-search-indexing-description" className="text-xs text-neutral-500">
+          Lorsque la boutique est publique, les moteurs de recherche comme Google peuvent l’inclure dans leurs résultats.
+        </p>
+      </div>
+
       {/* Magasin source */}
       <div className="py-4 border-b border-neutral-200 flat-form">
         <label className="label">Magasin alimentant la boutique <span className="text-red-500">*</span></label>
@@ -541,6 +575,7 @@ function BoutiqueTab() {
         </div>
         <ShopAppearanceSettings
           settings={settings as ShopSettings}
+          publishedSettings={savedSettings.current as ShopSettings | null}
           onSettingsChange={(s) => setSettings(s)}
         />
       </div>

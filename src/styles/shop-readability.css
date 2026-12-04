@@ -1,0 +1,180 @@
+.shop-presentation-scope[data-shop-readability='true'],
+.shop-presentation-scope[data-shop-readability='true'] :is(.shop-purchase-page, .shop-purchase-dialog, .shop-checkout__frame) {
+  overflow-wrap: break-word;
+}
+
+.shop-presentation-scope[data-shop-readability='true'] :is(h1, h2, h3) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+  text-wrap: balance;
+}
+
+.shop-presentation-scope[data-shop-readability='true'][data-shop-theme='galerie'] {
+  --ww-shop-heading-font: Georgia, serif;
+  --ww-shop-ui-font: Inter, system-ui, sans-serif;
+}
+
+.shop-presentation-scope[data-shop-readability='true'][data-shop-theme='galerie'][data-shop-font='inter'] {
+  --ww-shop-heading-font: var(--ww-shop-ui-font);
+}
+
+.shop-presentation-scope[data-shop-readability='true'][data-shop-theme='galerie'][data-shop-font='system'] {
+  --ww-shop-ui-font: system-ui, sans-serif;
+  --ww-shop-heading-font: var(--ww-shop-ui-font);
+}
+
+.shop-presentation-scope[data-shop-readability='true'][data-shop-theme='galerie'] :is(
+  .shop-presentation-hero h1, .shop-purchase-page h1, .shop-purchase-header h2, .shop-checkout__heading h1, .shop-tracking-title
+) {
+  font-family: var(--ww-shop-heading-font);
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: -0.012em;
+}
+
+.shop-presentation-scope[data-shop-readability='true'][data-shop-theme='galerie'] .shop-tracking-title {
+  font-size: clamp(1.65rem, 4vw, 2.4rem);
+  line-height: 1.2;
+}
+
+.shop-presentation-scope[data-shop-readability='true'][data-shop-theme='galerie'] :is(
+  .shop-presentation-product-name, .shop-purchase-line-info h2, .shop-purchase-compatibilities :is(h2, h3),
+  .shop-tracking-body h2, .shop-tracking-body h3, .shop-checkout__form legend
+) {
+  font-family: var(--ww-shop-ui-font);
+  font-weight: 650;
+}
+
+.shop-presentation-scope[data-shop-readability='true'][data-shop-presentation='comptoir'] .shop-presentation-hero[data-has-image='true'] .shop-presentation-hero-copy {
+  container-type: inline-size;
+}
+
+.shop-presentation-scope[data-shop-readability='true'][data-shop-presentation='comptoir'] .shop-presentation-hero[data-has-image='true'] h1 {
+  font-size: clamp(1.15rem, 9cqi, 3.5rem);
+}
+
+.shop-presentation-scope[data-shop-readability='true'][data-shop-presentation='vitrine'] .shop-presentation-hero h1 {
+  font-size: clamp(2rem, 3.9vw, 4.2rem);
+  font-size: clamp(2rem, 3.9cqi, 4.2rem);
+  max-width: none;
+}
+
+.shop-presentation-scope[data-shop-readability='true'] :is(button, a[href], input:not([type='radio'], [type='checkbox'], [type='hidden']), textarea, select, summary) {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
+
+.shop-presentation-scope[data-shop-readability='true'] :is(input[type='radio'], input[type='checkbox'], .shop-availability-mark) {
+  inline-size: 24px;
+  block-size: 24px;
+  flex: none;
+  accent-color: var(--ww-shop-text);
+}
+
+.shop-presentation-scope[data-shop-readability='true'] :is(button, a, input, textarea, select, summary):focus-visible,
+.shop-presentation-scope[data-shop-readability='true'] .shop-category-dialog__search:focus-within {
+  outline: 2px solid var(--ww-shop-focus);
+  outline-offset: 2px;
+}
+
+.shop-presentation-scope[data-shop-readability='true'] :is(
+  .shop-category-dialog__search, .shop-checkout__form input:not([type='radio']), .shop-checkout__form textarea,
+  .shop-checkout__choice:not(:has(input:checked)), .shop-tracking-body input
+) {
+  border-color: var(--ww-shop-control-border);
+}
+
+.shop-presentation-scope[data-shop-readability='true'] .shop-checkout__form legend {
+  max-inline-size: 100%;
+  padding-inline: 0;
+  text-align: start;
+}
+
+.shop-presentation-scope[data-shop-readability='true'] .shop-filter-chip {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding-block: 0;
+  color: var(--ww-shop-text) !important;
+  border-color: var(--ww-shop-control-border) !important;
+}
+
+.shop-presentation-scope[data-shop-readability='true'] .shop-filter-chip button {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+
+.shop-presentation-scope[data-shop-readability='true'] .shop-catalogue-empty :is(svg, p) {
+  color: var(--ww-shop-muted);
+}
+
+.shop-presentation-scope[data-shop-readability='true'] .shop-catalogue-empty h3 {
+  color: var(--ww-shop-text);
+}
+
+.shop-filter-dialog {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  align-items: end;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--ww-shop-text);
+}
+
+.shop-filter-dialog[open] { display: flex; }
+.shop-filter-dialog::backdrop { background: rgb(0 0 0 / .48); }
+body[data-waarwi-scroll-lock]:has(.shop-filter-dialog[open]) { overflow: hidden; }
+
+/* The filter panel is shared with the old shop and includes app-wide color utilities. */
+.shop-presentation-scope[data-shop-readability='true'] .shop-filter-dialog .shop-filter-panel { background: var(--ww-shop-surface) !important; }
+.shop-presentation-scope[data-shop-readability='true'] .shop-filter-dialog :is(.shop-filter-panel, [class*='border-neutral']) { border-color: var(--ww-shop-border) !important; }
+.shop-presentation-scope[data-shop-readability='true'] .shop-filter-dialog :is(.text-neutral-400, .text-neutral-600) { color: var(--ww-shop-muted) !important; }
+.shop-presentation-scope[data-shop-readability='true'] .shop-filter-dialog :is(.text-neutral-700, .text-neutral-800, .text-neutral-900) { color: var(--ww-shop-text) !important; }
+.shop-presentation-scope[data-shop-readability='true'] .shop-filter-dialog :is([data-shop-sort][aria-pressed='false'], .shop-availability-mark) {
+  border-color: var(--ww-shop-control-border) !important;
+}
+.shop-presentation-scope[data-shop-readability='true'] .shop-filter-dialog :is([data-shop-sort][aria-pressed='true'], .shop-filter-apply, [aria-pressed='true'] > .shop-availability-mark) {
+  background: var(--ww-shop-action) !important;
+  color: var(--ww-shop-on-action) !important;
+}
+.shop-filter-dialog .shop-availability-mark svg { color: currentColor; }
+
+.shop-filter-dialog :is(.w-select-trigger, .w-select-popover) {
+  --w-surface: var(--ww-shop-surface);
+  --w-text: var(--ww-shop-text);
+  --w-text-sec: var(--ww-shop-muted);
+  --w-text-muted: var(--ww-shop-muted);
+  --w-separator: var(--ww-shop-control-border);
+  --w-separator-l: var(--ww-shop-border);
+  --w-hover: var(--ww-shop-bg);
+  box-shadow: none;
+}
+
+.shop-filter-dialog .w-select-popover :is(button, input):focus-visible {
+  outline-offset: -2px;
+}
+
+@media (min-width: 640px) {
+  .shop-filter-dialog { align-items: center; }
+}
+
+@media (hover: hover) {
+  .shop-presentation-scope[data-shop-readability='true'] .shop-presentation-primary:hover {
+    opacity: 1;
+    text-decoration: underline;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shop-filter-dialog .shop-filter-panel { animation: none; }
+}

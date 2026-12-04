@@ -1072,7 +1072,7 @@ export function Articles() {
           categories={categories} suppliers={suppliers} brands={brands} models={models}
           autoMode={autoMode} generateRef={generateRef} addCompat={addCompat} removeCompat={removeCompat}
           createCategory={createCategory}
-          imagePreview={imagePreview} imageUploading={imageUploading}
+          imagePreview={imagePreview} imageUploading={imageUploading} galleryArticleId={can('manage_articles') ? currentArticleId : null}
           onFileSelect={file => { setImageFile(file); setImageDeletePending(false); setImagePreview(URL.createObjectURL(file)); userTouchedRef.current = true; }}
           onDeleteImage={() => { setImageFile(null); setImagePreview(null); setImageDeletePending(true); userTouchedRef.current = true; }}
           marginValue={marginValue} marginStr={marginStr}
@@ -1099,7 +1099,7 @@ export function Articles() {
           autoMode={autoMode} generateRef={generateRef}
           addCompat={addCompat} removeCompat={removeCompat}
           createCategory={createCategory}
-          imagePreview={imagePreview} imageUploading={imageUploading}
+          imagePreview={imagePreview} imageUploading={imageUploading} galleryArticleId={can('manage_articles') ? currentArticleId : null}
           onFileSelect={(f) => { setImageFile(f); setImageDeletePending(false); setImagePreview(URL.createObjectURL(f)); userTouchedRef.current = true; }}
           onDeleteImage={() => { setImageFile(null); setImagePreview(null); setImageDeletePending(true); userTouchedRef.current = true; }}
           marginValue={marginValue} marginStr={marginStr}

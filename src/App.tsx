@@ -8,6 +8,7 @@ import { Auth } from './pages/Auth';
 import { ApproveRegistration } from './pages/ApproveRegistration';
 import { Registration } from './pages/Registration';
 import { loadRegistrationDraft } from './lib/registration';
+import { readShopRoute } from './lib/shopRoutes';
 
 import { Shell, type Route } from './components/Shell';
 import { ManagementWorkspace } from './components/ManagementWorkspace';
@@ -109,12 +110,6 @@ const IPM = lazyWithRetry(() => import('./pages/IPM').then(m => ({ default: m.IP
 const Warranties = lazyWithRetry(() => import('./pages/Warranties').then(m => ({ default: m.Warranties })));
 const MoneyTransfer = lazyWithRetry(() => import('./pages/MoneyTransfer').then(m => ({ default: m.MoneyTransfer })));
 const Representatives = lazyWithRetry(() => import('./pages/Representatives').then(m => ({ default: m.Representatives })));
-
-function getShopRoute(): { slug: string; initialView: 'shop' | 'track' } | null {
-  const m = window.location.pathname.match(/^\/shop\/([^/]+)(\/track)?/);
-  if (!m) return null;
-  return { slug: decodeURIComponent(m[1]), initialView: m[2] ? 'track' : 'shop' };
-}
 
 function getPublicOrderToken(): string | null {
   const m = window.location.pathname.match(/^\/po\/([A-Za-z0-9]+)/);
@@ -539,7 +534,16 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { has
 }
 
 export default function App() {
-  const shopRoute = getShopRoute();
+  const shopRoute = readShopRoute(window.location.pathname);
+  if (shopRoute) {
+    return (
+      <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><Loader2 className="w-6 h-6 animate-spin text-brand-700" /></div>}>
+        <Shop key={window.location.pathname} slug={shopRoute.slug} articleId={shopRoute.articleId}
+          initialView={shopRoute.tracking ? 'track' : shopRoute.articleId ? 'product' : 'shop'} />
+      </Suspense>
+    );
+  }
+
   const poToken = getPublicOrderToken();
   const invToken = getPublicInvoiceToken();
   const approveToken = getApproveToken();
@@ -565,14 +569,6 @@ export default function App() {
     return (
       <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><Loader2 className="w-6 h-6 animate-spin text-brand-700" /></div>}>
         <PublicInvoice token={invToken} />
-      </Suspense>
-    );
-  }
-
-  if (shopRoute) {
-    return (
-      <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><Loader2 className="w-6 h-6 animate-spin text-brand-700" /></div>}>
-        <Shop slug={shopRoute.slug} initialView={shopRoute.initialView} />
       </Suspense>
     );
   }

@@ -7,6 +7,8 @@ type ShopLazyImageProps = {
   className?: string;
   fallbackClassName?: string;
   fallbackIconSize?: number;
+  onSize?: (width: number, height: number) => void;
+  referrerPolicy?: 'no-referrer';
 };
 
 export function ShopLazyImage({
@@ -15,6 +17,8 @@ export function ShopLazyImage({
   className = '',
   fallbackClassName = '',
   fallbackIconSize = 32,
+  onSize,
+  referrerPolicy,
 }: ShopLazyImageProps) {
   const [loaded, setLoaded] = useState(false);
   const [errored, setErrored] = useState(false);
@@ -23,8 +27,9 @@ export function ShopLazyImage({
     return (
       <div
         className={`flex items-center justify-center ${fallbackClassName}`}
-        role="img"
-        aria-label={alt}
+        role={alt ? 'img' : undefined}
+        aria-label={alt || undefined}
+        aria-hidden={alt ? undefined : true}
       >
         <Package
           style={{ width: fallbackIconSize, height: fallbackIconSize }}
@@ -39,7 +44,11 @@ export function ShopLazyImage({
       src={src}
       alt={alt}
       loading="lazy"
-      onLoad={() => setLoaded(true)}
+      referrerPolicy={referrerPolicy}
+      onLoad={({ currentTarget }) => {
+        onSize?.(currentTarget.naturalWidth, currentTarget.naturalHeight);
+        setLoaded(true);
+      }}
       onError={() => setErrored(true)}
       className={`shop-lazy-img ${loaded ? 'loaded' : ''} ${className}`}
     />

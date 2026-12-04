@@ -1,4 +1,4 @@
-const CACHE = 'waarwi-v4';
+const CACHE = 'waarwi-v5';
 const PRECACHE = ['/manifest.webmanifest', '/newlogo.png'];
 
 function isValidAsset(response, pathname) {
@@ -28,6 +28,8 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
+  // La disponibilité de la boutique et son autorisation d'indexation sont vérifiées à chaque navigation.
+  if (/^\/shop(?:\/|$)/.test(url.pathname) || /^\/(?:sitemap(?:-shops|-products-\d+)?\.xml|robots\.txt)$/.test(url.pathname)) return;
 
   const isNavigation = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
   const isHashedAsset = /\/assets\/.+-[A-Za-z0-9_-]{6,}\.(js|css|woff2?|png|jpe?g|svg|webp)$/.test(url.pathname);

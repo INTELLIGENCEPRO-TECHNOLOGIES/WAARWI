@@ -1,17 +1,36 @@
 import { useEffect, useRef, useState } from 'react';
-import { Loader2, Save, Upload, Trash2, RotateCcw, Check, Image as ImageIcon } from 'lucide-react';
+import { Loader2, Save, Upload, Trash2, RotateCcw, Check, ChevronDown, Image as ImageIcon } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useApp } from '../../context/AppContext';
 import { useToast } from '../../context/ToastContext';
 import type { ShopSettings } from '../../lib/shopTypes';
 import { SHOP_THEMES } from '../../lib/shopThemes';
+import { ShopPresentationEditor } from './ShopPresentationEditor';
 
 type Props = {
   settings: ShopSettings;
   onSettingsChange: (s: ShopSettings) => void;
+  publishedSettings?: ShopSettings | null;
 };
 
-export function ShopAppearanceSettings({ settings, onSettingsChange }: Props) {
+export function ShopAppearanceSettings(props: Props) {
+  const { tenant } = useApp();
+
+  return (
+    <div className="min-w-0 space-y-4">
+      {tenant && <ShopPresentationEditor key={tenant.id} tenantId={tenant.id} tenantName={tenant.name} tenantLogo={tenant.logo_url} settings={props.publishedSettings ?? props.settings} />}
+      <details className="group min-w-0">
+        <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2 text-sm font-semibold">
+          Réglages historiques et médias
+          <ChevronDown className="h-4 w-4 shrink-0 group-open:rotate-180" aria-hidden="true" />
+        </summary>
+        <LegacyShopAppearanceSettings {...props} />
+      </details>
+    </div>
+  );
+}
+
+function LegacyShopAppearanceSettings({ settings, onSettingsChange }: Props) {
   const { tenant } = useApp();
   const { success, error } = useToast();
   const [saving, setSaving] = useState(false);
@@ -95,8 +114,9 @@ export function ShopAppearanceSettings({ settings, onSettingsChange }: Props) {
       const { data: urlData } = supabase.storage.from('tenant-logos').getPublicUrl(path);
       update({ cover_image_url: urlData.publicUrl });
       success('Image de couverture mise à jour');
-    } catch (e: any) {
-      error(e.message || 'Erreur lors de l\'upload');
+    } catch (e) {
+      const message = e && typeof e === 'object' && 'message' in e && typeof e.message === 'string' ? e.message : '';
+      error(message || 'Erreur lors du téléversement');
     } finally {
       setUploading(false);
     }

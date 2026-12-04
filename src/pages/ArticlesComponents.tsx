@@ -4,6 +4,7 @@ import type { Article, Category, VehicleBrand } from '../lib/types';
 import { DocPanel, Modal } from '../components/Modal';
 import { PageSearch } from '../components/PageSearch';
 import { ResizableHeading, ResizableTable, type TableColumn } from '../components/ResizableTable';
+import { ShopArticleGalleryEditor } from '../components/shop/ShopArticleGalleryEditor';
 import './ArticleCatalog.css';
 type TierDefinition = { id: string; tier_name: string; sort_order: number; is_default: boolean };
 type Form = Partial<Article> & { stock_init?: number };
@@ -495,9 +496,10 @@ export function CompatTab({ compats, brands, models, onAdd, onRemove, onUpdate }
 
 // ── ImageTab ───────────────────────────────────────────────
 
-export function ImageTab({ currentUrl, uploading, onFileSelect, onDelete }: {
+export function ImageTab({ currentUrl, uploading, onFileSelect, onDelete, galleryArticleId }: {
   currentUrl: string | null; uploading: boolean;
   onFileSelect: (f: File) => void; onDelete: () => void;
+  galleryArticleId?: string | null;
 }) {
   const fileInputId = useId();
   return (
@@ -522,13 +524,14 @@ export function ImageTab({ currentUrl, uploading, onFileSelect, onDelete }: {
           <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />Téléversement en cours…
         </div>
       )}
+      {galleryArticleId && <ShopArticleGalleryEditor key={galleryArticleId} articleId={galleryArticleId} />}
     </div>
   );
 }
 
 // ── MobileArticleEdit (swipe-based, native-feel modal) ─────
 
-export function MobileArticleEdit({ form, setForm, editing, tab, setTab, save, saveAndNew, saveAndClose: saveAndCloseIntent, saving, switchingArticle, saveState, formMode, compats, setCompats, categories, suppliers, brands, models, autoMode, generateRef, addCompat, removeCompat, createCategory, imagePreview, imageUploading, onFileSelect, onDeleteImage, marginValue, marginStr, showPurchasePrice, showMargin, stockMap, formTiers, setFormTiers, tierDefinitions, isPharmacy, onClose, onPrev, onNext, editingIndex, totalCount }: {
+export function MobileArticleEdit({ form, setForm, editing, tab, setTab, save, saveAndNew, saveAndClose: saveAndCloseIntent, saving, switchingArticle, saveState, formMode, compats, setCompats, categories, suppliers, brands, models, autoMode, generateRef, addCompat, removeCompat, createCategory, imagePreview, imageUploading, galleryArticleId, onFileSelect, onDeleteImage, marginValue, marginStr, showPurchasePrice, showMargin, stockMap, formTiers, setFormTiers, tierDefinitions, isPharmacy, onClose, onPrev, onNext, editingIndex, totalCount }: {
   form: Form; setForm: (f: Form | ((p: Form) => Form)) => void;
   editing: Article | null; tab: TabKey; setTab: (t: TabKey) => void;
   save: () => Promise<boolean>; saveAndNew: () => Promise<void>; saveAndClose: () => Promise<void>;
@@ -538,6 +541,7 @@ export function MobileArticleEdit({ form, setForm, editing, tab, setTab, save, s
   autoMode: boolean; generateRef: () => void; addCompat: () => void; removeCompat: (i: number) => void;
   createCategory?: (name: string, parentId: string | null) => Promise<string | null>;
   imagePreview: string | null; imageUploading: boolean;
+  galleryArticleId: string | null;
   onFileSelect: (f: File) => void; onDeleteImage: () => void;
   marginValue: number; marginStr: string;
   showPurchasePrice: boolean; showMargin: boolean;
@@ -642,7 +646,7 @@ export function MobileArticleEdit({ form, setForm, editing, tab, setTab, save, s
           {tab === 'prix' && <PrixTab form={form} setForm={setForm} marginValue={marginValue} marginStr={marginStr} showPurchasePrice={showPurchasePrice} showMargin={showMargin} formTiers={formTiers} setFormTiers={setFormTiers} tierDefinitions={tierDefinitions} isPharmacy={isPharmacy} />}
           {tab === 'stock' && <StockTab form={form} setForm={setForm} editing={!!editing} currentArticle={editing} stockMap={stockMap} />}
           {tab === 'compat' && autoMode && <CompatTab compats={compats} brands={brands} models={models} onAdd={addCompat} onRemove={removeCompat} onUpdate={(i, patch) => setCompats((arr: Compat[]) => arr.map((x, j) => j === i ? { ...x, ...patch } : x))} />}
-          {tab === 'image' && <ImageTab currentUrl={imagePreview} uploading={imageUploading} onFileSelect={onFileSelect} onDelete={onDeleteImage} />}
+          {tab === 'image' && <ImageTab currentUrl={imagePreview} uploading={imageUploading} onFileSelect={onFileSelect} onDelete={onDeleteImage} galleryArticleId={galleryArticleId} />}
         </fieldset>
       </div>
     </Modal>
@@ -937,7 +941,7 @@ export function DesktopListView({ articles, categoryMap: _categoryMap, stockMap,
 
 // ── FullScreenArticleEdit ──────────────────────────────────
 
-export function FullScreenArticleEdit({ form, setForm, editing, tab, setTab, TABS: _TABS, save, saveAndNew, saveAndClose: saveAndCloseIntent, saving, switchingArticle, saveState, formMode, compats, setCompats, categories, suppliers, brands, models, autoMode, generateRef, addCompat, removeCompat, createCategory, imagePreview, imageUploading, onFileSelect, onDeleteImage, marginValue, marginStr, showPurchasePrice, showMargin, stockMap, formTiers, setFormTiers, tierDefinitions, isPharmacy, onClose, onPrev, onNext, editingIndex, totalCount, filtered, onJumpTo }: {
+export function FullScreenArticleEdit({ form, setForm, editing, tab, setTab, TABS: _TABS, save, saveAndNew, saveAndClose: saveAndCloseIntent, saving, switchingArticle, saveState, formMode, compats, setCompats, categories, suppliers, brands, models, autoMode, generateRef, addCompat, removeCompat, createCategory, imagePreview, imageUploading, galleryArticleId, onFileSelect, onDeleteImage, marginValue, marginStr, showPurchasePrice, showMargin, stockMap, formTiers, setFormTiers, tierDefinitions, isPharmacy, onClose, onPrev, onNext, editingIndex, totalCount, filtered, onJumpTo }: {
   form: Form; setForm: (f: Form | ((p: Form) => Form)) => void;
   editing: Article | null; tab: TabKey; setTab: (t: TabKey) => void;
   TABS: { k: TabKey; l: string; icon: any }[];
@@ -948,6 +952,7 @@ export function FullScreenArticleEdit({ form, setForm, editing, tab, setTab, TAB
   autoMode: boolean; generateRef: () => void; addCompat: () => void; removeCompat: (i: number) => void;
   createCategory?: (name: string, parentId: string | null) => Promise<string | null>;
   imagePreview: string | null; imageUploading: boolean;
+  galleryArticleId: string | null;
   onFileSelect: (f: File) => void; onDeleteImage: () => void;
   marginValue: number; marginStr: string;
   showPurchasePrice: boolean; showMargin: boolean;
@@ -1057,7 +1062,7 @@ export function FullScreenArticleEdit({ form, setForm, editing, tab, setTab, TAB
           {tab === 'prix' && <PrixTab form={form} setForm={setForm} marginValue={marginValue} marginStr={marginStr} showPurchasePrice={showPurchasePrice} showMargin={showMargin} formTiers={formTiers} setFormTiers={setFormTiers} tierDefinitions={tierDefinitions} isPharmacy={isPharmacy} />}
           {tab === 'stock' && <StockTab form={form} setForm={setForm} editing={!!editing} currentArticle={editing} stockMap={stockMap} />}
           {tab === 'compat' && autoMode && <CompatTab compats={compats} brands={brands} models={models} onAdd={addCompat} onRemove={removeCompat} onUpdate={(i, patch) => setCompats((arr: Compat[]) => arr.map((x, j) => j === i ? { ...x, ...patch } : x))} />}
-          {tab === 'image' && <ImageTab currentUrl={imagePreview} uploading={imageUploading} onFileSelect={onFileSelect} onDelete={onDeleteImage} />}
+          {tab === 'image' && <ImageTab currentUrl={imagePreview} uploading={imageUploading} onFileSelect={onFileSelect} onDelete={onDeleteImage} galleryArticleId={galleryArticleId} />}
         </fieldset>
       </div>
     </DocPanel>

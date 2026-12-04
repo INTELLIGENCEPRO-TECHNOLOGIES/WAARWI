@@ -1,0 +1,32 @@
+.shop-live-catalogue{padding-block:1rem 3rem}
+.shop-live-results{min-width:0}
+.shop-live-loading{min-block-size:18rem}
+.shop-live-error{display:grid;justify-items:start;gap:.75rem;min-block-size:12rem;align-content:center}
+.shop-live-header{display:grid;gap:.75rem;margin-bottom:1rem}
+.shop-live-heading,.shop-live-pages{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem 1rem;flex-wrap:wrap}
+.shop-live-heading h2,.shop-live-rail h2{font-size:clamp(1.45rem,4vw,1.9rem);font-weight:680;line-height:1.2;scroll-margin-top:1rem}
+.shop-live-heading p,.shop-live-pages span{font-size:.875rem;color:var(--ww-shop-muted);margin:0}
+.shop-live-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.shop-live-controls[data-has-categories=false]{grid-template-columns:minmax(0,1fr)}
+.shop-live-controls button,.shop-live-pages button{border-color:var(--ww-shop-border)}
+.shop-live-active-filters{display:flex;flex-wrap:wrap;gap:.5rem;margin-block:0 1rem}
+.shop-live-active-filters button{min-height:44px;overflow-wrap:anywhere;text-align:left}
+.shop-live-pages{margin-top:1.25rem;align-items:center;justify-content:center}
+.shop-live-rail{display:none}
+.shop-presentation-notice{margin:0;padding:.65rem 1rem;text-align:center;background:var(--ww-shop-surface);border-bottom:1px solid var(--ww-shop-border);font-size:.88rem}
+@media (min-width:768px){
+  .shop-live-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .shop-live-heading{justify-content:flex-start}
+  .shop-live-controls,.shop-live-controls[data-has-categories=false]{display:flex;flex-wrap:wrap}
+}
+@media (min-width:1060px){
+  [data-shop-presentation=vitrine] .shop-live-catalogue:has(.shop-live-rail){
+    display:grid;
+    grid-template-columns:minmax(9rem,13rem) minmax(0,1fr);
+    gap:1.75rem;
+  }
+  .shop-live-rail{display:grid;align-content:start;min-width:0;gap:.375rem;padding:0 .75rem 0 0;border-inline-end:1px solid var(--ww-shop-border)}
+  .shop-live-rail h2{margin:0 0 .35rem;font-size:1.125rem}
+  .shop-live-rail button{min-height:44px;text-align:left;padding:.375rem .625rem;overflow-wrap:anywhere;font-size:.875rem}
+  .shop-live-rail button[aria-pressed=true]{background:var(--ww-shop-surface);outline:1px solid var(--ww-shop-border)}
+}

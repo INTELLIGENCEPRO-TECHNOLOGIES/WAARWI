@@ -1,40 +1,33 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Search,
   X,
   Package,
-  MessageCircle,
   ShoppingCart,
-  Loader2,
+  LayoutGrid,
+  SlidersHorizontal,
   ChevronRight,
   ChevronLeft,
   ArrowLeft,
   AlertCircle,
-  CheckCircle2,
-  User,
-  Truck,
-  CreditCard,
-  PartyPopper,
 } from 'lucide-react';
-import { supabase } from '../lib/supabase';
 import { formatFCFA } from '../lib/format';
 import { ShopTrackOrder } from '../components/ShopTrackOrder';
 import type {
-  ShopTenant,
-  ShopSettings,
-  ShopArticle,
-  Compat,
   Category,
+  ShopArticle,
+  ShopCatalogueSort,
+  OrderConfirmation,
   VehicleBrand,
   VehicleModel,
-  CartItem,
-  CheckoutForm,
-  OrderConfirmation,
 } from '../lib/shopTypes';
-import { DELIVERY_LABELS, PAYMENT_LABELS } from '../lib/shopTypes';
 import { getTheme } from '../lib/shopThemes';
+import { filterShopArticles } from '../lib/shopCatalogue';
+import { resolveShopArticles, SHOP_PAGE_SIZE } from '../lib/shopCatalogueApi';
+import { shopPath, shopProductPath } from '../lib/shopRoutes';
+import { useShopCatalogue } from '../components/shop/useShopCatalogue';
+import { useShopTrackingPresentation } from '../components/shop/useShopTrackingPresentation';
 import { usePersistentCart } from '../components/shop/usePersistentCart';
-import { ShopLazyImage } from '../components/shop/ShopLazyImage';
 import { ShopProductCard } from '../components/shop/ShopProductCard';
 import { ShopSearchBar } from '../components/shop/ShopSearchBar';
 import { ShopFilters } from '../components/shop/ShopFilters';
@@ -44,6 +37,23 @@ import { ShopHero } from '../components/shop/ShopHero';
 import { ShopFooter } from '../components/shop/ShopFooter';
 import { ShopFeaturedRow } from '../components/shop/ShopFeaturedRow';
 import { ShopCategoryScroller } from '../components/shop/ShopCategoryScroller';
+import { ShopCategoryDialog } from '../components/shop/ShopCategoryDialog';
+import { ShopCheckoutFlow } from '../components/shop/ShopCheckoutFlow';
+import { ShopOrderConfirmation } from '../components/shop/ShopOrderConfirmation';
+import '../styles/shop-live-catalogue.css';
+import {
+  ShopPresentationCard,
+  ShopPresentationFooter,
+  ShopPresentationHeader,
+  ShopPresentationHero,
+  ShopPresentationScope,
+} from '../components/shop/ShopPresentationView';
+import { ShopPurchaseCart, ShopPurchaseDetail } from '../components/shop/ShopPurchaseViews';
+
+const EMPTY_ARTICLES: ShopArticle[] = [];
+const EMPTY_CATEGORIES: Category[] = [];
+const EMPTY_BRANDS: VehicleBrand[] = [];
+const EMPTY_MODELS: VehicleModel[] = [];
 
 // ─── Meta helpers ─────────────────────────────────────────────────────
 
@@ -83,86 +93,54 @@ function resetMeta() {
 
 // ─── Main component ───────────────────────────────────────────────────
 
-export function Shop({ slug, initialView = 'shop' }: { slug: string; initialView?: 'shop' | 'track' }) {
-  // ── Data state ──
-  const [loading, setLoading] = useState(true);
-  const [notFound, setNotFound] = useState(false);
-  const [tenant, setTenant] = useState<ShopTenant | null>(null);
-  const [shopSettings, setShopSettings] = useState<ShopSettings | null>(null);
-  const [articles, setArticles] = useState<ShopArticle[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [vehicleBrands, setVehicleBrands] = useState<VehicleBrand[]>([]);
-  const [vehicleModels, setVehicleModels] = useState<VehicleModel[]>([]);
-  const [shopSiteId, setShopSiteId] = useState<string | null>(null);
-  const [preview, setPreview] = useState(false);
-  const [loadError, setLoadError] = useState(false);
+export function Shop({ slug, initialView = 'shop', articleId }: { slug: string; initialView?: 'shop' | 'track' | 'product'; articleId?: string }) {
+  const [view, setView] = useState<'shop' | 'product' | 'cart' | 'checkout' | 'confirmation' | 'track'>(initialView);
+  const browseView = articleId ? 'product' : 'shop';
+  const directTracking = initialView === 'track' && view === 'track';
+  const trackingPresentation = useShopTrackingPresentation(directTracking ? slug : undefined);
+  const {
+    catalogue, legacy, query, changeFilters, setPage, retry, loading, pending, failed,
+  } = useShopCatalogue(slug, !directTracking, articleId);
+  const { search, category: filterCat, brand: filterBrand, model: filterModel, available: filterAvail, sort, page } = query;
+  const tenant = catalogue?.tenant ?? null;
+  const shopSettings = catalogue?.settings ?? null;
+  const presentation = catalogue?.presentation ?? null;
+  const shopSiteId = catalogue?.siteId ?? null;
+  const preview = catalogue?.preview ?? false;
+  const tenantId = tenant?.id ?? null;
+  const articles = catalogue?.articles ?? EMPTY_ARTICLES;
+  const categories = catalogue?.categories ?? EMPTY_CATEGORIES;
+  const vehicleBrands = catalogue?.brands ?? EMPTY_BRANDS;
+  const vehicleModels = catalogue?.models ?? EMPTY_MODELS;
 
-  // ── Filter state ──
-  const [search, setSearch] = useState('');
-  const [filterCat, setFilterCat] = useState('');
-  const [filterBrand, setFilterBrand] = useState('');
-  const [filterModel, setFilterModel] = useState('');
-  const [filterAvail, setFilterAvail] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [featuredIds, setFeaturedIds] = useState<string[]>([]);
-
-  // ── UI state ──
+  const [categoriesOpen, setCategoriesOpen] = useState(false);
   const [detail, setDetail] = useState<ShopArticle | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
-
-  // ── Cart (persisted per shop and source store, pruned to the current catalog) ──
-  const { cart, addToCart, setCartQty, removeFromCart, clearCart } = usePersistentCart(tenant?.id || null, shopSiteId, loading ? null : articles);
-
-  // ── View ──
-  const [view, setView] = useState<'shop' | 'checkout' | 'confirmation' | 'track'>(initialView);
-  const [page, setPage] = useState(1);
-  const ITEMS_PER_PAGE = 20;
+  const [cartChecking, setCartChecking] = useState(false);
+  const [cartMessage, setCartMessage] = useState('');
+  const checkoutCheck = useRef<symbol | null>(null);
   const [confirmation, setConfirmation] = useState<OrderConfirmation | null>(null);
+  const catalogueHeading = useRef<HTMLHeadingElement>(null);
+  const catalogueScroll = useRef({ root: 0, window: 0 });
 
-  // ── Load ──
-  useEffect(() => { if (slug) loadShop(slug); }, [slug]);
+  const resolvePaged = useCallback((ids: string[], signal: AbortSignal) => {
+    if (!tenantId || !shopSiteId) return Promise.reject(new Error('Missing shop scope'));
+    return resolveShopArticles(slug, shopSiteId, tenantId, ids, signal);
+  }, [slug, tenantId, shopSiteId]);
+  const resolveLegacy = useCallback(async () => articles, [articles]);
+  const { cart, addToCart, setCartQty, removeFromCart, clearCart, validate } = usePersistentCart(
+    tenantId, shopSiteId, legacy ? resolveLegacy : resolvePaged,
+  );
 
-  const loadShop = async (tenantSlug: string) => {
-    setLoading(true);
-    setNotFound(false);
-    setLoadError(false);
+  useEffect(() => { void validate(); }, [validate]);
 
-    const { data, error: rpcError } = await supabase.rpc('get_public_shop_catalog', { p_slug: tenantSlug });
-    if (rpcError) { setLoadError(true); setLoading(false); return; }
-    const payload = data as any;
-    if (!payload || !payload.tenant?.id || !payload.site?.id || !payload.settings || !Array.isArray(payload.articles)) {
-      setNotFound(true); setLoading(false); return;
-    }
-
-    const vBrands: VehicleBrand[] = Array.isArray(payload.brands) ? payload.brands : [];
-    const vModels: VehicleModel[] = Array.isArray(payload.models) ? payload.models : [];
-    const brandNameMap: Record<string, string> = {};
-    vBrands.forEach((b) => { brandNameMap[b.id] = b.name; });
-    const modelNameMap: Record<string, string> = {};
-    vModels.forEach((m) => { modelNameMap[m.id] = m.name; });
-
-    const compatMap: Record<string, Compat[]> = {};
-    (Array.isArray(payload.compatibilities) ? payload.compatibilities : []).forEach((c: any) => {
-      if (!compatMap[c.article_id]) compatMap[c.article_id] = [];
-      compatMap[c.article_id].push({ brand_name: brandNameMap[c.brand_id] || '', model_name: modelNameMap[c.model_id] || '', year_start: c.year_start || 0, year_end: c.year_end || 0 });
-    });
-
-    setTenant(payload.tenant as ShopTenant);
-    setShopSettings(payload.settings as ShopSettings);
-    setShopSiteId(payload.site.id);
-    setPreview(payload.preview === true);
-    setCategories(Array.isArray(payload.categories) ? payload.categories : []);
-    setVehicleBrands(vBrands);
-    setVehicleModels(vModels);
-    setFeaturedIds(Array.isArray(payload.featured_ids) ? payload.featured_ids : []);
-    setArticles(payload.articles.map((a: any) => ({
-      ...a,
-      internal_ref: a.internal_ref || '',
-      stock_qty: Number(a.stock_qty) || 0,
-      compatibilities: compatMap[a.id] || [],
-    })));
-    setLoading(false);
-  };
+  function setSearch(value: string) { changeFilters({ search: value }); }
+  function setFilterCat(category: string) { changeFilters({ category }); }
+  function setFilterBrand(brand: string) { changeFilters({ brand, model: '' }); }
+  function setFilterModel(model: string) { changeFilters({ model }); }
+  function setFilterAvail(available: boolean) { changeFilters({ available }); }
+  function setSort(value: ShopCatalogueSort) { changeFilters({ sort: value }); }
 
   // ── Cart helpers ──
   const cartTotal = useMemo(() => cart.reduce((s, i) => s + i.unit_price * i.qty, 0), [cart]);
@@ -172,37 +150,34 @@ export function Shop({ slug, initialView = 'shop' }: { slug: string; initialView
     setConfirmation(conf);
     clearCart();
     setCartOpen(false);
-    setView('confirmation');
+    navigate('confirmation');
   };
 
   // ── Filtered articles ──
   const filtered = useMemo(() => {
-    const q = search.toLowerCase().trim();
-    return articles.filter(a => {
-      if (filterAvail && a.stock_qty === 0) return false;
-      if (filterCat && a.category_id !== filterCat) return false;
-      if (filterBrand || filterModel) {
-        const hasCompat = a.compatibilities.some(c => {
-          const bMatch = !filterBrand || vehicleBrands.find(b => b.id === filterBrand)?.name === c.brand_name;
-          const mMatch = !filterModel || vehicleModels.find(m => m.id === filterModel)?.name === c.model_name;
-          return bMatch && mMatch;
-        });
-        if (!hasCompat) return false;
-      }
-      if (!q) return true;
-      return a.name.toLowerCase().includes(q) || a.internal_ref.toLowerCase().includes(q)
-        || (a.oem_ref || '').toLowerCase().includes(q) || (a.brand || '').toLowerCase().includes(q)
-        || a.compatibilities.some(c => c.brand_name.toLowerCase().includes(q) || c.model_name.toLowerCase().includes(q));
+    if (!legacy) return articles;
+    const matching = filterShopArticles(articles, categories, {
+      search,
+      categoryId: filterCat,
+      brand: vehicleBrands.find(brand => brand.id === filterBrand),
+      model: vehicleModels.find(model => model.id === filterModel),
+      availableOnly: filterAvail,
     });
-  }, [articles, search, filterCat, filterBrand, filterModel, filterAvail, vehicleBrands, vehicleModels]);
+    if (sort === 'price-asc') return matching.sort((a, b) => a.sale_price - b.sale_price);
+    if (sort === 'price-desc') return matching.sort((a, b) => b.sale_price - a.sale_price);
+    if (sort === 'name') return matching.sort((a, b) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' }));
+    return matching;
+  }, [legacy, articles, categories, search, filterCat, filterBrand, filterModel, filterAvail, sort, vehicleBrands, vehicleModels]);
 
   const modelsForBrand = vehicleModels.filter(m => !filterBrand || m.brand_id === filterBrand);
   const activeFilters = [filterCat, filterBrand, filterModel, filterAvail].filter(Boolean).length;
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE));
-  const paginatedArticles = filtered.slice((page - 1) * ITEMS_PER_PAGE, page * ITEMS_PER_PAGE);
-
-  useEffect(() => { setPage(1); }, [search, filterCat, filterBrand, filterModel, filterAvail]);
+  const total = legacy ? filtered.length : catalogue?.total ?? 0;
+  const totalPages = Math.max(1, Math.ceil(total / SHOP_PAGE_SIZE));
+  const currentPage = legacy ? Math.min(page, totalPages) : catalogue?.page ?? 1;
+  const paginatedArticles = legacy
+    ? filtered.slice((currentPage - 1) * SHOP_PAGE_SIZE, currentPage * SHOP_PAGE_SIZE)
+    : filtered;
 
   const autoMode = (tenant?.business_type || 'auto_parts') === 'auto_parts';
   const theme = getTheme(shopSettings);
@@ -210,67 +185,333 @@ export function Shop({ slug, initialView = 'shop' }: { slug: string; initialView
   const shopPhone = shopSettings?.phone || tenant?.phone || '';
   const shopWhatsApp = shopSettings?.whatsapp || '';
   const shopLogo = shopSettings?.logo_url || tenant?.logo_url || '';
+  const directArticle = articleId ? articles.find(article => article.id === articleId) : undefined;
+  const showReferences = presentation?.showReferences ?? shopSettings?.show_references ?? true;
+  const showStock = presentation?.showStock ?? shopSettings?.show_stock ?? true;
+  const stockThreshold = presentation?.lowStockThreshold ?? shopSettings?.low_stock_threshold ?? 3;
 
   useEffect(() => {
-    if (!loading && !notFound && shopName) {
+    if (document.head.querySelector('link[rel="canonical"]')) return;
+    if (tenantId && !articleId && view !== 'track') {
       const tagline = shopSettings?.tagline || `${shopName} sur WAARWI`;
       applyShopMeta(shopName, tagline, shopLogo);
     }
-    return () => { resetMeta(); };
-  }, [loading, notFound, shopName, shopLogo, shopSettings?.tagline]);
-
-  // ── Featured articles (most sold) ──
-  const featuredArticles = useMemo(() => {
-    if (featuredIds.length > 0) {
-      return featuredIds.map(id => articles.find(a => a.id === id)).filter(Boolean) as ShopArticle[];
+    if (directArticle && view !== 'track') {
+      applyShopMeta(directArticle.name, directArticle.description || `${directArticle.name} chez ${shopName}`, directArticle.image_url || shopLogo);
     }
-    return articles.slice(0, 6);
-  }, [featuredIds, articles]);
+    if (view === 'track') document.title = 'Suivi de commande — WAARWI';
+  }, [tenantId, view, shopName, shopLogo, shopSettings?.tagline, directArticle, articleId]);
+  useEffect(() => () => {
+    if (!document.head.querySelector('link[rel="canonical"]')) resetMeta();
+  }, []);
+
+  const featuredKey = !articleId && !presentation && theme.showFeaturedRow ? catalogue?.featuredIds.join(',') ?? '' : '';
+  const [resolvedFeatured, setResolvedFeatured] = useState<{ key: string; articles: ShopArticle[] } | null>(null);
+
+  useEffect(() => {
+    if (!featuredKey || legacy || !tenantId || !shopSiteId) return;
+    const controller = new AbortController();
+    const key = shopSiteId + ':' + featuredKey;
+    void resolvePaged(featuredKey.split(','), controller.signal).then(items => {
+      if (!controller.signal.aborted) setResolvedFeatured({ key, articles: items });
+    }).catch(() => {});
+    return () => controller.abort();
+  }, [featuredKey, legacy, resolvePaged, tenantId, shopSiteId]);
+
+  const allFeatured = resolvedFeatured?.key === shopSiteId + ':' + featuredKey ? resolvedFeatured.articles : [];
+  const featuredArticles = featuredKey
+    ? featuredKey.split(',').flatMap(id => {
+      const item = articles.find(article => article.id === id) ?? allFeatured.find(article => article.id === id);
+      return item ? [item] : [];
+    })
+    : articles.slice(0, 6);
+
+  function navigate(next: typeof view) {
+    const root = document.getElementById('root');
+    if (view === browseView && next !== browseView) {
+      catalogueScroll.current = { root: root?.scrollTop ?? 0, window: window.scrollY };
+    }
+    setView(next);
+    requestAnimationFrame(() => {
+      const previous = next === browseView ? catalogueScroll.current : { root: 0, window: 0 };
+      root?.scrollTo({ top: previous.root });
+      window.scrollTo({ top: previous.window });
+    });
+  }
+
+  function focusCatalogue() {
+    requestAnimationFrame(() => {
+      const heading = catalogueHeading.current;
+      if (!heading) return;
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView({ block: 'start' });
+    });
+  }
+
+  function changePage(next: number) {
+    setPage(next);
+    focusCatalogue();
+  }
+
+  function openPresentationCart() {
+    setDetail(null);
+    setCartMessage('');
+    const drawer = presentation && (presentation.theme === 'galerie' || presentation.theme === 'courses')
+      && matchMedia('(min-width: 900px)').matches;
+    if (drawer) setCartOpen(true);
+    else navigate('cart');
+  }
+
+  function openLegacyCart() {
+    setCartMessage('');
+    setCartOpen(true);
+  }
+
+  function clearFilters() {
+    changeFilters({ search: '', category: '', brand: '', model: '', available: false });
+  }
+
+  function cancelCheckoutCheck() {
+    checkoutCheck.current = null;
+    setCartChecking(false);
+  }
+
+  function closeCart() {
+    cancelCheckoutCheck();
+    setCartOpen(false);
+  }
+
+  async function startCheckout() {
+    if (preview || checkoutCheck.current || !cart.length) return;
+    if (cart.length > 200) {
+      setCartMessage('La commande peut contenir jusqu’à 200 articles différents. Retirez quelques lignes pour continuer.');
+      return;
+    }
+    const check = Symbol();
+    checkoutCheck.current = check;
+    setCartChecking(true);
+    setCartMessage('');
+    try {
+      const result = await validate();
+      if (checkoutCheck.current !== check) return;
+      if (result === 'changed') {
+        setCartMessage('Les prix ou les quantités disponibles ont changé. Vérifiez votre panier pour continuer.');
+        return;
+      }
+      if (result !== 'unchanged') {
+        setCartMessage('La vérification du panier a échoué. Votre panier est conservé. Réessayez.');
+        return;
+      }
+      setCartOpen(false);
+      navigate('checkout');
+    } finally {
+      if (checkoutCheck.current === check) cancelCheckoutCheck();
+    }
+  }
+
+  if (view === 'track') {
+    const tracking = (
+      <ShopTrackOrder
+        key={slug}
+        slug={slug}
+        tenantId={tenant?.id}
+        shopName={tenant ? shopName : 'Suivi de commande'}
+        shopLogo={shopLogo}
+        shopPhone={shopPhone}
+        onBack={() => {
+          if (directTracking) window.location.assign(shopPath(slug));
+          else navigate(browseView);
+        }}
+        initialOrderNumber={confirmation?.order_number}
+      />
+    );
+    return <ShopPresentationScope presentation={presentation ?? trackingPresentation}>{tracking}</ShopPresentationScope>;
+  }
 
   if (loading) return <ShopLoader />;
-  if (loadError) return <ShopLoadError onRetry={() => loadShop(slug)} />;
-  if (notFound || !tenant) return <ShopNotFound slug={slug} />;
+  if (failed && !tenant) return <ShopLoadError onRetry={retry} />;
+  if (!tenant) return <ShopNotFound slug={slug} />;
+
+  if (view === 'cart') {
+    const contents = (
+      <ShopPurchaseCart
+        cart={cart} cartTotal={cartTotal} drawer={false} preview={preview}
+        onClose={() => { cancelCheckoutCheck(); navigate(browseView); }} onQtyChange={setCartQty} onCheckout={startCheckout}
+        checking={cartChecking} message={cartMessage}
+      />
+    );
+    return presentation ? <ShopPresentationScope presentation={presentation}>{contents}</ShopPresentationScope> : contents;
+  }
 
   // ── Checkout view ──
   if (view === 'checkout' && tenant) {
-    return (
-      <CheckoutFlow
+    const checkout = (
+      <ShopCheckoutFlow
         cart={cart}
         cartTotal={cartTotal}
         tenant={tenant}
+        shopSiteId={shopSiteId}
         shopName={shopName}
         shopSettings={shopSettings}
         preview={preview}
-        onBack={() => setView('shop')}
+        onBack={refresh => {
+          if (refresh) {
+            retry();
+            if (!legacy) void validate();
+            setCartMessage('Votre panier est en cours de mise à jour. Vérifiez les prix et les quantités avant de commander.');
+          }
+          if (!presentation && !articleId) setCartOpen(true);
+          navigate(presentation || articleId ? 'cart' : 'shop');
+        }}
         onConfirmed={handleOrderConfirmed}
       />
     );
+    return presentation ? <ShopPresentationScope presentation={presentation}>{checkout}</ShopPresentationScope> : checkout;
   }
 
   // ── Confirmation view ──
   if (view === 'confirmation' && confirmation) {
-    return (
-      <OrderConfirmationView
+    const receipt = (
+      <ShopOrderConfirmation
         confirmation={confirmation}
         shopName={shopName}
         shopWhatsApp={shopWhatsApp}
-        onBackToShop={() => { setView('shop'); setConfirmation(null); }}
-        onTrack={() => setView('track')}
+        onBackToShop={() => {
+          if (articleId) window.location.assign(shopPath(slug));
+          else { navigate('shop'); setConfirmation(null); }
+        }}
+        onTrack={() => navigate('track')}
       />
     );
+    return presentation ? <ShopPresentationScope presentation={presentation}>{receipt}</ShopPresentationScope> : receipt;
   }
 
-  // ── Track view ──
-  if (view === 'track' && tenant) {
+  if (view === 'product') {
+    const contents = directArticle ? (
+      <>
+        <ShopPurchaseDetail article={directArticle} catalogueHref={shopPath(slug)}
+          cartQty={cart.find(item => item.article.id === directArticle.id)?.qty ?? 0}
+          slug={slug} onAdd={quantity => addToCart(directArticle, quantity)} onOpenCart={openPresentationCart} onClose={() => window.location.assign(shopPath(slug))}
+          stockThreshold={stockThreshold} showStock={showStock} showReferences={showReferences} presentation={presentation} settings={shopSettings} />
+        {cartOpen && (
+          <ShopPurchaseCart cart={cart} cartTotal={cartTotal} drawer preview={preview} onQtyChange={setCartQty}
+            onClose={closeCart} onCheckout={startCheckout} checking={cartChecking} message={cartMessage} />
+        )}
+      </>
+    ) : (
+      <main className="shop-purchase-page">
+        <h1>Article indisponible</h1>
+        <a href={shopPath(slug)} className="shop-purchase-back">Retour au catalogue</a>
+      </main>
+    );
+    return presentation ? <ShopPresentationScope presentation={presentation}>{contents}</ShopPresentationScope> : contents;
+  }
+
+  if (presentation) {
+    const rootCategories = categories.filter(category => !category.parent_id).slice(0, 6);
+
     return (
-      <ShopTrackOrder
-        tenantId={tenant.id}
-        shopName={shopName}
-        shopLogo={shopLogo}
-        shopPhone={shopPhone}
-        onBack={() => setView('shop')}
-        initialOrderNumber={confirmation?.order_number}
-      />
+      <ShopPresentationScope presentation={presentation}>
+        {preview && <p className="shop-presentation-notice">Aperçu de votre boutique. Les commandes sont désactivées.</p>}
+        <ShopPresentationHeader
+          shopName={shopName} shopLogo={shopLogo} cartCount={cartCount} search={search}
+          onSearchChange={setSearch} onOpenCart={openPresentationCart} onOpenTrack={() => navigate('track')}
+        />
+        {!search && !activeFilters ? (
+          <ShopPresentationHero shopName={shopName} settings={shopSettings} presentation={presentation} onBrowse={focusCatalogue} />
+        ) : <h1 className="sr-only">{shopName}</h1>}
+        <main id="catalogue" className="shop-presentation-inner shop-live-catalogue">
+          {presentation.layout === 'vitrine' && rootCategories.length > 0 && (
+            <aside className="shop-live-rail" aria-label="Accès rapide aux catégories">
+              <h2>Catégories</h2>
+              <button type="button" aria-pressed={!filterCat} onClick={() => setFilterCat('')}>Tout voir</button>
+              {rootCategories.map(category => (
+                <button key={category.id} type="button" aria-pressed={filterCat === category.id} onClick={() => setFilterCat(category.id)}>
+                  {category.name}
+                </button>
+              ))}
+            </aside>
+          )}
+          <section className="shop-live-results" aria-labelledby="shop-catalogue-heading">
+            <div className="shop-live-header">
+              <div className="shop-live-heading">
+                <h2 id="shop-catalogue-heading" ref={catalogueHeading} tabIndex={-1}>Catalogue</h2>
+                <p role="status">{pending ? 'Chargement du catalogue…' : failed ? 'Catalogue indisponible' : `${total} produit${total !== 1 ? 's' : ''}`}</p>
+              </div>
+              <div className="shop-live-controls" data-has-categories={categories.length > 0}>
+                {categories.length > 0 && (
+                  <button type="button" className="shop-purchase-secondary" aria-haspopup="dialog" onClick={() => setCategoriesOpen(true)}>
+                    <LayoutGrid size={18} aria-hidden="true" /> Catégories
+                  </button>
+                )}
+                <button type="button" className="shop-purchase-secondary" aria-haspopup={presentation.readability ? 'dialog' : undefined} onClick={() => setFiltersOpen(true)}>
+                  <SlidersHorizontal size={18} aria-hidden="true" /> Filtres et tri
+                </button>
+              </div>
+            </div>
+            {activeFilters > 0 && (
+              <div className="shop-live-active-filters" aria-label="Filtres actifs">
+                {filterCat && <FilterChip label={categories.find(category => category.id === filterCat)?.name ?? 'Catégorie'} onRemove={() => setFilterCat('')} />}
+                {filterBrand && <FilterChip label={vehicleBrands.find(brand => brand.id === filterBrand)?.name ?? 'Constructeur'} onRemove={() => setFilterBrand('')} />}
+                {filterModel && <FilterChip label={vehicleModels.find(model => model.id === filterModel)?.name ?? 'Modèle'} onRemove={() => setFilterModel('')} />}
+                {filterAvail && <FilterChip label="En stock" onRemove={() => setFilterAvail(false)} />}
+              </div>
+            )}
+            {pending ? <div className="shop-live-loading" aria-hidden="true" /> : failed ? <CatalogueRetry onRetry={retry} /> : total === 0 ? <EmptyResults search={search} hasFilters={activeFilters > 0} onClear={clearFilters} readability={presentation.readability} /> : (
+              <div className="shop-presentation-grid">
+                {paginatedArticles.map(article => (
+                  <ShopPresentationCard
+                    key={article.id} article={article} presentation={presentation}
+                    cartQty={cart.find(item => item.article.id === article.id)?.qty ?? 0}
+                    detailHref={preview ? undefined : shopProductPath(slug, article.id)}
+                    onDetail={() => setDetail(article)} onAddToCart={() => addToCart(article)}
+                    showReferences={showReferences} showStock={showStock} lowStockThreshold={stockThreshold}
+                  />
+                ))}
+              </div>
+            )}
+            {!pending && !failed && totalPages > 1 && (
+              <nav className="shop-live-pages" aria-label="Pages du catalogue">
+                <button type="button" className="shop-purchase-icon" aria-label="Page précédente" disabled={currentPage === 1}
+                  onClick={() => changePage(currentPage - 1)}>
+                  <ChevronLeft size={20} aria-hidden="true" />
+                </button>
+                <span>Page {currentPage} sur {totalPages}</span>
+                <button type="button" className="shop-purchase-icon" aria-label="Page suivante" disabled={currentPage === totalPages}
+                  onClick={() => changePage(currentPage + 1)}>
+                  <ChevronRight size={20} aria-hidden="true" />
+                </button>
+              </nav>
+            )}
+          </section>
+        </main>
+        <ShopPresentationFooter
+          tenant={tenant} settings={shopSettings} shopName={shopName} shopPhone={shopPhone} shopWhatsApp={shopWhatsApp}
+          onOpenTrack={() => navigate('track')} presentation={presentation}
+        />
+        {categoriesOpen && (
+          <ShopCategoryDialog categories={categories} selectedId={filterCat} onSelect={(id) => {
+            setFilterCat(id);
+            focusCatalogue();
+          }} onClose={() => setCategoriesOpen(false)} />
+        )}
+        {filtersOpen && (
+          <ShopFilters categories={[]} vehicleBrands={autoMode ? vehicleBrands : []} vehicleModels={autoMode ? modelsForBrand : []}
+            accessibleDialog={presentation.readability}
+            filterCat={filterCat} filterBrand={filterBrand} filterModel={filterModel} filterAvail={filterAvail} sort={sort}
+            onCat={setFilterCat} onBrand={setFilterBrand}
+            onModel={setFilterModel} onAvail={setFilterAvail} onSort={setSort} onClose={() => setFiltersOpen(false)} />
+        )}
+        {detail && (
+          <ShopPurchaseDetail key={detail.id} article={detail} cartQty={cart.find(item => item.article.id === detail.id)?.qty ?? 0}
+            slug={slug} onAdd={quantity => addToCart(detail, quantity)} onOpenCart={openPresentationCart} onClose={() => setDetail(null)}
+            stockThreshold={stockThreshold} showStock={showStock} showReferences={showReferences} presentation={presentation} settings={shopSettings} />
+        )}
+        {cartOpen && (
+          <ShopPurchaseCart cart={cart} cartTotal={cartTotal} drawer preview={preview} onQtyChange={setCartQty}
+            onClose={closeCart} onCheckout={startCheckout} checking={cartChecking} message={cartMessage} />
+        )}
+      </ShopPresentationScope>
     );
   }
 
@@ -299,7 +540,7 @@ export function Shop({ slug, initialView = 'shop' }: { slug: string; initialView
                 className="text-xs font-medium text-neutral-500 hover:text-neutral-900 transition-colors">
                 Suivi
               </button>
-              <button onClick={() => setCartOpen(true)}
+              <button onClick={openLegacyCart}
                 className="flex items-center gap-1.5 text-xs font-medium text-neutral-700 hover:text-neutral-900 transition-colors">
                 <ShoppingCart className="w-4 h-4" />
                 {cartCount > 0 && <span className="font-bold">{cartCount}</span>}
@@ -356,7 +597,7 @@ export function Shop({ slug, initialView = 'shop' }: { slug: string; initialView
           cart={cart}
           onDetail={(a) => setDetail(a)}
           onAddToCart={(a) => addToCart(a)}
-          onSetQty={(id, qty) => setCartQty(id, qty, articles.find(a => a.id === id)?.stock_qty || 99)}
+          onSetQty={(id, qty) => setCartQty(id, qty, featuredArticles.find(article => article.id === id)?.stock_qty ?? 0)}
           theme={theme}
         />
       )}
@@ -365,26 +606,26 @@ export function Shop({ slug, initialView = 'shop' }: { slug: string; initialView
       {activeFilters > 0 && (
         <div className="px-4 sm:px-6 pt-3 flex items-center gap-2 flex-wrap">
           {filterCat && <FilterChip label={categories.find(c => c.id === filterCat)?.name || 'Catégorie'} onRemove={() => setFilterCat('')} />}
-          {autoMode && filterBrand && <FilterChip label={vehicleBrands.find(b => b.id === filterBrand)?.name || 'Constructeur'} onRemove={() => { setFilterBrand(''); setFilterModel(''); }} />}
+          {autoMode && filterBrand && <FilterChip label={vehicleBrands.find(b => b.id === filterBrand)?.name || 'Constructeur'} onRemove={() => setFilterBrand('')} />}
           {autoMode && filterModel && <FilterChip label={vehicleModels.find(m => m.id === filterModel)?.name || 'Modèle'} onRemove={() => setFilterModel('')} />}
           {filterAvail && <FilterChip label="En stock" onRemove={() => setFilterAvail(false)} />}
-          <button onClick={() => { setFilterCat(''); setFilterBrand(''); setFilterModel(''); setFilterAvail(false); }} className="text-xs text-neutral-500 hover:text-red-600 font-medium transition-colors">Effacer</button>
+          <button onClick={() => changeFilters({ category: '', brand: '', model: '', available: false })} className="text-xs text-neutral-500 hover:text-red-600 font-medium transition-colors">Effacer</button>
         </div>
       )}
 
       {/* Results count */}
       <div className="px-4 sm:px-6 pt-4 pb-2">
         <div className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider">
-          {filtered.length === 0 ? 'Aucun résultat' : `${filtered.length} article${filtered.length > 1 ? 's' : ''}`}
+          {pending ? 'Chargement du catalogue…' : failed ? 'Catalogue indisponible' : total === 0 ? 'Aucun résultat' : `${total} article${total > 1 ? 's' : ''}`}
           {search && <span className="normal-case"> pour « {search} »</span>}
         </div>
       </div>
 
       {/* Product grid */}
       <main className="px-4 sm:px-6 pb-32 sm:pb-16">
-        {filtered.length === 0 ? (
+        {pending ? <div className="shop-live-loading" aria-hidden="true" /> : failed ? <CatalogueRetry onRetry={retry} /> : total === 0 ? (
           <EmptyResults search={search} hasFilters={activeFilters > 0}
-            onClear={() => { setSearch(''); setFilterCat(''); setFilterBrand(''); setFilterModel(''); setFilterAvail(false); }} />
+            onClear={clearFilters} />
         ) : (
           <>
           <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-px bg-neutral-100">
@@ -394,6 +635,7 @@ export function Shop({ slug, initialView = 'shop' }: { slug: string; initialView
                 article={art}
                 categories={categories}
                 cartQty={cart.find(i => i.article.id === art.id)?.qty || 0}
+                detailHref={preview ? undefined : shopProductPath(slug, art.id)}
                 onDetail={() => setDetail(art)}
                 onAddToCart={() => addToCart(art)}
                 theme={theme}
@@ -406,51 +648,28 @@ export function Shop({ slug, initialView = 'shop' }: { slug: string; initialView
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-center gap-1 pt-6 pb-2">
+            <nav aria-label="Pages du catalogue" className="flex flex-wrap items-center justify-center gap-1 pt-6 pb-2">
               <button
-                onClick={() => { setPage(p => Math.max(1, p - 1)); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                disabled={page === 1}
-                className="w-9 h-9 border border-neutral-200 text-neutral-700 hover:bg-neutral-50 disabled:opacity-30 disabled:cursor-not-allowed transition-all flex items-center justify-center"
+                type="button"
+                aria-label="Page précédente"
+                onClick={() => { setPage(Math.max(1, currentPage - 1)); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                disabled={currentPage === 1}
+                className="w-11 h-11 border border-neutral-200 text-neutral-700 hover:bg-neutral-50 disabled:opacity-30 disabled:cursor-not-allowed transition-all flex items-center justify-center"
               >
-                <ChevronLeft className="w-4 h-4" />
+                <ChevronLeft className="w-4 h-4" aria-hidden="true" />
               </button>
-              {Array.from({ length: totalPages }, (_, i) => i + 1)
-                .filter(p => p === 1 || p === totalPages || Math.abs(p - page) <= 1)
-                .reduce<(number | 'dots')[]>((acc, p, idx, arr) => {
-                  if (idx > 0 && p - (arr[idx - 1] as number) > 1) acc.push('dots');
-                  acc.push(p);
-                  return acc;
-                }, [])
-                .map((p, i) =>
-                  p === 'dots' ? (
-                    <span key={`d${i}`} className="w-8 text-center text-neutral-400 text-sm">...</span>
-                  ) : (
-                    <button
-                      key={p}
-                      onClick={() => { setPage(p); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                      className={`w-9 h-9 text-sm font-bold transition-all ${
-                        p === page ? 'bg-neutral-900 text-white' : 'border border-neutral-200 text-neutral-700 hover:bg-neutral-50'
-                      }`}
-                    >
-                      {p}
-                    </button>
-                  )
-                )}
+              <span className="px-2 text-sm text-neutral-700">Page {currentPage} sur {totalPages}</span>
               <button
-                onClick={() => { setPage(p => Math.min(totalPages, p + 1)); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                disabled={page === totalPages}
-                className="w-9 h-9 border border-neutral-200 text-neutral-700 hover:bg-neutral-50 disabled:opacity-30 disabled:cursor-not-allowed transition-all flex items-center justify-center"
+                type="button"
+                aria-label="Page suivante"
+                onClick={() => { setPage(Math.min(totalPages, currentPage + 1)); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                disabled={currentPage === totalPages}
+                className="w-11 h-11 border border-neutral-200 text-neutral-700 hover:bg-neutral-50 disabled:opacity-30 disabled:cursor-not-allowed transition-all flex items-center justify-center"
               >
-                <ChevronRight className="w-4 h-4" />
+                <ChevronRight className="w-4 h-4" aria-hidden="true" />
               </button>
-            </div>
+            </nav>
           )}
-
-          {/* Results count */}
-          <div className="text-center text-xs text-neutral-400 pt-2 pb-4">
-            {filtered.length} produit{filtered.length > 1 ? 's' : ''}
-            {totalPages > 1 && ` │ Page ${page}/${totalPages}`}
-          </div>
           </>
         )}
       </main>
@@ -470,7 +689,7 @@ export function Shop({ slug, initialView = 'shop' }: { slug: string; initialView
       {cartCount > 0 && (
         <div className="fixed bottom-4 inset-x-4 z-40 sm:hidden">
           <button
-            onClick={() => setCartOpen(true)}
+            onClick={openLegacyCart}
             className="w-full h-12 bg-neutral-900 text-white shadow-lg flex items-center justify-between px-4 active:scale-[0.98] transition-all"
           >
             <div className="flex items-center gap-2">
@@ -493,7 +712,7 @@ export function Shop({ slug, initialView = 'shop' }: { slug: string; initialView
           filterModel={filterModel}
           filterAvail={filterAvail}
           onCat={setFilterCat}
-          onBrand={v => { setFilterBrand(v); setFilterModel(''); }}
+          onBrand={setFilterBrand}
           onModel={setFilterModel}
           onAvail={setFilterAvail}
           onClose={() => setFiltersOpen(false)}
@@ -520,406 +739,41 @@ export function Shop({ slug, initialView = 'shop' }: { slug: string; initialView
         <ShopCartDrawer
           cart={cart}
           cartTotal={cartTotal}
-          onClose={() => setCartOpen(false)}
+          onClose={closeCart}
           onQtyChange={(id, qty, max) => setCartQty(id, qty, max)}
           onRemove={removeFromCart}
-          onCheckout={() => { setCartOpen(false); setView('checkout'); }}
+          onCheckout={startCheckout}
+          checking={cartChecking} message={cartMessage} preview={preview}
         />
       )}
     </div>
   );
 }
 
-// ─── Checkout flow ───────────────────────────────────────────────────
-
-type CheckoutStep = 'client' | 'livraison' | 'recap';
-
-function CheckoutFlow({ cart, cartTotal, tenant, shopName, shopSettings, preview, onBack, onConfirmed }: {
-  cart: CartItem[]; cartTotal: number;
-  tenant: ShopTenant; shopName: string;
-  shopSettings: ShopSettings | null;
-  preview: boolean;
-  onBack: () => void;
-  onConfirmed: (conf: OrderConfirmation) => void;
-}) {
-  const [step, setStep] = useState<CheckoutStep>('client');
-  const [submitting, setSubmitting] = useState(false);
-  const [formError, setFormError] = useState('');
-  const [form, setForm] = useState<CheckoutForm>({
-    customer_name: '', customer_phone: '', customer_whatsapp: '',
-    customer_email: '', customer_address: '', customer_note: '',
-    delivery_mode: 'retrait', delivery_address: '',
-    payment_mode: 'livraison',
-  });
-
-  const patch = (p: Partial<CheckoutForm>) => setForm(f => ({ ...f, ...p }));
-
-  const deliveryModes: string[] = shopSettings?.delivery_modes || ['retrait', 'livraison'];
-  const paymentModes: string[] = shopSettings?.payment_modes || ['livraison', 'retrait'];
-
-  const validateClient = () => {
-    if (!form.customer_name.trim()) { setFormError('Le nom complet est obligatoire.'); return false; }
-    if (!form.customer_phone.trim()) { setFormError('Le téléphone est obligatoire.'); return false; }
-    setFormError('');
-    return true;
-  };
-
-  const validateLivraison = () => {
-    if (form.delivery_mode === 'livraison' && !form.delivery_address.trim()) {
-      setFormError("L'adresse de livraison est obligatoire."); return false;
-    }
-    setFormError('');
-    return true;
-  };
-
-  const handleNext = () => {
-    if (step === 'client') { if (validateClient()) setStep('livraison'); }
-    else if (step === 'livraison') { if (validateLivraison()) setStep('recap'); }
-  };
-
-  const handleSubmit = async () => {
-    setSubmitting(true);
-    setFormError('');
-    try {
-      if (preview) throw new Error('Aperçu uniquement : la boutique est désactivée, aucune commande ne peut être passée.');
-      const { data, error: orderErr } = await supabase.rpc('create_online_order', {
-        p_tenant_id: tenant.id,
-        p_customer: {
-          customer_name: form.customer_name.trim(),
-          customer_phone: form.customer_phone.trim(),
-          customer_whatsapp: form.customer_whatsapp.trim(),
-          customer_email: form.customer_email.trim(),
-          customer_address: form.customer_address.trim(),
-          customer_note: form.customer_note.trim(),
-          delivery_mode: form.delivery_mode,
-          delivery_address: form.delivery_mode === 'livraison' ? form.delivery_address.trim() : '',
-          payment_mode: form.payment_mode,
-        },
-        p_items: cart.map(i => ({ article_id: i.article.id, quantity: i.qty })),
-      });
-      if (orderErr) throw orderErr;
-      const result = data as { id?: string; order_number?: string; total?: number } | null;
-      if (!result?.order_number) throw new Error('Erreur lors de la commande. Réessayez.');
-      const orderNumber = result.order_number;
-      const total = Number(result.total) || 0;
-
-      onConfirmed({
-        order_number: orderNumber,
-        total,
-        items: cart,
-        customer_name: form.customer_name,
-        delivery_mode: form.delivery_mode,
-        payment_mode: form.payment_mode,
-      });
-    } catch (e: any) {
-      setFormError(e.message || 'Erreur lors de la commande. Réessayez.');
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const steps: { k: CheckoutStep; label: string; icon: any }[] = [
-    { k: 'client', label: 'Coordonnées', icon: User },
-    { k: 'livraison', label: 'Livraison & Paiement', icon: Truck },
-    { k: 'recap', label: 'Récapitulatif', icon: CheckCircle2 },
-  ];
-  const stepIdx = steps.findIndex(s => s.k === step);
-
-  return (
-    <div className="min-h-screen bg-white">
-      <header className="sticky top-0 z-40 bg-white border-b border-neutral-100">
-        <div className="max-w-2xl mx-auto px-4 sm:px-6 py-3 flex items-center gap-3">
-          <button onClick={onBack} className="p-2 text-neutral-500 hover:text-neutral-900 transition-colors shrink-0">
-            <ArrowLeft className="w-5 h-5" />
-          </button>
-          <div className="flex-1 min-w-0">
-            <div className="text-xs font-bold text-neutral-900 truncate">{shopName}</div>
-            <div className="text-[10px] text-neutral-400">Finaliser la commande</div>
-          </div>
-          <div className="shrink-0 text-right">
-            <div className="text-[10px] text-neutral-400">Total</div>
-            <div className="text-sm font-bold text-neutral-900 num">{formatFCFA(cartTotal)}</div>
-          </div>
-        </div>
-
-        <div className="max-w-2xl mx-auto px-4 sm:px-6 pb-3">
-          <div className="flex items-center gap-3">
-            {steps.map((s, i) => {
-              const done = i < stepIdx;
-              const active = i === stepIdx;
-              return (
-                <div key={s.k} className="flex items-center gap-2">
-                  <span className={`text-xs font-bold transition-all ${
-                    active ? 'text-neutral-900' : done ? 'text-neutral-400' : 'text-neutral-300'
-                  }`}>{s.label}</span>
-                  {i < steps.length - 1 && <ChevronRight className="w-3 h-3 text-neutral-300 shrink-0" />}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </header>
-
-      <div className="max-w-2xl mx-auto px-4 sm:px-6 py-6 space-y-5 pb-24">
-        {formError && (
-          <div className="flex items-start gap-2 text-sm text-red-600">
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-            <span>{formError}</span>
-          </div>
-        )}
-
-        {step === 'client' && (
-          <div className="space-y-5">
-            <SectionTitle icon={<User className="w-4 h-4" />} title="Vos coordonnees" />
-            <CField label="Nom complet" required>
-              <input value={form.customer_name} onChange={e => patch({ customer_name: e.target.value })}
-                placeholder="Mamadou Diallo" autoFocus className="bare-input text-sm text-neutral-900 pb-2" />
-              <div className="h-px bg-neutral-200" />
-            </CField>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              <CField label="Telephone" required>
-                <input value={form.customer_phone} onChange={e => patch({ customer_phone: e.target.value })}
-                  type="tel" placeholder="+221 77 123 45 67" inputMode="tel" className="bare-input text-sm text-neutral-900 pb-2" />
-                <div className="h-px bg-neutral-200" />
-              </CField>
-              <CField label="WhatsApp">
-                <input value={form.customer_whatsapp} onChange={e => patch({ customer_whatsapp: e.target.value })}
-                  type="tel" placeholder="+221 77 123 45 67" inputMode="tel" className="bare-input text-sm text-neutral-900 pb-2" />
-                <div className="h-px bg-neutral-200" />
-              </CField>
-            </div>
-            <CField label="Email">
-              <input value={form.customer_email} onChange={e => patch({ customer_email: e.target.value })}
-                type="email" placeholder="email@exemple.com" inputMode="email" className="bare-input text-sm text-neutral-900 pb-2" />
-              <div className="h-px bg-neutral-200" />
-            </CField>
-            <CField label="Commentaire">
-              <textarea value={form.customer_note} onChange={e => patch({ customer_note: e.target.value })}
-                rows={3} placeholder="Precisions, questions..." className="bare-input text-sm text-neutral-900 pb-2 resize-none" />
-              <div className="h-px bg-neutral-200" />
-            </CField>
-          </div>
-        )}
-
-        {step === 'livraison' && (
-          <div className="space-y-5">
-            <SectionTitle icon={<Truck className="w-4 h-4" />} title="Mode de livraison" />
-            <div className="space-y-1">
-              {deliveryModes.map(mode => (
-                <label key={mode} className={`flex items-center gap-3 px-4 py-3 border cursor-pointer transition-all ${form.delivery_mode === mode ? 'border-neutral-900 bg-neutral-50' : 'border-neutral-200 hover:border-neutral-300'}`}>
-                  <input type="radio" name="delivery" value={mode} checked={form.delivery_mode === mode}
-                    onChange={() => patch({ delivery_mode: mode as any })} className="w-4 h-4" />
-                  <div>
-                    <div className="font-medium text-sm text-neutral-900">{DELIVERY_LABELS[mode] || mode}</div>
-                    {mode === 'retrait' && shopSettings?.address && <div className="text-xs text-neutral-500 mt-0.5">{shopSettings.address}</div>}
-                    {mode === 'livraison' && <div className="text-xs text-neutral-400 mt-0.5">Contactez-nous pour les frais</div>}
-                  </div>
-                </label>
-              ))}
-            </div>
-
-            {form.delivery_mode === 'livraison' && (
-              <CField label="Adresse de livraison" required>
-                <textarea value={form.delivery_address} onChange={e => patch({ delivery_address: e.target.value })}
-                  rows={2} placeholder="Votre adresse complete..." className="bare-input text-sm text-neutral-900 pb-2 resize-none" />
-                <div className="h-px bg-neutral-200" />
-              </CField>
-            )}
-
-            <SectionTitle icon={<CreditCard className="w-4 h-4" />} title="Mode de paiement" />
-            <div className="space-y-1">
-              {paymentModes.map(mode => (
-                <label key={mode} className={`flex items-center gap-3 px-4 py-3 border cursor-pointer transition-all ${form.payment_mode === mode ? 'border-neutral-900 bg-neutral-50' : 'border-neutral-200 hover:border-neutral-300'}`}>
-                  <input type="radio" name="payment" value={mode} checked={form.payment_mode === mode}
-                    onChange={() => patch({ payment_mode: mode })} className="w-4 h-4" />
-                  <div>
-                    <div className="font-medium text-sm text-neutral-900">{PAYMENT_LABELS[mode] || mode}</div>
-                    {['wave', 'orange_money', 'free_money'].includes(mode) && (
-                      <div className="text-xs text-amber-600 mt-0.5">Instructions de paiement envoyees apres confirmation</div>
-                    )}
-                  </div>
-                </label>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {step === 'recap' && (
-          <div className="space-y-5">
-            <SectionTitle icon={<CheckCircle2 className="w-4 h-4" />} title="Recapitulatif" />
-
-            <div className="border border-neutral-200 divide-y divide-neutral-100">
-              {cart.map(item => (
-                <div key={item.article.id} className="flex items-center gap-3 px-4 py-3">
-                  <div className="w-10 h-10 bg-neutral-50 border border-neutral-100 flex items-center justify-center overflow-hidden shrink-0">
-                    <ShopLazyImage src={item.article.image_url} alt={item.article.name} className="w-full h-full object-contain p-0.5" fallbackClassName="w-full h-full" fallbackIconSize={16} />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-sm font-medium text-neutral-900 truncate">{item.article.name}</div>
-                    <div className="text-xs text-neutral-400">Qte {item.qty} x {formatFCFA(item.unit_price)}</div>
-                  </div>
-                  <div className="text-sm font-bold text-neutral-900 num shrink-0">{formatFCFA(item.unit_price * item.qty)}</div>
-                </div>
-              ))}
-              <div className="flex items-center justify-between px-4 py-3 bg-neutral-50">
-                <span className="font-bold text-sm text-neutral-700">Total</span>
-                <span className="text-lg font-bold text-neutral-900 num">{formatFCFA(cartTotal)}</span>
-              </div>
-            </div>
-
-            <div className="border border-neutral-200 p-4 space-y-2.5">
-              <InfoRow label="Client" value={form.customer_name} />
-              <InfoRow label="Telephone" value={form.customer_phone} />
-              <InfoRow label="Livraison" value={DELIVERY_LABELS[form.delivery_mode] || form.delivery_mode} />
-              {form.delivery_mode === 'livraison' && form.delivery_address && (
-                <InfoRow label="Adresse" value={form.delivery_address} />
-              )}
-              <InfoRow label="Paiement" value={PAYMENT_LABELS[form.payment_mode] || form.payment_mode} />
-              {form.customer_note && <InfoRow label="Note" value={form.customer_note} />}
-            </div>
-          </div>
-        )}
-      </div>
-
-      <div className="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-neutral-100 px-4 py-3 safe-bottom">
-        <div className="max-w-2xl mx-auto flex gap-2.5">
-          {step !== 'client' && (
-            <button
-              onClick={() => setStep(step === 'recap' ? 'livraison' : 'client')}
-              className="h-11 px-5 border border-neutral-200 text-neutral-700 font-medium text-sm hover:bg-neutral-50 transition-all inline-flex items-center gap-2"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Retour
-            </button>
-          )}
-          {step !== 'recap' ? (
-            <button
-              onClick={handleNext}
-              className="flex-1 h-11 bg-neutral-900 text-white font-bold text-sm hover:bg-neutral-800 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2"
-            >
-              Continuer
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          ) : (
-            <button
-              onClick={handleSubmit}
-              disabled={submitting}
-              className="flex-1 h-11 bg-neutral-900 text-white font-bold text-sm hover:bg-neutral-800 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 disabled:opacity-50"
-            >
-              {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
-              {submitting ? 'Enregistrement...' : 'Confirmer la commande'}
-            </button>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ─── Order confirmation view ─────────────────────────────────────────
-
-function OrderConfirmationView({ confirmation, shopName, shopWhatsApp, onBackToShop, onTrack }: {
-  confirmation: OrderConfirmation;
-  shopName: string;
-  shopWhatsApp: string;
-  onBackToShop: () => void;
-  onTrack: () => void;
-}) {
-  const waMsg = shopWhatsApp
-    ? encodeURIComponent(`Bonjour ${shopName},\n\nJe viens de passer la commande n° *${confirmation.order_number}*.\nNom : ${confirmation.customer_name}\nTotal : ${formatFCFA(confirmation.total)}\n\nMerci de confirmer ma commande.`)
-    : null;
-  const waUrl = shopWhatsApp && waMsg ? `https://wa.me/${shopWhatsApp.replace(/\D/g, '')}?text=${waMsg}` : null;
-
-  return (
-    <div className="min-h-screen bg-white flex flex-col items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md space-y-6">
-        <div className="flex justify-center">
-          <div className="w-16 h-16 bg-neutral-900 flex items-center justify-center">
-            <PartyPopper className="w-7 h-7 text-white" />
-          </div>
-        </div>
-
-        <div className="text-center">
-          <div className="text-xl font-bold text-neutral-900">Commande confirmee</div>
-          <p className="text-sm text-neutral-500 mt-1.5 leading-relaxed">
-            Votre commande a bien ete enregistree.<br />Nous vous contacterons pour confirmation.
-          </p>
-        </div>
-
-        <div className="bg-neutral-900 p-5 text-center">
-          <div className="text-neutral-400 text-[10px] font-bold uppercase tracking-widest mb-1">Numero de commande</div>
-          <div className="text-3xl font-bold text-white tracking-widest num">{confirmation.order_number}</div>
-          <div className="text-neutral-400 text-xs mt-1">Conservez ce numero pour le suivi</div>
-        </div>
-
-        <div className="border border-neutral-200 overflow-hidden">
-          <div className="px-4 py-2.5 border-b border-neutral-100 bg-neutral-50">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">Recapitulatif</div>
-          </div>
-          <div className="divide-y divide-neutral-100">
-            {confirmation.items.map(item => (
-              <div key={item.article.id} className="flex items-center justify-between px-4 py-3">
-                <div className="min-w-0 flex-1 mr-3">
-                  <div className="text-sm font-medium text-neutral-900 truncate">{item.article.name}</div>
-                  <div className="text-xs text-neutral-400">Qte {item.qty} x {formatFCFA(item.unit_price)}</div>
-                </div>
-                <div className="text-sm font-bold text-neutral-900 num shrink-0">{formatFCFA(item.unit_price * item.qty)}</div>
-              </div>
-            ))}
-          </div>
-          <div className="flex items-center justify-between px-4 py-3 bg-neutral-50 border-t border-neutral-100">
-            <span className="font-bold text-sm text-neutral-700">Total commande</span>
-            <span className="text-lg font-bold text-neutral-900 num">{formatFCFA(confirmation.total)}</span>
-          </div>
-        </div>
-
-        <div className="border border-neutral-200 p-4 space-y-2.5">
-          <InfoRow label="Client" value={confirmation.customer_name} />
-          <InfoRow label="Livraison" value={DELIVERY_LABELS[confirmation.delivery_mode] || confirmation.delivery_mode} />
-          <InfoRow label="Paiement" value={PAYMENT_LABELS[confirmation.payment_mode] || confirmation.payment_mode} />
-        </div>
-
-        <div className="space-y-2">
-          <button onClick={onTrack}
-            className="w-full h-11 bg-neutral-900 text-white font-bold text-sm inline-flex items-center justify-center gap-2 hover:bg-neutral-800 active:scale-[0.98] transition-all">
-            <CheckCircle2 className="w-4 h-4" />
-            Suivre ma commande
-          </button>
-          {waUrl && (
-            <a href={waUrl} target="_blank" rel="noopener noreferrer"
-              className="w-full h-11 bg-emerald-600 text-white font-bold text-sm inline-flex items-center justify-center gap-2 hover:bg-emerald-700 active:scale-[0.98] transition-all">
-              <MessageCircle className="w-4 h-4" />
-              Confirmer via WhatsApp
-            </a>
-          )}
-          <button onClick={onBackToShop}
-            className="w-full h-11 border border-neutral-200 text-neutral-700 font-medium text-sm hover:bg-neutral-50 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2">
-            <ArrowLeft className="w-4 h-4" />
-            Retour a la boutique
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ─── Small helpers ────────────────────────────────────────────────────
-
 function FilterChip({ label, onRemove }: { label: string; onRemove: () => void }) {
   return (
-    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 border border-neutral-200 text-neutral-700 text-xs font-medium">
+    <span className="shop-filter-chip inline-flex items-center gap-1.5 px-2.5 py-1 border border-neutral-200 text-neutral-700 text-xs font-medium">
       {label}
-      <button onClick={onRemove} className="ml-0.5 hover:text-red-500 transition-colors"><X className="w-3 h-3" /></button>
+      <button type="button" onClick={onRemove} aria-label={'Retirer le filtre « ' + label + ' »'} className="ml-0.5 hover:text-red-500 transition-colors"><X className="w-3 h-3" aria-hidden="true" /></button>
     </span>
   );
 }
 
-function EmptyResults({ search, hasFilters, onClear }: { search: string; hasFilters: boolean; onClear: () => void }) {
+function CatalogueRetry({ onRetry }: { onRetry: () => void }) {
   return (
-    <div className="flex flex-col items-center justify-center py-24 text-center">
-      <Search className="w-8 h-8 text-neutral-300 mb-4" />
-      <h3 className="text-base font-bold text-neutral-700 mb-1">Aucun article trouve</h3>
-      <p className="text-sm text-neutral-400 max-w-xs mb-5">{search ? `Aucun resultat pour \u00ab ${search} \u00bb` : 'Aucun article ne correspond a vos filtres.'}</p>
+    <div className="shop-live-error" role="alert">
+      <p>Le catalogue n’a pas pu être chargé.</p>
+      <button type="button" className="shop-purchase-secondary" onClick={onRetry}>Réessayer</button>
+    </div>
+  );
+}
+
+function EmptyResults({ search, hasFilters, onClear, readability }: { search: string; hasFilters: boolean; onClear: () => void; readability?: boolean }) {
+  return (
+    <div className="shop-catalogue-empty flex flex-col items-center justify-center py-24 text-center">
+      <Search className={'w-8 h-8 mb-4' + (readability ? '' : ' text-neutral-300')} />
+      <h3 className={'text-base font-bold mb-1' + (readability ? '' : ' text-neutral-700')}>Aucun article trouvé</h3>
+      <p className={'text-sm max-w-xs mb-5' + (readability ? '' : ' text-neutral-400')}>{search ? `Aucun résultat pour \u00ab ${search} \u00bb` : 'Aucun article ne correspond à vos filtres.'}</p>
       {(search || hasFilters) && (
         <button onClick={onClear} className="px-5 py-2.5 bg-neutral-900 text-white text-sm font-bold hover:bg-neutral-800 active:scale-[0.98] transition-all">Effacer</button>
       )}
@@ -972,35 +826,6 @@ function ShopNotFound({ slug }: { slug: string }) {
       <a href="/" className="inline-flex items-center gap-2 px-5 py-2.5 bg-neutral-900 text-white text-sm font-bold hover:bg-neutral-800 active:scale-[0.98] transition-all">
         <ArrowLeft className="w-4 h-4" />Retour
       </a>
-    </div>
-  );
-}
-
-function SectionTitle({ icon, title }: { icon: React.ReactNode; title: string }) {
-  return (
-    <div className="flex items-center gap-2 pb-1">
-      <span className="text-neutral-500">{icon}</span>
-      <h3 className="font-bold text-neutral-800 text-sm uppercase tracking-wide">{title}</h3>
-    </div>
-  );
-}
-
-function CField({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
-  return (
-    <label className="block">
-      <div className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 mb-2">
-        {label}{required && <span className="text-red-500 ml-0.5">*</span>}
-      </div>
-      {children}
-    </label>
-  );
-}
-
-function InfoRow({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex items-start justify-between gap-3 text-sm">
-      <span className="text-neutral-400 font-medium shrink-0">{label}</span>
-      <span className="text-neutral-900 font-medium text-right">{value}</span>
     </div>
   );
 }

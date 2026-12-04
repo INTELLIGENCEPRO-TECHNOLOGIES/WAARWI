@@ -27,6 +27,7 @@ type Props = {
   menuWidth?: number;
   wrapLabels?: boolean;
   maxResults?: number;
+  portalContainer?: () => HTMLElement | null;
 };
 
 type MenuPosition = {
@@ -92,6 +93,7 @@ export function SearchableSelect({
   menuWidth,
   wrapLabels = false,
   maxResults,
+  portalContainer,
 }: Props) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -281,7 +283,7 @@ export function SearchableSelect({
         })}
       </div>
     </div>,
-    document.body,
+    portalContainer?.() ?? document.body,
   ) : null;
 
   const triggerStyle = isUnderline

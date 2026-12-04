@@ -7,6 +7,9 @@ import { ShopLazyImage } from './ShopLazyImage';
 type Props = {
   cart: CartItem[];
   cartTotal: number;
+  checking: boolean;
+  message: string;
+  preview: boolean;
   onClose: () => void;
   onQtyChange: (id: string, qty: number, max: number) => void;
   onRemove: (id: string) => void;
@@ -16,6 +19,9 @@ type Props = {
 export function ShopCartDrawer({
   cart,
   cartTotal,
+  checking,
+  message,
+  preview,
   onClose,
   onQtyChange,
   onRemove,
@@ -62,6 +68,7 @@ export function ShopCartDrawer({
 
         {/* Items */}
         <div className="flex-1 overflow-y-auto">
+          {message && <p role="status" className="px-5 py-3 text-sm text-neutral-700">{message}</p>}
           {cart.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-center px-5">
               <div className="text-sm text-neutral-400">Votre panier est vide</div>
@@ -87,12 +94,13 @@ export function ShopCartDrawer({
               <span className="text-sm text-neutral-500">Total</span>
               <span className="text-lg font-bold text-neutral-900 num">{formatFCFA(cartTotal)}</span>
             </div>
-            <button
+            {preview ? <p className="text-sm text-neutral-700">Les commandes sont désactivées dans cet aperçu.</p> : <button
               onClick={onCheckout}
-              className="w-full h-12 bg-neutral-900 text-white text-sm font-bold hover:bg-neutral-800 active:scale-[0.98] transition-all"
+              disabled={checking}
+              className="w-full min-h-12 bg-neutral-900 text-white text-sm font-bold hover:bg-neutral-800 active:scale-[0.98] disabled:opacity-60 transition-all"
             >
-              Commander
-            </button>
+              {checking ? 'Vérification du panier…' : 'Commander'}
+            </button>}
           </div>
         )}
       </div>

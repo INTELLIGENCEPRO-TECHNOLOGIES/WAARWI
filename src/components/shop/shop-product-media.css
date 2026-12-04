@@ -1,0 +1,59 @@
+.shop-purchase-product-frame { display: contents; }
+
+.shop-presentation-scope :is(.shop-purchase-page, .shop-purchase-dialog) .shop-purchase-product-media[data-adapted='true'] {
+  display: grid;
+  container-type: inline-size;
+  block-size: auto;
+  min-inline-size: 0;
+  justify-items: center;
+  background: transparent;
+}
+
+.shop-purchase-product-media[data-adapted='true'] .shop-purchase-product-frame {
+  display: block;
+  block-size: min(14rem, calc(100cqi / 1.5));
+  aspect-ratio: var(--shop-product-ratio, 1);
+  overflow: hidden;
+  background-color: var(--ww-shop-bg, #f4f4f5);
+  background-color: color-mix(in srgb, var(--ww-shop-bg, #f4f4f5) 94%, var(--ww-shop-text, #18181b));
+}
+
+.shop-purchase-product-media[data-adapted='true'] .shop-purchase-product-image {
+  inline-size: 100%;
+  block-size: 100%;
+  background: transparent;
+  object-fit: cover;
+}
+
+.shop-product-gallery { min-inline-size: 0; container-type: inline-size; }
+.shop-product-gallery-stage {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  block-size: min(14rem, calc(100cqi / 1.5));
+}
+.shop-presentation-scope .shop-product-gallery-stage .shop-purchase-product-media {
+  display: grid;
+  min-block-size: 0;
+  block-size: 100%;
+}
+.shop-product-gallery-stage [data-adapted='true'] .shop-purchase-product-frame { block-size: 100%; }
+.shop-product-gallery-stage .shop-purchase-product-image { max-block-size: 100%; }
+.shop-product-thumbnails {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.375rem;
+  padding-block: 0.5rem 0.125rem;
+}
+.shop-product-thumbnails button {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 2px;
+  border: 1px solid var(--ww-shop-control-border);
+  border-radius: var(--ww-shop-radius);
+  background: var(--ww-shop-surface);
+}
+.shop-product-thumbnails button[aria-pressed='true'] { border: 2px solid var(--ww-shop-text); }
+.shop-product-thumbnails img { inline-size: 100%; block-size: 100%; object-fit: cover; }

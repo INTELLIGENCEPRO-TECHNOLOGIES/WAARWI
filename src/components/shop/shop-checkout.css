@@ -1,0 +1,141 @@
+.shop-checkout {
+  --checkout-bg: var(--ww-shop-bg, #f4f4f5);
+  --checkout-surface: var(--ww-shop-surface, #fff);
+  --checkout-text: var(--ww-shop-text, #191919);
+  --checkout-muted: var(--ww-shop-muted, #52525b);
+  --checkout-border: var(--ww-shop-border, #d4d4d8);
+  --checkout-action: var(--ww-shop-action, #191919);
+  --checkout-on-action: var(--ww-shop-on-action, #fff);
+  --checkout-radius: var(--ww-shop-radius, 6px);
+  min-height: 100dvh;
+  background: var(--checkout-bg);
+  color: var(--checkout-text);
+}
+
+.shop-checkout__frame {
+  width: min(100%, 42rem);
+  margin-inline: auto;
+  padding: 0 1rem max(2rem, env(safe-area-inset-bottom));
+  overflow-wrap: anywhere;
+}
+.shop-checkout__header {
+  display: flex;
+  min-height: 3.5rem;
+  align-items: center;
+  gap: .5rem;
+  border-bottom: 1px solid var(--checkout-border);
+  font-weight: 650;
+}
+.shop-checkout__header button {
+  display: grid;
+  flex: 0 0 44px;
+  min-height: 44px;
+  place-items: center;
+}
+.shop-checkout :is(button, input, textarea, summary):focus-visible {
+  outline: 2px solid var(--checkout-text);
+  outline-offset: 2px;
+}
+.shop-checkout__header button:disabled { opacity: .5; }
+.shop-checkout__heading { margin-block: 1.25rem; }
+.shop-checkout__heading p, .shop-checkout__note {
+  color: var(--checkout-muted);
+  font-size: .875rem;
+}
+.shop-checkout__heading h1 {
+  margin: .14rem 0 0;
+  font-size: clamp(1.5rem, 5vw, 2rem);
+  line-height: 1.2;
+  font-weight: 750;
+  outline: none;
+}
+.shop-checkout__form { display: grid; gap: 1rem; }
+.shop-checkout__form label { display: grid; min-inline-size: 0; gap: .375rem; font-size: .9375rem; }
+.shop-checkout__form input:not([type="radio"]), .shop-checkout__form textarea {
+  min-height: 44px;
+  width: 100%;
+  border: 1px solid var(--checkout-border);
+  border-radius: var(--checkout-radius);
+  background: var(--checkout-surface);
+  color: var(--checkout-text);
+  font-size: 1rem;
+  padding: .625rem .75rem;
+}
+.shop-checkout__optional summary {
+  display: list-item;
+  min-height: 44px;
+  cursor: pointer;
+  padding-block: .7rem;
+  color: var(--checkout-muted);
+}
+.shop-checkout__optional > div { display: grid; gap: .75rem; padding-top: .75rem; }
+.shop-checkout__form fieldset {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  gap: .45rem;
+}
+.shop-checkout__form legend { margin-bottom: .6rem; font-size: .95rem; font-weight: 700; }
+.shop-checkout__form .shop-checkout__choice {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  min-height: 44px;
+  padding: .5rem .75rem;
+  border: 1px solid var(--checkout-border);
+  border-radius: var(--checkout-radius);
+  background: var(--checkout-surface);
+  cursor: pointer;
+}
+.shop-checkout__choice:has(input:checked) { border-color: var(--checkout-text); }
+.shop-checkout__choice input { flex: 0 0 auto; accent-color: var(--checkout-action); }
+.shop-checkout__choice > span { min-width: 0; }
+.shop-checkout__choice small, .shop-checkout__lines small {
+  display: block;
+  color: var(--checkout-muted);
+  font-size: .875rem;
+}
+.shop-checkout__lines, .shop-checkout__details { margin: 0; padding: 0; list-style: none; }
+.shop-checkout__lines li, .shop-checkout__total {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .3rem 1rem;
+  padding: .55rem 0;
+  border-bottom: 1px solid var(--checkout-border);
+}
+.shop-checkout__lines li > span { flex: 1 1 11rem; min-width: 0; }
+.shop-checkout__lines strong, .shop-checkout__total strong {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.shop-checkout__details { display: grid; gap: .45rem; }
+.shop-checkout__details > div { display: grid; grid-template-columns: 4.7rem minmax(0, 1fr); gap: .6rem; }
+.shop-checkout__details dt { color: var(--checkout-muted); font-size: .875rem; }
+.shop-checkout__details dd { margin: 0; }
+.shop-checkout__total { font-weight: 700; }
+.shop-checkout__error {
+  margin: 0;
+  padding-block: .5rem;
+  border-block: 1px solid var(--checkout-border);
+  font-weight: 600;
+}
+.shop-checkout__primary {
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  padding: .625rem .875rem;
+  border-radius: var(--checkout-radius);
+  background: var(--checkout-action);
+  color: var(--checkout-on-action);
+  font-weight: 700;
+}
+.shop-checkout__primary:disabled { opacity: .6; }
+@media (prefers-reduced-motion: reduce) {
+  .shop-checkout__primary .animate-spin { animation: none; }
+}

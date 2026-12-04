@@ -67,6 +67,8 @@ export type ShopArticle = {
 };
 
 export type Compat = {
+  brand_id?: string;
+  model_id?: string;
   brand_name: string;
   model_name: string;
   year_start: number;
@@ -82,6 +84,10 @@ export type CartItem = {
   qty: number;
   unit_price: number;
 };
+
+export function shopStockLimit(quantity: number) {
+  return Number.isFinite(quantity) ? Math.max(0, Math.min(10000, Math.floor(quantity))) : 0;
+}
 
 export type CheckoutForm = {
   customer_name: string;
@@ -107,6 +113,7 @@ export type OrderConfirmation = {
 export type ShopThemeId = 'premium_minimal' | 'marketplace' | 'immersive';
 
 export type CardDensity = 'compact' | 'comfortable' | 'spacious';
+export type ShopCatalogueSort = 'default' | 'price-asc' | 'price-desc' | 'name';
 
 export type StockBadge = {
   label: string;
@@ -115,7 +122,7 @@ export type StockBadge = {
 };
 
 export function stockBadge(qty: number, lowThreshold = 3): StockBadge {
-  if (qty === 0)
+  if (qty < 1)
     return {
       label: 'Rupture',
       cls: 'bg-red-50 text-red-700 border border-red-100',
@@ -141,6 +148,7 @@ export const DELIVERY_LABELS: Record<string, string> = {
 
 export const PAYMENT_LABELS: Record<string, string> = {
   livraison: 'Paiement à la livraison',
+  paiement_livraison: 'Paiement à la livraison',
   retrait: 'Paiement au retrait',
   wave: 'Wave',
   orange_money: 'Orange Money',
