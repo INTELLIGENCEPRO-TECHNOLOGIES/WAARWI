@@ -14,7 +14,8 @@ import { Modal } from '../components/Modal';
 import { DesktopSitePicker } from '../components/SitePicker';
 import { AppZoomControl } from '../components/AppZoom';
 import { SubscriptionPaymentButton } from '../components/SubscriptionPaymentPanel';
-import { TrendingUp, AlertTriangle, Package, Loader2, Users, FileText, ExternalLink, Globe, ShoppingCart, ChevronRight, Calendar, CheckCircle, Clock, Receipt, Wallet, ArrowUpRight, ArrowUpLeft, CreditCard, Truck, Activity, Eye, EyeOff, X, Share2, Copy, Check as CheckIcon, MessageCircle, ClipboardList, Coins, ArrowDownCircle, ArrowUpCircle, ArrowRightLeft, BarChart3, Store, Network, Award, ChevronDown, Monitor, LogOut } from 'lucide-react';
+import { ShopShareDialog } from '../components/shop/ShopShareDialog';
+import { TrendingUp, AlertTriangle, Package, Loader2, Users, FileText, ShoppingCart, ChevronRight, Calendar, CheckCircle, Clock, Receipt, Wallet, ArrowUpRight, ArrowUpLeft, CreditCard, Truck, Activity, Eye, EyeOff, Share2, ClipboardList, Coins, ArrowDownCircle, ArrowUpCircle, ArrowRightLeft, BarChart3, Store, Network, Award, ChevronDown, Monitor, LogOut } from 'lucide-react';
 
 type ShopInfo = { slug: string | null; isActive: boolean };
 
@@ -119,7 +120,7 @@ export function Dashboard({ onNavigate, onOpenSubscription }: {
   useEffect(() => {
     if (!tenant) return;
     const unsub = onDataChange(
-      ['sales', 'sale_payments', 'cash_movements', 'cash_sessions', 'customers', 'suppliers', 'articles', 'stock_levels', 'quotes', 'sale_returns', 'online_orders', 'supplier_orders'],
+      ['sales', 'sale_payments', 'cash_movements', 'cash_sessions', 'customers', 'suppliers', 'articles', 'stock_levels', 'quotes', 'sale_returns', 'online_orders', 'supplier_orders', 'shop_settings', 'sites', 'tenants'],
       () => {
         if (refreshTimer.current) return;
         refreshTimer.current = setTimeout(() => {
@@ -388,19 +389,15 @@ export function Dashboard({ onNavigate, onOpenSubscription }: {
           publish({ countsReady: true, articlesCount, suppliersCount, customersCount, pendingQuotes, pendingReturns });
         }),
         section('boutique en ligne', async () => {
-          const [shop, online] = await Promise.all([
+          const [shop, publicSite, online] = await Promise.all([
             supabase.from('tenants').select('public_slug').eq('id', tenant.id).abortSignal(signal).maybeSingle(),
+            supabase.rpc('shop_public_catalog_site', { p_tenant_id: tenant.id }).abortSignal(signal),
             supabase.from('online_orders').select('id', { count: 'exact', head: true }).eq('tenant_id', tenant.id).eq('status', 'nouvelle').abortSignal(signal),
           ]);
-          if (shop.error || online.error) throw shop.error || online.error;
           if (signal.aborted) return;
-          publish({ webNew: online.count || 0 });
-          const slug = shop.data?.public_slug;
-          if (!slug) { nextShop = null; publish(); return; }
-          const settings = await supabase.from('shop_settings').select('is_active').eq('tenant_id', tenant.id).abortSignal(signal).maybeSingle();
-          if (settings.error) throw settings.error;
-          nextShop = { slug, isActive: settings.data?.is_active ?? false };
-          publish();
+          nextShop = shop.data?.public_slug ? { slug: shop.data.public_slug, isActive: Boolean(publicSite.data) } : null;
+          publish(online.error ? {} : { webNew: online.count || 0 });
+          if (shop.error || publicSite.error || online.error) throw shop.error || publicSite.error || online.error;
         }),
         section('dernière vente', async () => {
           const { data, error } = await supabase.from('sales').select('id, sale_number, total, created_at, customers(name)')
@@ -818,24 +815,12 @@ function MobileDashboard({
 
   // ── Share shop modal ─────────────────────────────────────────────────────
   const [shareOpen, setShareOpen] = useState(false);
-  const [waNumber, setWaNumber] = useState('');
-  const [copied, setCopied] = useState(false);
   const shopUrl = shopInfo?.slug ? `${window.location.origin}/shop/${shopInfo.slug}` : '';
+  const canShareShop = !!shopUrl && shopInfo?.isActive === true;
 
-
-  const copyLink = () => {
-    navigator.clipboard.writeText(shopUrl).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    });
-  };
-
-  const sendWhatsApp = () => {
-    const clean = waNumber.replace(/\D/g, '');
-    if (!clean) return;
-    const msg = encodeURIComponent(`Bonjour ! Voici le lien de notre boutique en ligne : ${shopUrl}`);
-    window.open(`https://wa.me/${clean}?text=${msg}`, '_blank');
-  };
+  useEffect(() => {
+    if (!canShareShop) setShareOpen(false);
+  }, [canShareShop]);
 
   useEffect(() => {
     if (stats.webNew > 0 && stats.webNew >= prevWebNew.current) {
@@ -881,7 +866,7 @@ function MobileDashboard({
           periodOptions={periodOptions}
           onChangePeriod={setPeriod}
           onOpenSubscription={onOpenSubscription}
-          onShareShop={shopUrl && shopInfo?.isActive ? () => setShareOpen(true) : undefined}
+          onShareShop={canShareShop ? () => setShareOpen(true) : undefined}
           nav={nav}
         />
       ) : <>
@@ -999,7 +984,7 @@ function MobileDashboard({
             )}
             {viewMode !== 'session' && <div />}
             <div className="flex items-center gap-2">
-              {shopInfo?.isActive && shopUrl && (
+              {canShareShop && (
                 <button
                   onClick={(e) => { e.stopPropagation(); setShareOpen(true); }}
                   className="active:scale-90 transition-transform"
@@ -1369,89 +1354,7 @@ function MobileDashboard({
       </>}
 
       {/* ── SHARE SHOP MODAL ── */}
-      {shareOpen && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center p-4 pb-8" onClick={() => setShareOpen(false)}>
-          <div className="absolute inset-0 bg-[var(--w-overlay)] backdrop-blur-sm" />
-          <div
-            className="neo-dashboard-panel relative w-full max-w-sm rounded-[24px] overflow-hidden bg-[var(--w-bg)]"
-            onClick={e => e.stopPropagation()}
-          >
-            {/* Decorative glow */}
-            <div className="absolute -top-16 -right-16 w-40 h-40 rounded-full bg-[var(--w-hover)] blur-3xl pointer-events-none" />
-
-            <div className="relative p-5">
-              {/* Header */}
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-2xl border border-[var(--w-separator)] flex items-center justify-center">
-                    <Share2 className="w-4 h-4 text-[var(--w-text-sec)]" />
-                  </div>
-                  <div>
-                    <div className="text-sm font-bold text-[var(--w-text)] leading-tight">Partager la boutique</div>
-                    <div className="text-[0.625rem] text-[var(--w-text-muted)] font-medium">Boutique en ligne active</div>
-                  </div>
-                </div>
-                <button
-                  onClick={() => setShareOpen(false)}
-                  className="neo-dashboard-share-control w-7 h-7 rounded-full border flex items-center justify-center"
-                >
-                  <X className="w-3.5 h-3.5 text-[var(--w-text-sec)]" />
-                </button>
-              </div>
-
-              {/* Link field */}
-              <div className="mb-3">
-                <div className="text-[0.5625rem] font-bold text-[var(--w-text-muted)] uppercase tracking-[0.1em] mb-1.5">Lien de la boutique</div>
-                <div className="neo-dashboard-share-field flex items-center gap-2 px-3 py-2.5 rounded-xl border">
-                  <Globe className="w-3.5 h-3.5 text-[var(--w-text-muted)] shrink-0" />
-                  <span className="flex-1 text-[0.6875rem] text-[var(--w-text-sec)] font-medium truncate min-w-0">{shopUrl}</span>
-                  <button
-                    onClick={copyLink}
-                    className="shrink-0 flex items-center gap-1 px-2 py-1 rounded-lg text-[0.625rem] font-bold text-[var(--w-text)] hover:bg-[var(--w-hover)] data-[copied=true]:bg-[var(--w-hover)]"
-                    data-copied={copied || undefined}
-                  >
-                    {copied ? <CheckIcon className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                    {copied ? 'Copié !' : 'Copier'}
-                  </button>
-                </div>
-              </div>
-
-              {/* WhatsApp section */}
-              <div className="mb-4">
-                <div className="text-[0.5625rem] font-bold text-[var(--w-text-muted)] uppercase tracking-[0.1em] mb-1.5">Envoyer par WhatsApp</div>
-                <div className="flex items-center gap-2">
-                  <div className="neo-dashboard-share-field flex-1 flex items-center gap-2 px-3 py-2.5 rounded-xl border">
-                    <MessageCircle className="w-3.5 h-3.5 text-[var(--w-text-muted)] shrink-0" />
-                    <input
-                      type="tel"
-                      value={waNumber}
-                      onChange={e => setWaNumber(e.target.value)}
-                      placeholder="Numéro (ex: 221771234567)"
-                      className="flex-1 bg-transparent text-[0.6875rem] text-[var(--w-text)] placeholder:text-[var(--w-text-muted)] font-medium outline-none min-w-0"
-                    />
-                  </div>
-                  <button
-                    onClick={sendWhatsApp}
-                    disabled={!waNumber.replace(/\D/g, '')}
-                    className="shrink-0 h-10 px-3 rounded-xl bg-[var(--w-accent)] text-[0.6875rem] font-bold text-[var(--w-accent-text)] disabled:opacity-50"
-                  >
-                    Envoyer
-                  </button>
-                </div>
-              </div>
-
-              {/* Open in browser */}
-              <button
-                onClick={() => window.open(shopUrl, '_blank')}
-                className="neo-dashboard-share-control w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border text-[0.6875rem] font-bold text-[var(--w-text-sec)]"
-              >
-                <ExternalLink className="w-3.5 h-3.5" />
-                Ouvrir la boutique
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {shareOpen && canShareShop && <ShopShareDialog shopUrl={shopUrl} onClose={() => setShareOpen(false)} />}
     </div>
   );
 }

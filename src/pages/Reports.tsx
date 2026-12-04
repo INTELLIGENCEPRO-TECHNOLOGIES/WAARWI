@@ -357,13 +357,6 @@ export function Reports() {
               compact={mobile} siteFilter={siteFilter} registerLabels={registerLabels} />
           )}
 
-          {def.hasMargin && (
-            <label className="btn-ghost cursor-pointer px-2.5 py-1.5 text-xs">
-              <input type="checkbox" checked={showMargin} disabled={savingMargin} onChange={e => toggleMargin(e.target.checked)} className="h-4 w-4 shrink-0 accent-neutral-900" />
-              Afficher les marges
-            </label>
-          )}
-
           {def.hasZeroToggle && (
             <label className="btn-ghost cursor-pointer px-2.5 py-1.5 text-xs">
               <input type="checkbox" checked={hideZeroBalances} onChange={e => setHideZeroBalances(e.target.checked)} className="h-4 w-4 shrink-0 accent-neutral-900" />
@@ -372,9 +365,16 @@ export function Reports() {
           )}
 
           {loading && matches && (
-            <span className="ml-auto inline-flex items-center gap-1.5 text-[0.6875rem] text-neutral-400">
+            <span className={`inline-flex items-center gap-1.5 text-[0.6875rem] text-neutral-400 ${def.hasMargin ? '' : 'ml-auto'}`}>
               <Loader2 className="w-3 h-3 animate-spin" /> Actualisation…
             </span>
+          )}
+
+          {def.hasMargin && (
+            <label className="ml-auto inline-flex min-h-11 cursor-pointer items-center gap-2 px-1 text-xs text-[var(--w-text-sec)]">
+              <input type="checkbox" checked={showMargin} disabled={savingMargin} onChange={e => toggleMargin(e.target.checked)} className="h-4 w-4 shrink-0 accent-neutral-900" />
+              Afficher les marges
+            </label>
           )}
         </div>
       </div>
