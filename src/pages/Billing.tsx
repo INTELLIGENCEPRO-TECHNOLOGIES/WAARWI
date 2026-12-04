@@ -2024,26 +2024,15 @@ export function Billing({ visible = true, onNavigate }: { visible?: boolean; onN
       )}
       {/* ── Header ───────────────────────────────────────────── */}
       <div ref={stickyTopRef} className={`sticky top-0 z-20 pb-3 pt-4 bg-[var(--w-surface)] space-y-3 border-b border-[var(--w-separator)] ${isDesktop ? '-mx-4 lg:-mx-5 px-4 lg:px-5' : '-mx-3 sm:-mx-5 lg:-mx-8 px-3 sm:px-5 lg:px-8 -mt-3 sm:-mt-4 lg:-mt-6'}`}>
-      <div className="neo-billing-mobile-header md:hidden flex items-start justify-between">
-        <h1 className="text-lg font-bold text-neutral-900 leading-tight">Facturation</h1>
-        <div className="shrink-0">
-          {(() => {
-            const item = newMenuItems.find(i =>
-              (tab === 'invoices' && i.key === 'invoice') ||
-              (tab === 'quotes' && i.key === 'quote') ||
-              (tab === 'returns' && i.key === 'return') ||
-              (tab === 'credits' && i.key === 'credit')
-            );
-            if (!item) return null;
-            const Icon = item.icon;
-            return (
-              <button onClick={item.action} className="neo-billing-mobile-create inline-flex min-h-8 items-center gap-1.5 text-sm font-semibold text-[var(--w-text)] hover:underline">
-                <Icon className="w-4 h-4" /><span>{item.label}</span>
-              </button>
-            );
-          })()}
-        </div>
-        </div>
+      <div className="neo-billing-mobile-header flex items-center justify-between md:hidden">
+        <h1 className="shrink-0 text-lg font-bold text-neutral-900 leading-tight">Facturation</h1>
+        {availableDepots.length > 0 && (
+          <div className="neo-billing-mobile-stock flex min-w-0 items-center gap-1">
+            <span className="shrink-0 text-xs text-[var(--w-text-sec)]">Stock</span>
+            {stockSourceSelect}
+          </div>
+        )}
+      </div>
       <div className="neo-billing-mobile-filters md:hidden flex items-center gap-2">
         <PageSearch
           value={search}
@@ -2051,26 +2040,33 @@ export function Billing({ visible = true, onNavigate }: { visible?: boolean; onN
           placeholder={tab === 'invoices' ? 'N° facture, client ou montant…' : tab === 'quotes' ? 'N° devis, client ou montant…' : 'N°, client ou vente liée…'}
         />
         <button
+          type="button"
           onClick={openFilters}
+          aria-label="Filtres"
+          title="Filtres"
           aria-haspopup="dialog"
           data-filter-active={Boolean(statusFilter || customerFilter || dateFrom || dateTo || minAmount || maxAmount)}
-          className={`neo-billing-mobile-filter shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-semibold transition-colors ${
-            (statusFilter || customerFilter || dateFrom || dateTo || minAmount || maxAmount)
-              ? 'text-brand-700'
-              : 'text-neutral-500 hover:text-neutral-700'
-          }`}
+          className="neo-billing-mobile-filter btn-icon"
         >
-          <Filter className="w-3.5 h-3.5" />
-          <span>Filtres</span>
+          <Filter aria-hidden="true" size={18} />
         </button>
+        {(() => {
+          const item = newMenuItems.find(i =>
+            (tab === 'invoices' && i.key === 'invoice') ||
+            (tab === 'quotes' && i.key === 'quote') ||
+            (tab === 'returns' && i.key === 'return') ||
+            (tab === 'credits' && i.key === 'credit')
+          );
+          if (!item) return null;
+          const Icon = item.icon;
+          return (
+            <button type="button" onClick={item.action} aria-label={item.label} title={item.label}
+              className="neo-billing-mobile-create btn-icon-primary">
+              <Icon aria-hidden="true" size={18} />
+            </button>
+          );
+        })()}
       </div>
-
-      {availableDepots.length > 0 && (
-        <div className="flex min-w-0 items-center gap-2 md:hidden">
-          <span className="shrink-0 text-xs font-medium text-[var(--w-text-sec)]">Stock depuis</span>
-          {stockSourceSelect}
-        </div>
-      )}
 
       {/* Desktop: single compact toolbar row – search, filters, depot, action */}
       {(() => {
@@ -2253,7 +2249,7 @@ export function Billing({ visible = true, onNavigate }: { visible?: boolean; onN
 
           {tab === 'invoices' && (
             filteredInvoices.length === 0 ? (
-              <EmptyState icon={Receipt} title="Aucune facture" description="Les factures créées apparaîtront ici." action={<button onClick={openInvoiceEditor} className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-700 hover:text-brand-700 transition-colors"><Plus className="w-4 h-4" />Nouvelle facture</button>} />
+              <EmptyState icon={Receipt} title="Aucune facture" description="Les factures créées apparaîtront ici." action={<button onClick={openInvoiceEditor} className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-700 hover:text-brand-700 transition-colors"><Plus className="w-4 h-4" />Nouvelle facture</button>} />
             ) : (
               <>
                 <div className="md:hidden">

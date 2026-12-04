@@ -402,7 +402,7 @@ export function Coffre() {
 
   const commandLabel = (label: string) => desktop
     ? <span className="waarwi-compact-toolbar-label">{label}</span>
-    : ` ${label}`;
+    : <span className="neo-coffre-command-label">{label}</span>;
   const canTransfer = hasVault && can('vault_transfer_to_cash');
   const canPaySupplier = hasVault && can('vault_pay_supplier');
   const hasOperations = hasVault && (canDeposit || canTransfer || canPaySupplier);
@@ -410,29 +410,29 @@ export function Coffre() {
     <>
       {canDeposit && (
         <>
-          <button onClick={() => setDepositOpen(true)} aria-label={desktop ? "Dépôt manuel" : undefined} title={desktop ? "Dépôt manuel" : undefined} className="btn-secondary px-2.5 py-1.5 text-xs">
-            <PlusCircle className="h-4 w-4" />{commandLabel("Dépôt manuel")}
+          <button type="button" onClick={() => setDepositOpen(true)} aria-label="Dépôt manuel" title="Dépôt manuel" className="btn-secondary px-2.5 py-1.5 text-xs">
+            <PlusCircle aria-hidden="true" className="h-4 w-4" />{commandLabel("Dépôt manuel")}
           </button>
-          <button onClick={() => setWithdrawOpen(true)} aria-label={desktop ? "Retrait manuel" : undefined} title={desktop ? "Retrait manuel" : undefined} className="btn-secondary px-2.5 py-1.5 text-xs">
-            <MinusCircle className="h-4 w-4" />{commandLabel("Retrait manuel")}
+          <button type="button" onClick={() => setWithdrawOpen(true)} aria-label="Retrait manuel" title="Retrait manuel" className="btn-secondary px-2.5 py-1.5 text-xs">
+            <MinusCircle aria-hidden="true" className="h-4 w-4" />{commandLabel("Retrait manuel")}
           </button>
         </>
       )}
       {canTransfer && (
-        <button onClick={() => setTransferOpen(true)} aria-label={desktop ? "Vers la caisse" : undefined} title={desktop ? "Vers la caisse" : undefined} className="btn-secondary px-2.5 py-1.5 text-xs">
-          <ArrowUpRight className="h-4 w-4" />{commandLabel("Vers la caisse")}
+        <button type="button" onClick={() => setTransferOpen(true)} aria-label="Vers la caisse" title="Vers la caisse" className="btn-secondary px-2.5 py-1.5 text-xs">
+          <ArrowUpRight aria-hidden="true" className="h-4 w-4" />{commandLabel("Vers la caisse")}
         </button>
       )}
       {canPaySupplier && (
-        <button onClick={openPay} aria-label={desktop ? "Régler un fournisseur" : undefined} title={desktop ? "Régler un fournisseur" : undefined} className="btn-secondary px-2.5 py-1.5 text-xs">
-          <Wallet className="h-4 w-4" />{commandLabel("Régler un fournisseur")}
+        <button type="button" onClick={openPay} aria-label="Régler un fournisseur" title="Régler un fournisseur" className="btn-secondary px-2.5 py-1.5 text-xs">
+          <Wallet aria-hidden="true" className="h-4 w-4" />{commandLabel("Régler un fournisseur")}
         </button>
       )}
     </>
   );
   const printButton = (
-    <button onClick={handlePrint} disabled={printing} aria-label={desktop ? "Imprimer" : undefined} title={desktop ? "Imprimer" : undefined} className="btn-ghost px-2.5 py-1.5 text-xs disabled:opacity-50">
-      {printing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Printer className="h-4 w-4" />}{commandLabel("Imprimer")}
+    <button type="button" onClick={handlePrint} disabled={printing} aria-label="Imprimer" title="Imprimer" className="btn-ghost px-2.5 py-1.5 text-xs disabled:opacity-50">
+      {printing ? <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" /> : <Printer aria-hidden="true" className="h-4 w-4" />}{commandLabel("Imprimer")}
     </button>
   );
   const periodButton = (
@@ -448,7 +448,7 @@ export function Coffre() {
     </button>
   );
   const refreshButton = (
-    <button onClick={() => load()} aria-busy={loading} aria-label={desktop ? "Actualiser" : undefined} title={desktop ? "Actualiser" : undefined} className="neo-coffre-refresh btn-ghost px-2.5 py-1.5 text-xs">
+    <button type="button" onClick={() => load()} aria-busy={loading} aria-label="Actualiser" title="Actualiser" className="neo-coffre-refresh btn-ghost px-2.5 py-1.5 text-xs">
       <RefreshCw aria-hidden="true" className={`h-4 w-4${loading ? ' neo-coffre-refresh-icon--pending' : ''}`} />
       {loading && <Loader2 aria-hidden="true" className="neo-coffre-mobile-spinner hidden h-4 w-4 animate-spin" />}
       {commandLabel("Actualiser")}
@@ -477,28 +477,41 @@ export function Coffre() {
           </div>
         ) : (
           <>
-            <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-b border-[var(--w-separator)] pb-3">
+            <div className="neo-coffre-heading flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-b border-[var(--w-separator)] pb-3">
               <div className="waarwi-inline-page-title min-w-0 grow">
                 <h1 className="text-lg font-bold leading-tight text-[var(--w-text)]">Coffre</h1>
                 <p className="mt-0.5 break-words text-xs text-[var(--w-text-sec)]">{currentSite?.name || 'Point de vente'}</p>
               </div>
               {hasVault && (
-                <div className="neo-coffre-actions neo-mobile-actions flex min-w-0 flex-wrap items-center gap-1.5">
-                  {operationButtons}
-                  {printButton}
+                <div className="hidden md:contents">
+                  <div className="neo-coffre-actions neo-mobile-actions flex min-w-0 flex-wrap items-center gap-1.5">
+                    {operationButtons}
+                    {printButton}
+                  </div>
                 </div>
               )}
             </div>
 
-            {/* Filters */}
-            <div className="neo-coffre-filters flex flex-wrap items-center gap-1.5 py-2">
+            <div className="neo-coffre-phone-toolbar md:hidden">
               {periodButton}
-              {refreshButton}
-              {loading && (
-                <span role="status" className="neo-coffre-refresh-status ml-auto inline-flex items-center gap-1.5 text-[0.6875rem] text-neutral-400">
-                  <Loader2 aria-hidden="true" className="w-3 h-3 animate-spin" /> Actualisation…
-                </span>
-              )}
+              <div role="group" aria-label="Commandes du coffre" className="neo-coffre-phone-commands">
+                {hasOperations && operationButtons}
+                {hasVault && printButton}
+                {refreshButton}
+              </div>
+              {loading && <span role="status" className="sr-only">Actualisation…</span>}
+            </div>
+
+            <div className="hidden md:contents">
+              <div className="neo-coffre-filters flex flex-wrap items-center gap-1.5 py-2">
+                {periodButton}
+                {refreshButton}
+                {loading && (
+                  <span role="status" className="neo-coffre-refresh-status ml-auto inline-flex items-center gap-1.5 text-[0.6875rem] text-neutral-400">
+                    <Loader2 aria-hidden="true" className="w-3 h-3 animate-spin" /> Actualisation…
+                  </span>
+                )}
+              </div>
             </div>
           </>
         )}

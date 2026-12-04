@@ -93,3 +93,50 @@
     inline-size: 100%;
   }
 }
+
+@media screen and (max-width: 767px) {
+  .neo-coffre-heading {
+    border-block-end: 0;
+  }
+
+  .neo-coffre-phone-toolbar {
+    --coffre-command-size: var(--neo-icon-height, 44px);
+    container-type: inline-size;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--neo-gap, 12px);
+    padding-block-end: var(--neo-gap, 12px);
+  }
+
+  .neo-coffre-phone-toolbar > .neo-coffre-period {
+    flex: 1 0 min(100%, 12rem);
+    min-block-size: var(--coffre-command-size);
+  }
+
+  .neo-coffre-phone-commands {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    max-inline-size: 100%;
+    gap: var(--neo-icon-gap, 8px) clamp(2px, calc((100cqi - 6 * var(--coffre-command-size)) / 5), var(--neo-icon-gap, 8px));
+  }
+
+  .neo-coffre-phone-toolbar .neo-coffre-phone-commands > :is(.btn-secondary, .btn-ghost) {
+    flex: 0 0 var(--coffre-command-size);
+    inline-size: var(--coffre-command-size);
+    min-block-size: var(--coffre-command-size);
+    block-size: var(--coffre-command-size);
+    padding: 0;
+  }
+
+  .neo-coffre-phone-commands > button > svg {
+    flex: none;
+    inline-size: 18px;
+    block-size: 18px;
+  }
+
+  .neo-coffre-phone-commands .neo-coffre-command-label {
+    display: none;
+  }
+}

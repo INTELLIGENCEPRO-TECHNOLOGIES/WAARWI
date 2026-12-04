@@ -901,7 +901,7 @@ export function Articles() {
               <button type="button" onClick={openCreate} title="Nouvel article" aria-label="Nouvel article" aria-haspopup="dialog" className="btn-icon-primary article-button catalog-mobile-only">
                 <PackagePlus size={16} aria-hidden="true" />
               </button>
-              <MobileCatalogViewSwitch view={mobileView} onChange={setMobileView} iconOnly />
+              <MobileCatalogViewSwitch view={mobileView} onChange={setMobileView} />
             </div>
           </>
         )}

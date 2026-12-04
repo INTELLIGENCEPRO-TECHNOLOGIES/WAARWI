@@ -1,0 +1,5 @@
+@media (max-width: 767px) {
+  .supplier-order-list > [data-row-id] + [data-row-id] > .supplier-order-phone-row {
+    border-block-start: 1px solid var(--w-separator);
+  }
+}

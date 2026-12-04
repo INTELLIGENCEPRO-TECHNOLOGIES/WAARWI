@@ -1,8 +1,8 @@
-import { PageSearchInput } from '../components/PageSearch';
+import { PageSearch, PageSearchInput } from '../components/PageSearch';
 import { useRealtimeTick } from '../lib/useRealtimeData';
 import { useEffect, useMemo, useState, useRef, useCallback } from 'react';
 import {
-  ShoppingBag, Loader2, Search, RefreshCw, ClipboardList,
+  ShoppingBag, Loader2, Search, RefreshCw, ClipboardList, Plus,
   CheckCircle, Truck, X, Calendar,
   User, MessageCircle, Link2,
   Printer, Pencil, Ban, ChevronLeft, ChevronRight, AlertTriangle, Trash2, Wallet,
@@ -31,6 +31,7 @@ import { buildStockLevelMap, type StockLevelMap } from '../lib/autoDistribute';
 import { SupplierPaymentModal } from '../components/supplier/SupplierPaymentModal';
 import { useStickyOffset } from '../lib/useStickyOffset';
 import { PAYMENT_STATE_LABELS, isOrderPayable, orderPaymentState, orderRemaining, type SupplierPaymentState } from '../lib/supplierPayment';
+import './SupplierOrders.css';
 
 type SupplierOrder = {
   id: string; order_number: string; total: number; paid: number; status: string;
@@ -882,24 +883,19 @@ export function SupplierOrders({ visible = true, onNavigate }: { visible?: boole
       {/* ═══ Header ═══ */}
       <div ref={stickyTopRef} className={`sticky top-0 z-10 pb-3 bg-white space-y-3 border-b border-neutral-100 ${isDesktop ? 'px-4 xl:px-8 pt-4' : 'waarwi-page-header-bleed -mx-3 px-3 pt-4 -mt-3 sm:-mt-4'}`}>
         <h1 className="hidden text-lg font-semibold text-[var(--w-text)] md:block lg:hidden">Achats</h1>
-        {/* Mobile: title + right-aligned action button (unchanged) */}
-        <div className="md:hidden flex items-start justify-between">
-          <h1 className="text-lg font-bold text-neutral-900 leading-tight">Achats</h1>
-          <button onClick={openCreate} className="shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-700 hover:text-brand-700 transition-colors">
-            <ClipboardList className="w-4 h-4" /><span className="hidden sm:inline">Nouvelle commande</span>
-          </button>
-        </div>
+        <h1 className="text-lg font-bold text-neutral-900 leading-tight md:hidden">Achats</h1>
 
-        {/* Mobile: search row (unchanged) */}
-        <div className="md:hidden flex items-center gap-2">
-          <div className="flex-1 min-w-0 relative">
-            <Search className="absolute left-0 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-neutral-400 pointer-events-none" />
-            <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher une commande…"
-              className="w-input-ul w-full text-sm py-1.5 pl-5" />
+        <div className="flex items-center gap-2 md:hidden">
+          <div className="min-w-0 flex-1">
+            <PageSearch value={search} onChange={setSearch} />
           </div>
-          {search && <button onClick={() => setSearch('')} className="shrink-0 p-1 text-neutral-400 hover:text-neutral-600"><X className="w-4 h-4" /></button>}
-          <button onClick={() => load(true)} className="shrink-0 p-1.5 text-neutral-400 hover:text-neutral-600 transition" title="Rafraîchir">
-            <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
+          <button type="button" onClick={openCreate} className="btn-icon-primary h-11 w-11 shrink-0"
+            aria-label="Nouvelle commande" title="Nouvelle commande">
+            <Plus size={18} aria-hidden="true" />
+          </button>
+          <button type="button" onClick={() => load(true)} disabled={refreshing} className="btn-icon h-11 w-11 shrink-0"
+            aria-label="Actualiser les commandes" title="Actualiser">
+            <RefreshCw size={18} aria-hidden="true" className={refreshing ? 'animate-spin' : ''} />
           </button>
         </div>
 
@@ -1020,7 +1016,7 @@ export function SupplierOrders({ visible = true, onNavigate }: { visible?: boole
           icon={ShoppingBag}
           title="Aucune commande"
           description="Créez votre première commande fournisseur."
-          action={<button onClick={openCreate} className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-700 hover:text-brand-700 transition-colors"><ClipboardList className="w-4 h-4" />Nouvelle commande</button>}
+          action={<button onClick={openCreate} className="hidden items-center gap-1.5 text-xs font-semibold text-neutral-700 hover:text-brand-700 transition-colors md:inline-flex"><ClipboardList className="w-4 h-4" />Nouvelle commande</button>}
         />
       ) : (
         <div className={flashList ? 'waarwi-flash waarwi-flash-scroll' : ''}>
@@ -1035,7 +1031,7 @@ export function SupplierOrders({ visible = true, onNavigate }: { visible?: boole
             <div className="text-right">Reste à payer</div>
             <div className="text-right pr-1">Actions</div>
           </div>
-          <div className="divide-y divide-neutral-100">
+          <div className="supplier-order-list divide-neutral-100 md:divide-y">
             {filtered.map(o => {
               const stColor = STATUS_COLORS[o.status] || 'text-slate-500';
               const stLabel = STATUS_LABELS[o.status] || o.status;
@@ -1080,36 +1076,38 @@ export function SupplierOrders({ visible = true, onNavigate }: { visible?: boole
                     </div>
                   </div>
                   {/* Mobile: 3-line layout */}
-                  <div className="lg:hidden px-1 py-2.5">
+                  <div className="supplier-order-phone-row lg:hidden px-1 py-2.5">
                     {/* Line 1: supplier only */}
                     <div className="text-xs font-medium text-neutral-700 truncate">{o.suppliers?.name || '—'}</div>
                     {/* Line 2: order#, date, status */}
-                    <div className="flex items-center gap-2 mt-0.5">
+                    <div className="flex items-center gap-2 mt-0.5 max-md:flex-wrap">
                       <span className="text-[0.8125rem] font-semibold text-neutral-900 shrink-0">{o.order_number}</span>
                       <span className={`text-[0.625rem] font-semibold ${stColor} shrink-0`}>{stLabel}</span>
                       <span className="text-xs text-neutral-400 shrink-0">{formatDate(o.created_at)}</span>
                     </div>
                     {/* Line 3: icon buttons + amount */}
-                    <div className="flex items-center gap-1 mt-1.5">
+                    <div className="flex items-center gap-1 mt-1.5 max-md:flex-wrap">
                       <button onClick={e => { e.stopPropagation(); sendWhatsAppFor(o); }} className="p-1.5 rounded-md hover:bg-[var(--w-hover)] text-[#25D366] transition" title="WhatsApp"><MessageCircle className="w-4 h-4" /></button>
                       <button onClick={e => { e.stopPropagation(); copyLinkFor(o); }} className="p-1.5 rounded-md hover:bg-[var(--w-hover)] text-[var(--w-text-muted)] transition" title="Copier le lien"><Link2 className="w-4 h-4" /></button>
                       {o.status === 'draft' && <button onClick={e => { e.stopPropagation(); changeStatus(o, 'sent'); }} className="p-1.5 rounded-md hover:bg-[var(--w-hover)] text-[var(--w-text-muted)] transition" title="Marquer envoyée"><CheckCircle className="w-4 h-4" /></button>}
                       {canReceive && <button onClick={e => { e.stopPropagation(); openOrderReceive(o); }} className="p-1.5 rounded-md hover:bg-[var(--w-hover)] text-emerald-500 transition" title="Réceptionner"><Truck className="w-4 h-4" /></button>}
                       {canDelete && <button onClick={e => { e.stopPropagation(); setToDelete(o); }} className="p-1.5 rounded-md hover:bg-red-50 text-red-500 transition" title="Supprimer"><Trash2 className="w-4 h-4" /></button>}
                       <div className="flex-1" />
-                      {showPay && (
-                        <button onClick={e => { e.stopPropagation(); setToPay(o); }} className="inline-flex items-center gap-1 min-h-[36px] px-2.5 rounded-md text-xs font-semibold text-neutral-900 active:bg-[var(--w-hover)] hover:bg-[var(--w-hover)] transition shrink-0" aria-label={`Régler ${formatFCFA(remaining)}`}>
-                          <Wallet className="w-4 h-4" />Régler
-                        </button>
-                      )}
-                      <div className="w-px h-5 bg-neutral-200 mx-1" />
-                      <span className="text-sm font-extrabold text-neutral-900 num whitespace-nowrap shrink-0">{formatFCFA(o.total)}</span>
+                      <div className="contents max-md:ml-auto max-md:inline-flex max-md:items-center max-md:gap-1">
+                        {showPay && (
+                          <button onClick={e => { e.stopPropagation(); setToPay(o); }} className="inline-flex items-center gap-1 min-h-[36px] px-2.5 rounded-md text-xs font-semibold text-neutral-900 active:bg-[var(--w-hover)] hover:bg-[var(--w-hover)] transition shrink-0" aria-label={`Régler ${formatFCFA(remaining)}`}>
+                            <Wallet className="w-4 h-4" />Régler
+                          </button>
+                        )}
+                        <div className="w-px h-5 bg-neutral-200 mx-1" />
+                        <span className="text-sm font-extrabold text-neutral-900 num whitespace-nowrap shrink-0">{formatFCFA(o.total)}</span>
+                      </div>
                     </div>
                     {/* Line 4: settlement next to the total */}
                     <div className="flex items-baseline justify-end gap-2 mt-0.5 text-[0.6875rem] flex-wrap">
                       <span className={`font-semibold ${payColor}`}>{payLabel}</span>
                       {o.status !== 'cancelled' && (
-                        <span className="text-neutral-500 num whitespace-nowrap">Payé {formatFCFA(o.paid)} │ Reste <span className="font-semibold text-neutral-900">{formatFCFA(remaining)}</span></span>
+                        <span className="text-neutral-500 num whitespace-nowrap max-md:whitespace-normal">Payé {formatFCFA(o.paid)} │ Reste <span className="font-semibold text-neutral-900">{formatFCFA(remaining)}</span></span>
                       )}
                     </div>
                   </div>

@@ -3,15 +3,14 @@ import { formatFCFA } from '../lib/format';
 
 export type CatalogView = 'list' | 'cards';
 
-export function MobileCatalogViewSwitch({ view, onChange, iconOnly = false }: { view: CatalogView; onChange: (view: CatalogView) => void; iconOnly?: boolean }) {
-  const buttonClassName = iconOnly ? 'btn-icon' : 'btn-secondary article-button';
+export function MobileCatalogViewSwitch({ view, onChange }: { view: CatalogView; onChange: (view: CatalogView) => void }) {
   return (
-    <div role="group" aria-label="Affichage des articles" className={iconOnly ? 'catalog-article-view-switch' : 'catalog-mobile-view'}>
-      <button type="button" aria-label="Liste" title={iconOnly ? 'Liste' : undefined} aria-pressed={view === 'list'} onClick={() => onChange('list')} className={buttonClassName}>
-        <List size={16} aria-hidden="true" />{!iconOnly && ' Liste'}
+    <div role="group" aria-label="Affichage des articles" className="catalog-article-view-switch">
+      <button type="button" aria-label="Liste" title="Liste" aria-pressed={view === 'list'} onClick={() => onChange('list')} className="btn-icon">
+        <List size={16} aria-hidden="true" />
       </button>
-      <button type="button" aria-label="Cartes" title={iconOnly ? 'Cartes' : undefined} aria-pressed={view === 'cards'} onClick={() => onChange('cards')} className={buttonClassName}>
-        <LayoutGrid size={16} aria-hidden="true" />{!iconOnly && ' Cartes'}
+      <button type="button" aria-label="Cartes" title="Cartes" aria-pressed={view === 'cards'} onClick={() => onChange('cards')} className="btn-icon">
+        <LayoutGrid size={16} aria-hidden="true" />
       </button>
     </div>
   );
