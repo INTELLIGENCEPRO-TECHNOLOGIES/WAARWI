@@ -29,6 +29,14 @@ type FormMode = 'create' | 'edit';
 type EditorSurface = 'mobile' | 'desktop';
 type SaveState = 'idle' | 'dirty' | 'saving' | 'saved' | 'error';
 type SaveIntent = 'stay' | 'new' | 'close';
+type StockFilter = 'all' | 'in' | 'low' | 'out';
+
+const stockFilterOptions: Array<{ value: StockFilter; label: string }> = [
+  { value: 'all', label: 'Tous les articles' },
+  { value: 'in', label: 'En stock' },
+  { value: 'low', label: 'Stock bas' },
+  { value: 'out', label: 'En rupture' },
+];
 
 const browseColumns: TableColumn[] = [
   { id: 'selection', width: '2.75rem' },
@@ -73,7 +81,7 @@ export function Articles() {
   const [search, setSearch] = useState('');
   const [searchInput, setSearchInput] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
-  const [stockFilter, setStockFilter] = useState<'all' | 'in' | 'low' | 'out'>('all');
+  const [stockFilter, setStockFilter] = useState<StockFilter>('all');
   const [filterOpen, setFilterOpen] = useState(false);
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(false);
@@ -852,11 +860,12 @@ export function Articles() {
   );
   const articleActions = (
     <>
-      <button type="button" onClick={() => setFilterOpen(true)} title={desktop ? categoryLabel : undefined} aria-label={desktop ? categoryLabel : undefined} className="btn-secondary article-button">
+      <button type="button" onClick={() => setFilterOpen(true)} title={categoryLabel} aria-label={categoryLabel} aria-haspopup="dialog"
+        data-filtered={Boolean(categoryFilter) || stockFilter !== 'all' || undefined} className="btn-secondary article-button">
         <Filter size={15} aria-hidden="true" />
         <span className={desktop ? 'waarwi-compact-toolbar-label' : undefined}>{categoryLabel}</span>
       </button>
-      <button type="button" onClick={toggleSelectionMode} aria-pressed={selectionMode} title={desktop ? selectionLabel : undefined} aria-label={desktop ? selectionLabel : undefined} className="btn-secondary article-button">
+      <button type="button" onClick={toggleSelectionMode} aria-pressed={selectionMode} title={selectionLabel} aria-label={selectionLabel} className="btn-secondary article-button">
         <CheckSquare size={15} aria-hidden="true" /><span className={desktop ? 'waarwi-compact-toolbar-label' : undefined}>{selectionLabel}</span>
       </button>
       <div className="hidden md:block">
@@ -865,7 +874,7 @@ export function Articles() {
           {desktop ? <span className="waarwi-compact-toolbar-label">{articleViewLabel}</span> : articleViewLabel}
         </button>
       </div>
-      <button type="button" onClick={() => { if (!sharedArticles && currentSite) setImportTargetSite(currentSite.id); setImportExportOpen(true); }} title={desktop ? "Excel" : undefined} aria-label={desktop ? "Excel" : undefined} className="btn-secondary article-button">
+      <button type="button" onClick={() => { if (!sharedArticles && currentSite) setImportTargetSite(currentSite.id); setImportExportOpen(true); }} title="Excel" aria-label="Excel" aria-haspopup="dialog" className="btn-secondary article-button">
         <Download size={15} aria-hidden="true" /><span className={desktop ? 'waarwi-compact-toolbar-label' : undefined}>Excel</span>
       </button>
     </>
@@ -889,9 +898,10 @@ export function Articles() {
             {searchField}
             <div role="group" className="article-toolbar catalog-article-actions" aria-label="Actions du catalogue">
               {articleActions}
-              <button type="button" onClick={openCreate} className="btn-primary article-button catalog-mobile-only">
-                <PackagePlus size={16} aria-hidden="true" /><span>Nouvel article</span>
+              <button type="button" onClick={openCreate} title="Nouvel article" aria-label="Nouvel article" aria-haspopup="dialog" className="btn-icon-primary article-button catalog-mobile-only">
+                <PackagePlus size={16} aria-hidden="true" />
               </button>
+              <MobileCatalogViewSwitch view={mobileView} onChange={setMobileView} iconOnly />
             </div>
           </>
         )}
@@ -918,7 +928,7 @@ export function Articles() {
       )}
 
       {/* Stats chips */}
-      <div className="article-toolbar catalog-stock-filters text-xs font-semibold">
+      <div className="article-toolbar catalog-stock-filters catalog-desktop-only text-xs font-semibold">
         <button onClick={() => setStockFilter('all')} className={`shrink-0 py-1 num transition-all ${stockFilter === 'all' ? 'text-slate-900' : 'text-slate-400 hover:text-slate-600'}`}>{totalCount} article{totalCount > 1 ? 's' : ''}</button>
         {refreshing && <RefreshCw className="w-3 h-3 animate-spin text-neutral-400 shrink-0" />}
         {stats.inStock > 0 && <button type="button" aria-pressed={stockFilter === 'in'} onClick={() => setStockFilter(f => f === 'in' ? 'all' : 'in')} className={`shrink-0 py-1 inline-flex items-center gap-1 transition-all cursor-pointer ${stockFilter === 'in' ? 'text-emerald-700' : 'text-emerald-500/70 hover:text-emerald-700'}`}><span className={`w-1.5 h-1.5 rounded-full ${stockFilter === 'in' ? 'bg-emerald-600' : 'bg-emerald-400'}`} />{stats.inStock} en stock</button>}
@@ -940,11 +950,10 @@ export function Articles() {
       ) : paginated.length === 0 ? (
         <EmptyState icon={Package} title={search || categoryFilter || stockFilter !== 'all' ? 'Aucun article trouvé' : 'Aucun article'}
           description={search || categoryFilter || stockFilter !== 'all' ? 'Modifiez la recherche ou les filtres.' : undefined}
-          action={!search && !categoryFilter && stockFilter === 'all' ? <button type="button" onClick={openCreate} className="btn-primary article-button"><PackagePlus size={16} aria-hidden="true" />Nouvel article</button> : undefined} />
+          action={!search && !categoryFilter && stockFilter === 'all' ? <button type="button" onClick={openCreate} className="btn-primary article-button catalog-desktop-only"><PackagePlus size={16} aria-hidden="true" />Nouvel article</button> : undefined} />
       ) : (
         <>
-          <MobileCatalogViewSwitch view={mobileView} onChange={setMobileView} />
-          <div className="catalog-mobile-results" data-view={mobileView}>
+          <div className="catalog-mobile-results" data-view={mobileView} aria-busy={refreshing || undefined}>
             {paginated.map(a => (
               <MobileCatalogProduct key={a.id} name={a.name} price={a.sale_price}
                 view={mobileView} selected={selectionMode ? selectedIds.has(a.id) : undefined}
@@ -1046,7 +1055,12 @@ export function Articles() {
       )}
 
       {/* ── Category filter modal ────── */}
-      <CategoryPickerModal open={filterOpen} onClose={() => setFilterOpen(false)} categories={categories} selected={categoryFilter} onSelect={v => { setCategoryFilter(v); setFilterOpen(false); }} />
+      <CategoryPickerModal open={filterOpen} onClose={() => setFilterOpen(false)} categories={categories} selected={categoryFilter} onSelect={v => { setCategoryFilter(v); setFilterOpen(false); }}>
+        <div className="pb-2 md:hidden">
+          <SearchableSelect label="État du stock" value={stockFilter} options={stockFilterOptions} clearable={false} searchable={false}
+            onChange={value => { setStockFilter(value as StockFilter); setFilterOpen(false); }} />
+        </div>
+      </CategoryPickerModal>
 
       {/* ── Full-screen edit (desktop) ────── */}
       {editorSurface === 'desktop' && (
