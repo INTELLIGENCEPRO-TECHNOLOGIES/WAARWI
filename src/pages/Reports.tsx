@@ -11,7 +11,7 @@ import { PremiumDateRangePicker } from '../components/PremiumDateRangePicker';
 import { ReportScreen } from '../components/reports/ReportScreen';
 import { ReportSkeleton } from '../components/reports/reportPrimitives';
 import {
-  CashScopeFilters, EMPTY_SCOPE, parseScopeOptions, scopeLabel,
+  CashScopeFilters, EMPTY_SCOPE, getScopeRegisterLabels, parseScopeOptions, scopeLabel,
   type CashScopeOptions, type CashScopeSelection,
 } from '../components/reports/CashScopeFilters';
 import { registerText } from '../lib/cashSession';
@@ -48,7 +48,7 @@ const REPORT_CHANGES: Record<string, readonly string[]> = {
 };
 
 export function Reports() {
-  const { tenant, sites, currentSite, refresh } = useApp();
+  const { tenant, sites, depots, currentSite, refresh } = useApp();
   const { error: toastError } = useToast();
 
   const [reportType, setReportType] = useState<ReportType>('cash');
@@ -254,8 +254,13 @@ export function Reports() {
     };
   }, [data, scopeOptions, extraRegisters]);
 
+  const registerLabels = useMemo(
+    () => getScopeRegisterLabels(scopeOptions?.registers ?? [], [...sites, ...depots]),
+    [scopeOptions?.registers, sites, depots],
+  );
+
   const headerLabel = scopeOptions
-    ? [siteName, reportType === 'cash' ? scopeLabel(scopeOptions, scope) : scopeLabel(scopeOptions, EMPTY_SCOPE)]
+    ? [siteName, reportType === 'cash' ? scopeLabel(scopeOptions, scope, registerLabels) : scopeLabel(scopeOptions, EMPTY_SCOPE)]
         .filter(Boolean).join(' │ ')
     : siteName;
 
@@ -274,11 +279,23 @@ export function Reports() {
     setViewMode('preview');
   };
 
+  const showCashScope = reportType === 'cash' && scopeOptions;
+  const siteFilter = sites.length > 1 && (
+    <div className="neo-report-site flex min-w-0 max-w-full items-center gap-2 px-2.5 text-[var(--w-text-sec)]">
+      <Store className="h-4 w-4 shrink-0" aria-hidden="true" />
+      <SearchableSelect ariaLabel="Point de vente" value={selectedSiteId} onChange={selectSite}
+        className="min-w-0 max-w-60" searchable={sites.length > 8} clearable={false} wrapLabels
+        selectedLabel={mobile && selectedSiteId === 'all' ? 'Sites' : undefined}
+        menuWidth={mobile && showCashScope ? 256 : undefined}
+        options={[{ value: 'all', label: 'Tous les sites' }, ...sites.map(site => ({ value: site.id, label: site.name }))]} />
+    </div>
+  );
+
   return (
     <div className="neo-reports flex min-w-0 flex-col" style={{ minHeight: 'calc(100vh - 160px)' }}>
 
       {/* ── Header : title + context + actions ── */}
-      <div className="waarwi-page-header-bleed sm:sticky sm:top-0 z-10 -mx-3 sm:-mx-5 lg:-mx-8 px-3 sm:px-5 lg:px-8 -mt-3 sm:-mt-4 lg:-mt-6 pt-3 sm:pt-4 lg:pt-6 bg-[var(--w-surface)] border-b border-[var(--w-separator)]">
+      <div className="waarwi-page-header-bleed md:sticky md:top-0 z-10 -mx-3 sm:-mx-5 lg:-mx-8 px-3 sm:px-5 lg:px-8 -mt-3 sm:-mt-4 lg:-mt-6 pt-3 sm:pt-4 lg:pt-6 bg-[var(--w-surface)] border-b border-[var(--w-separator)]">
         <div className="neo-report-header flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-[var(--w-separator)] pb-3">
           <div className="min-w-0 flex-1 basis-48">
             <h1 className="waarwi-inline-page-title text-lg font-bold leading-tight text-[var(--w-text)]">Rapports</h1>
@@ -292,15 +309,17 @@ export function Reports() {
             )}
             <button
               onClick={handlePrint}
-              className="btn-secondary px-2.5 py-1.5 text-xs"
+              aria-label="Imprimer"
+              className="neo-report-print btn-secondary px-2.5 py-1.5 text-xs"
             >
-              <Printer className="h-4 w-4" /> Imprimer
+              <Printer className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden md:inline">Imprimer</span>
             </button>
           </div>
         </div>
 
         {/* Tabs */}
-        <nav aria-label="Types de rapport" className="neo-tab-strip flex min-w-0 items-center gap-4 overflow-x-auto overscroll-x-contain border-b border-[var(--w-separator)] sm:gap-5">
+        <nav aria-label="Types de rapport" className="neo-report-tabs neo-tab-strip flex min-w-0 items-center gap-4 overflow-x-auto overscroll-x-contain border-b border-[var(--w-separator)] sm:gap-5">
           {REPORT_DEFS.map(d => {
             const active = reportType === d.key;
             return (
@@ -324,31 +343,18 @@ export function Reports() {
             onClick={() => setPickerOpen(v => !v)}
             aria-expanded={pickerOpen}
             aria-label={`Période │ ${labelRange(range)}`}
-            className="btn-ghost min-w-0 px-2.5 py-1.5 text-xs"
+            className="neo-report-period btn-ghost min-w-0 px-2.5 py-1.5 text-xs"
           >
             <Calendar className="h-4 w-4 shrink-0" />
             <span className="min-w-0 break-words text-left">{labelRange(range)}</span>
             <ChevronDown className={`h-3.5 w-3.5 shrink-0 transition-transform ${pickerOpen ? 'rotate-180' : ''}`} />
           </button>
 
-          {sites.length > 1 && (
-            <div className="flex min-w-0 max-w-full items-center gap-2 px-2.5 text-[var(--w-text-sec)]">
-              <Store className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <SearchableSelect ariaLabel="Point de vente" value={selectedSiteId} onChange={selectSite}
-                className="min-w-0 max-w-60" searchable={sites.length > 8} clearable={false} wrapLabels
-                options={[{ value: 'all', label: 'Tous les sites' }, ...sites.map(site => ({ value: site.id, label: site.name }))]} />
-            </div>
-          )}
+          {(!mobile || !showCashScope) && siteFilter}
 
-          {multi && reportType === 'cash' && scopeOptions && (
-            <CashScopeFilters options={scopeOptions} value={scope} onChange={setScope} />
-          )}
-
-          {def.hasMargin && (
-            <label className="btn-ghost cursor-pointer px-2.5 py-1.5 text-xs">
-              <input type="checkbox" checked={showMargin} disabled={savingMargin} onChange={e => toggleMargin(e.target.checked)} className="h-4 w-4 shrink-0 accent-neutral-900" />
-              Afficher les marges
-            </label>
+          {showCashScope && (
+            <CashScopeFilters options={showCashScope} value={scope} onChange={setScope}
+              compact={mobile} siteFilter={siteFilter} registerLabels={registerLabels} />
           )}
 
           {def.hasZeroToggle && (
@@ -359,9 +365,16 @@ export function Reports() {
           )}
 
           {loading && matches && (
-            <span className="ml-auto inline-flex items-center gap-1.5 text-[0.6875rem] text-neutral-400">
+            <span className={`inline-flex items-center gap-1.5 text-[0.6875rem] text-neutral-400 ${def.hasMargin ? '' : 'ml-auto'}`}>
               <Loader2 className="w-3 h-3 animate-spin" /> Actualisation…
             </span>
+          )}
+
+          {def.hasMargin && (
+            <label className="ml-auto inline-flex min-h-11 cursor-pointer items-center gap-2 px-1 text-xs text-[var(--w-text-sec)]">
+              <input type="checkbox" checked={showMargin} disabled={savingMargin} onChange={e => toggleMargin(e.target.checked)} className="h-4 w-4 shrink-0 accent-neutral-900" />
+              Afficher les marges
+            </label>
           )}
         </div>
       </div>

@@ -397,3 +397,89 @@
     background: var(--w-text-sec);
   }
 }
+
+@media screen and (max-width: 767px) {
+  .neo-reports .neo-report-header {
+    flex-wrap: nowrap;
+  }
+
+  .neo-reports .neo-report-actions .neo-report-print {
+    inline-size: 44px;
+    min-block-size: 44px;
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .neo-reports .neo-report-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: var(--neo-gap, 8px);
+    overflow: visible;
+  }
+
+  :root[data-waarwi-neomorphism] .neo-reports .neo-report-tabs {
+    padding-inline: 0;
+  }
+
+  :root .neo-reports .neo-report-tabs > .neo-tab-button {
+    justify-content: center;
+    min-block-size: 44px;
+    padding: 4px;
+    font-size: 0.75rem;
+    line-height: 1.1;
+    text-align: center;
+  }
+
+  .neo-report-filters > :is(.neo-report-period, .neo-report-scope-fields, .neo-report-session, .neo-report-site) {
+    flex: 0 0 100%;
+  }
+
+  .neo-reports .neo-report-period {
+    justify-content: flex-start;
+  }
+
+  .neo-report-period > svg:last-child {
+    margin-inline-start: auto;
+  }
+
+  .neo-report-scope-fields {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: var(--neo-gap, 8px);
+    min-inline-size: 0;
+  }
+
+  .neo-report-filters .neo-report-site {
+    padding-inline: 0;
+  }
+
+  .neo-report-scope-fields > div > [aria-hidden="true"] {
+    display: none;
+  }
+
+  .neo-report-filters :is(.neo-report-scope-fields > div, .neo-report-session, .neo-report-site) > div {
+    flex: 1;
+    max-inline-size: none;
+  }
+
+  .neo-reports .neo-report-scope-fields .w-select-trigger {
+    min-block-size: 44px;
+    gap: 4px;
+    padding-inline: 8px;
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+
+  .neo-report-scope-fields .w-select-trigger > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .neo-report-scope-fields .w-select-trigger > svg {
+    inline-size: 12px;
+    block-size: 12px;
+  }
+}

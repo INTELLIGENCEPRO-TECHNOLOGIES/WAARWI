@@ -5,31 +5,13 @@
     }
   }
 
-  .neo-dashboard-popover,
-  :is(.neo-dashboard-share-field, .neo-dashboard-share-control) {
+  .neo-dashboard-popover {
     border-color: var(--w-separator);
     background: var(--w-bg);
-  }
-
-  .neo-dashboard-popover {
     box-shadow: var(--neo-shadow-panel, none);
   }
 
-  .neo-dashboard-share-field {
-    box-shadow: var(--neo-shadow-inset, none);
-  }
-
-  .neo-dashboard-share-control {
-    box-shadow: var(--neo-shadow-raised, none);
-  }
-
-  .neo-dashboard-share-control:active {
-    box-shadow: var(--neo-shadow-inset, none);
-  }
-
-  :is(.dashboard-toolbar, .neo-dashboard-popover) button:focus-visible,
-  .neo-dashboard-share-control:focus-visible,
-  .neo-dashboard-share-field:has(input:focus-visible) {
+  :is(.dashboard-toolbar, .neo-dashboard-popover) button:focus-visible {
     outline: var(--neo-focus-size, 2px) solid var(--w-text);
     outline-offset: var(--neo-focus-offset, 2px);
   }

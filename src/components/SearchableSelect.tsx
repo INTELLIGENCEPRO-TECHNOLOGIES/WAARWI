@@ -15,6 +15,7 @@ type Props = {
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
+  selectedLabel?: string;
   label?: string;
   ariaLabel?: string;
   disabled?: boolean;
@@ -79,6 +80,7 @@ export function SearchableSelect({
   value,
   onChange,
   placeholder = '— Choisir —',
+  selectedLabel,
   label,
   ariaLabel,
   disabled = false,
@@ -296,7 +298,7 @@ export function SearchableSelect({
           className={`w-select-trigger flex w-full min-w-0 items-center gap-2 py-2.5 text-left text-sm focus-visible:outline focus-visible:outline-1 focus-visible:outline-[var(--w-text)] disabled:cursor-not-allowed disabled:opacity-60
             ${triggerStyle} ${borderStyle} ${canClear ? 'w-select-clearable pr-9' : ''}`}>
           <span id={triggerId + '-value'} className={`min-w-0 flex-1 ${wrapLabels ? 'break-words' : 'truncate'} ${selected ? 'font-medium text-[var(--w-text)]' : 'text-[var(--w-text-muted)]'}`}>
-            {selected ? selected.label : placeholder}
+            {selectedLabel ?? selected?.label ?? placeholder}
           </span>
           {!canClear && <ChevronDown aria-hidden="true" className={`h-4 w-4 shrink-0 text-[var(--w-text-muted)] ${visible ? 'rotate-180' : ''}`}/>}
         </button>
