@@ -10,6 +10,7 @@ import { AlertTriangle } from 'lucide-react';
 import { loadFormDraft, clearFormDraft, saveFormDraft, scheduleSaveFormDraft, type OpInProgress } from '../../lib/draftRecovery';
 import { Lock } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { isRpcConflict } from '../../lib/rpcConflict';
 import { createDirectInvoice, trackedInvoiceItems } from '../../lib/directInvoice';
 import { invoiceIpmShare, invoicePatientDue } from '../../lib/invoiceSettlement';
 import { LotPickerModal, type ArticleLotSelection } from '../LotPickerModal';
@@ -411,7 +412,7 @@ export function InvoiceEditorInstance({ descriptor, articles, customers, invoice
           p_items:valid.map(i=>({article_id:i.article_id,name:i.name,quantity:i.quantity,unit_price:i.unit_price,discount:i.discount})),
           p_customer_id:invoiceForm.customer_id||null,p_doc_header:docHeader,p_representative_id:invoiceForm.representative||null,p_rep_commission:editRepSnapshot,p_release:true,
         });
-        if(rpcErr){if(rpcErr.code==='40001')editSnapshot.retry();throw rpcErr;}
+        if(rpcErr){if(isRpcConflict(rpcErr))editSnapshot.retry();throw rpcErr;}
         if(!(result as any)?.success)throw new Error('La facture n’a pas été modifiée.');
         success('Facture mise à jour');
         clearFormDraft(scope, descriptor.windowId);
@@ -513,7 +514,7 @@ export function InvoiceEditorInstance({ descriptor, articles, customers, invoice
       success(`Facture ${sale.number} créée${isCredit ? ' (à crédit)' : ''}`);
       onSaved();
     } catch (failure: any) {
-      if (failure?.code === '40001') pricing.refresh();
+      if (isRpcConflict(failure)) pricing.refresh();
       opInProgressRef.current = null;
       saveFormDraft(scope, { ...draft, opInProgress: null });
       error(failure?.message || 'La facture n’a pas été enregistrée.');

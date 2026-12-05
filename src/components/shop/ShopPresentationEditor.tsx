@@ -14,6 +14,7 @@ import {
 } from '../../lib/shopPresentation';
 import type { ShopSettings } from '../../lib/shopTypes';
 import { supabase } from '../../lib/supabase';
+import { isRpcConflict } from '../../lib/rpcConflict';
 import { ShopPresentationPreview, type ShopPresentationPreviewScreen } from './ShopPresentationView';
 import { ShopCoverCampaignEditor, ShopCoverFocus, type ShopCoverCategory } from './ShopCoverCampaignEditor';
 import './shop-presentation-editor.css';
@@ -125,7 +126,7 @@ function changesBetween(form: ShopPresentation, baseline: ShopPresentation): Par
 }
 
 function submissionError(error: { message: string; code?: string }): string {
-  if (error.code === '40001' || error.message.includes('VERSION_CONFLICT')) {
+  if (isRpcConflict(error) || error.message.includes('VERSION_CONFLICT')) {
     return 'Une autre session a enregistré ce brouillon. Relisez sa dernière version avant de poursuivre.';
   }
   if (error.code === '42501' || error.message.includes('ACCESS_DENIED')) {
@@ -390,7 +391,7 @@ export function ShopPresentationEditor({ tenantId, tenantName, tenantLogo, setti
       const { data, error } = await query.abortSignal(controller.signal);
       if (controller.signal.aborted) return;
       if (error) {
-        setConflict(error.code === '40001' || error.message.includes('VERSION_CONFLICT'));
+        setConflict(isRpcConflict(error) || error.message.includes('VERSION_CONFLICT'));
         setMessage(submissionError(error));
         return;
       }

@@ -53,3 +53,6 @@ jobs:
 
       - name: Replay all migrations
         run: supabase db reset --local --no-seed
+
+      - name: Check application conflict handlers
+        run: PGPASSWORD=postgres psql -X -h 127.0.0.1 -p 54322 -U postgres -d postgres -v ON_ERROR_STOP=1 -f tests/rpcConflictGuards.sql

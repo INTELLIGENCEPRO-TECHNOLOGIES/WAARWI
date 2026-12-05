@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { isRpcConflict } from '../../lib/rpcConflict';
 
 const MAX_PHOTOS = 5;
 const MAX_URL_LENGTH = 2048;
@@ -83,7 +84,7 @@ export function ShopArticleGalleryEditor({ articleId }: { articleId: string }) {
         p_expected_urls: gallery.urls,
       });
 
-      if (error?.code === '40001') {
+      if (isRpcConflict(error)) {
         setConflict(true);
         setErrorMessage('Une autre personne a modifié les photos. Annulez pour recharger les adresses enregistrées.');
       } else if (error || !Array.isArray(data) || !data.every(item => typeof item === 'string')) {

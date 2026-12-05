@@ -14,6 +14,7 @@ import { useEffect, useMemo, useState, useRef, useCallback } from 'react';
 import { useStickyOffset } from '../lib/useStickyOffset';
 import { Plus, FileText, Loader2, Printer, CheckCircle, X, Receipt, RotateCcw, Wallet, Filter, Calendar, User, CreditCard, ArrowRight, Coins, MessageCircle, Link2, Search, FilePlus, ShieldCheck, ChevronLeft, ChevronRight, RefreshCw, ClipboardList } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { isRpcConflict } from '../lib/rpcConflict';
 import { getOperationalCashContext, missingSessionMessage } from '../lib/cashSession';
 import { useApp } from '../context/AppContext';
 import { usePermissions } from '../lib/permissions';
@@ -952,7 +953,7 @@ export function Billing({ visible = true, onNavigate }: { visible?: boolean; onN
     if (editingQuoteId) {
       try{
         const {data,error:e}=await supabase.rpc('save_locked_quote_edit',{p_tenant_id:tenant.id,p_quote_id:editingQuoteId,p_window_id:quoteLease.windowId,p_lock_token:quoteLease.token,p_expected_version:quoteBaseline!.version,p_items:valid.map(i=>({article_id:i.article_id,name:i.name,quantity:i.quantity,unit_price:i.unit_price,discount:i.discount})),p_customer_id:quoteForm.customer_id||null,p_valid_until:quoteForm.valid_until||null,p_note:quoteForm.note,p_doc_header:docHeader,p_representative_id:quoteForm.representative||null,p_release:true});
-        if(e){if(e.code==='40001')quoteSnapshot.retry();throw e;}
+        if(e){if(isRpcConflict(e))quoteSnapshot.retry();throw e;}
         if(!(data as LockedQuoteSnapshot&{success:boolean})?.success)throw new Error('Le devis n’a pas été enregistré.');
         success('Devis mis à jour');closeQuotePanel();loadTab(billPage,true);
       }catch(e){error(e&&typeof e==='object'&&'message' in e?String(e.message):'Enregistrement impossible.');}
@@ -1316,7 +1317,7 @@ export function Billing({ visible = true, onNavigate }: { visible?: boolean; onN
           p_items:valid.map(i=>({article_id:i.article_id,name:i.name,quantity:i.quantity,unit_price:i.unit_price,discount:i.discount})),
           p_customer_id:invoiceForm.customer_id||null,p_doc_header:docHeader,p_representative_id:invoiceForm.representative||null,p_rep_commission:editRepSnapshot,p_release:true,
         });
-        if(rpcErr){if(rpcErr.code==='40001')mobileSnapshot.retry();throw rpcErr;}
+        if(rpcErr){if(isRpcConflict(rpcErr))mobileSnapshot.retry();throw rpcErr;}
         if(!(result as any)?.success)throw new Error('La facture n’a pas été modifiée.');
         success('Facture mise à jour');
         closeInvoiceEditor();
@@ -1408,7 +1409,7 @@ export function Billing({ visible = true, onNavigate }: { visible?: boolean; onN
       }
       void loadTab(billPage, true);
     } catch (failure: any) {
-      if (failure?.code === '40001') invoicePricing.refresh();
+      if (isRpcConflict(failure)) invoicePricing.refresh();
       error(failure?.message || 'La facture n’a pas été enregistrée.');
     } finally {
       invoiceCreationInFlight.current = false;
@@ -1515,7 +1516,7 @@ export function Billing({ visible = true, onNavigate }: { visible?: boolean; onN
       p_tenant_id:tenant.id,p_quote_id:convertFrom.id,p_window_id:convertLease.windowId,p_lock_token:convertLease.token,p_expected_version:convertBaseline.version,
       p_stock_site_id:convertStockSiteId,p_cash_session_id:convertSessionId,p_payments:payments,p_lot_assignments:lotAssignments,p_ipm:ipm,
     });
-    if(e){if(e.code==='40001')setConvertRetry(n=>n+1);convertPricing.refresh();error(e.message);return;}
+    if(e){if(isRpcConflict(e))setConvertRetry(n=>n+1);convertPricing.refresh();error(e.message);return;}
     if(!data?.success||!data?.stock_atomic||!data?.sale_id)throw new Error('Résultat de conversion incertain. Actualisez le devis avant de réessayer.');
     setConverting(false);
     success(`Facture ${(data as any)?.sale_number || ''} créée`);
