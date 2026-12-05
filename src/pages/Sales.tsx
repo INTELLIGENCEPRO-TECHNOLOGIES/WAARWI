@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { Calculator, Loader2, Plus, X, Calendar, Filter, Check, Pencil, Trash2, ChevronLeft, ChevronRight, RefreshCw, Wallet, RotateCcw } from 'lucide-react';
 import { PageSearch } from '../components/PageSearch';
 import { supabase } from '../lib/supabase';
+import { isRpcConflict } from '../lib/rpcConflict';
 import { getOperationalCashContext, missingSessionMessage } from '../lib/cashSession';
 import { useApp } from '../context/AppContext';
 import { useToast } from '../context/ToastContext';
@@ -517,7 +518,7 @@ export function Sales({ onNavigate }: { onNavigate?: (route: string) => void }) 
         p_release: true,
       });
       if (error) {
-        if (error.code === '40001' && current()) setVersionConflict(true);
+        if (isRpcConflict(error) && current()) setVersionConflict(true);
         throw error;
       }
       if (!data?.success) throw new Error('La vente n’a pas été modifiée.');

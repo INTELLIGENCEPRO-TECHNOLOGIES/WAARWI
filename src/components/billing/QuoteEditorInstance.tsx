@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { Lock, AlertTriangle, X } from 'lucide-react';
 import { loadFormDraft, clearFormDraft, saveFormDraft, scheduleSaveFormDraft, type OpInProgress } from '../../lib/draftRecovery';
 import { supabase } from '../../lib/supabase';
+import { isRpcConflict } from '../../lib/rpcConflict';
 import { useApp } from '../../context/AppContext';
 import { usePermissions } from '../../lib/permissions';
 import { useToast } from '../../context/ToastContext';
@@ -261,7 +262,7 @@ export function QuoteEditorInstance({ descriptor, articles, customers, docSettin
     if (editingQuoteId) {
       try{
         const {data,error:e}=await supabase.rpc('save_locked_quote_edit',{p_tenant_id:tenant.id,p_quote_id:editingQuoteId,p_window_id:editLease.windowId,p_lock_token:editLease.token,p_expected_version:baseline!.version,p_items:valid.map(i=>({article_id:i.article_id,name:i.name,quantity:i.quantity,unit_price:i.unit_price,discount:i.discount})),p_customer_id:quoteForm.customer_id||null,p_valid_until:quoteForm.valid_until||null,p_note:quoteForm.note,p_doc_header:docHeader,p_representative_id:quoteForm.representative||null,p_release:!opts?.silent});
-        if(e){if(e.code==='40001')editSnapshot.retry();throw e;}
+        if(e){if(isRpcConflict(e))editSnapshot.retry();throw e;}
         const snap=data as LockedQuoteSnapshot&{success:boolean};
         if(!snap?.success)throw new Error('Le devis n’a pas été enregistré.');
         hydrateQuote(snap);setBaseline({quoteId:editingQuoteId,version:snap.version});
@@ -293,7 +294,7 @@ export function QuoteEditorInstance({ descriptor, articles, customers, docSettin
     savingRef.current=true;setSaving(true);
     try{
       const {data,error:e}=await supabase.rpc('change_locked_quote_status',{p_tenant_id:tenant.id,p_quote_id:editingQuote.id,p_expected_version:version,p_status:status,...(mode==='edit'?{p_window_id:editLease.windowId,p_lock_token:editLease.token}:{})});
-      if(e){if(e.code==='40001'&&mode==='edit')editSnapshot.retry();throw e;}
+      if(e){if(isRpcConflict(e)&&mode==='edit')editSnapshot.retry();throw e;}
       const snap=data as LockedQuoteSnapshot;
       hydrateQuote(snap);setBaseline({quoteId:editingQuote.id,version:snap.version});
       if(status==='accepted'||status==='rejected')setMode('view');
