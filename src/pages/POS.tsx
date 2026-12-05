@@ -68,7 +68,7 @@ import { isAutoParts } from '../lib/types';
 import { desktopAutoFocus } from '../lib/device';
 import { useManagementViewport } from '../lib/useManagementViewport';
 import { buildPrintTenantForSite, type PrintTenant } from '../lib/print';
-import type { CartItem, PaymentMethod, Customer, CashSession, SalePayment } from '../lib/types';
+import type { CartItem, PaymentMethod, Customer, CashSession, SalePayment, Profile } from '../lib/types';
 import { peekNavContext, consumeNavContext } from '../lib/navHighlight';
 import { isSaleSettlementIncome } from '../lib/cashMovements';
 import { CashSupervision } from '../components/CashSupervision';
@@ -95,6 +95,8 @@ import { type SalesRepresentative, type RepCommissionSettings, DEFAULT_REP_SETTI
 import { fetchPosArticlesById, fetchPosCatalog, type PosArticle as ArticleLite, type PosArticleTier } from '../lib/posCatalog';
 
 const noScores: Record<string, number> = {};
+type PopularityRanking = { profile: Profile; scope: string; scores: Record<string, number>; expiresAt: number };
+const recentRankings = new WeakMap<Profile, PopularityRanking>();
 const cardZoomStorageKey = 'waarwi:pos-card-zoom';
 const cardZoomOptions = [
   { value: 'compact', label: 'Zoom compact' },
@@ -875,7 +877,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
 
   // Catalog filters
   const categories = useMemo(() => (refData?.categories || []).filter(category => category.tenant_id === tenant?.id), [refData, tenant?.id]);
-  const [topScores, setTopScores] = useState(noScores);
+  const [ranking, setRanking] = useState<PopularityRanking | null>(null);
   const [catalogRevision, refreshCatalog] = useState(0);
   const [customersRevision, refreshCustomers] = useState(0);
   const [catalog, setCatalog] = useState<{ key: string; articles: ArticleLite[]; failed?: boolean }>({ key: '', articles: [] });
@@ -1318,8 +1320,21 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
   }, [tenantId, siteId, loadingData, session?.id, supervising, sharedCustomers, customersRevision]);
 
   const hasCatalog = catalog.key !== '' && !catalog.failed;
+  const rankingScope = JSON.stringify([tenantId, siteId, catalogSiteId, session?.id, profile?.id]);
+  const topScores = ranking?.scope === rankingScope && ranking.profile === profile
+    ? ranking.scores : noScores;
   useEffect(() => {
-    if (!tenantId || !hasCatalog || screen !== 'pos' || sortMode !== 'top') return;
+    if (!tenantId || !profile || !hasCatalog || screen !== 'pos' || sortMode !== 'top') return;
+    const cached = recentRankings.get(profile);
+    if (cached?.scope === rankingScope && cached.expiresAt > Date.now()) {
+      setRanking(cached);
+      return;
+    }
+    const publishScores = (scores: Record<string, number>) => {
+      const entry = { profile, scope: rankingScope, scores, expiresAt: Date.now() + 120_000 };
+      recentRankings.set(profile, entry);
+      setRanking(entry);
+    };
     const controller = new AbortController();
     // Popular items enhance the catalogue after its first results are available.
     const timer = setTimeout(async () => {
@@ -1333,7 +1348,7 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
           const score = Number(quantity);
           if (Number.isFinite(score)) scores[articleId] = score;
         }
-        setTopScores(scores);
+        publishScores(scores);
         return;
       }
       // Compatibility during staged rollout, before the RPC is installed.
@@ -1349,10 +1364,10 @@ export function POS({ onLeave, onNavigate }: { onLeave?: () => void; onNavigate?
       for (const row of data) {
         if (row.article_id) scores[row.article_id] = (scores[row.article_id] || 0) + Number(row.quantity || 0);
       }
-      setTopScores(scores);
+      publishScores(scores);
     }, 800);
     return () => { clearTimeout(timer); controller.abort(); };
-  }, [tenantId, catalogSiteId, hasCatalog, screen, sortMode]);
+  }, [tenantId, catalogSiteId, hasCatalog, screen, sortMode, profile, rankingScope]);
 
   const searchTerm = search.trim();
   const categoryIds = useMemo(() => categoryId
