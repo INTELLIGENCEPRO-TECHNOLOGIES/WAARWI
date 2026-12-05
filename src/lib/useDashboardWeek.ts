@@ -58,28 +58,30 @@ export function useDashboardWeek(
     const controller = new AbortController();
     const { signal } = controller;
 
-    void Promise.all(dates.map(async ({ date, value }): Promise<DashboardDay> => {
+    async function loadWeek() {
+      let days = dates;
       try {
-        const { data, error } = await supabase.rpc('get_financial_summary', {
+        const { data, error } = await supabase.rpc('get_site_weekly_revenue', {
           p_site_id: siteId,
-          p_from: date,
-          p_to: date,
+          p_to: today,
         }).abortSignal(signal);
-        const amount = data?.ca_net;
-        if (!error && (typeof amount === 'number' || (typeof amount === 'string' && amount.trim()))) {
-          const numeric = Number(amount);
-          if (Number.isFinite(numeric)) return { date, value: numeric };
+        if (!error && Array.isArray(data)) {
+          const values = new Map<string, number>();
+          for (const { business_date, ca_net } of data) {
+            if (typeof ca_net !== 'number' && !(typeof ca_net === 'string' && ca_net.trim())) continue;
+            const value = Number(ca_net);
+            if (Number.isFinite(value)) values.set(business_date, value);
+          }
+          days = dates.map(({ date }) => ({ date, value: values.get(date) ?? null }));
         }
       } catch {
-        // Keep the day unavailable so a request error cannot appear as zero revenue.
+        // Missing data remains distinguishable from a day with zero revenue.
       }
-      return { date, value };
-    })).then(days => {
-      if (!signal.aborted) setSnapshot({ key, days });
-    });
-
+      if (key && !signal.aborted) setSnapshot({ key, days });
+    }
+    void loadWeek();
     return () => controller.abort();
-  }, [dates, key, siteId, snapshotKey]);
+  }, [dates, key, siteId, snapshotKey, today]);
 
   return {
     days: current?.days ?? dates,
