@@ -16,10 +16,22 @@ export function subscribeToDataChanges(topics: readonly string[], onChange: (cha
 
   const enqueue = (table: string) => {
     if (stopped) return;
+    // Hidden windows catch up once when visible again instead of issuing reads for every broadcast.
+    if (document.hidden || !navigator.onLine) {
+      queued.clear();
+      queued.add('*');
+      return;
+    }
     queued.add(table);
     if (timer !== undefined) return;
     timer = window.setTimeout(() => {
       timer = undefined;
+      if (stopped) return;
+      if (document.hidden || !navigator.onLine) {
+        queued.clear();
+        queued.add('*');
+        return;
+      }
       const changes = new Set(queued);
       queued.clear();
       onChange(changes);
